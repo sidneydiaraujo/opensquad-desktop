@@ -1,5 +1,6 @@
 // Quadros da lousa (T3.4a, D13): cada quadro e um terminal ou agente solto na lousa,
 // trabalhando numa pasta, com a sua propria conta (D11). Trocar a conta leva a conversa junto (D14).
+import { exigirDona } from '../compartilhado/validar'
 import {
   ESFORCOS,
   MODELOS,
@@ -90,6 +91,7 @@ export class ServicoQuadros {
     const repo = estado.repos.find((r) => r.id === repoId)
     if (!repo) throw new Error('Repositório não encontrado')
     const perfil = this.deps.perfis.obter(perfilId)
+    exigirDona(repo, perfil.id)
 
     const quadro: Quadro = {
       id: this.deps.novoId(),
@@ -120,6 +122,8 @@ export class ServicoQuadros {
     const antes = this.deps.armazem.carregar()
     const escolhida = antes.repos.find((r) => r.id === repoId)
     if (!escolhida) throw new Error('Repositório não encontrado')
+    // a copia separada seria uma pasta sem dona: o compartilhado (D68) fica so na pasta dele
+    if (escolhida.compartilhadoDe) throw new Error('O repositório compartilhado não tem cópia separada')
     const origemId = escolhida.copia?.origemId ?? escolhida.id
     const origem = antes.repos.find((r) => r.id === origemId)
     if (!origem) throw new Error('A pasta original desta cópia saiu da lista')
@@ -177,6 +181,8 @@ export class ServicoQuadros {
     const atual = this.obter(quadroId)
     const nova = this.deps.perfis.obter(perfilId)
     if (atual.perfilId === nova.id) return atual
+    const repoAtual = this.deps.armazem.carregar().repos.find((r) => r.id === atual.repoId)
+    if (repoAtual) exigirDona(repoAtual, nova.id)
     this.deps.fecharTerminal(quadroId)
     if (atual.sessaoId && nova.provedor === 'claude') {
       await this.deps.esperar(ESPERA_FECHAR_MS)

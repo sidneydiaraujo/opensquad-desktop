@@ -54,3 +54,10 @@ export function validarPasta(pasta: string, home: string, dados: string): string
 export function pastaPadrao(home: string, perfilId: PerfilId): string {
   return [semBarraNoFim(home), 'Maozinha', 'compartilhado', perfilId.replace(/[^a-z0-9-]/gi, '-')].join(BARRA)
 }
+
+/** Pasta compartilhada so abre quadro da conta dona (D68). Lanca para qualquer outra. Puro. */
+export function exigirDona(repo: { compartilhadoDe?: PerfilId }, perfilId: PerfilId): void {
+  if (repo.compartilhadoDe && repo.compartilhadoDe !== perfilId) {
+    throw new Error('Esta pasta é o repositório compartilhado de outra conta: só ela abre quadros aqui')
+  }
+}

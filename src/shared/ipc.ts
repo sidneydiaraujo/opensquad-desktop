@@ -13,6 +13,7 @@ import type {
   Caixa,
   DiffArquivo,
   ConteudoArquivo,
+  EstadoCompartilhado,
   EstadoTela,
   EventoRepasse,
   FimDaCopia,
@@ -118,6 +119,14 @@ export const IPC = {
   agentesEscrevendo: 'agentes:escrevendo', // evento main -> tela: a pasta do projeto onde o agente salvou (A16)
   agentesReabrir: 'agentes:reabrir', // evento main -> tela: o main fechou o agente; abra de novo (D49)
   agentesDormiu: 'agentes:dormiu', // evento main -> tela: o agente hibernou; mostre a capa (R3.13)
+  // repositorio compartilhado da conta (D68)
+  compartilhadoListar: 'compartilhado:listar',
+  compartilhadoConectar: 'compartilhado:conectar',
+  compartilhadoDesconectar: 'compartilhado:desconectar',
+  compartilhadoLer: 'compartilhado:ler',
+  compartilhadoAtualizar: 'compartilhado:atualizar',
+  compartilhadoEnviar: 'compartilhado:enviar',
+  compartilhadoMudou: 'compartilhado:mudou', // evento main -> tela
 } as const
 
 /** Posicao e tamanho que a tela quer guardar. O main valida e ignora ids que nao existem. */
@@ -315,5 +324,20 @@ export interface LousaApi {
     aoReabrir(cb: (quadroId: string) => void): () => void
     /** O main hibernou o agente parado (R3.13): a tela troca o terminal pela capa "Dormindo". */
     aoDormir(cb: (quadroId: string) => void): () => void
+  }
+  /** Repositorio compartilhado de cada conta (D68): a copia local, a lateral e o envio por clique. */
+  compartilhado: {
+    listar(): Promise<EstadoCompartilhado[]>
+    /** Baixa a copia; `ficha` = pasta vazia escolhida no seletor, null = a pasta padrao. */
+    conectar(perfilId: string, url: string, ficha: string | null): Promise<EstadoCompartilhado>
+    /** Tira da conta e da lateral; os arquivos ficam no disco. */
+    desconectar(perfilId: string): Promise<void>
+    /** So le a pasta (sem rede): alteracoes, atras e a frente. */
+    ler(perfilId: string): Promise<EstadoCompartilhado>
+    /** O botao Atualizar: pode abrir o login da conta. */
+    atualizar(perfilId: string): Promise<EstadoCompartilhado>
+    /** O botao Enviar: commit com a frase e push para a branch atual. */
+    enviar(perfilId: string, frase: string): Promise<EstadoCompartilhado>
+    aoMudar(cb: (estado: EstadoCompartilhado) => void): () => void
   }
 }

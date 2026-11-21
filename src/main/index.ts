@@ -6,11 +6,13 @@ import { montarHibernacao, RITMO_NORMAL } from './agentes/montarHibernacao'
 import { AvisosDoWindows } from './avisos/notificar'
 import { pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
 import { criarContexto, type Contexto } from './contexto'
+import { montarCompartilhado } from './compartilhado/montar'
 import { apagarPastaVazia, situacaoDaPasta, varrerFantasmas } from './copias/fantasmas'
 import { rodarGitReal } from './copias/git'
 import { registrarHandlersAgentes } from './handlers/agentes'
 import { registrarHandlersApp } from './handlers/app'
 import { registrarHandlersArquivos } from './handlers/arquivos'
+import { registrarHandlersCompartilhado } from './handlers/compartilhado'
 import { registrarHandlersCopias } from './handlers/copias'
 import { registrarHandlersLousa } from './handlers/lousa'
 import { registrarHandlersMensagens } from './handlers/mensagens'
@@ -62,6 +64,10 @@ function registrarCanais(): void {
   const pastasLivres = (): string[] => contexto.perfis.detectados().flatMap((p) => (p.pastaLivre ? [p.pastaLivre] : []))
   registrarHandlersPerfis(contexto.perfis, fichas)
   registrarHandlersRepos(contexto.repos, fichas, pastasLivres)
+  // repositorio compartilhado de cada conta (D68): baixa ao abrir e a cada 15 min
+  const compartilhado = montarCompartilhado(contexto.armazem, contexto.perfis)
+  registrarHandlersCompartilhado(compartilhado, fichas, contexto.repos)
+  compartilhado.iniciar()
   registrarHandlersQuadros(contexto.quadros, contexto.time, { perfis: contexto.perfis, repos: contexto.repos })
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
@@ -81,6 +87,7 @@ function registrarCanais(): void {
   contexto.mcp.iniciar().catch((erro: unknown) => log('warn', 'o servidor dos agentes não abriu', erro))
   app.on('before-quit', () => {
     pararHibernacao()
+    compartilhado.parar()
     contexto.mcp.parar()
     contexto.terminais.fecharTodos()
     contexto.vigia.fecharTodos()

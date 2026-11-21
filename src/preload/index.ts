@@ -6,6 +6,7 @@ import type {
   AvisoAgente,
   AvisoPedidoColegas,
   ColegaNovo,
+  EstadoCompartilhado,
   EventoRepasse,
   OndeEscreve,
   PainelAgente,
@@ -131,6 +132,15 @@ const api: LousaApi = {
     aoEscrevendo: (cb) => inscrever<OndeEscreve>(IPC.agentesEscrevendo, cb),
     aoReabrir: (cb) => inscrever<{ quadroId: string }>(IPC.agentesReabrir, (p) => cb(p.quadroId)),
     aoDormir: (cb) => inscrever<{ quadroId: string }>(IPC.agentesDormiu, (p) => cb(p.quadroId)),
+  },
+  compartilhado: {
+    listar: () => ipcRenderer.invoke(IPC.compartilhadoListar),
+    conectar: (perfilId, url, ficha) => ipcRenderer.invoke(IPC.compartilhadoConectar, { perfilId, url, ficha }),
+    desconectar: (perfilId) => ipcRenderer.invoke(IPC.compartilhadoDesconectar, { perfilId }),
+    ler: (perfilId) => ipcRenderer.invoke(IPC.compartilhadoLer, { perfilId }),
+    atualizar: (perfilId) => ipcRenderer.invoke(IPC.compartilhadoAtualizar, { perfilId }),
+    enviar: (perfilId, frase) => ipcRenderer.invoke(IPC.compartilhadoEnviar, { perfilId, frase }),
+    aoMudar: (cb) => inscrever<EstadoCompartilhado>(IPC.compartilhadoMudou, cb),
   },
 }
 

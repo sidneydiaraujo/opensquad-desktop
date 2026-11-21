@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dentroDe, pastaPadrao, validarPasta, validarUrl } from './validar'
+import { dentroDe, exigirDona, pastaPadrao, validarPasta, validarUrl } from './validar'
 
 const HOME = 'C:\\Users\\ana'
 const DADOS = 'C:\\Users\\ana\\AppData\\Roaming\\lousa-ia'
@@ -58,5 +58,13 @@ describe('dentroDe e pastaPadrao', () => {
   it('nasce em Maozinha\\compartilhado com o id da conta', () => {
     expect(pastaPadrao(HOME, 'empresa')).toBe('C:\\Users\\ana\\Maozinha\\compartilhado\\empresa')
     expect(pastaPadrao(HOME, 'cx:padrao')).toBe('C:\\Users\\ana\\Maozinha\\compartilhado\\cx-padrao')
+  })
+})
+
+describe('exigirDona', () => {
+  it('pasta compartilhada so aceita a conta dona; pasta comum aceita qualquer uma', () => {
+    expect(() => exigirDona({ compartilhadoDe: 'empresa' }, 'empresa')).not.toThrow()
+    expect(() => exigirDona({ compartilhadoDe: 'empresa' }, 'principal')).toThrow(/outra conta/)
+    expect(() => exigirDona({}, 'principal')).not.toThrow()
   })
 })
