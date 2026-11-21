@@ -241,3 +241,32 @@ describe('resolverAlvo: regra dos colegas (A19)', () => {
     expect(comando('q3')).toBe('codex\r')
   })
 })
+
+describe('resolverAlvo: repositorio compartilhado da conta (D68)', () => {
+  const PASTA = 'C:\\Users\\x\\Maozinha\\compartilhado\\principal'
+  const dona: Perfil = { ...perfil('principal', 'claude'), compartilhado: { url: 'https://dev.azure.com/o/p/_git/r', pasta: PASTA } }
+  const reposD68: Repo[] = [...repos, { id: 'rc', nome: 'principal', caminho: PASTA, perfilPadraoId: 'principal', compartilhadoDe: 'principal' }]
+  const quadrosD68: Quadro[] = [...quadros, { id: 'qc', repoId: 'rc', perfilId: 'principal', tipo: 'agente', titulo: 'Claude 9', caixa }]
+  const somente: Array<string[] | undefined> = []
+  const comD68: DepsAlvo = {
+    ...deps,
+    obterPerfil: (id) => (id === 'principal' ? dona : achar(perfis, id, 'Conta não encontrada')),
+    obterRepo: (id) => achar(reposD68, id, 'Repositório não encontrado'),
+    obterQuadro: (id) => achar(quadrosD68, id, 'Quadro não encontrado'),
+    settingsDoAgente: (_id, leitura) => (somente.push(leitura), 'C:\\s.json'),
+  }
+
+  it('o agente da conta dona abre com --add-dir, a regra e a trava de edicao', () => {
+    const comando = resolverAlvo({ tipo: 'quadro', quadroId: 'q1' }, comD68).comandoInicial ?? ''
+    expect(comando).toContain(`--add-dir '${PASTA}'`)
+    expect(comando).toContain('só para leitura')
+    expect(somente.at(-1)).toEqual([PASTA])
+  })
+
+  it('outra conta nao recebe a pasta; aberto na propria pasta, edita normalmente', () => {
+    expect(resolverAlvo({ tipo: 'quadro', quadroId: 'q2' }, comD68).comandoInicial).not.toContain('--add-dir')
+    const naPasta = resolverAlvo({ tipo: 'quadro', quadroId: 'qc' }, comD68).comandoInicial ?? ''
+    expect(naPasta).not.toContain('--add-dir')
+    expect(somente.at(-1)).toEqual([])
+  })
+})

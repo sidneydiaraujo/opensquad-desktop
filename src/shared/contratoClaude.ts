@@ -57,7 +57,7 @@ export const SILENCIO_DE_QUEM_PAROU_MS = 30_000
 export const SEM_ACELERACAO_DA_RODA = { wheelScrollAccelerationEnabled: false } as const
 
 /** Opcoes da linha de comando que a Lousa usa (`claude --help`). */
-export const OPCOES_DA_LINHA = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config'] as const
+export const OPCOES_DA_LINHA = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config', '--add-dir'] as const
 
 export interface ItemDoContrato {
   item: string
@@ -79,4 +79,9 @@ export const CONTRATO_CLAUDE: readonly ItemDoContrato[] = [
   { item: `pausa de ${PAUSA_ENTER_MS} ms antes do Enter (senao vira colagem)`, provadoEm: '2.1.30x (D21)', prova: 'manual (precisa mandar mensagem)' },
   { item: `trabalhando redesenha a tela; ${SILENCIO_DE_QUEM_PAROU_MS / 1000} s quieto = parou (Esc, Ctrl+C)`, provadoEm: '2.1.319 (09/11)', prova: 'manual (precisa mandar mensagem)' },
   { item: 'wheelScrollAccelerationEnabled no --settings', provadoEm: '2.1.318 (04/11)', prova: 'o Claude abre com o settings sem aviso de chave invalida' },
+  {
+    item: '--add-dir le a pasta e permissions.deny Edit(//c/...) barra salvar nela; --add-dir engole o que vem depois (so opcoes com -- depois dele)',
+    provadoEm: '2.1.330 (21/11, D68)',
+    prova: 'manual (claude -p: leu o skill.md, Write recusado na pasta, ok.txt criado na outra)',
+  },
 ]

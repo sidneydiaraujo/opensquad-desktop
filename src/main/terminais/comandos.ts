@@ -26,6 +26,8 @@ export interface ExtrasAgente {
   regra?: string
   /** Arquivo da Lousa com o servidor de ferramentas do Mãozinha (A19: criar colegas). */
   mcp?: string
+  /** Pastas que o Claude tambem enxerga (`--add-dir`): o repositorio compartilhado da conta (D68). */
+  pastasExtras?: string[]
 }
 
 /**
@@ -53,6 +55,7 @@ function argumentosDeArquivo(extras: ExtrasAgente): string[] {
   const args: string[] = []
   if (extras.settings) args.push(`--settings ${literalPowerShell(extras.settings)}`)
   if (extras.mcp) args.push(`--mcp-config ${literalPowerShell(extras.mcp)}`)
+  for (const pasta of extras.pastasExtras ?? []) args.push(`--add-dir ${literalPowerShell(pasta)}`)
   return args
 }
 

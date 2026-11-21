@@ -71,6 +71,17 @@ export function linhaDeStatus(arquivoJson: string): { type: 'command'; command: 
 /** Entre aspas duplas, o bash ainda expande $ e `, e o cmd expande % e !: caminho assim fica sem painel. */
 export const caminhoServe = (caminho: string): boolean => !/[$`"%!]/.test(caminho)
 
+/**
+ * Caminho absoluto do Windows na regra de permissao do Claude: 'C:\\x\\y' vira '//c/x/y' (o Claude
+ * compara caminhos no formato POSIX; '//' = a partir da raiz do disco). A regra `Edit` vale para
+ * todas as ferramentas que salvam arquivo.
+ */
+export function regraDeCaminho(caminho: string): string {
+  const posix = caminho.replace(/\\/g, '/').replace(/\/+$/, '')
+  const disco = /^([a-z]):\//i.exec(posix)
+  return disco ? `//${(disco[1] ?? '').toLowerCase()}${posix.slice(2)}` : posix
+}
+
 /** "q1.json", "q1.settings.json", "q1.escrita.json" -> o id e o fim; outro nome -> null. */
 function lerNome(nome: string): { id: string; fim: string } | null {
   const fim = FINS.find((f) => nome.endsWith(f))
@@ -104,8 +115,11 @@ export class PonteAgentes {
     this.relogios.clear()
   }
 
-  /** Grava o settings do agente e devolve o caminho para o `--settings`; null = sem painel. */
-  preparar(quadroId: string): string | null {
+  /**
+   * Grava o settings do agente e devolve o caminho para o `--settings`; null = sem painel.
+   * `somenteLeitura`: pastas que o agente le mas nao edita (o repositorio compartilhado, D68).
+   */
+  preparar(quadroId: string, somenteLeitura: string[] = []): string | null {
     const { disco, pasta } = this.deps
     if (!FORMATO_ID.test(quadroId) || !caminhoServe(pasta)) return null
     const settings = join(pasta, `${quadroId}${SETTINGS}`)
@@ -117,7 +131,8 @@ export class PonteAgentes {
     // o estado da conversa anterior nao vale para este terminal
     disco.apagar(join(pasta, `${quadroId}${ESTADO}`))
     // a ferramenta de criar colegas (A19) ja pergunta na tela do Mãozinha: o Claude nao pergunta de novo
-    const permissions = { allow: FERRAMENTAS_NO_CLAUDE }
+    const deny = somenteLeitura.map((p) => `Edit(${regraDeCaminho(p)}/**)`)
+    const permissions = deny.length > 0 ? { allow: FERRAMENTAS_NO_CLAUDE, deny } : { allow: FERRAMENTAS_NO_CLAUDE }
     disco.escrever(settings, JSON.stringify({ statusLine, hooks, permissions, ...ROLAGEM }))
     return settings
   }

@@ -1,6 +1,8 @@
 // Transforma o que a tela pede ("login da conta X", "o quadro q1") em pasta,
 // conta e comando. Quem decide e o main (D7): a tela so manda ids.
 import type { AlvoTerminal, Perfil, Quadro, Repo } from '../../shared/model'
+import { caminhoServe } from '../agentes/ponte'
+import { dentroDe } from '../compartilhado/validar'
 import { REGRA_COLEGAS } from '../mcp/ferramentas'
 import { comandoAgente, shellLogin, type ExtrasAgente } from './comandos'
 
@@ -21,7 +23,7 @@ export interface DepsAlvo {
   /** A conversa do quadro ja esta gravada na pasta desta conta? */
   existeSessao(configDir: string, sessaoId: string): boolean
   /** Grava o settings da linha de status do agente (T17.2) e devolve o caminho; null = sem painel. */
-  settingsDoAgente?(quadroId: string): string | null
+  settingsDoAgente?(quadroId: string, somenteLeitura?: string[]): string | null
   /** Garante o KANBAN.md do projeto (D52) e devolve a regra para o agente; null = sem kanban. */
   kanbanDoQuadro?(quadro: Quadro): string | null
   /** Grava o `--mcp-config` do agente (A19) e devolve o caminho; null = sem a ferramenta. */
@@ -36,19 +38,40 @@ function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): string
     : undefined
   // todo agente garante o kanban do projeto; so o Claude recebe a regra (o Codex nao tem a opcao)
   const regra = deps.kanbanDoQuadro?.(quadro) ?? null
-  const doClaude = perfil.provedor === 'claude' ? arquivosDoClaude(quadro.id, regra, deps) : {}
+  const cwd = deps.obterRepo(quadro.repoId).caminho
+  const doClaude = perfil.provedor === 'claude' ? arquivosDoClaude(quadro.id, regra, deps, compartilhadoPara(perfil, cwd)) : {}
   return comandoAgente(perfil.provedor, sessao, { ...doClaude, modelo: quadro.modelo, esforco: quadro.esforco })
 }
 
-/** Linha de status, ferramenta de colegas (A19) e regra do kanban: so o Claude tem as opcoes. */
-function arquivosDoClaude(quadroId: string, regra: string | null, deps: DepsAlvo): Pick<ExtrasAgente, 'settings' | 'mcp' | 'regra'> {
+/**
+ * D68: o repositorio compartilhado da conta entra so para leitura nos agentes dela. Aberto na propria
+ * pasta compartilhada, o agente edita normalmente (o Sidney envia pelo botao). Sem repositorio, null.
+ */
+export function compartilhadoPara(perfil: Perfil, cwd: string): string | null {
+  const pasta = perfil.compartilhado?.pasta
+  if (!pasta || dentroDe(cwd, pasta) || !caminhoServe(pasta)) return null
+  return pasta
+}
+
+/** O que o agente fica sabendo da pasta compartilhada: consultar sim, editar e enviar nao. */
+export const regraCompartilhado = (pasta: string): string =>
+  `A pasta ${pasta} é o repositório compartilhado da conta (skills e informações para todos): consulte quando precisar, só para leitura. Não edite, não faça commit nem push nela; quem envia é o usuário, pelo Mãozinha.`
+
+/** Linha de status, ferramenta de colegas (A19), regra do kanban e a pasta compartilhada (D68). */
+function arquivosDoClaude(
+  quadroId: string,
+  regra: string | null,
+  deps: DepsAlvo,
+  compartilhado: string | null,
+): Pick<ExtrasAgente, 'settings' | 'mcp' | 'regra' | 'pastasExtras'> {
   const mcp = deps.mcpDoQuadro?.(quadroId) ?? undefined
   // com a ferramenta, o agente fica sabendo que colegas nascem por ela, nao pelos subagentes (A19)
-  const regras = [regra, mcp ? REGRA_COLEGAS : null].filter(Boolean).join(' ')
+  const regras = [regra, mcp ? REGRA_COLEGAS : null, compartilhado ? regraCompartilhado(compartilhado) : null].filter(Boolean).join(' ')
   return {
-    settings: deps.settingsDoAgente?.(quadroId) ?? undefined,
+    settings: deps.settingsDoAgente?.(quadroId, compartilhado ? [compartilhado] : []) ?? undefined,
     mcp,
     regra: regras || undefined,
+    ...(compartilhado ? { pastasExtras: [compartilhado] } : {}),
   }
 }
 

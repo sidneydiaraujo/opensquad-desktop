@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { PainelAgente } from '../../shared/model'
 import { ganchoDeEscrita } from './escrita'
 import { ganchosDeEstado, juntarGanchos, type LidoDoGancho } from './estadoPorGancho'
-import { caminhoServe, ESPERA_ESTADO_MS, ESPERA_MS, linhaDeStatus, PonteAgentes, type DiscoPonte } from './ponte'
+import { caminhoServe, ESPERA_ESTADO_MS, ESPERA_MS, linhaDeStatus, PonteAgentes, regraDeCaminho, type DiscoPonte } from './ponte'
 
 const PASTA = 'C:\\Users\\x\\AppData\\Roaming\\lousa-ia\\agentes'
 const JSON_CLAUDE = JSON.stringify({
@@ -79,7 +79,20 @@ function montar(inicial: Record<string, string> = {}) {
   }
 }
 
+describe('regraDeCaminho (D68)', () => {
+  it('caminho do Windows vira o formato POSIX do Claude, a partir da raiz do disco', () => {
+    expect(regraDeCaminho('C:\\Users\\ana\\Maozinha\\compartilhado\\empresa\\')).toBe('//c/Users/ana/Maozinha/compartilhado/empresa')
+  })
+})
+
 describe('PonteAgentes', () => {
+  it('preparar com pasta so de leitura nega a edicao nela (D68)', () => {
+    const { ponte, arquivos } = montar()
+    ponte.preparar('q1', ['D:\\repos\\comp'])
+    const { permissions } = JSON.parse(arquivos.get(join(PASTA, 'q1.settings.json'))!.toString()) as { permissions: { deny?: string[] } }
+    expect(permissions.deny).toEqual(['Edit(//d/repos/comp/**)'])
+  })
+
   it('preparar grava o settings com a linha de status e devolve o caminho', () => {
     const { ponte, arquivos } = montar()
     const settings = ponte.preparar('q1')
