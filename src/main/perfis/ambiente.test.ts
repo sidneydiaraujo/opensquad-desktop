@@ -14,6 +14,19 @@ const base = {
 }
 
 describe('montarAmbiente', () => {
+  it('proxy e certificado da rede da empresa passam; token junto nao (D68)', () => {
+    const env = montarAmbiente(pessoal, {
+      ...base,
+      HTTPS_PROXY: 'http://proxy:8080',
+      http_proxy: 'http://proxy:8080',
+      NO_PROXY: 'localhost',
+      NODE_EXTRA_CA_CERTS: 'C:\\certs\\empresa.pem',
+      GH_TOKEN: 'segredo',
+    })
+    expect(env).toMatchObject({ HTTPS_PROXY: 'http://proxy:8080', http_proxy: 'http://proxy:8080', NO_PROXY: 'localhost', NODE_EXTRA_CA_CERTS: 'C:\\certs\\empresa.pem' })
+    expect(env.GH_TOKEN).toBeUndefined()
+  })
+
   it('conta Claude nao padrao recebe so CLAUDE_CONFIG_DIR', () => {
     const env = montarAmbiente(pessoal, base)
     expect(env.CLAUDE_CONFIG_DIR).toBe(pessoal.configDir)

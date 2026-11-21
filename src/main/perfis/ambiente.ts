@@ -15,7 +15,12 @@ export const VARIAVEIS_PERMITIDAS: readonly string[] = [
   'COMSPEC',
   'HOMEDRIVE',
   'HOMEPATH',
+  // rede da empresa (D68): proxy e certificado proprio; nenhuma identifica conta
+  'HTTP_PROXY',
+  'HTTPS_PROXY',
   'LOCALAPPDATA',
+  'NODE_EXTRA_CA_CERTS',
+  'NO_PROXY',
   'NUMBER_OF_PROCESSORS',
   'OS',
   'PATH',
