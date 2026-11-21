@@ -74,6 +74,12 @@ function perfisDaFamilia(deps: DepsDeteccao, ajustes: Ajustes, familia: Familia)
   })
 }
 
+/** Os ajustes opcionais que so entram quando existem (git D42, pasta livre D65, compartilhado D68). */
+function opcionais(ajuste: Ajustes[string] | undefined): Pick<Perfil, 'git' | 'pastaLivre' | 'compartilhado'> {
+  const { git, pastaLivre, compartilhado } = ajuste ?? {}
+  return { ...(git ? { git } : {}), ...(pastaLivre ? { pastaLivre } : {}), ...(compartilhado ? { compartilhado } : {}) }
+}
+
 export function detectarPerfis(deps: DepsDeteccao, ajustes: Ajustes): Perfil[] {
   const todos = FAMILIAS.flatMap((familia) => perfisDaFamilia(deps, ajustes, familia))
   return todos.map((p, posicao) => {
@@ -83,9 +89,7 @@ export function detectarPerfis(deps: DepsDeteccao, ajustes: Ajustes): Perfil[] {
       nome: ajuste?.nome ?? p.nome,
       cor: ajuste?.cor ?? PALETA[posicao % PALETA.length] ?? PALETA[0],
       raizes: ajuste?.raizes ?? p.raizes,
-      ...(ajuste?.git ? { git: ajuste.git } : {}),
-      ...(ajuste?.pastaLivre ? { pastaLivre: ajuste.pastaLivre } : {}),
-      ...(ajuste?.compartilhado ? { compartilhado: ajuste.compartilhado } : {}),
+      ...opcionais(ajuste),
     }
   })
 }

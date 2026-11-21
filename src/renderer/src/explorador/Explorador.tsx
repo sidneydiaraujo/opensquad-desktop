@@ -6,6 +6,8 @@ import type { PerfilComConta, Quadro, Repo } from '../../../shared/model'
 import '../estilos/explorador.css'
 import { SimboloArquivo, SimboloPasta } from '../topo/Simbolos'
 import { bolinhasDeEscrita, chavePasta, type Linha } from './arvore'
+import { SecaoCompartilhada } from './SecaoCompartilhada'
+import { useCompartilhado } from './useCompartilhado'
 import { useEscritas } from './useEscritas'
 import { useArvore } from './useArvore'
 import { vigiarPastas } from './vigiar'
@@ -146,6 +148,31 @@ export function Explorador(props: Props): React.JSX.Element {
   useEffect(() => vigiarPastas('arvore', abertas), [abertas])
   useEffect(() => () => vigiarPastas('arvore', []), [])
 
+  // D68: a copia do repositorio compartilhado de cada conta fica numa secao propria, abaixo das locais
+  const compartilhado = useCompartilhado()
+  const compartilhadas = repos.filter((r) => r.compartilhadoDe)
+  const locais = linhas.filter((l) => !compartilhadas.some((r) => r.id === l.repoId))
+  const desenhar = (l: Linha): React.JSX.Element => (
+    <LinhaArvore
+      key={`${l.repoId}|${l.relativo}|${l.estado ?? ''}`}
+      linha={l}
+      selecionada={selecionado?.repoId === l.repoId && selecionado.relativo === l.relativo}
+      projeto={l.nivel === 0 && l.repoId === projetoAchado}
+      extra={
+        <>
+          {l.nivel === 0 && (
+            // o agente que mexe neste projeto (D65) tambem tem a bolinha aqui
+            <ContasDaPasta quadros={quadros.filter((q) => q.repoId === l.repoId || q.projeto === l.repoId)} perfis={perfis} />
+          )}
+          {bolinhas.has(chavePasta(l.repoId, l.relativo)) && (
+            <EscrevendoAqui ids={bolinhas.get(chavePasta(l.repoId, l.relativo)) ?? []} quadros={quadros} perfis={perfis} />
+          )}
+        </>
+      }
+      aoClicar={() => (l.pasta ? alternar(l.repoId, l.relativo) : aoAbrir(l.repoId, l.relativo))}
+    />
+  )
+
   return (
     <aside className="explorador" aria-label="Pastas" hidden={props.oculto}>
       <header className="explorador-topo">
@@ -162,26 +189,15 @@ export function Explorador(props: Props): React.JSX.Element {
             Nenhuma pasta ainda. Abra um quadro (“+ Novo quadro”) e a pasta dele aparece aqui.
           </p>
         )}
-        {linhas.map((l) => (
-          <LinhaArvore
-            key={`${l.repoId}|${l.relativo}|${l.estado ?? ''}`}
-            linha={l}
-            selecionada={selecionado?.repoId === l.repoId && selecionado.relativo === l.relativo}
-            projeto={l.nivel === 0 && l.repoId === projetoAchado}
-            extra={
-              <>
-                {l.nivel === 0 && (
-                  // o agente que mexe neste projeto (D65) tambem tem a bolinha aqui
-                  <ContasDaPasta quadros={quadros.filter((q) => q.repoId === l.repoId || q.projeto === l.repoId)} perfis={perfis} />
-                )}
-                {bolinhas.has(chavePasta(l.repoId, l.relativo)) && (
-                  <EscrevendoAqui ids={bolinhas.get(chavePasta(l.repoId, l.relativo)) ?? []} quadros={quadros} perfis={perfis} />
-                )}
-              </>
-            }
-            aoClicar={() => (l.pasta ? alternar(l.repoId, l.relativo) : aoAbrir(l.repoId, l.relativo))}
-          />
-        ))}
+        {locais.map(desenhar)}
+        {compartilhadas.map((r) => {
+          const dona = r.compartilhadoDe ?? ''
+          return (
+            <SecaoCompartilhada key={r.id} perfilId={dona} estado={compartilhado.get(dona)} perfil={perfis.find((p) => p.id === dona)}>
+              {linhas.filter((l) => l.repoId === r.id).map(desenhar)}
+            </SecaoCompartilhada>
+          )
+        })}
       </div>
       {aviso && (
         <p className="explorador-nota" role="status">

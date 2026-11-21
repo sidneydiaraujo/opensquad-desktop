@@ -13,6 +13,9 @@ export interface Contas {
   /** D65: a ficha do seletor de pasta; null tira. */
   definirPastaLivre(perfil: PerfilComConta, ficha: string | null): Promise<void>
   entrou(perfil: PerfilComConta, conta: StatusConta): void
+  /** Repositorio compartilhado (D68): baixa a copia e poe na lateral; desligar tira (arquivos ficam). */
+  ligarCompartilhado(perfil: PerfilComConta, url: string, ficha: string | null): Promise<void>
+  desligarCompartilhado(perfil: PerfilComConta): Promise<void>
   /** T1.8: lanca a mensagem do main ("Nome reservado"…) para a janela mostrar. */
   criar(provedor: Provedor, nome: string): Promise<void>
 }
@@ -87,5 +90,25 @@ export function useContas(aoMudar: () => void): Contas {
     [aoMudar],
   )
 
-  return { perfis, erro, renomear, atualizar, definirGit, definirPastaLivre, entrou, criar }
+  // a conta muda (compartilhado) e a lista de pastas tambem: rele as contas e avisa a lousa
+  const reler = useCallback(async () => {
+    setPerfis(await window.lousa.perfis.listar())
+    aoMudar()
+  }, [aoMudar])
+  const ligarCompartilhado = useCallback(
+    async (perfil: PerfilComConta, url: string, ficha: string | null) => {
+      await window.lousa.compartilhado.conectar(perfil.id, url, ficha)
+      await reler()
+    },
+    [reler],
+  )
+  const desligarCompartilhado = useCallback(
+    async (perfil: PerfilComConta) => {
+      await window.lousa.compartilhado.desconectar(perfil.id)
+      await reler()
+    },
+    [reler],
+  )
+
+  return { perfis, erro, renomear, atualizar, definirGit, definirPastaLivre, entrou, criar, ligarCompartilhado, desligarCompartilhado }
 }

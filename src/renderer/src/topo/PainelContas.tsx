@@ -26,6 +26,10 @@ function ListaCartoes({ contas }: { contas: Contas }): React.JSX.Element {
           aoAtualizar={() => contas.atualizar(p)}
           aoDefinirGit={(git) => contas.definirGit(p, git)}
           aoDefinirPastaLivre={(ficha) => contas.definirPastaLivre(p, ficha)}
+          compartilhado={{
+            aoLigar: (url, ficha) => contas.ligarCompartilhado(p, url, ficha),
+            aoDesligar: () => contas.desligarCompartilhado(p),
+          }}
           aoEntrou={(conta) => contas.entrou(p, conta)}
           aviso={avisoDeEmail(p, perfis)}
           conferirEmail={(email) => avisoDeEmail({ ...p, conta: { ...p.conta, email } }, perfis)}

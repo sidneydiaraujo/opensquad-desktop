@@ -264,3 +264,15 @@ Reabra o líder depois de instalar (a regra nova vai no início do agente).
 - [ ] 125. Um agente aberto em "sidne" que salva num projeto lá dentro: o mesmo (o projeto vira pasta própria).
 - [ ] 126. Ler outro projeto só para consultar não troca; salvar noutro projeto troca.
 - [ ] 127. (D66) Com um time aberto, feche um colega ou crie outro: os agentes parados do time não recebem mensagem nenhuma. A apresentação chega junto da próxima tarefa ou repasse, numa mensagem só.
+
+## Fatia 35 — repositório compartilhado da conta (D68)
+
+Na conta Empresa, com a VPN ligada. Antes, em Git, marque “Login do git só desta conta” e salve.
+
+- [ ] 128. Engrenagem → cartão da Empresa → “Repositório compartilhado”: cole o endereço https do repositório no Azure DevOps e clique em “Ligar e baixar”. Na primeira vez, o Windows abre o login da Microsoft; depois a cópia aparece na lateral em “Compartilhado · Empresa”.
+- [ ] 129. Com a VPN desligada, “Atualizar” mostra “Sem conexão (a VPN está ligada?)”; ligando a VPN, volta a “Atualizado agora”.
+- [ ] 130. Um agente da conta Empresa num projeto qualquer consegue ler uma skill da pasta compartilhada; pedindo para editar um arquivo dela, o Claude recusa pela permissão.
+- [ ] 131. Agentes da conta Pessoal não enxergam a pasta (não recebem `--add-dir`), e a lousa não deixa abrir quadro da Pessoal nela.
+- [ ] 132. Edite um arquivo da pasta (à mão ou num quadro da Empresa aberto nela): a lateral mostra “Enviar (1)”; clique, escreva o que mudou e envie. O commit aparece no Azure DevOps com o seu nome e e-mail da conta Empresa.
+- [ ] 133. Se a branch for protegida (exige PR), o envio mostra a recusa do servidor e o commit fica guardado na cópia, sem perder nada.
+

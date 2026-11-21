@@ -148,3 +148,78 @@
   border-color: color-mix(in srgb, var(--destaque) 55%, transparent);
   box-shadow: inset 3px 0 0 var(--destaque);
 }
+
+/* Repositorio compartilhado da conta (D68): secao propria abaixo das pastas locais */
+.compartilhado {
+  margin-top: 10px;
+  border-top: 1px solid var(--borda);
+  padding-top: 6px;
+}
+
+.compartilhado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 2px;
+}
+
+/* o titulo ocupa a linha toda; os botoes vem embaixo (a lateral e estreita) */
+.compartilhado-titulo {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apagado);
+}
+
+.compartilhado-titulo .bolinha {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+
+.compartilhado-estado {
+  margin: 0 6px 4px;
+  font-size: 11px;
+  color: var(--apagado);
+  overflow-wrap: anywhere;
+}
+
+.compartilhado-sem-conexao,
+.compartilhado-erro {
+  color: var(--ambar);
+}
+
+.compartilhado-enviar {
+  margin: 2px 6px 6px;
+  padding: 6px;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-p);
+  background: var(--cartao);
+  display: grid;
+  gap: 6px;
+}
+
+.compartilhado-enviar input {
+  font: inherit;
+  color: var(--texto);
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-p);
+  padding: 3px 6px;
+}
+
+.compartilhado-arquivos {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 140px;
+  overflow: auto;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}

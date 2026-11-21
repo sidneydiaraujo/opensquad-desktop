@@ -13,7 +13,7 @@ interface Props {
 function resumo(git: GitDaConta | undefined): string {
   if (!git) return 'usa o do PC'
   const quem = git.email ?? git.nome ?? 'autor do PC'
-  return git.githubProprio ? `${quem} · GitHub próprio` : quem
+  return git.githubProprio ? `${quem} · login próprio` : quem
 }
 
 export function GitDaContaSecao({ perfil, aoSalvar }: Props): React.JSX.Element {
@@ -52,12 +52,12 @@ export function GitDaContaSecao({ perfil, aoSalvar }: Props): React.JSX.Element 
       </label>
       <label className="git-marca">
         <input type="checkbox" checked={proprio} onChange={(e) => setProprio(e.target.checked)} />
-        <span>GitHub só desta conta</span>
+        <span>Login do git só desta conta (GitHub, Azure DevOps…)</span>
       </label>
       <p className="apagado git-dica">
         {proprio
-          ? 'O primeiro push pede o login do GitHub no navegador; para o gh, rode "gh auth login" num terminal desta conta.'
-          : 'Sem marcar, push e gh usam o login do GitHub que já está no PC.'}{' '}
+          ? 'O primeiro push pede o login no navegador ou na janela do Windows; para o gh, rode "gh auth login" num terminal desta conta.'
+          : 'Sem marcar, push e gh usam o login que já está no PC.'}{' '}
         Vale para os terminais abertos depois de salvar.
       </p>
       <div className="cartao-acoes">

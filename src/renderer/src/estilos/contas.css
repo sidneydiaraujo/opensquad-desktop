@@ -251,3 +251,22 @@
 .git-dica {
   margin: 6px 0;
 }
+
+/* Repositorio compartilhado (D68) */
+.botao-link {
+  font: inherit;
+  color: var(--destaque);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.aviso-suave {
+  color: var(--ambar);
+}
+
+.repo-compartilhado .git-dica {
+  overflow-wrap: anywhere;
+}

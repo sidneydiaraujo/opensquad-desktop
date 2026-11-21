@@ -4,6 +4,7 @@ import { TIPO_ARRASTE_CONTA } from '../lousa/nos'
 import { GitDaContaSecao } from './GitDaConta'
 import { JanelaLogin } from './JanelaLogin'
 import { PastaLivreSecao } from './PastaLivre'
+import { RepoCompartilhadoSecao } from './RepoCompartilhado'
 
 interface Props {
   perfil: PerfilComConta
@@ -13,6 +14,8 @@ interface Props {
   aoDefinirGit?(git: GitDaConta | null): Promise<void>
   /** So no painel da engrenagem: a pasta do quadro livre (D65), pela ficha do seletor. */
   aoDefinirPastaLivre?(ficha: string | null): Promise<void>
+  /** So no painel da engrenagem: o repositorio compartilhado da conta (D68). */
+  compartilhado?: { aoLigar(url: string, ficha: string | null): Promise<void>; aoDesligar(): Promise<void> }
   /** O login terminou: a conta ja foi lida de novo. */
   aoEntrou(conta: StatusConta): void
   /** Ex.: "mesmo e-mail da conta Principal". */
@@ -155,6 +158,7 @@ export function CartaoConta(props: Props): React.JSX.Element {
       <AcoesCartao logado={conta.logado} aoAtualizar={aoAtualizar} aoEntrar={() => setEntrando(true)} />
       {props.aoDefinirPastaLivre && <PastaLivreSecao perfil={perfil} aoSalvar={props.aoDefinirPastaLivre} />}
       {aoDefinirGit && <GitDaContaSecao perfil={perfil} aoSalvar={aoDefinirGit} />}
+      {props.compartilhado && <RepoCompartilhadoSecao perfil={perfil} {...props.compartilhado} />}
       {entrando && (
         <JanelaLogin
           perfil={perfil}
