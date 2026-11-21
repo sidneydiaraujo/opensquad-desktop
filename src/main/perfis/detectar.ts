@@ -85,6 +85,7 @@ export function detectarPerfis(deps: DepsDeteccao, ajustes: Ajustes): Perfil[] {
       raizes: ajuste?.raizes ?? p.raizes,
       ...(ajuste?.git ? { git: ajuste.git } : {}),
       ...(ajuste?.pastaLivre ? { pastaLivre: ajuste.pastaLivre } : {}),
+      ...(ajuste?.compartilhado ? { compartilhado: ajuste.compartilhado } : {}),
     }
   })
 }

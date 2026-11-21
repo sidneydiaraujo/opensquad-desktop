@@ -17,6 +17,28 @@ export interface Perfil {
   raizes: string[]    // pastas cujo conteúdo pertence a esta conta (sugestão)
   git?: GitDaConta    // ausente = o terminal usa o git e o GitHub do PC (C1, D42)
   pastaLivre?: string // onde nasce o quadro livre desta conta (D65); ausente = a conta nao tem quadro livre
+  compartilhado?: RepoCompartilhado // repositório compartilhado da conta (D68); ausente = nenhum
+}
+
+// Repositório compartilhado da conta (D68): o endereço https e a cópia local que o Mãozinha mantém.
+export interface RepoCompartilhado {
+  url: string   // só https, sem senha nem token dentro
+  pasta: string // onde fica a cópia; nunca dentro das pastas das contas nem dos dados do Mãozinha
+}
+
+// Como está a cópia do repositório compartilhado (D68). Só na memória do main; nada disto é salvo.
+export type SituacaoCompartilhado = 'baixando' | 'em-dia' | 'sem-conexao' | 'erro'
+
+export interface EstadoCompartilhado {
+  perfilId: PerfilId
+  repoId: string | null        // a pasta da cópia na lateral; null antes do primeiro download
+  situacao: SituacaoCompartilhado
+  alteracoes: string[]         // arquivos alterados que ainda não foram enviados (até 200)
+  atras: number                // novidades no servidor que ainda não vieram
+  aFrente: number              // commits locais que ainda não subiram
+  ultimaAtualizacao: number | null // última vez que falou com o servidor (ms)
+  mensagem: string | null      // o erro em português, ou o aviso ("envie antes de atualizar")
+  ocupado: boolean             // baixando ou enviando agora
 }
 
 // Git e GitHub de uma conta (C1, D42). Vira variável de ambiente; a Lousa não escreve gitconfig.
@@ -45,6 +67,7 @@ export interface Repo {
   caminho: string     // absoluto, como o usuário escolheu
   perfilPadraoId: PerfilId // última conta usada nesta pasta: só sugestão, cada quadro tem a sua
   copia?: Copia       // pasta que é cópia separada (worktree) de outra (T10, D18)
+  compartilhadoDe?: PerfilId // cópia do repositório compartilhado desta conta (D68): só ela abre quadro aqui
 }
 
 // Cópia separada de um repositório (git worktree) com branch própria (T10, D18).
@@ -169,7 +192,7 @@ export interface UsoConta {
 
 export interface EstadoSalvo {        // %APPDATA%\lousa-ia\estado.json
   versao: 2           // 1 = lousa com molduras, migrada ao carregar (estado/migrar.ts)
-  perfis: Record<PerfilId, { nome?: string; cor?: string; raizes?: string[]; provedor?: Provedor; criada?: boolean; git?: GitDaConta; pastaLivre?: string }>
+  perfis: Record<PerfilId, { nome?: string; cor?: string; raizes?: string[]; provedor?: Provedor; criada?: boolean; git?: GitDaConta; pastaLivre?: string; compartilhado?: RepoCompartilhado }>
   // só o que o usuário mudou; criada = conta criada pelo app (a pasta pode estar vazia)
   repos: Repo[]
   quadros: Quadro[]

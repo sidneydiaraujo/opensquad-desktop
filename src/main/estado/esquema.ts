@@ -19,6 +19,7 @@ const Perfil = z.object({
     .object({ nome: z.string().nullable(), email: z.string().nullable(), githubProprio: z.boolean() })
     .optional()
     .catch(undefined),
+  compartilhado: z.object({ url: z.string(), pasta: z.string() }).optional().catch(undefined),
 })
 
 const Repo = z.object({
@@ -27,6 +28,7 @@ const Repo = z.object({
   caminho: z.string(),
   perfilPadraoId: z.string(),
   copia: z.object({ origemId: z.string(), branch: z.string(), apelido: z.string() }).optional(),
+  compartilhadoDe: z.string().optional(),
 })
 
 const Quadro = z.object({

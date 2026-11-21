@@ -105,7 +105,12 @@ export interface Repo {
   caminho: string     // absoluto, como o usuário escolheu
   perfilPadraoId: PerfilId // última conta usada nesta pasta: só sugestão, cada quadro tem a sua
   copia?: Copia       // pasta que é cópia separada (git worktree) de outra (T10, D18)
+  compartilhadoDe?: PerfilId // cópia do repositório compartilhado da conta (D68): só ela abre quadro aqui
 }
+
+// Repositório compartilhado da conta (D68): Perfil.compartilhado. O estado da cópia
+// (EstadoCompartilhado: situação, alterações, atrás/à frente) vive só na memória do main.
+export interface RepoCompartilhado { url: string; pasta: string } // só https, sem senha dentro
 
 export interface Copia { origemId: string; branch: string; apelido: string } // 'lousa/claude-3', 'claude-3'
 export interface ResumoCopia { // o que a cópia tem para juntar (T11)
