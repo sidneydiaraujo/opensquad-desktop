@@ -10,6 +10,10 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
+**Fatia 35 pronta no código (D68, repositório compartilhado da conta), ainda sem versão nem instalador.**
+Para usar: gerar a versão (pede o ok do Sidney) e seguir os itens 128 a 133 do `docs/aceite/roteiro.md`
+na conta Empresa com a VPN ligada (T35.7). A prova `compartilhado` usa só um servidor `--bare` local.
+
 **Aceite do Sidney com o instalador 0.4.13** (`release/Maozinha Setup 0.4.13.exe`): reabrir todos os
 agentes depois de instalar e seguir os itens 113 a 118 do `docs/aceite/roteiro.md` (estado dos agentes
 pelos ganchos do Claude, D63). A 0.4.13 traz também tudo da 0.4.12.

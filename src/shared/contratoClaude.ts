@@ -4,7 +4,7 @@
 // se tudo passar, troque `VERSAO_CONFERIDA`. Item que mudou: corrija aqui e no codigo que o usa.
 
 /** Ultima versao do claude.exe em que a prova `contrato-claude` passou inteira. */
-export const VERSAO_CONFERIDA = '2.1.319'
+export const VERSAO_CONFERIDA = '2.1.330'
 
 /** Nome do processo filho do PowerShell do quadro (terminais/filhos.ts, perfis/conta.ts). T29.1, 21/10. */
 export const PROCESSO_CLAUDE = 'claude.exe'

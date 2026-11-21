@@ -19,7 +19,7 @@
     return !!condicao()
   }
   // as mesmas de OPCOES_DA_LINHA e TEXTO_MENU_COMPACT em src/shared/contratoClaude.ts
-  const OPCOES = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config']
+  const OPCOES = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config', '--add-dir']
   const MENU = 'Free up context'
   const RASCUNHO = 'rascunho-da-prova-contrato'
   const recebidos = []
