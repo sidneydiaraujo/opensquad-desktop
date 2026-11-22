@@ -9,6 +9,7 @@ export type ItemPaleta =
   | { tipo: 'arquivo'; chave: string; titulo: string; detalhe: string; repoId: string; relativo: string }
   | { tipo: 'mensagem'; chave: string; titulo: string; detalhe: string; texto: string }
   | { tipo: 'novaNota'; chave: string; titulo: string; detalhe: string }
+  | { tipo: 'lateral'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'vista'; chave: string; titulo: string; detalhe: string; pedido: PedidoVista }
 
 const MAXIMO_LOCAIS = 12
@@ -83,10 +84,12 @@ export function itensDeMensagem(mensagens: string[], consulta: string): ItemPale
     )
 }
 
-/** Acoes da lousa no Ctrl+K: "Nova nota" (T26.2). So aparecem quando a consulta casa. */
+/** Acoes da lousa no Ctrl+K: "Nova nota" (T26.2) e recolher a lateral (A32). So aparecem quando a consulta casa. */
 export function itensDeAcao(consulta: string): ItemPaleta[] {
   const acoes: ItemPaleta[] = [
     { tipo: 'novaNota', chave: 'acao:nota', titulo: 'Nova nota', detalhe: 'Texto solto na lousa (markdown)' },
+    // A32: mais espaco para a lousa
+    { tipo: 'lateral', chave: 'acao:lateral', titulo: 'Recolher ou mostrar a lateral', detalhe: 'Pastas e histórico; mais espaço para a lousa' },
   ]
   if (consulta.trim() === '') return []
   return acoes.filter((a) => pontuar(consulta, `${a.titulo} ${a.detalhe}`) !== null)

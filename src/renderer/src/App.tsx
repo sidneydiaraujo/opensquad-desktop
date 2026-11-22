@@ -3,6 +3,7 @@ import type { AppInfo } from '../../shared/ipc'
 import type { Ligacao, Quadro, Repo } from '../../shared/model'
 import { mensagemDe } from './componentes/erro'
 import { Lateral } from './lateral/Lateral'
+import { alternarLateral } from './lateral/recolher'
 import { Leitor } from './leitor/Leitor'
 import { useArquivoAberto } from './leitor/useArquivoAberto'
 import { AvisoBranches } from './lousa/AvisoBranches'
@@ -100,6 +101,7 @@ export function App(): React.JSX.Element {
             else if (item.tipo === 'pasta') pedirNovoQuadro(item.repoId)
             else if (item.tipo === 'mensagem') void mandarAosAlvos(item.texto)
             else if (item.tipo === 'novaNota') pedirNovaNota()
+            else if (item.tipo === 'lateral') alternarLateral()
             else if (item.tipo === 'vista') pedirVista(item.pedido)
             else abrir(item.repoId, item.relativo)
           }}

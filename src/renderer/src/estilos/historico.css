@@ -97,3 +97,57 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Lateral recolhida (A32): faixa fina; "‹" no alto da lateral recolhe, "›" reabre */
+.lateral-recolher {
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--apagado);
+  background: none;
+  border: none;
+  border-radius: var(--raio-p);
+  padding: 2px 6px;
+  margin-right: 2px;
+  cursor: pointer;
+}
+
+.lateral-recolher:hover {
+  color: var(--texto);
+  background: var(--cartao);
+}
+
+.lateral-recolhida {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 32px;
+  padding-top: 10px;
+  background: var(--painel);
+  border-right: 1px solid var(--borda);
+}
+
+.lateral-abrir,
+.lateral-atalho {
+  font: inherit;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+  color: var(--apagado);
+  background: none;
+  border: none;
+  border-radius: var(--raio-p);
+  cursor: pointer;
+}
+
+.lateral-abrir {
+  font-size: 16px;
+}
+
+.lateral-abrir:hover,
+.lateral-atalho:hover {
+  color: var(--texto);
+  background: var(--cartao);
+}

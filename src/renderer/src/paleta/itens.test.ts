@@ -61,6 +61,11 @@ describe('itensDeAcao', () => {
     expect(itensDeAcao('nota').map((i) => i.tipo)).toEqual(['novaNota'])
     expect(itensDeAcao('zzz')).toEqual([])
   })
+
+  it('"lateral" e "recolher" acham a acao de recolher a lateral (A32)', () => {
+    expect(itensDeAcao('lateral').map((i) => i.tipo)).toEqual(['lateral'])
+    expect(itensDeAcao('recolher').map((i) => i.tipo)).toEqual(['lateral'])
+  })
 })
 
 describe('itensDeVista', () => {

@@ -276,3 +276,6 @@ Na conta Empresa, com a VPN ligada. Antes, em Git, marque “Login do git só de
 - [ ] 132. Edite um arquivo da pasta (à mão ou num quadro da Empresa aberto nela): a lateral mostra “Enviar (1)”; clique, escreva o que mudou e envie. O commit aparece no Azure DevOps com o seu nome e e-mail da conta Empresa.
 - [ ] 133. Se a branch for protegida (exige PR), o envio mostra a recusa do servidor e o commit fica guardado na cópia, sem perder nada.
 
+## Ajuste A32 — lateral recolhível
+
+- [ ] 134. O "‹" no alto da lateral recolhe Pastas e Histórico numa faixa fina e a lousa ganha a largura; "›" reabre com as pastas abertas como estavam; "▤" e "⏱" na faixa reabrem direto em Pastas ou no Histórico; Ctrl+K "lateral" alterna; fechando e abrindo o app, a lateral volta como você deixou.
