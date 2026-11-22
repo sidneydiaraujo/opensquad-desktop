@@ -31,3 +31,28 @@ export const rodarReal: RodarComando = (arquivo, args) =>
   new Promise((resolve, reject) => {
     execFile(arquivo, args, { windowsHide: true, timeout: 10000 }, (erro, saida) => (erro ? reject(erro) : resolve(saida)))
   })
+
+/**
+ * D69: quantos programas rodam dentro do PowerShell do terminal comum (um `npm run dev`, um build).
+ * O conhost do console nao conta. Comando fixo; o pid e numero conferido.
+ */
+export function argumentosDaContagem(pid: number): string[] {
+  if (!Number.isInteger(pid) || pid <= 0) throw new Error('pid inválido')
+  return [
+    '-NoLogo',
+    '-NoProfile',
+    '-NonInteractive',
+    '-Command',
+    `@(Get-CimInstance Win32_Process -Filter 'ParentProcessId=${pid}' | Where-Object { $_.Name -ne 'conhost.exe' }).Count`,
+  ]
+}
+
+/** Na duvida (o comando falhou), conta como ocupado: melhor nao atualizar. */
+export async function programasDentro(pid: number, rodar: RodarComando): Promise<number> {
+  try {
+    const n = Number.parseInt((await rodar('powershell.exe', argumentosDaContagem(pid))).trim(), 10)
+    return Number.isNaN(n) ? 1 : n
+  } catch {
+    return 1
+  }
+}

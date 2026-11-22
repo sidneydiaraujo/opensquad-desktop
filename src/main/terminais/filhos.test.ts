@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { argumentosDaBusca, temClaudeDentro } from './filhos'
+import { argumentosDaBusca, argumentosDaContagem, programasDentro, temClaudeDentro } from './filhos'
 
 describe('temClaudeDentro (T29.1)', () => {
   it('pergunta so pelos filhos claude.exe daquele pid', () => {
@@ -23,5 +23,21 @@ describe('temClaudeDentro (T29.1)', () => {
         throw new Error('powershell falhou')
       }),
     ).toBe(false)
+  })
+})
+
+describe('programasDentro (D69)', () => {
+  it('conta os filhos sem o conhost; erro ou resposta estranha contam como ocupado', async () => {
+    expect(argumentosDaContagem(42).at(-1)).toContain('ParentProcessId=42')
+    expect(argumentosDaContagem(42).at(-1)).toContain('conhost.exe')
+    expect(() => argumentosDaContagem(-1)).toThrow('pid inválido')
+    expect(await programasDentro(42, async () => '0\r\n')).toBe(0)
+    expect(await programasDentro(42, async () => '2')).toBe(2)
+    expect(await programasDentro(42, async () => 'x')).toBe(1)
+    expect(
+      await programasDentro(42, async () => {
+        throw new Error('sem powershell')
+      }),
+    ).toBe(1)
   })
 })
