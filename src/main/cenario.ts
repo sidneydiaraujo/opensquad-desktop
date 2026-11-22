@@ -194,3 +194,16 @@ export async function rodarCenario(janela: BrowserWindow, c: Cenario): Promise<b
   log(fim.ok ? 'info' : 'error', `smoke: cenario ${fim.ok ? 'terminou' : 'FALHOU'} (${c.saida})`)
   return fim.ok
 }
+
+/**
+ * D69: o estado `atualizar` das provas (a pasta de atualizacao no dados.json) liga o atualizador fora
+ * do instalador, com o PC dado como parado e um instalador de mentira: em vez de chamar o exe e
+ * fechar, anota em `<saida>\instalou.json`. Nunca no instalador nem fora de um cenario.
+ */
+export function atualizarNaRodada(argv: string[], empacotado: boolean): { saida: string } | null {
+  const c = lerCenario(argv, empacotado)
+  if (c === null) return null
+  const dados = lerDados(c.saida)
+  const temPasta = typeof dados === 'object' && dados !== null && typeof (dados as { atualizacao?: unknown }).atualizacao === 'string'
+  return temPasta ? { saida: c.saida } : null
+}

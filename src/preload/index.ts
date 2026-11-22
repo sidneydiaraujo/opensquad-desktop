@@ -33,6 +33,9 @@ const api: LousaApi = {
     caminhoDoArquivo: (arquivo) => webUtils.getPathForFile(arquivo),
     erroDaTela: (mensagem) => ipcRenderer.invoke(IPC.appErroDaTela, { mensagem }),
     abrirRegistros: () => ipcRenderer.invoke(IPC.appAbrirRegistros),
+    atualizacao: () => ipcRenderer.invoke(IPC.appAtualizacao),
+    instalarAtualizacao: () => ipcRenderer.invoke(IPC.appInstalarAtualizacao),
+    aoAtualizacao: (cb) => inscrever<{ versao: string } | null>(IPC.appAtualizacaoMudou, cb),
   },
   perfis: {
     listar: () => ipcRenderer.invoke(IPC.perfisListar),

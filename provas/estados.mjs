@@ -11,12 +11,14 @@
 // contrato: o agente de verdade do `agente` mais um terminal comum da mesma conta (R4.21).
 // livre: a conta Pessoal com pasta livre na pasta da rodada (D65), que guarda o app e a api (git)
 // mas nao e projeto; nenhum quadro: o cenario abre o quadro livre.
+// atualizar: o demo com um instalador de mentira da 9.9.9 pronto na pasta de atualizacao (D69).
 // compartilhado: a conta Pessoal com o repositorio compartilhado ligado (D68), servidor --bare local.
 // agente: UM AGENTE DE VERDADE (claude.exe, conta Pessoal) na copia da pasta de exemplo, para a
 // linha de status (Fatia 17). Pede o ok do Sidney; o cenario nao manda mensagem nenhuma.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { prepararAtualizacao } from './apoio/atualizar.mjs'
 import { estadoCompartilhado, prepararCompartilhado } from './apoio/compartilhado.mjs'
 
 const caixa = (x, largura) => ({ x, y: 40, largura, altura: 380 })
@@ -32,7 +34,7 @@ const terminal = (id, repoId, perfilId, x, largura) => ({
 
 const repo = (id, nome, caminho) => ({ id, nome, caminho, perfilPadraoId: 'principal' })
 
-export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado']
+export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar']
 
 /** Repositorio git com um commit; identidade e fim de linha locais (o autocrlf do PC nao vale aqui). */
 function criarRepo(pasta) {
@@ -71,6 +73,7 @@ function criarCopiasFantasmas(git, app, saida) {
  */
 export function prepararPastas(nome, saida) {
   if (nome === 'compartilhado') return prepararCompartilhado(saida)
+  if (nome === 'atualizar') return prepararAtualizacao(saida)
   if (!['git', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre'].includes(nome)) return {}
   const app = join(saida, 'app')
   const api = join(saida, 'api')
@@ -217,7 +220,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
     const a1 = { ...terminal('a1', 'rd', 'pessoal', 40, 900), tipo: 'agente', titulo: 'Claude 1' }
     return { ...base, repos: [demo], quadros: [a1] }
   }
-  if (nome !== 'demo') throw new Error(`estado desconhecido: ${nome} (use ${ESTADOS.join(' ou ')})`)
+  if (nome !== 'demo' && nome !== 'atualizar') throw new Error(`estado desconhecido: ${nome} (use ${ESTADOS.join(' ou ')})`)
   return {
     ...base,
     repos: [demo],

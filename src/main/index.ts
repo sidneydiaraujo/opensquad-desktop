@@ -6,6 +6,7 @@ import { montarHibernacao, RITMO_NORMAL } from './agentes/montarHibernacao'
 import { AvisosDoWindows } from './avisos/notificar'
 import { pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
 import { criarContexto, type Contexto } from './contexto'
+import { montarAtualizador } from './atualizar/montar'
 import { montarCompartilhado } from './compartilhado/montar'
 import { apagarPastaVazia, situacaoDaPasta, varrerFantasmas } from './copias/fantasmas'
 import { rodarGitReal } from './copias/git'
@@ -68,6 +69,8 @@ function registrarCanais(): void {
   const compartilhado = montarCompartilhado(contexto.armazem, contexto.perfis)
   registrarHandlersCompartilhado(compartilhado, fichas, contexto.repos)
   compartilhado.iniciar()
+  // atualizar sozinho quando o PC esta parado (D69); so no app instalado
+  const pararAtualizador = montarAtualizador(contexto)
   registrarHandlersQuadros(contexto.quadros, contexto.time, { perfis: contexto.perfis, repos: contexto.repos })
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
@@ -88,6 +91,7 @@ function registrarCanais(): void {
   app.on('before-quit', () => {
     pararHibernacao()
     compartilhado.parar()
+    pararAtualizador()
     contexto.mcp.parar()
     contexto.terminais.fecharTodos()
     contexto.vigia.fecharTodos()

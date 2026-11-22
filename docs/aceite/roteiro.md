@@ -279,3 +279,13 @@ Na conta Empresa, com a VPN ligada. Antes, em Git, marque “Login do git só de
 ## Ajuste A32 — lateral recolhível
 
 - [ ] 134. O "‹" no alto da lateral recolhe Pastas e Histórico numa faixa fina e a lousa ganha a largura; "›" reabre com as pastas abertas como estavam; "▤" e "⏱" na faixa reabrem direto em Pastas ou no Histórico; Ctrl+K "lateral" alterna; fechando e abrindo o app, a lateral volta como você deixou.
+
+## Fatia 36 — atualizar sozinho quando parado (D69)
+
+A 0.4.15 instalada não tem o atualizador: a 0.4.16 é instalada à mão uma vez. Da 0.4.17 em diante:
+
+- [ ] 135. Depois de um `npm run dist` da versão nova, a barra de cima mostra "X pronta · instala quando o PC ficar parado" e o botão "Instalar agora".
+- [ ] 136. Com um agente trabalhando, ou um `npm run dev` aberto num terminal, nada é instalado.
+- [ ] 137. Deixe o PC parado 10 min (sem mexer no mouse nem no teclado), com os agentes parados: o Mãozinha fecha, instala e abre de novo na versão nova, com a lousa e os quadros; os agentes voltam à mesma conversa.
+- [ ] 138. "Instalar agora" faz o mesmo na hora.
+

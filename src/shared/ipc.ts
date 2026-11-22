@@ -13,7 +13,6 @@ import type {
   Caixa,
   DiffArquivo,
   ConteudoArquivo,
-  EstadoCompartilhado,
   EstadoTela,
   EventoRepasse,
   FimDaCopia,
@@ -40,6 +39,7 @@ import type {
   Viewport,
   VistaSalva,
 } from './model'
+import type { ApiCompartilhado } from './ipcCompartilhado'
 
 export const IPC = {
   appInfo: 'app:info',
@@ -47,6 +47,9 @@ export const IPC = {
   appColar: 'app:colar',
   appTemImagem: 'app:temImagem',
   appErroDaTela: 'app:erroDaTela',
+  appAtualizacao: 'app:atualizacao', // a versao nova pronta na pasta deste PC (D69); null = nenhuma
+  appInstalarAtualizacao: 'app:instalarAtualizacao',
+  appAtualizacaoMudou: 'app:atualizacaoMudou', // evento main -> tela
   appAbrirRegistros: 'app:abrirRegistros',
   perfisListar: 'perfis:listar',
   perfisRenomear: 'perfis:renomear',
@@ -156,6 +159,11 @@ export interface LousaApi {
     erroDaTela(mensagem: string): Promise<void>
     /** Abre a pasta dos registros no Explorador do Windows. */
     abrirRegistros(): Promise<void>
+    /** Versao nova pronta para instalar sozinha quando o PC ficar parado (D69); null = nenhuma. */
+    atualizacao(): Promise<{ versao: string } | null>
+    /** "Instalar agora": fecha o app e instala; lanca se nao ha versao nova. */
+    instalarAtualizacao(): Promise<void>
+    aoAtualizacao(cb: (pronta: { versao: string } | null) => void): () => void
   }
   perfis: {
     listar(): Promise<PerfilComConta[]>
@@ -326,18 +334,5 @@ export interface LousaApi {
     aoDormir(cb: (quadroId: string) => void): () => void
   }
   /** Repositorio compartilhado de cada conta (D68): a copia local, a lateral e o envio por clique. */
-  compartilhado: {
-    listar(): Promise<EstadoCompartilhado[]>
-    /** Baixa a copia; `ficha` = pasta vazia escolhida no seletor, null = a pasta padrao. */
-    conectar(perfilId: string, url: string, ficha: string | null): Promise<EstadoCompartilhado>
-    /** Tira da conta e da lateral; os arquivos ficam no disco. */
-    desconectar(perfilId: string): Promise<void>
-    /** So le a pasta (sem rede): alteracoes, atras e a frente. */
-    ler(perfilId: string): Promise<EstadoCompartilhado>
-    /** O botao Atualizar: pode abrir o login da conta. */
-    atualizar(perfilId: string): Promise<EstadoCompartilhado>
-    /** O botao Enviar: commit com a frase e push para a branch atual. */
-    enviar(perfilId: string, frase: string): Promise<EstadoCompartilhado>
-    aoMudar(cb: (estado: EstadoCompartilhado) => void): () => void
-  }
+  compartilhado: ApiCompartilhado
 }

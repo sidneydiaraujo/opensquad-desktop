@@ -6,6 +6,7 @@ import '../estilos/topo.css'
 import { proximoAChamar, textoDaPilula } from '../lousa/atencao'
 import { pedirFoco } from '../lousa/foco'
 import { useMapaAtencao } from '../lousa/useAtencao'
+import { AvisoAtualizacao } from './AvisoAtualizacao'
 import { FilaProntos } from './FilaProntos'
 import { IconeConta } from './IconeConta'
 import { PainelContas } from './PainelContas'
@@ -84,6 +85,7 @@ export function BarraTopo({ contas, versao, motor, quadros, repos, ligacoes }: P
         <ChamadasAtencao quadros={quadros} />
         <FilaProntos quadros={quadros} repos={repos} ligacoes={ligacoes} />
       </div>
+      <AvisoAtualizacao />
       <span className="topo-marca">Mãozinha</span>
       <span className="topo-versao" title={motor}>
         {versao}

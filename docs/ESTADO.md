@@ -10,9 +10,10 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Fatia 35 pronta no código (D68, repositório compartilhado da conta), ainda sem versão nem instalador.**
-Para usar: gerar a versão (pede o ok do Sidney) e seguir os itens 128 a 133 do `docs/aceite/roteiro.md`
-na conta Empresa com a VPN ligada (T35.7). A prova `compartilhado` usa só um servidor `--bare` local.
+**Fatias 35 (D68, repositório compartilhado), 36 (D69, atualizar sozinho) e o A32 (lateral recolhível)
+prontos no código, ainda sem versão.** Próximo: gerar a 0.4.16 (pede o ok do Sidney) e instalá-la à mão
+uma vez; da 0.4.17 em diante o `npm run dist` entrega a versão e o app instala sozinho quando o PC fica
+parado. Aceite: itens 128 a 138 do `docs/aceite/roteiro.md` (128 a 133 na conta Empresa com a VPN ligada).
 
 **Aceite do Sidney com o instalador 0.4.13** (`release/Maozinha Setup 0.4.13.exe`): reabrir todos os
 agentes depois de instalar e seguir os itens 113 a 118 do `docs/aceite/roteiro.md` (estado dos agentes
