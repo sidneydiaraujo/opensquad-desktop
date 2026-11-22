@@ -265,7 +265,7 @@ Reabra o líder depois de instalar (a regra nova vai no início do agente).
 - [ ] 126. Ler outro projeto só para consultar não troca; salvar noutro projeto troca.
 - [ ] 127. (D66) Com um time aberto, feche um colega ou crie outro: os agentes parados do time não recebem mensagem nenhuma. A apresentação chega junto da próxima tarefa ou repasse, numa mensagem só.
 
-## Fatia 35 — repositório compartilhado da conta (D68)
+## Versão 0.4.16 — Fatia 35 — repositório compartilhado da conta (D68)
 
 Na conta Empresa, com a VPN ligada. Antes, em Git, marque “Login do git só desta conta” e salve.
 
