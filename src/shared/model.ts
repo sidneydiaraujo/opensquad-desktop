@@ -161,8 +161,8 @@ export type Esforco = (typeof ESFORCOS)[number]
 export const MODELOS = ['fable', 'opus', 'sonnet', 'haiku'] as const
 export type Modelo = (typeof MODELOS)[number]
 export interface AjusteAgente { modelo?: Modelo; esforco?: Esforco; kanban?: boolean } // kanban: A24
-/** agora = o main ja digitou; quandoParar = digita quando o agente parar; naAbertura = vale ao abrir. */
-export type QuandoAjusta = 'agora' | 'quandoParar' | 'naAbertura'
+/** agora = reabriu com a troca; aoVivo = trocou sem reabrir (esforco, D70); quandoParar = espera o agente; naAbertura = vale ao abrir. */
+export type QuandoAjusta = 'agora' | 'aoVivo' | 'quandoParar' | 'naAbertura'
 /** Compactar sozinho ao fim da tarefa (A17): escolha da engrenagem, que a tela conta ao main. */
 export interface PrefCompactar { ligado: boolean; limite: number }  // limite em % usado
 /** A pasta do projeto onde o agente salvou por ultimo (A16); `relativo` com '/', '' = a raiz. */

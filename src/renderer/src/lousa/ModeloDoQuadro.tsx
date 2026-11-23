@@ -18,6 +18,7 @@ const LARGURA_MENU = 200
 
 const AVISO: Record<QuandoAjusta, string | null> = {
   agora: 'O agente reabriu com a troca, na mesma conversa.',
+  aoVivo: 'Trocado na hora, sem parar o agente (só nesta conversa; o padrão da conta não muda).',
   quandoParar: 'Vale quando o agente parar: ele reabre na mesma conversa.',
   naAbertura: 'Vale na próxima abertura do agente.',
 }
@@ -92,10 +93,14 @@ export function ModeloDoQuadro({ quadro }: { quadro: Quadro }): React.JSX.Elemen
   const [guardado, setGuardado] = useState<AjusteAgente>({ modelo: quadro.modelo, esforco: quadro.esforco })
   const [pedido, setPedido] = useState<{ esforco: Esforco; quando: number } | null>(null)
 
-  const ajustar = (mudanca: AjusteAgente): Promise<QuandoAjusta> => {
+  const ajustar = async (mudanca: AjusteAgente): Promise<QuandoAjusta> => {
     setGuardado((g) => ({ ...g, ...mudanca }))
     if (mudanca.esforco) setPedido({ esforco: mudanca.esforco, quando: Date.now() })
-    return window.lousa.agentes.ajustar(quadro.id, mudanca)
+    const quando = await window.lousa.agentes.ajustar(quadro.id, mudanca)
+    // so confere o painel quando a troca ja chegou ao agente: esperando ele parar, o painel ainda
+    // mostra o nivel antigo e nao e recusa (o ⚠ falso do pedido de 22/11)
+    if (mudanca.esforco && (quando === 'quandoParar' || quando === 'naAbertura')) setPedido(null)
+    return quando
   }
   const modeloAtual = painel?.modelo ? familiaDoModelo(painel.modelo.id) : (guardado.modelo ?? null)
   const recusado = esforcoRecusado(pedido, painel)
@@ -118,7 +123,7 @@ export function ModeloDoQuadro({ quadro }: { quadro: Quadro }): React.JSX.Elemen
         nomes={NOME_ESFORCO}
         atual={painel?.esforco ?? guardado.esforco ?? null}
         alerta={recusado ? 'Este modelo não aceita esse nível.' : null}
-        dica="Mais esforço: respostas mais pensadas, mais lentas e com mais uso da conta."
+        dica="Troca na hora, até com o agente trabalhando. Mais esforço: respostas mais pensadas, mais lentas e com mais uso da conta."
         aoEscolher={(esforco) => ajustar({ esforco })}
       />
     </>

@@ -28,7 +28,8 @@ export function registrarHandlersAgentes(s: Servicos): void {
   handle(IPC.perfisUso, z.undefined(), () => usos.todos(Date.now()))
   // guarda no quadro (vale na proxima abertura) e, com o agente aberto e parado, reabre ele com o
   // modelo novo na mesma conversa (D49: o /model gravaria o padrao da conta toda). O kanban (A24)
-  // tambem: a regra vai na linha de comando, entao so vale reabrindo
+  // tambem: a regra vai na linha de comando, entao so vale reabrindo. O esforco sozinho troca ao
+  // vivo, ate trabalhando (D70)
   handle(IPC.agentesAjustar, Ajustar, ({ quadroId, mudanca }) => {
     quadros.ajustar(quadroId, mudanca)
     return ajustes.pedir(quadroId, mudanca)

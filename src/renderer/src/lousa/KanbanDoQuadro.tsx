@@ -7,6 +7,8 @@ import { mensagemDe } from '../componentes/erro'
 
 const AVISO: Record<QuandoAjusta, string> = {
   agora: 'O agente reabriu na mesma conversa, já com a mudança.',
+  // o kanban sempre reabre; so o esforco troca ao vivo (D70)
+  aoVivo: 'Mudança aplicada.',
   quandoParar: 'Vale quando o agente parar: ele reabre na mesma conversa.',
   naAbertura: 'Vale na próxima abertura do agente.',
 }

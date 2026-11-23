@@ -46,6 +46,15 @@ export const GUARDAR_CAIXA = '\x13'
 export const TEXTO_MENU_COMPACT = 'Free up context'
 
 /**
+ * Esforco ao vivo (D70, 2.1.330, 22/11): `/effort` sem argumento abre um seletor (low..max, ←/→,
+ * para no low e no max) em que `s` vale "so nesta sessao" e nao grava o padrao da conta; abre e
+ * vale com o agente trabalhando (a proxima chamada ao modelo ja usa o nivel novo).
+ */
+export const TEXTO_MENU_EFFORT = "Set the model's effort level"
+export const TEXTO_SELETOR_EFFORT = 'to use this session only'
+export const TECLA_SO_ESTA_SESSAO = 's'
+
+/**
  * Trabalhando, o Claude redesenha o contador da tela ("✻ Hatching… (4s · ↓ 190 tokens") pelo menos
  * uma vez por segundo, ate rodando ferramenta. Esc e Ctrl+C interrompem sem gancho nenhum (e nem
  * sempre escrevem "Interrupted"): terminal quieto por este tempo com o agente "trabalhando" quer
@@ -75,6 +84,11 @@ export const CONTRATO_CLAUDE: readonly ItemDoContrato[] = [
   { item: 'linha de status em JSON pelo --settings (painel)', provadoEm: '2.1.304 (T17.0)', prova: 'o painel chega com modelo, esforco e limites' },
   { item: `${OPCOES_DA_LINHA.join(', ')} no claude --help`, provadoEm: '2.1.312', prova: 'claude --help lista todas' },
   { item: `menu do /compact com "${TEXTO_MENU_COMPACT}"`, provadoEm: '2.1.317 (03/11)', prova: 'digita /compact sem Enter, ve o texto e apaga' },
+  {
+    item: `/effort: menu "${TEXTO_MENU_EFFORT}", seletor "${TEXTO_SELETOR_EFFORT}", ${TECLA_SO_ESTA_SESSAO} sem gravar na conta, vale trabalhando`,
+    provadoEm: '2.1.330 (22/11, D70)',
+    prova: 'manual (provas/apoio/esforco-claude.mjs <pasta> rascunho: precisa mandar mensagem)',
+  },
   { item: 'Ctrl+S guarda e limpa a caixa', provadoEm: '2.1.317 (03/11)', prova: 'rascunho some da caixa com Ctrl+S' },
   { item: `pausa de ${PAUSA_ENTER_MS} ms antes do Enter (senao vira colagem)`, provadoEm: '2.1.30x (D21)', prova: 'manual (precisa mandar mensagem)' },
   { item: `trabalhando redesenha a tela; ${SILENCIO_DE_QUEM_PAROU_MS / 1000} s quieto = parou (Esc, Ctrl+C)`, provadoEm: '2.1.319 (09/11)', prova: 'manual (precisa mandar mensagem)' },

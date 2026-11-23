@@ -10,6 +10,7 @@ import { FilaAjustes } from '../agentes/ajustes'
 import { compactar } from '../agentes/compactar'
 import { CompactarSozinho } from '../agentes/compactarSozinho'
 import { adiarReal, discoDaPonte } from '../agentes/disco'
+import { trocarEsforcoAoVivo } from '../agentes/esforcoAoVivo'
 import { PonteAgentes } from '../agentes/ponte'
 import { UsoDasContas } from '../agentes/uso'
 import { AvisosDoWindows } from '../avisos/notificar'
@@ -81,6 +82,17 @@ function montarAjustes(b: Base): FilaAjustes {
       b.ciclo.aconteceu('reabriu', id)
       enviarParaJanelas(IPC.agentesReabrir, { quadroId: id })
     },
+    // o esforco sozinho troca sem reabrir, pelo seletor do /effort "so nesta sessao" (D70)
+    esforcoAoVivo: (id, esforco) =>
+      trocarEsforcoAoVivo(
+        {
+          escrever: (t, dados) => b.terminais.escrever(t, dados),
+          esperar: b.esperar,
+          aguardarSaida: (t, achou, ms) => b.terminais.aguardarSaida(t, achou, ms),
+        },
+        id,
+        esforco,
+      ),
   })
 }
 
