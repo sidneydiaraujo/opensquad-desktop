@@ -7,7 +7,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sidneydiaraujo/maozinha.git"
+    "url": "https://github.com/sidneydiaraujo/opensquad-desktop.git"
   },
   "main": "out/main/index.js",
   "scripts": {
