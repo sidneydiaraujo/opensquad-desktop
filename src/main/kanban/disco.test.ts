@@ -118,7 +118,7 @@ describe('prepararKanban: a escolha do quadro e um kanban so por projeto (A22)',
 describe('kanbanNaPastaDoProjeto (A16)', () => {
   it('cria o kanban na pasta do projeto uma vez so; disco falhou nao lanca', () => {
     const disco = memoria(true)
-    const pasta = 'C:\\Users\\x\\tdv'
+    const pasta = 'C:\\Users\\x\\projeto'
     expect(kanbanNaPastaDoProjeto(pasta, disco)).toBe(pasta)
     expect(kanbanNaPastaDoProjeto(pasta, disco)).toBeNull()
     expect(disco.gravados).toEqual([join(pasta, 'KANBAN.md')])
