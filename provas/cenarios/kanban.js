@@ -7,6 +7,7 @@
 // - o campo de papel (nome do card) aparece num agente fora de time;
 // - A22: a caixa "Kanban do projeto" do Novo quadro vem marcada no projeto com kanban; desmarcada, o agente novo fica sem;
 // - A24: o botao "kanban" do cabecalho mostra a escolha (a1 ligado, o novo desligado) e liga o kanban.
+// - A33: o botao "celular" do a1 liga, fica salvo e o agente reabre (para vir com o --remote-control).
 // (A linha de comando com a regra e coberta pelos testes de alvo e comandos.) Fotos: 1-kanban, 2-movido, 3-novo, 4-cabecalho.
 ;(async () => {
   const { espera } = prova
@@ -103,6 +104,16 @@
     await ate(() => !botao()?.disabled, 20)
     r.avisoDoBotao = botao()?.title ?? ''
     r.salvouLigado = (await window.lousa.lousa.carregar()).quadros.find((x) => x.id === novo?.id)?.kanban === true
+
+    // A33: o celular do a1 (sem Claude: reabre na hora e o PowerShell novo mostra o prompt)
+    const celular = () => q('[data-quadro="a1"] .quadro-celular')
+    r.celularDesligado = celular()?.getAttribute('aria-pressed') === 'false'
+    saida = ''
+    celular()?.click()
+    r.celularLigou = await ate(() => celular()?.getAttribute('aria-pressed') === 'true', 20)
+    r.celularSalvo = (await window.lousa.lousa.carregar()).quadros.find((x) => x.id === 'a1')?.celular === true
+    // sem-claude nao digita o comando (a linha com --remote-control fica nos testes de alvo e comandos)
+    r.reabriuComCelular = await ate(() => /app>/.test(limpo()), 80)
     await prova.foto('4-cabecalho')
   } catch (e) {
     r.erros.push(String((e && e.stack) || e))
@@ -128,6 +139,10 @@
     r.botaoDesligado &&
     r.botaoA1Ligado &&
     r.botaoLigou &&
-    r.salvouLigado
+    r.salvouLigado &&
+    r.celularDesligado &&
+    r.celularLigou &&
+    r.celularSalvo &&
+    r.reabriuComCelular
   return r
 })()

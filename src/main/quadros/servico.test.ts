@@ -266,6 +266,15 @@ describe('ServicoQuadros.ajustar (T19.1)', () => {
     expect(estado().quadros[0]).toMatchObject({ modelo: 'opus', kanban: false })
   })
 
+  it('liga e desliga o celular do agente (A33) sem mexer no kanban', () => {
+    const { servico, estado } = montar()
+    const q = servico.criar('r1', 'agente', 'pessoal')
+    servico.ajustar(q.id, { kanban: true, celular: true })
+    expect(estado().quadros[0]).toMatchObject({ kanban: true, celular: true })
+    servico.ajustar(q.id, { celular: false })
+    expect(estado().quadros[0]).toMatchObject({ kanban: true, celular: false })
+  })
+
   it('valor fora da lista: recusa e nao grava', () => {
     const { servico, estado } = montar()
     const q = servico.criar('r1', 'agente', 'pessoal')

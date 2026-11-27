@@ -43,7 +43,11 @@ export class FilaAjustes {
       this.pendentes.delete(quadroId)
       return 'naAbertura'
     }
-    const soEsforco = mudanca.modelo === undefined && mudanca.kanban === undefined && !this.pendentes.get(quadroId)?.reabrir
+    const soEsforco =
+      mudanca.modelo === undefined &&
+      mudanca.kanban === undefined &&
+      mudanca.celular === undefined &&
+      !this.pendentes.get(quadroId)?.reabrir
     if (soEsforco && mudanca.esforco) {
       if (await this.aoVivo(quadroId, mudanca.esforco)) {
         this.pendentes.delete(quadroId)

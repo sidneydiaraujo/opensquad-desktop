@@ -120,6 +120,7 @@ export interface Quadro {
   esforco?: Esforco   // agente Claude: abre com --effort
   papel?: string      // nome no time de agentes ("Revisor"), até 40 letras (T29.1)
   kanban?: boolean    // agente: segue o KANBAN.md do projeto (A22); ausente = quadro de antes, usa o que já existe
+  celular?: boolean   // agente Claude: abre com --remote-control, para mandar prompt pelo app do Claude no celular (A33, D71)
   dormindo?: boolean  // agente hibernado (R3.13, D62): sem claude.exe ate o Sidney acordar; a conversa fica
   projeto?: string    // repoId do projeto em que o agente mexe, achado sozinho numa pasta que nao e projeto (D65)
 }
@@ -160,7 +161,7 @@ export type Esforco = (typeof ESFORCOS)[number]
 // alias aponta sempre para a versao mais nova da familia; familia nova = uma linha aqui.
 export const MODELOS = ['fable', 'opus', 'sonnet', 'haiku'] as const
 export type Modelo = (typeof MODELOS)[number]
-export interface AjusteAgente { modelo?: Modelo; esforco?: Esforco; kanban?: boolean } // kanban: A24
+export interface AjusteAgente { modelo?: Modelo; esforco?: Esforco; kanban?: boolean; celular?: boolean } // kanban: A24; celular: A33
 /** agora = reabriu com a troca; aoVivo = trocou sem reabrir (esforco, D70); quandoParar = espera o agente; naAbertura = vale ao abrir. */
 export type QuandoAjusta = 'agora' | 'aoVivo' | 'quandoParar' | 'naAbertura'
 /** Compactar sozinho ao fim da tarefa (A17): escolha da engrenagem, que a tela conta ao main. */

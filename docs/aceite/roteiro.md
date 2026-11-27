@@ -290,3 +290,5 @@ A 0.4.15 instalada não tem o atualizador: a 0.4.16 é instalada à mão uma vez
 - [ ] 138. "Instalar agora" faz o mesmo na hora.
 
 - [ ] 139. Com um agente Claude trabalhando, troque o esforço no cabeçalho (ex.: médio → alto): ele não para nem reabre, o terminal mostra "Set effort level to high (this session only)", o botão fica "alto" sem ⚠, o que estava escrito na caixa volta e o VSCode e os outros quadros da conta continuam com o padrão deles.
+
+- [ ] 140. Num agente Claude, clique em "📱 celular" (ele acende). Parado, o agente reabre na mesma conversa (trabalhando, reabre quando parar) e o cabeçalho do Claude mostra "/rc". No celular, abra o app do Claude, aba Code: aparece "<pasta> · <nome do agente>"; mande um prompt de lá e veja o agente trabalhar no quadro. Clique de novo para desligar: depois de reabrir, some do celular.

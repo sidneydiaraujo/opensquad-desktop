@@ -44,6 +44,7 @@ const Quadro = z.object({
   esforco: z.enum(ESFORCOS).optional().catch(undefined),
   papel: z.string().max(40).optional(),
   kanban: z.boolean().optional(),
+  celular: z.boolean().optional(),
   dormindo: z.boolean().optional(),
   projeto: z.string().optional(),
 })

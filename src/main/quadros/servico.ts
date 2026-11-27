@@ -214,6 +214,7 @@ export class ServicoQuadros {
     if (mudanca.modelo) quadro.modelo = mudanca.modelo
     if (mudanca.esforco) quadro.esforco = mudanca.esforco
     if (mudanca.kanban !== undefined) quadro.kanban = mudanca.kanban
+    if (mudanca.celular !== undefined) quadro.celular = mudanca.celular
     this.deps.armazem.salvar(estado)
     return quadro
   }

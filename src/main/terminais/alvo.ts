@@ -38,9 +38,10 @@ function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): string
     : undefined
   // todo agente garante o kanban do projeto; so o Claude recebe a regra (o Codex nao tem a opcao)
   const regra = deps.kanbanDoQuadro?.(quadro) ?? null
-  const cwd = deps.obterRepo(quadro.repoId).caminho
-  const doClaude = perfil.provedor === 'claude' ? arquivosDoClaude(quadro.id, regra, deps, compartilhadoPara(perfil, cwd)) : {}
-  return comandoAgente(perfil.provedor, sessao, { ...doClaude, modelo: quadro.modelo, esforco: quadro.esforco })
+  const repo = deps.obterRepo(quadro.repoId)
+  const doClaude = perfil.provedor === 'claude' ? arquivosDoClaude(quadro.id, regra, deps, compartilhadoPara(perfil, repo.caminho)) : {}
+  const celular = quadro.celular ? { celular: `${repo.nome} · ${quadro.papel || quadro.titulo}` } : {}
+  return comandoAgente(perfil.provedor, sessao, { ...doClaude, ...celular, modelo: quadro.modelo, esforco: quadro.esforco })
 }
 
 /**

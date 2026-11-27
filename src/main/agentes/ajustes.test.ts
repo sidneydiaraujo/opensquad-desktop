@@ -112,8 +112,10 @@ describe('FilaAjustes (D49: reabre o agente, nunca digita /model)', () => {
       const { fila, reabertos, digitados } = comVivo({ estado: 'parado' })
       expect(await fila.pedir('q1', { modelo: 'sonnet', esforco: 'high' })).toBe('agora')
       expect(await fila.pedir('q1', { kanban: true })).toBe('agora')
+      // o celular (A33) tambem vai na linha de comando
+      expect(await fila.pedir('q1', { celular: true, esforco: 'low' })).toBe('agora')
       expect(digitados).toEqual([])
-      expect(reabertos).toEqual(['q1', 'q1'])
+      expect(reabertos).toEqual(['q1', 'q1', 'q1'])
     })
 
     it('esperando voce: guarda e troca ao vivo quando ele seguir trabalhando', async () => {

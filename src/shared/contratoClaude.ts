@@ -66,7 +66,7 @@ export const SILENCIO_DE_QUEM_PAROU_MS = 30_000
 export const SEM_ACELERACAO_DA_RODA = { wheelScrollAccelerationEnabled: false } as const
 
 /** Opcoes da linha de comando que a Lousa usa (`claude --help`). */
-export const OPCOES_DA_LINHA = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config', '--add-dir'] as const
+export const OPCOES_DA_LINHA = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config', '--add-dir', '--remote-control'] as const
 
 export interface ItemDoContrato {
   item: string
@@ -88,6 +88,11 @@ export const CONTRATO_CLAUDE: readonly ItemDoContrato[] = [
     item: `/effort: menu "${TEXTO_MENU_EFFORT}", seletor "${TEXTO_SELETOR_EFFORT}", ${TECLA_SO_ESTA_SESSAO} sem gravar na conta, vale trabalhando`,
     provadoEm: '2.1.330 (22/11, D70)',
     prova: 'manual (provas/apoio/esforco-claude.mjs <pasta> rascunho: precisa mandar mensagem)',
+  },
+  {
+    item: '--remote-control <nome>: conecta sozinho (sem a pergunta do /remote-control), aparece no app do Claude, vai junto com --resume e e arquivada ao sair',
+    provadoEm: '2.1.332 (27/11, D71)',
+    prova: 'manual (provas/apoio/celular-claude.mjs <pasta> abrir, com DEPURAR=<log>: state=connected)',
   },
   { item: 'Ctrl+S guarda e limpa a caixa', provadoEm: '2.1.317 (03/11)', prova: 'rascunho some da caixa com Ctrl+S' },
   { item: `pausa de ${PAUSA_ENTER_MS} ms antes do Enter (senao vira colagem)`, provadoEm: '2.1.30x (D21)', prova: 'manual (precisa mandar mensagem)' },

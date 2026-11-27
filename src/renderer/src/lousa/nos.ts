@@ -16,6 +16,8 @@ export interface AcoesLousa {
   abrirAoLado(quadro: Quadro, tipo: TipoQuadro): Promise<void>
   /** Liga ou desliga o kanban do agente (A24); o main reabre o agente quando ele parar. */
   ligarKanban(quadroId: string, ligado: boolean): Promise<QuandoAjusta>
+  /** Liga ou desliga o Remote Control do agente (A33); tambem reabre quando ele parar. */
+  ligarCelular(quadroId: string, ligado: boolean): Promise<QuandoAjusta>
 }
 
 export type QuadroNo = Node<

@@ -1,7 +1,7 @@
 // Estado da lousa na tela (saiu do Lousa.tsx no R4.23): carrega do main, guarda as acoes dos quadros
-// (fechar, trocar de conta, papel, ＋ ao lado, kanban), os avisos que somem sozinhos e avisa a lateral.
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
+// (fechar, trocar de conta, papel, ＋ ao lado, kanban, celular), os avisos que somem sozinhos e avisa a lateral.
+import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
+import type { EstadoTela, Ligacao, QuandoAjusta, Quadro, Repo } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
 import { semQuadro, textoDoFim } from './copia'
 import { aoPedirExcluirColega } from './foco'
@@ -12,6 +12,17 @@ import { comQuadroNovo } from './useNovoQuadro'
 
 /** O quadro "nesta pasta, fora do time" (A20) nasce logo embaixo de quem o abriu. */
 const FOLGA_AO_LADO = 40
+
+/** Kanban (A24) ou celular (A33): o main guarda e reabre o agente; a tela anota no quadro dela. */
+async function ligarNoQuadro(
+  setEstado: Dispatch<SetStateAction<EstadoTela | null>>,
+  quadroId: string,
+  mudanca: { kanban: boolean } | { celular: boolean },
+): Promise<QuandoAjusta> {
+  const quando = await window.lousa.agentes.ajustar(quadroId, mudanca)
+  setEstado((e) => e && { ...e, quadros: e.quadros.map((q) => (q.id === quadroId ? { ...q, ...mudanca } : q)) })
+  return quando
+}
 
 type AoMudarPastas = (repos: Repo[], quadros: Quadro[], ligacoes: Ligacao[]) => void
 
@@ -68,14 +79,9 @@ export function useEstadoLousa(versao: number, extras: ExtrasEstado) {
         })
         setEstado((e) => e && comQuadroNovo(e, criado.quadro, null))
       },
-      ligarKanban: async (quadroId, ligado) => {
-        const quando = await window.lousa.agentes.ajustar(quadroId, { kanban: ligado })
-        // o ＋ e o botao leem o quadro da tela: ele fica sabendo da escolha (A24)
-        setEstado(
-          (e) => e && { ...e, quadros: e.quadros.map((q) => (q.id === quadroId ? { ...q, kanban: ligado } : q)) },
-        )
-        return quando
-      },
+      // o ＋ e o botao leem o quadro da tela: ele fica sabendo da escolha (A24, A33)
+      ligarKanban: (quadroId, ligado) => ligarNoQuadro(setEstado, quadroId, { kanban: ligado }),
+      ligarCelular: (quadroId, ligado) => ligarNoQuadro(setEstado, quadroId, { celular: ligado }),
     }),
     [falhou, abrirArquivo, ampliar, setAviso],
   )

@@ -10,6 +10,7 @@ import '../estilos/alca.css'
 import { AnelContexto } from './AnelContexto'
 import { brilhoDoQuadro, chamaAtencao, seloDoAviso } from './atencao'
 import { BolinhasTime } from './BolinhasTime'
+import { CelularDoQuadro } from './CelularDoQuadro'
 import { KanbanDoQuadro } from './KanbanDoQuadro'
 import { BotaoAoLado } from './BotaoAoLado'
 import { BotaoFechar } from './BotaoFechar'
@@ -61,6 +62,7 @@ function ExtrasAgente(p: { quadro: Quadro; perfil: Perfil | undefined; acoes: Ac
     <>
       {perfil?.provedor === 'claude' && <ModeloDoQuadro quadro={quadro} />}
       {perfil?.provedor === 'claude' && <KanbanDoQuadro quadro={quadro} aoLigar={p.acoes.ligarKanban} />}
+      {perfil?.provedor === 'claude' && <CelularDoQuadro quadro={quadro} aoLigar={p.acoes.ligarCelular} />}
       <AnelContexto quadroId={quadro.id} />
       <BotaoPrint quadroId={quadro.id} />
     </>

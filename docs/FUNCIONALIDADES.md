@@ -160,7 +160,7 @@ Origem entre parênteses.
 
 ## 5. Fora do escopo
 
-App de celular (APK), sincronização em nuvem, colaboração multiusuário,
+App de celular (APK; mandar prompt pelo celular usa o app do próprio Claude, D71), sincronização em nuvem, colaboração multiusuário,
 hospedar modelos, automatizar sites de chat (só exibi-los).
 
 ## 6. Decisão em aberto: base do código

@@ -28,6 +28,15 @@ export interface ExtrasAgente {
   mcp?: string
   /** Pastas que o Claude tambem enxerga (`--add-dir`): o repositorio compartilhado da conta (D68). */
   pastasExtras?: string[]
+  /** Nome da sessao no app do Claude (`--remote-control`, A33): ligado, da para mandar prompt pelo celular. */
+  celular?: string
+}
+
+/** Nome no celular numa linha, sem aspas nem traco na frente (viraria opcao), ate 60 letras. */
+export function nomeNoCelular(texto: string): string | null {
+  // eslint-disable-next-line no-control-regex
+  const limpo = texto.replace(/[\u0000-\u001f\u007f"“”]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s-]+/, '').trim()
+  return limpo ? limpo.slice(0, 60).trim() : null
 }
 
 /**
@@ -59,12 +68,21 @@ function argumentosDeArquivo(extras: ExtrasAgente): string[] {
   return args
 }
 
+/** O que o Sidney escolheu no cabecalho: modelo, esforco (T19.1) e celular (A33). */
+function escolhasDoQuadro(extras: ExtrasAgente): string[] {
+  const args: string[] = []
+  if (extras.modelo && MODELOS.includes(extras.modelo)) args.push(`--model ${extras.modelo}`)
+  if (extras.esforco && ESFORCOS.includes(extras.esforco)) args.push(`--effort ${extras.esforco}`)
+  // sempre com nome: sem ele, o --remote-control tomaria o que viesse depois
+  const celular = extras.celular === undefined ? null : nomeNoCelular(extras.celular)
+  if (celular) args.push(`--remote-control ${literalPowerShell(celular)}`)
+  return args
+}
+
 /** Com conversa: retoma se ja existe, senao abre uma nova com o id que o Lousa escolheu. */
 export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras: ExtrasAgente = {}): string {
   if (provedor === 'codex') return 'codex\r'
-  const partes = ['claude', ...argumentosDeArquivo(extras)]
-  if (extras.modelo && MODELOS.includes(extras.modelo)) partes.push(`--model ${extras.modelo}`)
-  if (extras.esforco && ESFORCOS.includes(extras.esforco)) partes.push(`--effort ${extras.esforco}`)
+  const partes = ['claude', ...argumentosDeArquivo(extras), ...escolhasDoQuadro(extras)]
   const regra = argumentoRegra(extras.regra)
   if (regra) partes.push(regra)
   const base = partes.join(' ')

@@ -28,6 +28,10 @@ const quadros: Quadro[] = [
   { id: 'q8', repoId: 'r1', perfilId: 'pessoal', tipo: 'agente', titulo: 'app 4', caixa, sessaoId: SESSAO, modelo: 'sonnet', esforco: 'high' },
   { id: 'q9', repoId: 'r1', perfilId: 'principal', tipo: 'agente', titulo: 'app 5', caixa, esforco: 'max' },
   { id: 'q10', repoId: 'r1', perfilId: 'cx:x', tipo: 'agente', titulo: 'Codex 2', caixa, modelo: 'opus' },
+  // A33: o celular ligado no quadro
+  { id: 'q11', repoId: 'r1', perfilId: 'pessoal', tipo: 'agente', titulo: 'app 6', caixa, celular: true, papel: 'Revisor' },
+  { id: 'q12', repoId: 'r1', perfilId: 'principal', tipo: 'agente', titulo: 'Claude 3', caixa, celular: true },
+  { id: 'q13', repoId: 'r1', perfilId: 'cx:x', tipo: 'agente', titulo: 'Codex 3', caixa, celular: true },
 ]
 
 const achar = <T extends { id: string }>(lista: T[], id: string, erro: string): T => {
@@ -160,6 +164,21 @@ describe('resolverAlvo: modelo e esforco (T19.1)', () => {
 
   it('Codex ignora o modelo do quadro', () => {
     expect(comando('q10')).toBe('codex\r')
+  })
+})
+
+describe('resolverAlvo: celular (A33)', () => {
+  const comando = (quadroId: string): string | undefined =>
+    resolverAlvo({ tipo: 'quadro', quadroId }, deps).comandoInicial
+
+  it('no celular, a pasta e o papel do agente; sem papel, o titulo', () => {
+    expect(comando('q11')).toBe("claude --remote-control 'app · Revisor'\r")
+    expect(comando('q12')).toBe("claude --remote-control 'app · Claude 3'\r")
+  })
+
+  it('o Codex nao liga; quadro sem a escolha abre como antes', () => {
+    expect(comando('q13')).toBe('codex\r')
+    expect(comando('q9')).toBe('claude --effort max\r')
   })
 })
 

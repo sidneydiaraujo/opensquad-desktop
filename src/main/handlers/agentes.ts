@@ -11,8 +11,13 @@ const DoQuadro = z.object({ quadroId: z.string().min(1).max(80) })
 // so valores da lista: o texto que vai para o terminal e montado no main a partir deles
 const Ajustar = DoQuadro.extend({
   mudanca: z
-    .object({ modelo: z.enum(MODELOS).optional(), esforco: z.enum(ESFORCOS).optional(), kanban: z.boolean().optional() })
-    .refine((m) => m.modelo !== undefined || m.esforco !== undefined || m.kanban !== undefined, 'Nada para mudar'),
+    .object({
+      modelo: z.enum(MODELOS).optional(),
+      esforco: z.enum(ESFORCOS).optional(),
+      kanban: z.boolean().optional(),
+      celular: z.boolean().optional(),
+    })
+    .refine((m) => Object.values(m).some((v) => v !== undefined), 'Nada para mudar'),
 })
 
 // a escolha de compactar sozinho (A17): limite de 10 a 90% em passos da engrenagem
@@ -28,7 +33,7 @@ export function registrarHandlersAgentes(s: Servicos): void {
   handle(IPC.perfisUso, z.undefined(), () => usos.todos(Date.now()))
   // guarda no quadro (vale na proxima abertura) e, com o agente aberto e parado, reabre ele com o
   // modelo novo na mesma conversa (D49: o /model gravaria o padrao da conta toda). O kanban (A24)
-  // tambem: a regra vai na linha de comando, entao so vale reabrindo. O esforco sozinho troca ao
+  // e o celular (A33) tambem: vao na linha de comando, entao so valem reabrindo. O esforco sozinho troca ao
   // vivo, ate trabalhando (D70)
   handle(IPC.agentesAjustar, Ajustar, ({ quadroId, mudanca }) => {
     quadros.ajustar(quadroId, mudanca)
