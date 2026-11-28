@@ -10,6 +10,11 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
+**Versão 0.4.17** (`release/Maozinha Setup 0.4.17.exe`, hash em `release/SHA256.txt`): D70 (esforço troca
+ao vivo, até trabalhando) e A33/D71 (botão "📱 celular": mandar prompt pelo app do Claude). É a primeira que
+chega pelo atualizador: o `npm run dist` já a deixou em `%APPDATA%lousa-iaatualizacao`, e a 0.4.16
+instalada a aplica com o PC parado 10 min (ou "Instalar agora"). Aceite: itens 136 a 140 do roteiro.
+
 **Instalador 0.4.16** (`release/Maozinha Setup 0.4.16.exe`, hash em `release/SHA256.txt`): Fatia 35
 (D68, repositório compartilhado), Fatia 36 (D69, atualizar sozinho) e A32 (lateral recolhível). Instalar
 à mão uma vez (a 0.4.15 não tem o atualizador) e reabrir os agentes; da 0.4.17 em diante o `npm run dist`

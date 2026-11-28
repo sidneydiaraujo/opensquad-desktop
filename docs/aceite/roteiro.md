@@ -289,6 +289,10 @@ A 0.4.15 instalada não tem o atualizador: a 0.4.16 é instalada à mão uma vez
 - [ ] 137. Deixe o PC parado 10 min (sem mexer no mouse nem no teclado), com os agentes parados: o Mãozinha fecha, instala e abre de novo na versão nova, com a lousa e os quadros; os agentes voltam à mesma conversa.
 - [ ] 138. "Instalar agora" faz o mesmo na hora.
 
+## Versão 0.4.17 — esforço ao vivo (D70) e celular (A33, D71)
+
+Chega sozinha: com a 0.4.16 instalada, deixe o PC parado 10 min com os agentes parados (ou "Instalar agora" no aviso da barra de cima). Este é também o aceite dos itens 136 a 138.
+
 - [ ] 139. Com um agente Claude trabalhando, troque o esforço no cabeçalho (ex.: médio → alto): ele não para nem reabre, o terminal mostra "Set effort level to high (this session only)", o botão fica "alto" sem ⚠, o que estava escrito na caixa volta e o VSCode e os outros quadros da conta continuam com o padrão deles.
 
 - [ ] 140. Num agente Claude, clique em "📱 celular" (ele acende). Parado, o agente reabre na mesma conversa (trabalhando, reabre quando parar) e o cabeçalho do Claude mostra "/rc". No celular, abra o app do Claude, aba Code: aparece "<pasta> · <nome do agente>"; mande um prompt de lá e veja o agente trabalhar no quadro. Clique de novo para desligar: depois de reabrir, some do celular.
