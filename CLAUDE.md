@@ -58,6 +58,7 @@ nunca só na memória de uma conta.
 | `npm run check` | Tipos + lint + testes. Obrigatório antes de commitar |
 | `npm run smoke` | Build + prova sem janela: terminal real e tela falando com o main. Usa a pasta de dados `%TEMP%\lousa-ia-smoke`, nunca a da Lousa instalada |
 | `npm run build` | Só compila para `out/` |
+| `node scripts/soltar-versao.mjs [patch\|minor\|X.Y.Z]` | "Solta a versão" (D72): escreva antes no `docs/ESTADO.md` o que a versão traz (`--qual` diz o número); ele faz check, dist, hash, commit, tag e push |
 | `node provas/rodar.mjs <cenario>` | Prova na janela real (escondida) com estado de teste: `fatia8`, `colar-e-reabrir`, `vivo`, `desempenho`, `copias`, `juntar`, `paleta`, `envio`, `prontas`, `anel`, `notas`, `vistas`, `selecao`, `ampliar`, `modelo`, `uso`, `git-conta`, `repasse`, `juntar-time`, `zoom-de-cima`, `cabecalho`, `historico`, `tamanho`, `kanban`, `escrevendo`, `pedir-colegas`, `prontos`, `navegar`, `pasta-ampla`, `atalhos`, `fantasmas`, `hibernar`, `livre`, `compartilhado`, `lateral`, `atualizar`, `esforco-ao-vivo` (Claude de verdade, uma mensagem curta), `contrato-claude` (Claude de verdade, a cada atualização dele). Ver `provas/README.md` |
 
 Sempre pelos scripts do npm (ou pelo `provas/rodar.mjs`): eles removem
