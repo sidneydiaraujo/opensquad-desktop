@@ -95,6 +95,8 @@ roteiro: use um cenário em `provas/cenarios/`.
 ## Mapa
 
 - `docs/ESTADO.md` — onde estamos e próxima tarefa (curto)
+- `docs/CODEBASE_MAP.md` — onde fica cada coisa no código (leia antes de explorar; atualize com a skill
+  `cartografo` depois de mudança grande de estrutura)
 - `docs/diario/` — o que foi feito, um arquivo por mês, e o histórico das tarefas
 - `docs/plano/` — tarefas por fatia (o "como")
 - `docs/ARQUITETURA.md` — partes, tipos, canais de IPC, regras do ambiente
