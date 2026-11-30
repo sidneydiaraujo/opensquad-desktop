@@ -10,6 +10,10 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
+**Próxima versão (0.4.18): a primeira pelo `node scripts/soltar-versao.mjs` de verdade** (D72). A lógica
+tem teste, mas o fluxo inteiro (check, dist, hash, commit, tag, push) nunca rodou: acompanhar cada passo e
+anotar no diário o que falhou.
+
 **Versão 0.4.17** (`release/Maozinha Setup 0.4.17.exe`, hash em `release/SHA256.txt`): D70 (esforço troca
 ao vivo, até trabalhando) e A33/D71 (botão "📱 celular": mandar prompt pelo app do Claude). É a primeira que
 chega pelo atualizador: o `npm run dist` já a deixou em `%APPDATA%lousa-iaatualizacao`, e a 0.4.16
