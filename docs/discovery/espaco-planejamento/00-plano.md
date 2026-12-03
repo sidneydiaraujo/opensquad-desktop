@@ -5,6 +5,8 @@ frames, biblioteca de no mínimo 10 templates editáveis), em que qualquer bloco
 a um agente que lê o que está escrito, e um bloco de texto pode abrir um terminal integrado. Decidir o destino da
 nota que envia ao Claude. **Critério de sucesso: só discovery e plano técnico, sem implementar.**
 
+**Status (03/12/2026): plano aprovado pelo Sidney, guardado para implementar.** Os cinco pedidos novos sobre o protótipo e as respostas estão em `05-decisoes-do-sidney.md`.
+
 Este arquivo é a síntese do líder. O detalhe está nos quatro arquivos ao lado:
 
 | Arquivo | Quem fez | O quê |
@@ -151,7 +153,7 @@ painel de templates; o designer corrigiu, e os dois prints novos estão limpos.
 **Custo aproximado do discovery:** 4 colegas, cerca de 600 mil tokens de subagente: pesquisa 96 mil, mapa 183 mil,
 arquitetura 123 mil, experiência 194 mil, já com a correção do protótipo.
 
-## 8. Perguntas para o Sidney
+## 8. Perguntas para o Sidney (respondidas em 03/12/2026: sim, sim, construir aqui, sim, adorou; ver `05-decisoes-do-sidney.md`)
 
 1. **Aposentar a nota e transformá-la em bloco de texto** (as suas notas continuam, com o mesmo texto e lugar)?
    Recomendo sim.

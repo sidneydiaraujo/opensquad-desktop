@@ -58,9 +58,11 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
 
-**Lousa de planejamento (blocos, templates, bloco → agente):** discovery e plano prontos em
-`docs/discovery/espaco-planejamento/00-plano.md` (+ 01 a 04 e `prototipo.html`). Nada implementado; espera as 5
-respostas do Sidney (seção 8) antes da F1. A falha do `digitar.ts` (caracteres de controle) está na pergunta 2.
+**Lousa de planejamento (blocos, templates, bloco → agente): plano aprovado, guardado para implementar.**
+Leia `docs/discovery/espaco-planejamento/00-plano.md` e `05-decisoes-do-sidney.md` (respostas e 5 pedidos do
+protótipo). Ordem sugerida: A34 (minimapa transparente e minimizável), A35 (sem "+ Novo quadro", recado do
+duplo clique só com a lousa vazia), depois F1 (espinha e medição) a F6. Nada disso foi implementado; a
+correção do `digitar.ts` já foi (D73).
 
 **Adiados ou guardados:**
 
