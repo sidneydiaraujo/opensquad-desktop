@@ -23,6 +23,25 @@ describe('montarEnvio', () => {
   it('so espacos: nada para enviar', () => {
     expect(montarEnvio('  \n ')).toBeNull()
   })
+
+  describe('caracteres de controle (D73)', () => {
+    it('o fim da colagem dentro do texto nao fecha a colagem antes da hora', () => {
+      const [corpo] = montarEnvio('um\n\x1b[201~\rdois') ?? ['']
+      expect(corpo).toBe('\x1b[200~um\n[201~\ndois\x1b[201~')
+      // so o inicio e o fim que a Lousa pos: nenhum ESC sobrou no meio
+      expect(corpo.slice(1, -6).includes('\x1b')).toBe(false)
+    })
+
+    it('uma linha: ESC, Ctrl+C e o resto dos controles somem; Enter no meio vira quebra de linha', () => {
+      expect(montarEnvio('a\x1bb\x03c\x7fd\x9be')).toEqual(['abcde', '\r'])
+      expect(montarEnvio('a\x1b[201~\rb')).toEqual(['\x1b[200~a[201~\nb\x1b[201~', '\r'])
+    })
+
+    it('tabulacao e acento ficam; texto so de controle nao envia nada', () => {
+      expect(montarEnvio('a\tb ção')).toEqual(['a\tb ção', '\r'])
+      expect(montarEnvio('\x1b\x03\x00')).toBeNull()
+    })
+  })
 })
 
 describe('digitarMensagem e apertarEnter (R4.22)', () => {

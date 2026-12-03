@@ -335,3 +335,7 @@ O Codex não estava instalado no PC em 14/10/2026: o formato do
   - **Faz, em ordem:** confere que só `docs/` mudou e que o `docs/ESTADO.md` já fala da versão nova (quem escreve o que ela traz é o agente, antes); `npm version` sem tag; `npm run check` (falhou: volta o package.json e o lock e para); `npm run dist`; grava o hash em `release/SHA256.txt`; commit de package + docs, tag `vX.Y.Z` e push.
   - **`--qual`** só diz a próxima versão; **`--sem-push`** deixa commit e tag locais. Rodar o comando sem `--sem-push` já é a autorização do push.
   - Tags começam na 0.4.18; as versões anteriores ficam sem tag.
+
+- **D73 (03/12/2026, Sidney: "sim precisa ser corrigido"):** o texto que a Lousa digita no agente perde os caracteres de controle.
+  - **O furo:** `montarEnvio` (`shared/digitar.ts`) deixava passar o ESC. Um texto com `ESC[201~` fechava a colagem antes da hora e o resto chegava como teclas soltas, Enter inclusive (que pode responder a uma pergunta de permissão); um Ctrl+C no texto interromperia o agente. O caminho serve ao repasse entre agentes e às mensagens, e o texto pode ter sido lido de um repositório. Achado no discovery da lousa de planejamento (03/12).
+  - **A regra:** só passam letras, tabulação e quebra de linha (`semControles`); C0, DEL e C1 somem. Um ponto só, porque `montarEnvio` é o único lugar que monta o envio (tela e main).
