@@ -16,7 +16,7 @@ anotar no diário o que falhou.
 
 **Versão 0.4.17** (`release/Maozinha Setup 0.4.17.exe`, hash em `release/SHA256.txt`): D70 (esforço troca
 ao vivo, até trabalhando) e A33/D71 (botão "📱 celular": mandar prompt pelo app do Claude). É a primeira que
-chega pelo atualizador: o `npm run dist` já a deixou em `%APPDATA%lousa-iaatualizacao`, e a 0.4.16
+chega pelo atualizador: o `npm run dist` já a deixou em `%APPDATA%\lousa-ia\atualizacao`, e a 0.4.16
 instalada a aplica com o PC parado 10 min (ou "Instalar agora"). Aceite: itens 136 a 140 do roteiro.
 
 **Instalador 0.4.16** (`release/Maozinha Setup 0.4.16.exe`, hash em `release/SHA256.txt`): Fatia 35
@@ -57,6 +57,10 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T21.3 | Aceite e instalador 0.2.0 | ⬜ instalador de 20/10; item 49 |
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
+
+**Lousa de planejamento (blocos, templates, bloco → agente):** discovery e plano prontos em
+`docs/discovery/espaco-planejamento/00-plano.md` (+ 01 a 04 e `prototipo.html`). Nada implementado; espera as 5
+respostas do Sidney (seção 8) antes da F1. A falha do `digitar.ts` (caracteres de controle) está na pergunta 2.
 
 **Adiados ou guardados:**
 
