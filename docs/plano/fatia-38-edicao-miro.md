@@ -166,6 +166,43 @@ Com 2+ terminais e nenhum bloco na seleção, a `BarraEnvio` de hoje segue sozin
 **Pronto quando:** check verde; prova: selecionar 2 blocos, trocar a cor pela barra, os dois mudam e um Ctrl+Z volta
 os dois.
 
+### Desenho da barra (Opus, ux-ui, 05/12) · siga este, não invente outro
+
+Só a metade "contexto" do 04 §3.1 entra na F2; a metade da IA (Pesquisar, Criar, Mandar para) é da F4 e não deixa
+lugar vazio agora.
+
+```
+          sticky ×2 (cores iguais)                          forma ×1                       mistos (sticky + texto)
+┌───────────────────────────────────────┐  ┌──────────────────────────────────────────┐  ┌──────────────────────────┐
+│ ● ▾ │ Aa Manuscrita ▾ ║ ⧉  ⤒  ⤓  🗑 │  │ ● ▾ ◌ ▾ │ ◇ ▾ │ Aa Leitura ▾ ║ ⧉ ⤒ ⤓ 🗑 │  │ ◐ ▾ │ Aa — ▾ ║ ⧉ ⤒ ⤓ 🗑 │
+└───────────────────────────────────────┘  └──────────────────────────────────────────┘  └──────────────────────────┘
+  cor        fonte            ações           cor borda forma   fonte                       cor mista  fonte mista
+```
+
+- **Caixa:** altura 36 px, padding 0 4 px, `border-radius: var(--raio-g)`, borda 1 px `var(--borda-forte)`,
+  sombra `0 6px 20px rgb(0 0 0 / 35%)` (tokens: se não houver sombra em tokens.css, crie `--sombra-flutuante` lá).
+  Vidro **num ::before** (`var(--vidro)` + `var(--vidro-filtro)`), nunca no próprio elemento (topo.css explica: o
+  backdrop-filter vira caixa dos filhos fixed e o menu aberto some).
+- **Botão:** 28×28 px, ícone SVG de 18 px traço 1,75 `currentColor`, cor `var(--apagado)`; hover fundo
+  `color-mix(in srgb, var(--texto) 8%, transparent)` e cor `var(--texto)`; `:focus-visible` contorno 2 px
+  `var(--destaque)`. Separador `│` = linha 1×20 px `var(--borda)`; `║` (antes das ações) = 12 px de vão + a linha.
+- **Cor:** bolinha 16 px com borda 1 px `rgb(0 0 0 / 30%)` na cor do bloco (a mesma variável do blocos.css); mista =
+  `conic-gradient` das duas primeiras cores. `▾` = seta 10 px. Na forma, o segundo controle é um **anel** 16 px
+  (borda 3 px na cor da borda, miolo vazio) com title "Cor da borda".
+- **Fonte:** "Aa" + nome do papel (Leitura, Serifa, Título, Mono, Manuscrita, Condensada, Arredondada, Arial), 13 px,
+  **escrito na própria fonte** (classe `fonte-<papel>`), largura máx. 120 px com reticências. Mista = "—".
+- **Ações:** Duplicar (⧉, "Duplicar (Ctrl+D)"), Frente ("Trazer para a frente"), Trás ("Mandar para trás"),
+  Apagar (lixeira, hover cor `var(--perigo)`, "Apagar (Delete)").
+- **Menus (popover abaixo do botão, 6 px de vão):** mesmo vidro e borda da barra, raio `var(--raio)`, padding 6 px.
+  Cores: grade 5×2 de bolinhas 22 px com 6 px de vão; a atual com anel 2 px `var(--destaque)` e `aria-pressed`;
+  número 1…9, 0 em 10 px `var(--apagado-2)` no canto de baixo de cada bolinha (as teclas valem com a fileira aberta).
+  Formas: grade 4+3 de ícones 32 px desenhados com o próprio `caminhoForma` (viewBox 24×16). Fontes: lista vertical
+  de 8 linhas de 30 px, cada nome na sua fonte, ✓ à direita na atual. Esc ou clique fora fecha; setas andam no menu.
+- **Estados:** some enquanto arrasta; com o zoom < 0,35 continua do mesmo tamanho (é de tela); sem bloco na seleção
+  não aparece; com bloco e terminal juntos, aparece só para os blocos e a `BarraEnvio` de cima segue.
+- **Sem emoji na tela:** os símbolos acima são só do esboço; na tela tudo é SVG próprio (`BarraSelecao.icones.tsx`
+  se passar de 350 linhas).
+
 ## T38.6 · Tecla V: seta e mãozinha
 
 **Nasce `src/renderer/src/lousa/useModoLousa.ts`:** `modo: 'mover' | 'selecionar'` (padrão `mover`, o de hoje), não

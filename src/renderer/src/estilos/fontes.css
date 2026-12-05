@@ -1,0 +1,112 @@
+/* Fontes embutidas da lousa (T38.8, D78). Arquivos OFL em ../assets/fontes, sem rede.
+   Padrao provisorio: a primeira candidata de cada papel ate o Sidney escolher no mostruario. */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fontes/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fontes/inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Lora';
+  src: url('../assets/fontes/lora-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Lora';
+  src: url('../assets/fontes/lora-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('../assets/fontes/oswald-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('../assets/fontes/oswald-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fontes/jetbrains-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fontes/jetbrains-mono-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('../assets/fontes/caveat-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('../assets/fontes/caveat-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../assets/fontes/barlow-condensed-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../assets/fontes/barlow-condensed-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('../assets/fontes/nunito-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('../assets/fontes/nunito-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+
+/* papel -> familia (vence a pilha do sistema de blocos.css porque entra depois) */
+.fonte-arial {
+  font-family: Arial, sans-serif;
+}
+.fonte-leitura {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+.fonte-serifa {
+  font-family: 'Lora', Georgia, serif;
+}
+.fonte-titulo {
+  font-family: 'Oswald', Bahnschrift, sans-serif;
+}
+.fonte-mono {
+  font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}
+.fonte-manuscrita {
+  font-family: 'Caveat', 'Segoe Print', cursive;
+}
+.fonte-condensada {
+  font-family: 'Barlow Condensed', 'Bahnschrift Condensed', sans-serif;
+}
+.fonte-arredondada {
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+}
