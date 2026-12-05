@@ -1,0 +1,135 @@
+// Formato dos blocos no disco e no canal (T37.2). A leitura do arquivo e tolerante item a item (como a do
+// estado, R1.2): um bloco fora do formato sai e o resto fica. Texto passa por `semControles` (D73) antes de
+// ser guardado, porque pode vir de um agente e um dia vira tecla num terminal.
+import { z } from 'zod'
+import { LIMITES_BLOCOS, documentoVazio, type Bloco, type Conector, type DocumentoBlocos } from '../../shared/blocos'
+import type { Op } from '../../shared/blocos/ops'
+import { semControles } from '../../shared/digitar'
+
+const { coordenada, ladoMinimo, letras } = LIMITES_BLOCOS
+
+const texto = (max: number) => z.string().transform(semControles).pipe(z.string().max(max))
+const coord = z.number().finite().min(-coordenada).max(coordenada)
+const lado = z.number().finite().min(ladoMinimo).max(coordenada)
+
+export const SchemaCaixa = z.object({ x: coord, y: coord, largura: lado, altura: lado })
+const Id = z.string().min(1).max(64)
+const Cor = z.enum(['amarelo', 'laranja', 'vermelho', 'rosa', 'roxo', 'azul', 'verde', 'cinza', 'branco', 'giz'])
+const Forma = z.enum(['retangulo', 'arredondado', 'elipse', 'losango', 'cilindro', 'hexagono', 'paralelogramo'])
+const Tamanho = z.enum(['p', 'm', 'g', 'titulo'])
+const Lado = z.enum(['cima', 'baixo', 'esquerda', 'direita'])
+const Origem = z.union([
+  z.object({ de: z.literal('usuario') }),
+  z.object({ de: z.literal('agente'), quadroId: Id, lote: Id }),
+  z.object({ de: z.literal('template'), templateId: Id }),
+])
+
+const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem }
+
+export const SchemaBloco = z.discriminatedUnion('tipo', [
+  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor }),
+  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor }),
+  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho }),
+  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor }),
+])
+
+const Ponta = z.object({ tipo: z.enum(['bloco', 'quadro']), id: Id, lado: Lado.optional() })
+export const SchemaConector = z.object({
+  id: Id,
+  de: Ponta,
+  para: Ponta,
+  rotulo: texto(letras.rotulo).optional(),
+  cor: Cor,
+  estilo: z.enum(['reto', 'curvo', 'cotovelo']),
+  traco: z.enum(['cheio', 'tracejado']),
+  setas: z.enum(['fim', 'inicio', 'ambas', 'nenhuma']),
+  origem: Origem,
+})
+
+const Campos = z.object({
+  texto: texto(letras.texto).optional(), // o teto de cada tipo e conferido contra o bloco (`passaDoLimite`)
+  cor: Cor.optional(),
+  forma: Forma.optional(),
+  borda: Cor.optional(),
+  tamanho: Tamanho.optional(),
+  titulo: texto(letras.frame).optional(),
+})
+
+export const SchemaOp = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('criar'), bloco: SchemaBloco }),
+  z.object({ op: z.literal('atualizar'), id: Id, revBase: z.number().int().min(0), campos: Campos }),
+  z.object({ op: z.literal('mover'), caixas: z.array(z.object({ id: Id, caixa: SchemaCaixa })).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
+  z.object({ op: z.literal('remover'), ids: z.array(Id).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
+  z.object({ op: z.literal('ordem'), zs: z.array(z.object({ id: Id, z: coord })).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
+  z.object({ op: z.literal('ligar'), conector: SchemaConector }),
+  z.object({ op: z.literal('desligar'), ids: z.array(Id).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
+])
+
+export const SchemaOps = z.array(SchemaOp).min(1).max(LIMITES_BLOCOS.opsPorChamada)
+
+/** Texto de um `atualizar` maior que o teto do tipo do bloco (o zod so sabe o teto geral). */
+export function passaDoLimite(bloco: Bloco | undefined, op: Op): boolean {
+  if (op.op !== 'atualizar' || !bloco) return false
+  const t = op.campos.texto
+  if (t === undefined || bloco.tipo === 'frame') return false
+  return t.length > letras[bloco.tipo]
+}
+
+export interface LeituraBlocos {
+  doc: DocumentoBlocos
+  soLeitura: boolean
+  descartados: number
+}
+
+/** Ate onde esta versao do app sabe ler. */
+export const VERSAO_BLOCOS = 1
+
+/** Salto de versao: hoje so existe a 1. Devolve null se nao for um documento que este app entende. */
+export function migrarBlocos(bruto: unknown): { versao: 1; blocos: unknown; conectores: unknown; notasMigradas?: true } | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null
+  const b = bruto as Record<string, unknown>
+  if (b.versao !== 1) return null
+  return { versao: 1, blocos: b.blocos, conectores: b.conectores, ...(b.notasMigradas === true ? { notasMigradas: true as const } : {}) }
+}
+
+function lerItens<T extends { id: string }>(lista: unknown, schema: z.ZodType<T>, perdidos: { n: number }): T[] {
+  if (lista === undefined) return []
+  if (!Array.isArray(lista)) {
+    perdidos.n++
+    return []
+  }
+  const vistos = new Set<string>()
+  const saida: T[] = []
+  for (const item of lista) {
+    const lido = schema.safeParse(item)
+    if (!lido.success || vistos.has(lido.data.id)) perdidos.n++
+    else {
+      vistos.add(lido.data.id)
+      saida.push(lido.data)
+    }
+  }
+  return saida
+}
+
+/**
+ * Le o documento do disco. Item ruim sai e o resto fica. Versao mais nova que a conhecida: le do jeito que da
+ * e marca `soLeitura` (o app nunca grava por cima). Lanca se nem for um documento (o servico guarda o arquivo).
+ */
+export function lerBlocos(bruto: unknown): LeituraBlocos {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) throw new Error('blocos.json não é um documento')
+  const versao = (bruto as Record<string, unknown>).versao
+  if (typeof versao !== 'number') throw new Error('blocos.json sem versão')
+  const soLeitura = versao > VERSAO_BLOCOS
+  const migrado = migrarBlocos(soLeitura ? { ...(bruto as object), versao: 1 } : bruto)
+  if (!migrado) throw new Error(`blocos.json com versão ${versao} que não se conhece`)
+  const perdidos = { n: 0 }
+  const blocos = lerItens(migrado.blocos, SchemaBloco, perdidos) as Bloco[]
+  const ids = new Set(blocos.map((b) => b.id))
+  const conectores = lerItens(migrado.conectores, SchemaConector, perdidos).filter((c) => {
+    const ok = [c.de, c.para].every((p) => p.tipo === 'quadro' || ids.has(p.id))
+    if (!ok) perdidos.n++
+    return ok
+  }) as Conector[]
+  const doc: DocumentoBlocos = { ...documentoVazio(), blocos, conectores, ...(migrado.notasMigradas ? { notasMigradas: true } : {}) }
+  return { doc, soLeitura, descartados: perdidos.n }
+}

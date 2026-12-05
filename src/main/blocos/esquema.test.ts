@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import type { Bloco } from '../../shared/blocos'
+import { lerBlocos, migrarBlocos, passaDoLimite, SchemaBloco, SchemaOps } from './esquema'
+
+const sticky = (id: string, extra: Record<string, unknown> = {}) => ({
+  id, tipo: 'sticky', caixa: { x: 0, y: 0, largura: 100, altura: 80 }, z: 0, rev: 0, origem: { de: 'usuario' },
+  texto: 'oi', cor: 'amarelo', ...extra,
+})
+
+describe('lerBlocos', () => {
+  it('bloco ruim sai e o resto fica', () => {
+    const r = lerBlocos({ versao: 1, blocos: [sticky('a'), { id: 'x', tipo: 'nada' }, sticky('b')], conectores: [] })
+    expect(r.doc.blocos.map((b) => b.id)).toEqual(['a', 'b'])
+    expect(r.descartados).toBe(1)
+    expect(r.soLeitura).toBe(false)
+  })
+  it('id repetido e conector solto saem', () => {
+    const k = { id: 'k', de: { tipo: 'bloco', id: 'a' }, para: { tipo: 'bloco', id: 'sumiu' }, cor: 'cinza', estilo: 'reto', traco: 'cheio', setas: 'fim', origem: { de: 'usuario' } }
+    const r = lerBlocos({ versao: 1, blocos: [sticky('a'), sticky('a')], conectores: [k] })
+    expect(r.doc.blocos).toHaveLength(1)
+    expect(r.doc.conectores).toHaveLength(0)
+    expect(r.descartados).toBe(2)
+  })
+  it('texto com ESC chega limpo', () => {
+    const r = lerBlocos({ versao: 1, blocos: [sticky('a', { texto: 'a\u001b[201~b\r\nc' })], conectores: [] })
+    expect(r.doc.blocos[0]).toMatchObject({ texto: 'a[201~b\nc' })
+  })
+  it('versao 2 = so leitura, lendo do jeito que da', () => {
+    const r = lerBlocos({ versao: 2, blocos: [sticky('a')], conectores: [] })
+    expect(r.soLeitura).toBe(true)
+    expect(r.doc.blocos).toHaveLength(1)
+  })
+  it('o que nao e documento lanca', () => {
+    expect(() => lerBlocos([])).toThrow()
+    expect(() => lerBlocos({ blocos: [] })).toThrow()
+    expect(() => lerBlocos({ versao: 0 })).toThrow()
+    expect(() => lerBlocos(null)).toThrow()
+  })
+  it('migrarBlocos so aceita a versao 1', () => {
+    expect(migrarBlocos({ versao: 1, blocos: [], conectores: [] })).not.toBeNull()
+    expect(migrarBlocos({ versao: 2 })).toBeNull()
+  })
+})
+
+describe('SchemaBloco', () => {
+  const caixa = (largura: number, altura: number, x = 0) => sticky('a', { caixa: { x, y: 0, largura, altura } })
+  it('caixa 7x7 recusada, 8x8 aceita', () => {
+    expect(SchemaBloco.safeParse(caixa(7, 7)).success).toBe(false)
+    expect(SchemaBloco.safeParse(caixa(8, 8)).success).toBe(true)
+  })
+  it('coordenada infinita ou de 1e7 recusada', () => {
+    expect(SchemaBloco.safeParse(caixa(10, 10, Infinity)).success).toBe(false)
+    expect(SchemaBloco.safeParse(caixa(10, 10, 1e7)).success).toBe(false)
+    expect(SchemaBloco.safeParse(caixa(10, 10, 1_000_000)).success).toBe(true)
+  })
+  it('texto acima do teto do tipo recusado', () => {
+    expect(SchemaBloco.safeParse(sticky('a', { texto: 'x'.repeat(1001) })).success).toBe(false)
+    expect(SchemaBloco.safeParse(sticky('a', { texto: 'x'.repeat(1000) })).success).toBe(true)
+  })
+})
+
+describe('SchemaOps e passaDoLimite', () => {
+  it('lista vazia e acima de 200 recusadas', () => {
+    expect(SchemaOps.safeParse([]).success).toBe(false)
+    const op = { op: 'remover', ids: ['a'] }
+    expect(SchemaOps.safeParse(Array(200).fill(op)).success).toBe(true)
+    expect(SchemaOps.safeParse(Array(201).fill(op)).success).toBe(false)
+  })
+  it('atualizar com texto maior que o teto do sticky', () => {
+    const b = sticky('a') as unknown as Bloco
+    const op = { op: 'atualizar', id: 'a', revBase: 0, campos: { texto: 'x'.repeat(1001) } } as const
+    expect(passaDoLimite(b, op)).toBe(true)
+    expect(passaDoLimite(b, { ...op, campos: { texto: 'x' } })).toBe(false)
+    expect(passaDoLimite(undefined, op)).toBe(false)
+  })
+})
