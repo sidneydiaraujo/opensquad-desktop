@@ -351,3 +351,19 @@ O Codex não estava instalado no PC em 14/10/2026: o formato do
   - **O que se viu (transcript da sessão de 04/12):** a nativa funcionou (compactou sozinha em 129,6 mil). O furo era o A17 ligado: o `/compact` do Sidney (125 mil → 25 mil) terminava uma vez, e o A17, com o % guardado de antes (acima do limite), digitava outro `/compact` 27 s depois (25 mil → 24 mil, à toa). Os "70%" da linha de status são da janela de 160 mil, não de 1 milhão.
   - **Correção:** gancho `PreCompact` (manual ou automático) no contrato dos ganchos; a ponte avisa `aoCompactou` e o A17 ignora o fim da vez seguinte. O /compact do próprio A17 também avisa pelo gancho: as duas marcas somem juntas, nunca engolem a vez seguinte. Provado no Claude 2.1.337 (`"hook_event_name":"PreCompact","trigger":"manual"`).
   - **Qual manda:** a nativa, porque é a única que age no meio do trabalho; o A17 só complementa no fim da vez e fica desligado por padrão. Até a próxima versão instalada, desmarcar a caixa na engrenagem (ou limite 90).
+- **D77 (05/12/2026, F1 da lousa de planejamento, T37.5): orçamento de desempenho dos blocos.** Medido com `provas/cenarios/blocos-300.js` (`brilho seis`: 6 terminais, 2 com brilho e o `t2` jorrando), janela escondida, relógio de 4 ms (o rAF cai para ~1 quadro por segundo com a janela escondida).
+
+  | Medida | Meta | 300 blocos | 1000 blocos (só imprime) |
+  |---|---|---|---|
+  | Arraste de 1, p95 | < 17 ms | 5,2–5,4 ms | 5,3 ms |
+  | Arraste de 20, p95 | < 17 ms | 4,8–5,2 ms | 5,3 ms |
+  | Arraste de 20, maior intervalo | < 100 ms (era 50) | 61–70 ms | 66–130 ms |
+  | Pan/zoom, p95 | < 33 ms | 5,8–9,1 ms (uma rodada 34,8) | 6,0 ms |
+  | Eco da tecla, p95 | < 50 ms | 34,7–45,6 ms | 51,9–53,4 ms |
+  | Ida e volta do `aplicar`, p95 | < 20 ms | 2,6–4,2 ms | 31,7–122,7 ms |
+  | Gravação do `blocos.json` | < 30 ms | 60 KB em 4–27 ms | 199 KB em 9–23 ms |
+  | Memória JS | — | 26–33 MB | 61 MB |
+
+  - **Por que a meta do "maior intervalo" mudou de 50 para 100 ms:** o pico é um custo fixo de agarrar, não da quantidade de blocos. Com só 40 blocos (opção `base`) ele dá 64–80 ms, igual a 300 (61–70 ms); o arraste de **1** bloco tem o mesmo pico (75–81 ms). Um perfil de CPU pela porta de depuração (100 µs) não achou nenhuma rajada de JavaScript acima de 40 ms no arraste de 20: o resto é trabalho nativo (estilo, layout, os 6 xterm) ou o próprio `sendInputEvent`. A meta nova vale o pico de hoje com folga e ainda pega um salto real (o de 1000 blocos chegou a 130 ms); o p95 < 17 ms do arraste de 20 entrou para cobrir o arraste inteiro.
+  - **Plano B (recorte da vista) não entrou:** não mexe num custo que existe com 40 blocos. Onde ele ajudaria é acima de ~1000 blocos (ida e volta e eco passam da meta, maior do pan/zoom 0,6–0,9 s); fica guardado para quando um quadro real chegar perto disso. React Flow 13 não é necessário.
+  - **Limite da medida:** com a janela escondida não há pintura nem GPU; o número é um piso do tempo de quadro. Na janela visível o arraste pode ser mais lento, e a F2 deve conferir a olho com 300 blocos.
