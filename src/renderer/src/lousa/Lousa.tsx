@@ -194,6 +194,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
           <Controls showInteractive={false} />
           <Minimapa />
+          {blocos.barra}
         </ReactFlow>
       )}
       {time.menu}

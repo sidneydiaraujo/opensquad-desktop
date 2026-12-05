@@ -1,0 +1,175 @@
+/* Barra da selecao dos blocos (T38.5): desenho "Opus, ux-ui, 05/12" da fatia 38. Tamanho de tela (NodeToolbar). */
+
+/* o vidro fica num ::before (como no topo.css): backdrop-filter no proprio elemento prenderia o menu aberto */
+.barra-selecao,
+.barra-menu {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--apagado);
+}
+.barra-selecao::before,
+.barra-menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--vidro);
+  backdrop-filter: var(--vidro-filtro);
+}
+
+.barra-selecao {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--raio-g);
+  white-space: nowrap;
+}
+
+.barra-item {
+  position: relative;
+  display: inline-flex;
+}
+.barra-selecao > span[data-menu] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.barra-botao,
+.barra-menu button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--raio-m);
+  background: transparent;
+  color: var(--apagado);
+  font: inherit;
+  cursor: pointer;
+}
+.barra-botao:hover,
+.barra-menu button:hover {
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+  color: var(--texto);
+}
+.barra-botao:focus-visible,
+.barra-menu button:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 0;
+}
+.barra-botao[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+  color: var(--texto);
+}
+.barra-apagar:hover {
+  color: var(--perigo);
+}
+
+/* separador │ e o ║ antes das acoes (12 px de vao + a linha) */
+.barra-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: var(--borda);
+}
+.barra-sep-largo {
+  margin-left: 12px;
+}
+
+.barra-bolinha,
+.barra-anel {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.barra-bolinha {
+  border: 1px solid rgb(0 0 0 / 30%);
+}
+/* anel: borda de 3 px na cor da borda, miolo vazio */
+.barra-anel {
+  mask: radial-gradient(circle, transparent 4.5px, #000 5px);
+}
+
+.barra-fonte-nome {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--texto);
+}
+
+/* menus: popover 6 px abaixo da barra */
+.barra-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 10;
+  padding: 6px;
+  border-radius: var(--raio);
+}
+.barra-menu-cores {
+  display: grid;
+  grid-template-columns: repeat(5, 22px);
+  gap: 6px;
+}
+.barra-menu-cores button {
+  position: relative;
+  min-width: 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+}
+.barra-menu-cores .barra-bolinha {
+  width: 22px;
+  height: 22px;
+}
+.barra-menu-cores button.atual {
+  box-shadow: 0 0 0 2px var(--destaque);
+}
+.barra-numero {
+  position: absolute;
+  right: -3px;
+  bottom: -4px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--apagado-2);
+}
+.barra-menu-formas {
+  display: grid;
+  grid-template-columns: repeat(4, 40px);
+  gap: 4px;
+}
+.barra-menu-formas button {
+  width: 40px;
+  height: 32px;
+}
+.barra-menu-formas button.atual,
+.barra-menu-fontes button.atual {
+  color: var(--texto);
+  box-shadow: inset 0 0 0 1px var(--destaque);
+}
+.barra-menu-fontes {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+}
+.barra-menu-fontes button {
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--texto);
+}

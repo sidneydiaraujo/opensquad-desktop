@@ -1,10 +1,12 @@
 import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
-import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { createElement, useCallback, useEffect, useMemo, useRef, type Dispatch, type JSX, type RefObject, type SetStateAction } from 'react'
 import { novoIdBloco, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
 import type { NoLousa } from '../notas'
+import { propsDaBarra } from './barra'
+import { BarraSelecao } from './BarraSelecao'
 import { useFontesProntas } from './fontesProntas'
 import { montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
 import { useDesfazer } from './useDesfazer'
@@ -92,6 +94,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   aoMudarNos(mudancas: NodeChange<NoLousa>[]): void
   criarNoCentro(tipo: keyof typeof NOVO): void
   selecao: AcoesSelecao
+  barra: JSX.Element
 } {
   const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
@@ -161,5 +164,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   const { apagar, copiar, colar, duplicar } = selecao
   useTeclasLousa({ desfazer, refazer, apagar, copiar, colar, duplicar })
 
-  return { aoMudarNos, criarNoCentro, selecao }
+  // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
+  const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: selecao })
+  return { aoMudarNos, criarNoCentro, selecao, barra }
 }
