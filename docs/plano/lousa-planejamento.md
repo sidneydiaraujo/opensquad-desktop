@@ -105,7 +105,7 @@ projeto fica na 12.12 e só se discute 13 se a F1 reprovar mesmo com memo e plan
   para o duplo clique): `copias.js`, `juntar.js`, `kanban.js`, `livre.js`, `pasta-ampla.js`, `provas/README.md`.
 - **Furo a corrigir junto:** hoje `vazia = quadros.length === 0 && !notas.length`. O pedido é "nenhum terminal":
   com notas e sem quadros o recado precisa aparecer. A condição passa a ser só `quadros.length === 0`. O "+ Nota"
-  fica até a F2 (D76).
+  fica até a F2 (decisão da F2).
 - **Descoberta do gesto:** sem o botão, só o recado ensina. Acrescentar uma dica curta no Ctrl+K ("Novo quadro")
   já existe como item; conferir que o texto dele diz o gesto.
 - **Pronto quando:** `npm run check` verde; provas que usavam o botão migradas para o duplo clique ou para o

@@ -27,6 +27,7 @@ export function ganchosDeEstado(arquivoJson: string): Record<Evento, unknown[]> 
     Notification: [gancho()],
     Stop: [gancho()],
     StopFailure: [gancho()],
+    PreCompact: [gancho()],
     // ao sair o Claude nao espera gancho em segundo plano: este roda antes dele fechar
     SessionEnd: [gancho(undefined, false)],
   }
@@ -84,6 +85,15 @@ const POR_EVENTO: Record<string, (e: Entrada) => LidoDoGancho | null> = {
   Stop: (e) => ({ aviso: comMensagem('terminou', limpar(e.last_assistant_message)) }),
   StopFailure: () => ({ aviso: { estado: 'erro' } }),
   SessionEnd: () => ({ aviso: { estado: 'parado' } }),
+}
+
+/** O Claude vai compactar (/compact de qualquer um ou o automatico): nao muda o estado. Puro. */
+export function ehCompactacao(texto: string): boolean {
+  try {
+    return (JSON.parse(texto) as Entrada | null)?.hook_event_name === 'PreCompact'
+  } catch {
+    return false
+  }
 }
 
 /** O JSON que o gancho gravou -> estado novo; null quando o evento nao muda nada. */

@@ -72,6 +72,40 @@ describe('CompactarSozinho (A17)', () => {
     expect(c.segurando('a')).toBe(false)
   })
 
+  it('compactou por fora (/compact do Sidney ou automatico): a vez seguinte nao compacta de novo', async () => {
+    const { c, ev, passar } = montar({ usado: 77 })
+    c.definir({ ligado: true, limite: 40 })
+    passar('terminou')
+    await Promise.resolve()
+    await Promise.resolve()
+    ev.length = 0
+    passar('trabalhando', 'terminou') // a vez do proprio /compact da Lousa
+    // o Sidney digita /compact: o % guardado ainda e o de antes (77)
+    c.aoCompactou('a')
+    passar('trabalhando', 'terminou')
+    expect(ev).toEqual([])
+    // a proxima vez de verdade volta a valer
+    passar('trabalhando', 'terminou')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(ev).toEqual(['compactar:a', 'marca:a'])
+  })
+
+  it('o /compact da propria Lousa tambem avisa pelo gancho: solta uma vez so, nao engole a proxima', async () => {
+    const { c, ev, passar } = montar({ usado: 70 })
+    c.definir({ ligado: true, limite: 40 })
+    passar('trabalhando', 'terminou')
+    await Promise.resolve()
+    await Promise.resolve()
+    c.aoCompactou('a')
+    passar('trabalhando', 'terminou')
+    expect(ev).toEqual(['compactar:a', 'marca:a'])
+    passar('trabalhando', 'terminou')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(ev).toEqual(['compactar:a', 'marca:a', 'compactar:a', 'marca:a'])
+  })
+
   it('abrir o agente (parado sem ter trabalhado) nao e fim de vez', () => {
     const { c, ev, passar } = montar({ usado: 80 })
     c.definir({ ligado: true, limite: 40 })

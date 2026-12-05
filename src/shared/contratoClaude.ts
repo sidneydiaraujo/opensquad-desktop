@@ -30,6 +30,8 @@ export const EVENTOS_DOS_GANCHOS = [
   'Notification',
   'Stop',
   'StopFailure',
+  // so marca que compactou (A17): o /compact de fora nao vira um segundo /compact da Lousa (D76)
+  'PreCompact',
   'SessionEnd',
 ] as const
 
@@ -80,7 +82,7 @@ export const CONTRATO_CLAUDE: readonly ItemDoContrato[] = [
   { item: `processo ${PROCESSO_CLAUDE} filho do PowerShell`, provadoEm: '2.1.30x (21/10)', prova: 'temClaude ve o agente aberto' },
   { item: 'OSC 7501: pergunta "?" e resposta em teclas win32-input-mode', provadoEm: '2.1.295 (18/10)', prova: 'o Claude abre e nao reclama do terminal' },
   { item: `OSC 7501: estados ${ESTADOS_OSC_7501.join(', ')}`, provadoEm: '2.1.311', prova: 'manual; desde o 2.1.317 o Claude desliga (programStatus=no)' },
-  { item: `ganchos de estado: ${EVENTOS_DOS_GANCHOS.join(', ')}`, provadoEm: '2.1.319 (09/11)', prova: 'o SessionStart traz "parado" ao abrir' },
+  { item: `ganchos de estado: ${EVENTOS_DOS_GANCHOS.join(', ')}`, provadoEm: '2.1.337 (04/12, PreCompact)', prova: 'o SessionStart traz "parado" ao abrir; /compact grava o PreCompact' },
   { item: 'linha de status em JSON pelo --settings (painel)', provadoEm: '2.1.304 (T17.0)', prova: 'o painel chega com modelo, esforco e limites' },
   { item: `${OPCOES_DA_LINHA.join(', ')} no claude --help`, provadoEm: '2.1.312', prova: 'claude --help lista todas' },
   { item: `menu do /compact com "${TEXTO_MENU_COMPACT}"`, provadoEm: '2.1.317 (03/11)', prova: 'digita /compact sem Enter, ve o texto e apaga' },

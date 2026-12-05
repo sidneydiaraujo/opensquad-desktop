@@ -23,6 +23,8 @@ export class CompactarSozinho {
   private pref: PrefCompactar = PREF_COMPACTAR_PADRAO
   private readonly antes = new Map<string, EstadoAgente>()
   private readonly compactando = new Set<string>()
+  /** Compactou por fora (o /compact do Sidney ou o automatico do Claude): o % guardado ficou velho. */
+  private readonly compactouPorFora = new Set<string>()
 
   constructor(private readonly deps: DepsCompactarSozinho) {}
 
@@ -38,8 +40,10 @@ export class CompactarSozinho {
     const antes = this.antes.get(quadroId)
     this.antes.set(quadroId, aviso.estado)
     if (!fimDaVez(antes, aviso.estado)) return
-    // a vez que terminou era o proprio /compact: nao compacta de novo
-    if (this.compactando.delete(quadroId)) return
+    // a vez que terminou era um /compact (o nosso ou outro): nao compacta de novo com o % de antes dele
+    const eraNosso = this.compactando.delete(quadroId)
+    const eraDeFora = this.compactouPorFora.delete(quadroId)
+    if (eraNosso || eraDeFora) return
     if (!this.deveCompactar(quadroId)) return
     this.compactando.add(quadroId)
     this.deps.compactar(quadroId).then(
@@ -51,6 +55,14 @@ export class CompactarSozinho {
     )
   }
 
+  /**
+   * O gancho avisou que o Claude compactou (PreCompact). Sem isto, o /compact digitado pelo Sidney
+   * terminava a vez com o % de antes e a Lousa compactava de novo logo em seguida (visto em 04/12).
+   */
+  aoCompactou(quadroId: string): void {
+    this.compactouPorFora.add(quadroId)
+  }
+
   /** Compactando: a fila de mensagens espera o /compact acabar. */
   segurando(quadroId: string): boolean {
     return this.compactando.has(quadroId)
@@ -60,6 +72,7 @@ export class CompactarSozinho {
   esquecer(quadroId: string): void {
     this.antes.delete(quadroId)
     this.compactando.delete(quadroId)
+    this.compactouPorFora.delete(quadroId)
   }
 
   private deveCompactar(quadroId: string): boolean {

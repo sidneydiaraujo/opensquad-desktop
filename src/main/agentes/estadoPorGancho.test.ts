@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EVENTOS_DOS_GANCHOS } from '../../shared/contratoClaude'
-import { ganchosDeEstado, juntarGanchos, lerGancho } from './estadoPorGancho'
+import { ehCompactacao, ganchosDeEstado, juntarGanchos, lerGancho } from './estadoPorGancho'
 
 const ler = (o: object) => lerGancho(JSON.stringify(o))
 
@@ -77,3 +77,16 @@ describe('lerGancho', () => {
   })
 })
 
+describe('ehCompactacao (D76)', () => {
+  it('PreCompact (manual ou automatico) e compactacao e nao muda o estado', () => {
+    const t = JSON.stringify({ hook_event_name: 'PreCompact', trigger: 'auto' })
+    expect(ehCompactacao(t)).toBe(true)
+    expect(lerGancho(t)).toBeNull()
+  })
+
+  it('outros eventos e texto quebrado nao sao', () => {
+    expect(ehCompactacao(JSON.stringify({ hook_event_name: 'Stop' }))).toBe(false)
+    expect(ehCompactacao('{quebrado')).toBe(false)
+    expect(ehCompactacao('null')).toBe(false)
+  })
+})

@@ -9,7 +9,7 @@ import { SEM_ACELERACAO_DA_RODA } from '../../shared/contratoClaude'
 import type { PainelAgente } from '../../shared/model'
 import { FERRAMENTAS_NO_CLAUDE } from '../mcp/ferramentas'
 import { caminhoEscrito, ganchoDeEscrita } from './escrita'
-import { ganchosDeEstado, juntarGanchos, lerGancho, type LidoDoGancho } from './estadoPorGancho'
+import { ehCompactacao, ganchosDeEstado, juntarGanchos, lerGancho, type LidoDoGancho } from './estadoPorGancho'
 import { lerPainel, textoDoArquivo } from './painel'
 import { caminhoTocado } from './projeto'
 
@@ -54,6 +54,8 @@ export interface DepsPonte {
   aoEscrever?(quadroId: string, arquivo: string): void
   /** O gancho de estado trouxe um estado novo (D63). */
   aoEstado?(quadroId: string, lido: LidoDoGancho): void
+  /** O Claude comecou a compactar (gancho PreCompact, D76). */
+  aoCompactou?(quadroId: string): void
   /** A ferramenta leu ou procurou neste caminho (absoluto, D65): o projeto em que o agente mexe. */
   aoTocar?(quadroId: string, caminho: string): void
   /** setTimeout que devolve o cancelar (trocado no teste). */
@@ -198,6 +200,7 @@ export class PonteAgentes {
     }
     const lido = lerGancho(texto)
     if (lido) this.deps.aoEstado?.(quadroId, lido)
+    if (ehCompactacao(texto)) this.deps.aoCompactou?.(quadroId)
     const tocado = caminhoTocado(texto)
     if (tocado) this.deps.aoTocar?.(quadroId, tocado)
   }

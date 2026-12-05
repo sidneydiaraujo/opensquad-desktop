@@ -143,7 +143,14 @@ function montarOndeEscreve(b: Base): OndeEscreve {
 /** Linha de status dos agentes (T17.2, D24): fica so em <userData>\agentes. */
 function montarPonte(
   b: Base,
-  d: { ajustes: FilaAjustes; usos: UsoDasContas; ondeEscreve: OndeEscreve; projetos: ProjetosDosAgentes; doTime: Tomada<DoTime> },
+  d: {
+    ajustes: FilaAjustes
+    usos: UsoDasContas
+    ondeEscreve: OndeEscreve
+    projetos: ProjetosDosAgentes
+    doTime: Tomada<DoTime>
+    aoCompactou(quadroId: string): void
+  },
 ): PonteAgentes {
   return new PonteAgentes({
     pasta: join(app.getPath('userData'), 'agentes'),
@@ -170,6 +177,7 @@ function montarPonte(
     aoTocar: (id, caminho) => d.projetos.aoTocar(id, caminho, false),
     // o estado pelos ganchos (D63) entra pelo mesmo caminho do OSC 7501
     aoEstado: (id, lido) => b.terminais.anotarAviso(id, lido.aviso, lido.seEstiver),
+    aoCompactou: d.aoCompactou,
     adiar: adiarReal,
   })
 }
@@ -199,7 +207,9 @@ export function montarAgentes(b: Base, doTime: Tomada<DoTime>): Agentes {
   const ajustes = montarAjustes(b)
   const usos = new UsoDasContas()
   const ondeEscreve = montarOndeEscreve(b)
-  const agentes = montarPonte(b, { ajustes, usos, ondeEscreve, projetos: montarProjetos(b), doTime })
+  // o compactar sozinho nasce depois da ponte (le o % dela); o aviso do gancho so chega com tudo montado
+  const aoCompactou = (id: string): void => compactarSozinho.aoCompactou(id)
+  const agentes = montarPonte(b, { ajustes, usos, ondeEscreve, projetos: montarProjetos(b), doTime, aoCompactou })
   const compactarAgora = compactarCom(b)
   const compactarSozinho = new CompactarSozinho({
     usado: (id) => agentes.ultimo(id)?.contexto?.usado ?? null,
