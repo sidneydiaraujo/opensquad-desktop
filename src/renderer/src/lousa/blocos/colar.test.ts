@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import type { Bloco, Conector, DocumentoBlocos } from '../../../../shared/blocos'
+import { aplicarOps } from '../../../../shared/blocos/ops'
+import { copiarBlocos, opsCriar, opsOrdem, planoApagar } from './colar'
+
+const sticky = (id: string, z: number, x = 0): Bloco => ({
+  id, tipo: 'sticky', caixa: { x, y: 10, largura: 100, altura: 80 }, z, rev: 7,
+  origem: { de: 'agente', quadroId: 'q1', lote: 'l1' }, texto: id, cor: 'amarelo',
+})
+const liga = (id: string, de: string, para: string): Conector => ({
+  id, de: { tipo: 'bloco', id: de }, para: { tipo: 'bloco', id: para }, cor: 'cinza',
+  estilo: 'reto', traco: 'cheio', setas: 'fim', origem: { de: 'usuario' },
+})
+let n = 0
+const seq = (): string => `n${++n}`
+
+describe('copiarBlocos', () => {
+  it('ids novos, rev 0, origem usuario, em cima de tudo', () => {
+    const r = copiarBlocos([sticky('a', 3), sticky('b', 1)], [], 1, 10, seq)
+    expect(r.blocos.map((b) => b.id).some((id) => id === 'a' || id === 'b')).toBe(false)
+    expect(new Set(r.blocos.map((b) => b.id)).size).toBe(2)
+    expect(r.blocos.every((b) => b.rev === 0 && b.origem.de === 'usuario')).toBe(true)
+    // b estava abaixo de a: continua abaixo
+    expect(r.blocos.map((b) => [(b as { texto: string }).texto, b.z])).toEqual([['b', 10], ['a', 11]])
+  })
+
+  it('colar duas vezes desloca 24 e depois 48', () => {
+    const a = sticky('a', 0, 100)
+    expect(copiarBlocos([a], [], 1, 1, seq).blocos[0]?.caixa).toMatchObject({ x: 124, y: 34 })
+    expect(copiarBlocos([a], [], 2, 1, seq).blocos[0]?.caixa).toMatchObject({ x: 148, y: 58 })
+  })
+
+  it('conector entre copiados vira conector entre as copias; com ponta fora nao e copiado', () => {
+    const r = copiarBlocos([sticky('a', 0), sticky('b', 1)], [liga('c1', 'a', 'b'), liga('c2', 'a', 'x')], 1, 5, seq)
+    expect(r.conectores).toHaveLength(1)
+    const ids = r.blocos.map((b) => b.id)
+    expect([r.conectores[0]?.de.id, r.conectores[0]?.para.id].every((id) => id && ids.includes(id))).toBe(true)
+    expect(r.conectores[0]?.id).not.toBe('c1')
+  })
+
+  it('as ops de criar valem no aplicarOps', () => {
+    const doc: DocumentoBlocos = { versao: 1, blocos: [sticky('a', 0), sticky('b', 1)], conectores: [liga('c1', 'a', 'b')] }
+    const r = aplicarOps(doc, opsCriar(copiarBlocos(doc.blocos, doc.conectores, 1, 2, seq)))
+    expect(r.recusadas).toEqual([])
+    expect(r.doc.blocos).toHaveLength(4)
+    expect(r.doc.conectores).toHaveLength(2)
+  })
+})
+
+describe('opsOrdem', () => {
+  const doc: DocumentoBlocos = {
+    versao: 1, conectores: [],
+    blocos: [sticky('a', 0), sticky('b', 1), sticky('c', 2), sticky('d', 3), sticky('e', 4)],
+  }
+  const zs = (d: DocumentoBlocos) => Object.fromEntries(d.blocos.map((b) => [b.id, b.z]))
+
+  it('frente: 3 blocos acima do maior, na mesma ordem entre eles', () => {
+    const op = opsOrdem(doc, ['d', 'a', 'b'], 'frente')!
+    const z = zs(aplicarOps(doc, [op]).doc)
+    expect(z.a).toBeGreaterThan(z.e!)
+    expect(z.a! < z.b! && z.b! < z.d!).toBe(true)
+  })
+
+  it('tras: abaixo do menor, na mesma ordem entre eles', () => {
+    const op = opsOrdem(doc, ['e', 'c', 'd'], 'tras')!
+    const z = zs(aplicarOps(doc, [op]).doc)
+    expect(z.e).toBeLessThan(z.a!)
+    expect(z.c! < z.d! && z.d! < z.e!).toBe(true)
+  })
+
+  it('nada selecionado, ou todos, nao gera op', () => {
+    expect(opsOrdem(doc, [], 'frente')).toBeNull()
+    expect(opsOrdem(doc, ['a', 'b', 'c', 'd', 'e'], 'tras')).toBeNull()
+  })
+})
+
+describe('planoApagar', () => {
+  it('so blocos: apaga e avisa quantos', () => {
+    expect(planoApagar([{ id: 'a', type: 'bloco' }, { id: 'b', type: 'bloco' }, { id: 'c', type: 'bloco' }]))
+      .toEqual({ ids: ['a', 'b', 'c'], aviso: '3 blocos apagados · Ctrl+Z desfaz' })
+    expect(planoApagar([{ id: 'a', type: 'bloco' }])?.aviso).toBe('1 bloco apagado · Ctrl+Z desfaz')
+  })
+  it('com terminal: apaga so os blocos e avisa; so terminais: nada', () => {
+    const r = planoApagar([{ id: 'q1', type: 'quadro' }, { id: 'a', type: 'bloco' }, { id: 'n1', type: 'nota' }])
+    expect(r?.ids).toEqual(['a'])
+    expect(r?.aviso).toContain('Terminais não são fechados pelo Delete')
+    expect(planoApagar([{ id: 'q1', type: 'quadro' }, { id: 'q2', type: 'quadro' }])).toBeNull()
+  })
+})

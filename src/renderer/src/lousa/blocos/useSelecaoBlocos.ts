@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
+import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
+import type { NoLousa } from '../notas'
+import { copiarBlocos, opsCriar, opsOrdem, planoApagar } from './colar'
+import type { Enviar } from './useDesfazer'
+
+interface Opcoes {
+  nos: NoLousa[]
+  nosRef: RefObject<NoLousa[]>
+  docRef: RefObject<DocumentoBlocos>
+  setNos: Dispatch<SetStateAction<NoLousa[]>>
+  enviar: Enviar
+  avisar(texto: string): void
+}
+
+export interface AcoesSelecao {
+  apagar(): void
+  copiar(): void
+  colar(): void
+  duplicar(): void
+  frente(): void
+  tras(): void
+  mudar(campos: CamposConteudo): void
+}
+
+const MUITOS = `Dá para colar até ${LIMITES_BLOCOS.opsPorChamada} blocos e ligações de uma vez`
+
+/** Acoes sobre os blocos selecionados (T38.4). Cada acao e uma chamada `aplicar` = um passo de desfazer.
+ * A area de copia e a memoria da sessao (nao a area de transferencia do Windows). */
+export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar }: Opcoes): AcoesSelecao {
+  const area = useRef<{ blocos: Bloco[]; conectores: Conector[]; vez: number } | null>(null)
+  // depois de colar ou duplicar, a selecao passa para as copias quando elas chegarem do main
+  const aSelecionar = useRef<Set<string> | null>(null)
+
+  useEffect(() => {
+    const ids = aSelecionar.current
+    if (!ids || !nos.some((n) => ids.has(n.id))) return
+    aSelecionar.current = null
+    setNos((atuais) => atuais.map((n) => (ids.has(n.id) === !!n.selected ? n : { ...n, selected: ids.has(n.id) })))
+  }, [nos, setNos])
+
+  const selecionados = useCallback((): Bloco[] => {
+    const ids = new Set(nosRef.current.filter((n) => n.selected && n.type === 'bloco').map((n) => n.id))
+    return docRef.current.blocos.filter((b) => ids.has(b.id))
+  }, [nosRef, docRef])
+
+  const criarCopias = useCallback(
+    (blocos: Bloco[], conectores: Conector[], vez: number) => {
+      const zAcima = docRef.current.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
+      const copia = copiarBlocos(blocos, conectores, vez, zAcima)
+      const ops = opsCriar(copia)
+      if (ops.length > LIMITES_BLOCOS.opsPorChamada) return avisar(MUITOS)
+      aSelecionar.current = new Set(copia.blocos.map((b) => b.id))
+      void enviar(ops)
+    },
+    [docRef, enviar, avisar],
+  )
+
+  const apagar = useCallback(() => {
+    const plano = planoApagar(nosRef.current.filter((n) => n.selected))
+    if (!plano) return
+    void enviar([{ op: 'remover', ids: plano.ids }]).then((r) => {
+      if (r && r.inversas.length > 0) avisar(plano.aviso)
+    })
+  }, [nosRef, enviar, avisar])
+
+  const copiar = useCallback(() => {
+    const blocos = selecionados()
+    if (blocos.length > 0) area.current = { blocos, conectores: docRef.current.conectores, vez: 0 }
+  }, [selecionados, docRef])
+
+  const colar = useCallback(() => {
+    const a = area.current
+    if (!a) return
+    a.vez += 1
+    criarCopias(a.blocos, a.conectores, a.vez)
+  }, [criarCopias])
+
+  const duplicar = useCallback(() => {
+    const blocos = selecionados()
+    if (blocos.length > 0) criarCopias(blocos, docRef.current.conectores, 1)
+  }, [selecionados, criarCopias, docRef])
+
+  const ordem = useCallback(
+    (para: 'frente' | 'tras') => {
+      const op = opsOrdem(docRef.current, selecionados().map((b) => b.id), para)
+      if (op) void enviar([op])
+    },
+    [docRef, selecionados, enviar],
+  )
+
+  const mudar = useCallback(
+    (campos: CamposConteudo) => {
+      // o main ignora o campo que o tipo nao tem (ex.: forma num sticky)
+      const ops = selecionados().map((b): Op => ({ op: 'atualizar', id: b.id, revBase: b.rev, campos }))
+      if (ops.length > 0) void enviar(ops.slice(0, LIMITES_BLOCOS.opsPorChamada))
+    },
+    [selecionados, enviar],
+  )
+
+  return useMemo(
+    () => ({ apagar, copiar, colar, duplicar, frente: () => ordem('frente'), tras: () => ordem('tras'), mudar }),
+    [apagar, copiar, colar, duplicar, ordem, mudar],
+  )
+}

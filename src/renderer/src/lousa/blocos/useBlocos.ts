@@ -8,6 +8,7 @@ import type { NoLousa } from '../notas'
 import { montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
 import { useDesfazer } from './useDesfazer'
 import { useDocumento } from './useDocumento'
+import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
 import { useTeclasLousa } from '../useTeclasLousa'
 
 interface Opcoes {
@@ -89,6 +90,7 @@ export function moverDoQueMudou(mudancas: NodeChange[], nos: NoLousa[], doc: Doc
 export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   aoMudarNos(mudancas: NodeChange<NoLousa>[]): void
   criarNoCentro(tipo: keyof typeof NOVO): void
+  selecao: AcoesSelecao
 } {
   const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
@@ -150,8 +152,10 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   // Ctrl+K "Novo sticky / Nova forma / Novo texto"
   useEffect(() => aoPedirNovoBloco(criarNoCentro), [criarNoCentro])
 
-  // Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z (um keydown na janela; so quando a tecla e da lousa)
-  useTeclasLousa({ desfazer, refazer })
+  const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar })
+  // um keydown na janela; so age quando a tecla e da lousa (foco fora de campo, terminal e janela)
+  const { apagar, copiar, colar, duplicar } = selecao
+  useTeclasLousa({ desfazer, refazer, apagar, copiar, colar, duplicar })
 
-  return { aoMudarNos, criarNoCentro }
+  return { aoMudarNos, criarNoCentro, selecao }
 }
