@@ -1,7 +1,25 @@
 /* Blocos do espaco de planejamento (F1, T37.4): sticky, forma, texto e frame, abaixo dos quadros. */
+/* As 10 cores (T38.2): fundo claro com texto escuro #141b24. Contraste WCAG 2.x, texto / contra a lousa #0f1720:
+   amarelo 12,7 / 13,2 · laranja 9,8 / 10,2 · vermelho 8,1 / 8,4 · rosa 9,4 / 9,8 · roxo 8,3 / 8,6 · azul 8,5 / 8,8 ·
+   verde 10,6 / 11,1 · cinza 9,2 / 9,6 · branco 16,0 / 16,7 · giz 13,3 / 13,8. Todas AA com folga e >= 3:1 na lousa.
+   amarelo, azul, roxo (lilas) e giz vem da tabela da 04-experiencia 2.3; as outras seguem a mesma regra. */
+:root {
+  --bloco-amarelo: #f4dc78;
+  --bloco-laranja: #f4b77a;
+  --bloco-vermelho: #f29a8e;
+  --bloco-rosa: #f2a9cf;
+  --bloco-roxo: #c4a5f2;
+  --bloco-azul: #8db6ff;
+  --bloco-verde: #8fdc9a;
+  --bloco-cinza: #b6bec9;
+  --bloco-branco: #f7f6f1;
+  --bloco-giz: #e6e1d3;
+}
+
 .bloco {
-  --bloco-cor: var(--giz-amarelo, #e8d28a);
-  --bloco-tinta: #2a2410;
+  --bloco-cor: var(--bloco-amarelo);
+  --bloco-tinta: #141b24;
+  position: relative;
   box-sizing: border-box;
   display: flex;
   width: 100%;
@@ -10,16 +28,26 @@
   color: var(--bloco-tinta);
 }
 
-.cor-amarelo { --bloco-cor: var(--giz-amarelo, #e8d28a); }
-.cor-laranja { --bloco-cor: #eeb27c; }
-.cor-vermelho { --bloco-cor: #e89a90; }
-.cor-rosa { --bloco-cor: #ebb0cc; }
-.cor-roxo { --bloco-cor: #c7a2f0; }
-.cor-azul { --bloco-cor: #9cc4f0; }
-.cor-verde { --bloco-cor: #a8d672; }
-.cor-cinza { --bloco-cor: #aab2bd; }
-.cor-branco { --bloco-cor: #ecebe4; }
-.cor-giz { --bloco-cor: var(--texto); }
+.cor-amarelo { --bloco-cor: var(--bloco-amarelo); }
+.cor-laranja { --bloco-cor: var(--bloco-laranja); }
+.cor-vermelho { --bloco-cor: var(--bloco-vermelho); }
+.cor-rosa { --bloco-cor: var(--bloco-rosa); }
+.cor-roxo { --bloco-cor: var(--bloco-roxo); }
+.cor-azul { --bloco-cor: var(--bloco-azul); }
+.cor-verde { --bloco-cor: var(--bloco-verde); }
+.cor-cinza { --bloco-cor: var(--bloco-cinza); }
+.cor-branco { --bloco-cor: var(--bloco-branco); }
+.cor-giz { --bloco-cor: var(--bloco-giz); }
+
+/* Fonte pelo papel (T38.2): ate a T38.8 trazer as embutidas, todas caem em fontes do sistema. */
+.fonte-arial { font-family: Arial, sans-serif; }
+.fonte-leitura { font-family: 'Segoe UI', system-ui, sans-serif; }
+.fonte-serifa { font-family: Georgia, 'Times New Roman', serif; }
+.fonte-titulo { font-family: Bahnschrift, 'Segoe UI', sans-serif; }
+.fonte-mono { font-family: 'Cascadia Mono', Consolas, monospace; }
+.fonte-manuscrita { font-family: 'Segoe Print', 'Comic Sans MS', cursive; }
+.fonte-condensada { font-family: 'Bahnschrift Condensed', 'Arial Narrow', sans-serif; }
+.fonte-arredondada { font-family: 'Segoe UI', system-ui, sans-serif; }
 
 .bloco-sticky {
   background: var(--bloco-cor);
@@ -27,19 +55,10 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.bloco-forma {
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--bloco-cor) 85%, transparent);
-  border: 2px solid var(--bloco-cor);
-  border-radius: 4px;
-}
-.forma-arredondado { border-radius: 16px; }
-.forma-elipse { border-radius: 50%; }
-.forma-cilindro { border-radius: 50% / 14%; }
-.forma-losango { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.forma-hexagono { clip-path: polygon(15% 0, 85% 0, 100% 50%, 85% 100%, 15% 100%, 0 50%); }
-.forma-paralelogramo { clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%); }
+/* Forma (T38.2): o desenho e um SVG do tamanho do no (BlocoForma); o texto fica na area util, por cima. */
+.bloco-forma-svg { position: absolute; inset: 0; overflow: visible; }
+.bloco-forma-texto { position: absolute; display: flex; }
+.bloco-forma-texto .bloco-texto { padding: 0; }
 
 .bloco-livre {
   --bloco-tinta: var(--texto);

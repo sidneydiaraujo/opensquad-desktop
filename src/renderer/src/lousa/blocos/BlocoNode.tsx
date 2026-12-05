@@ -1,15 +1,32 @@
 import { NodeResizer, type NodeProps } from '@xyflow/react'
 import { memo, useMemo, useState, type JSX } from 'react'
-import type { Bloco } from '../../../../shared/blocos'
+import { fonteDoBloco, type Bloco } from '../../../../shared/blocos'
 import '../../estilos/blocos.css'
 import { renderizarMarkdown } from '../../leitor/markdown'
 import { useTextoSalvo } from '../useTextoSalvo'
+import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
 
 interface PropsConteudo<B extends Bloco> {
   bloco: B
   acoes: AcoesBloco
   selecionado: boolean
+  largura: number
+  altura: number
+}
+
+/** Menor caixa de cada tipo no redimensionar (04-experiencia 2.4). */
+const MINIMO: Record<Bloco['tipo'], { l: number; a: number }> = {
+  sticky: { l: 80, a: 80 },
+  forma: { l: 80, a: 48 },
+  texto: { l: 120, a: 40 },
+  frame: { l: 240, a: 160 },
+}
+
+/** Classe da fonte do bloco (a gravada ou a padrao do tipo); frame nao tem. */
+const classeFonte = (b: Bloco): string => {
+  const f = fonteDoBloco(b)
+  return f ? ` fonte-${f}` : ''
 }
 
 /** Texto do bloco: duplo clique escreve; sai do campo (ou Esc) e guarda. Bloco novo e vazio ja abre escrevendo. */
@@ -45,18 +62,18 @@ function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe:
 function Sticky({ bloco, acoes }: PropsConteudo<Extract<Bloco, { tipo: 'sticky' }>>): JSX.Element {
   const c = useCampo(bloco, acoes, bloco.texto)
   return (
-    <div className={`bloco bloco-sticky cor-${bloco.cor}`}>
+    <div className={`bloco bloco-sticky cor-${bloco.cor}${classeFonte(bloco)}`}>
       <Campo c={c} classe="bloco-texto" placeholder="Escreva aqui" />
     </div>
   )
 }
 
-function Forma({ bloco, acoes }: PropsConteudo<Extract<Bloco, { tipo: 'forma' }>>): JSX.Element {
+function Forma({ bloco, acoes, largura, altura }: PropsConteudo<Extract<Bloco, { tipo: 'forma' }>>): JSX.Element {
   const c = useCampo(bloco, acoes, bloco.texto)
   return (
-    <div className={`bloco bloco-forma forma-${bloco.forma} cor-${bloco.cor} borda-${bloco.borda}`}>
+    <BlocoForma bloco={bloco} largura={largura} altura={altura} classeFonte={classeFonte(bloco).trim()}>
       <Campo c={c} classe="bloco-texto bloco-centro" placeholder="Texto" />
-    </div>
+    </BlocoForma>
   )
 }
 
@@ -64,7 +81,7 @@ function Texto({ bloco, acoes }: PropsConteudo<Extract<Bloco, { tipo: 'texto' }>
   const c = useCampo(bloco, acoes, bloco.texto)
   const html = useMemo(() => (c.editando ? '' : renderizarMarkdown(c.atual)), [c.editando, c.atual])
   return (
-    <div className={`bloco bloco-livre tamanho-${bloco.tamanho}`}>
+    <div className={`bloco bloco-livre tamanho-${bloco.tamanho}${classeFonte(bloco)}`}>
       {c.editando ? (
         <Campo c={c} classe="bloco-texto" placeholder="Escreva em markdown" />
       ) : (
@@ -97,14 +114,22 @@ const CONTEUDO: { [T in Bloco['tipo']]: (p: PropsConteudo<Extract<Bloco, { tipo:
 }
 
 /** Bloco do espaco de planejamento (F1, T37.4): o bloco inteiro arrasta; so o campo de texto nao. */
-function BlocoNodeBase({ data, selected }: NodeProps<BlocoNo>): JSX.Element {
+function BlocoNodeBase({ data, selected, width, height }: NodeProps<BlocoNo>): JSX.Element {
   const { bloco, acoes, recarga } = data
   const Conteudo = CONTEUDO[bloco.tipo] as (p: PropsConteudo<Bloco>) => JSX.Element
+  const min = MINIMO[bloco.tipo]
   return (
     <>
-      <NodeResizer minWidth={60} minHeight={40} isVisible={selected} />
+      <NodeResizer minWidth={min.l} minHeight={min.a} isVisible={selected} />
       {/* recarga: o campo recomeca do texto novo quando outra mao trocou o bloco */}
-      <Conteudo key={recarga} bloco={bloco} acoes={acoes} selecionado={!!selected} />
+      <Conteudo
+        key={recarga}
+        bloco={bloco}
+        acoes={acoes}
+        selecionado={!!selected}
+        largura={width ?? bloco.caixa.largura}
+        altura={height ?? bloco.caixa.altura}
+      />
     </>
   )
 }
