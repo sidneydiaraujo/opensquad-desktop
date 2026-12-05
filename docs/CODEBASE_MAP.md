@@ -48,12 +48,13 @@ src/main/
   agentes/       PonteAgentes (settings/ganchos por quadro), estadoPorGancho, ajustes, compactar, hibernar, uso
   quadros/, repos/, copias/   quadros e ciclo; pastas por ficha; worktrees `<pasta>.copias`
   time/, mcp/    colegas, repasse, pedidos; servidor MCP local com chave por quadro
-  estado/, arquivos/, kanban/, compartilhado/, atualizar/, avisos/, janela/, lousa/, mensagens/, notas/, vistas/
+  estado/, arquivos/, kanban/, compartilhado/, atualizar/, avisos/, janela/, lousa/, mensagens/, vistas/
+  blocos/        documento da lousa (blocos.json, F1/F2): esquema zod, gravação agrupada, migração das notas antigas
 src/renderer/src/
   App.tsx, componentes/ (Terminal e conta), lousa/ (React Flow), lateral/, explorador/, leitor/, paleta/, topo/, estilos/
 scripts/         sem-run-as-node, limpeza, preparar-atualizacao, soltar-versao (D72), gerar-icone
 eslint-rules/    max-lines (350), no-direct-console, no-direct-data-access
-provas/          rodar.mjs + 43 cenários na janela real escondida; apoio/ (Claude falso etc.)
+provas/          rodar.mjs + 49 cenários na janela real escondida; apoio/ (Claude falso etc.)
 docs/            ESTADO, plano/, diario/, DECISOES, ARQUITETURA, FUNCIONALIDADES, aceite/
 ```
 
@@ -118,9 +119,15 @@ relativa ao repo, proteção contra `..` e junções), `kanban/` (`KANBAN.md` po
 - `componentes/Terminal.tsx`: um `useEffect` por chave (`quadro:<id>`), cada comportamento é `ligarX()` que
   devolve o desligar; desmontar **não** fecha o terminal do main; `nodrag nowheel`; puros `escala`, `nitidez`,
   `desenhista` (WebGL, até 14 contextos), `links`, `teclas`, `soltar`.
-- `lousa/`: `Lousa.tsx` (React Flow, `nodeTypes` fixos fora do componente), `QuadroNode`, `NotaNode`, janelas
+- `lousa/`: `Lousa.tsx` (React Flow, `nodeTypes` fixos fora do componente), `QuadroNode`, janelas
   (novo quadro, juntar, pedido de colegas, kanban, celular, modelo), hooks (`useEstadoLousa`, `useSalvarLayout`
   500 ms, `useLigacoes`…), puros (`nos`, `juntarNos`, `atencao`, `repasses`…), barramento `foco.ts`.
+- `lousa/blocos/` (F2, edição no estilo Miro): `useBlocos` (cópia do documento do main via `aoMudar`) →
+  `useDocumento` (recusa `rev-velha` vira aviso) → `useDesfazer` (`pilha.ts`); `useSelecaoBlocos` + puro `colar.ts`
+  (copiar, colar, duplicar, ordem); `BlocoNode`/`BlocoForma`/`formas.ts`; `BarraSelecao` + puro `barra.ts`
+  (cor, borda, forma, fonte, tamanho); `fontesProntas` espera as fontes embutidas. Na `lousa/`: `useTeclasLousa`
+  + puro `teclasLousa` (Delete, Ctrl+Z/Y/C/V/D só com foco na lousa), `useModoLousa`/`BotaoModo` (tecla V),
+  `useTextoSalvo` (500 ms e na saída da edição). Tipos e ops em `src/shared/blocos.ts` e `shared/blocos/`.
 - `lateral/`, `explorador/` (árvore lida só quando abre), `leitor/` (markdown-it com `html: false`), `paleta/`
   (Ctrl+K na captura), `topo/` (contas, uso, aparência, prontos, atualização), `estilos/` (CSS puro por área).
 
@@ -187,6 +194,8 @@ sequenceDiagram
 - **Estado do agente:** `src/main/agentes/estadoPorGancho.ts` e `ponte.ts`; ouvintes em `ordemDoEstado.ts`.
 - **Ferramenta MCP:** `src/main/mcp/ferramentas.ts` (+ `protocolo.ts`), lógica em `src/main/time/`.
 - **Tela de um quadro:** `src/renderer/src/lousa/QuadroNode.tsx` e as janelas em `lousa/`; terminal em `componentes/Terminal.tsx`.
+- **Blocos da lousa:** tipo/op novo em `src/shared/blocos.ts` + `shared/blocos/ops.ts` (puro, com teste) e o zod em
+  `src/main/blocos/esquema.ts`; tela em `src/renderer/src/lousa/blocos/`; prova `blocos` (opção `nota`).
 - **Prova nova:** `provas/cenarios/<nome>.js` (1ª linha `// estado: <tipo>`) e o estado em `provas/estados.mjs`.
 - **Versão:** escrever no `docs/ESTADO.md` e `node scripts/soltar-versao.mjs`.
 

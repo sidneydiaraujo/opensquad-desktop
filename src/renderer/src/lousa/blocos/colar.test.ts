@@ -16,7 +16,7 @@ const seq = (): string => `n${++n}`
 
 describe('copiarBlocos', () => {
   it('ids novos, rev 0, origem usuario, em cima de tudo', () => {
-    const r = copiarBlocos([sticky('a', 3), sticky('b', 1)], [], 1, 10, seq)
+    const r = copiarBlocos([sticky('a', 3), sticky('b', 1)], [], { vez: 1, zAcima: 10 }, seq)
     expect(r.blocos.map((b) => b.id).some((id) => id === 'a' || id === 'b')).toBe(false)
     expect(new Set(r.blocos.map((b) => b.id)).size).toBe(2)
     expect(r.blocos.every((b) => b.rev === 0 && b.origem.de === 'usuario')).toBe(true)
@@ -26,12 +26,12 @@ describe('copiarBlocos', () => {
 
   it('colar duas vezes desloca 24 e depois 48', () => {
     const a = sticky('a', 0, 100)
-    expect(copiarBlocos([a], [], 1, 1, seq).blocos[0]?.caixa).toMatchObject({ x: 124, y: 34 })
-    expect(copiarBlocos([a], [], 2, 1, seq).blocos[0]?.caixa).toMatchObject({ x: 148, y: 58 })
+    expect(copiarBlocos([a], [], { vez: 1, zAcima: 1 }, seq).blocos[0]?.caixa).toMatchObject({ x: 124, y: 34 })
+    expect(copiarBlocos([a], [], { vez: 2, zAcima: 1 }, seq).blocos[0]?.caixa).toMatchObject({ x: 148, y: 58 })
   })
 
   it('conector entre copiados vira conector entre as copias; com ponta fora nao e copiado', () => {
-    const r = copiarBlocos([sticky('a', 0), sticky('b', 1)], [liga('c1', 'a', 'b'), liga('c2', 'a', 'x')], 1, 5, seq)
+    const r = copiarBlocos([sticky('a', 0), sticky('b', 1)], [liga('c1', 'a', 'b'), liga('c2', 'a', 'x')], { vez: 1, zAcima: 5 }, seq)
     expect(r.conectores).toHaveLength(1)
     const ids = r.blocos.map((b) => b.id)
     expect([r.conectores[0]?.de.id, r.conectores[0]?.para.id].every((id) => id && ids.includes(id))).toBe(true)
@@ -40,7 +40,7 @@ describe('copiarBlocos', () => {
 
   it('as ops de criar valem no aplicarOps', () => {
     const doc: DocumentoBlocos = { versao: 1, blocos: [sticky('a', 0), sticky('b', 1)], conectores: [liga('c1', 'a', 'b')] }
-    const r = aplicarOps(doc, opsCriar(copiarBlocos(doc.blocos, doc.conectores, 1, 2, seq)))
+    const r = aplicarOps(doc, opsCriar(copiarBlocos(doc.blocos, doc.conectores, { vez: 1, zAcima: 2 }, seq)))
     expect(r.recusadas).toEqual([])
     expect(r.doc.blocos).toHaveLength(4)
     expect(r.doc.conectores).toHaveLength(2)

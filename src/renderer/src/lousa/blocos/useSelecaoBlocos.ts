@@ -48,7 +48,7 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar }
   const criarCopias = useCallback(
     (blocos: Bloco[], conectores: Conector[], vez: number) => {
       const zAcima = docRef.current.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
-      const copia = copiarBlocos(blocos, conectores, vez, zAcima)
+      const copia = copiarBlocos(blocos, conectores, { vez, zAcima })
       const ops = opsCriar(copia)
       if (ops.length > LIMITES_BLOCOS.opsPorChamada) return avisar(MUITOS)
       aSelecionar.current = new Set(copia.blocos.map((b) => b.id))

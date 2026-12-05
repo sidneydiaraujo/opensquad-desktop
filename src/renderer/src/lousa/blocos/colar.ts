@@ -10,8 +10,7 @@ export const DESLOCA = 24
 export function copiarBlocos(
   blocos: Bloco[],
   conectores: Conector[],
-  vez: number,
-  zAcima: number,
+  { vez, zAcima }: { vez: number; zAcima: number },
   novoId: () => string = novoIdBloco,
 ): { blocos: Bloco[]; conectores: Conector[] } {
   const d = DESLOCA * vez

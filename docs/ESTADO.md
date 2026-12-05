@@ -10,7 +10,8 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75) e F1 (espinha e medição, D77) feitas; agora a F2 (edição estilo Miro, fim da nota, tecla V, fontes), depois F3 a F6.**
+**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) feitas; agora a F3, depois F4 a F6.**
+Pendente da F2: o Sidney escolher as 7 fontes (mostruário em `docs/discovery/espaco-planejamento/mostruario-fontes.html`); hoje vão as do plano.
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
 `docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista: pode sair agora, com A34 e A35, antes da F1.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
@@ -65,11 +66,11 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
 
-**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34 e A35 feitas (D75);
-falta F1 (espinha e medição) a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
+**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34, A35 (D75), F1 e F2 feitas;
+falta F3 a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
 `docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 e 142.
 **Furo aberto desde a T38.7:** a nota virou bloco de texto e o "➤ Mandar" dela saiu junto; mandar um bloco
-para o terminal só volta na F4. A prova `notas` fica quebrada até a T38.9 (vira `blocos`).
+para o terminal só volta na F4.
 
 **Adiados ou guardados:**
 

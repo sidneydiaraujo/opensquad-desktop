@@ -11,15 +11,19 @@ export function useTextoSalvo(inicial: string, salvar: (texto: string) => void) 
   useEffect(() => {
     salvarAtual.current = salvar
   }, [salvar])
+  const relogio = useRef<number | undefined>(undefined)
   useEffect(() => {
     if (texto === salvo.current) return
-    const relogio = window.setTimeout(() => {
+    relogio.current = window.setTimeout(() => {
+      // o salvarJa pode ter guardado este mesmo texto: guardar de novo iria com o revBase velho (aviso falso)
+      if (texto === salvo.current) return
       salvo.current = texto
       salvarAtual.current(texto)
     }, ESPERA_SALVAR_MS)
-    return () => window.clearTimeout(relogio)
+    return () => window.clearTimeout(relogio.current)
   }, [texto])
   const salvarJa = (): void => {
+    window.clearTimeout(relogio.current)
     if (texto === salvo.current) return
     salvo.current = texto
     salvarAtual.current(texto)
