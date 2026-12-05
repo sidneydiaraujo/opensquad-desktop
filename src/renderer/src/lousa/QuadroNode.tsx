@@ -263,7 +263,7 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
         )}
       </div>
       {data.noTime && <BolinhasTime quadroId={quadro.id} />}
-      <PontaCentro />
+      <PontaCentro conector />
     </>
   )
 }

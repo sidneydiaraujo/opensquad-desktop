@@ -136,3 +136,40 @@ textarea.bloco-centro { display: block; text-align: center; }
 .rotulo-conector.contexto {
   color: var(--brilho);
 }
+
+/* Bolinhas do conector (T39.4): no bloco, uma em cada lado; no quadro, uma abaixo da borda de baixo.
+   Escondidas ate o mouse passar no no (ou o bloco estar selecionado); acima da borda de redimensionar.
+   Sem transicao de opacidade: com ela, apertar e arrastar o bloco logo ao entrar nele nao arrastava
+   (prova `conectores`, passo 3). */
+.react-flow__handle.bolinha-bloco,
+.react-flow__handle.bolinha-conector-quadro {
+  z-index: 7;
+  width: 10px;
+  height: 10px;
+  min-width: 0;
+  min-height: 0;
+  background: var(--destaque);
+  border: 2px solid var(--painel);
+  cursor: crosshair;
+  opacity: 0;
+}
+
+.react-flow__node:hover > .react-flow__handle.bolinha-bloco,
+.react-flow__node.selected > .react-flow__handle.bolinha-bloco,
+.react-flow__node:hover > .react-flow__handle.bolinha-conector-quadro {
+  opacity: 1;
+}
+
+/* inteira abaixo da borda: nao cobre a ultima linha do terminal nem o campo de digitar */
+.react-flow__handle.bolinha-conector-quadro {
+  transform: translate(-50%, 100%);
+  width: 12px;
+  height: 8px;
+  border-radius: 0 0 6px 6px;
+  border-top: 0;
+}
+
+.react-flow__handle.bolinha-bloco:hover,
+.react-flow__handle.bolinha-conector-quadro:hover {
+  filter: brightness(1.25);
+}
