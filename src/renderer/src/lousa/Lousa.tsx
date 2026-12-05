@@ -32,6 +32,7 @@ import { useVistasSalvas } from './useVistasSalvas'
 import { usePanoMeio } from './usePanoMeio'
 import { useAmpliar, type Ampliacao } from './useAmpliar'
 import { useLigacoes } from './useLigacoes'
+import { useModoLousa } from './useModoLousa'
 import { useSalvarLayout } from './useSalvarLayout'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
@@ -159,9 +160,10 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   useMontarNos(estado, { quadros: acoes, notas: notas.acoes }, setNos)
   useVistasSalvas({ instancia, estado, setEstado, nos, setNos, aoMoverVista, avisar: setAviso })
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
+  const modo = useModoLousa()
   return (
     <div
-      className="lousa"
+      className={`lousa ${modo.classe}`}
       ref={area}
       onMouseDownCapture={aoApertarMeio}
       onDoubleClick={novo.aoDuploClique}
@@ -175,6 +177,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
         <ReactFlow
           nodes={nos}
           {...time.flow}
+          {...modo.flow}
           onNodesChange={aoMudarTudo}
           // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado"
           onMoveStart={(evento) => evento && ampliacao.esquecer()}
@@ -192,7 +195,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           <Background gap={24} />
           {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e notas (A35) */}
           {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
-          <Controls showInteractive={false} />
+          <Controls showInteractive={false}>{modo.botao}</Controls>
           <Minimapa />
           {blocos.barra}
         </ReactFlow>

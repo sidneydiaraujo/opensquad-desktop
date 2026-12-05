@@ -267,3 +267,16 @@
   color: var(--texto);
   opacity: 1;
 }
+
+/* T38.6: o cursor do vazio acompanha o modo (mao = mover a vista, seta = selecionar) */
+.lousa.modo-mover .react-flow__pane {
+  cursor: grab;
+}
+
+.lousa.modo-selecionar .react-flow__pane {
+  cursor: default;
+}
+
+.lousa .react-flow__pane.dragging {
+  cursor: grabbing;
+}
