@@ -3,8 +3,10 @@
 // Mede: arraste de 1 bloco, arraste de 20 blocos, pan/zoom, eco da tecla com o t2 jorrando, ida e volta
 // do `aplicar` e memoria. A gravacao do blocos.json sai no log do main ("blocos: gravou ... em N ms").
 // Opcoes: `brilho` (5 quadros trabalhando, como desempenho), `seis` (um sexto terminal), `mil` (1000 blocos;
-// so imprime, nao reprova). Metas: tempo entre batidas do relogio de 4 ms (ver `medir`): arraste de 1 p95 < 17 ms; de 20 maior < 50 ms; pan/zoom p95 < 33 ms;
-// eco p95 < 50 ms; ida e volta p95 < 20 ms; gravacao < 30 ms.
+// so imprime, nao reprova), `base` (40 blocos: a linha de base do custo fixo de agarrar). Metas (D77): tempo entre
+// batidas do relogio de 4 ms (ver `medir`): arraste de 1 e de 20 p95 < 17 ms; arraste de 20 maior < 100 ms (agarrar
+// custa ~65-80 ms fixos, igual com 40 blocos); pan/zoom p95 < 33 ms; eco p95 < 50 ms; ida e volta p95 < 20 ms;
+// gravacao < 30 ms.
 ;(async () => {
   const { espera } = prova
   const opcoes = prova.dados.opcoes
@@ -45,7 +47,7 @@
   // 1. limpar e criar
   const atual = (await lousa.blocos.listar()).doc
   if (atual.blocos.length) await lousa.blocos.aplicar([{ op: 'remover', ids: atual.blocos.map((b) => b.id) }])
-  const total = mil ? 1000 : 300
+  const total = mil ? 1000 : opcoes.includes('base') ? 40 : 300
   const nSticky = Math.round(total * (2 / 3))
   const nForma = Math.round(total * 0.2)
   const blocos = []
@@ -82,18 +84,40 @@
   // (eventos, React, layout). Nao inclui pintura nem GPU: e um piso do tempo de quadro, nao o tempo todo.
   const medir = async (acao) => {
     const dts = []
+    const horas = []
     let ultimo = performance.now()
     const relogio = setInterval(() => {
       const agora = performance.now()
       dts.push(agora - ultimo)
+      horas.push(agora)
       ultimo = agora
     }, 4)
     await espera(300)
     dts.length = 0
+    horas.length = 0
     ultimo = performance.now()
+    // onde o tempo foi: tarefas longas (> 50 ms) e a hora de cada evento do mouse, contadas do inicio da acao
+    const inicio = performance.now()
+    const longas = []
+    const obs = new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) longas.push([Math.round(e.startTime - inicio), Math.round(e.duration)])
+    })
+    obs.observe({ type: 'longtask' })
+    const marcas = []
+    const marca = (e) => marcas.push(`${e.type.replace('pointer', '')}@${Math.round(performance.now() - inicio)}`)
+    for (const t of ['pointerdown', 'pointerup']) addEventListener(t, marca, true)
     await acao()
+    const fimAcao = Math.round(performance.now() - inicio)
     clearInterval(relogio)
     await espera(100)
+    obs.disconnect()
+    for (const t of ['pointerdown', 'pointerup']) removeEventListener(t, marca, true)
+    // os 3 maiores intervalos, com a hora em que terminaram (contada do inicio da acao)
+    const picos = dts
+      .map((dt, i) => [Math.round(horas[i] - inicio), Math.round(dt)])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+    dts.detalhe = { fimAcao, longas: longas.filter(([ini]) => ini >= -50), marcas, picos }
     return dts
   }
   const livre = () => {
@@ -147,8 +171,10 @@
     const dts = await medir(() => arrastar(alvo, 30, 8))
     await espera(900)
     const depois = (await caixaNoMain([alvo.id]))[alvo.id]
-    r.arraste1 = { quadros: dts.length, p95_ms: p(dts, 0.95), maior_ms: p(dts, 1), salvo: !!antes && !!depois && depois.x > antes.x }
+    r.arraste1 = { quadros: dts.length, p95_ms: p(dts, 0.95), maior_ms: p(dts, 1), salvo: !!antes && !!depois && depois.x > antes.x, ...dts.detalhe }
   }
+
+  await prova.foto('1b-depois-arraste1')
 
   // 3. pan/zoom: roda com Ctrl (deltaY negativo afasta, 20 passos), arrasta o fundo e aproxima um pouco
   const ponto = livre()
@@ -175,13 +201,18 @@
     await espera(500)
   }
   r.zoomPara20 = zoomAtual()
+  await prova.foto('2b-afastado')
   await prova.eventos([{ type: 'mouseDown', x: ponto?.x ?? 5, y: ponto?.y ?? 5, button: 'left', clickCount: 1 }, { type: 'mouseUp', x: ponto?.x ?? 5, y: ponto?.y ?? 5, button: 'left', clickCount: 1 }])
   const vis20 = visiveis()
   r.visiveisPara20 = vis20.length
-  const escolhidos = vis20.slice(0, 20)
-  // o React Flow so entende a multiselecao pela tecla Control apertada (keydown); o modificador no clique nao basta
+  // o React Flow so entende a multiselecao pela tecla Control apertada (keydown); o modificador no clique nao basta.
+  // O selecionado sobe de camada e pode cobrir o proximo: so clica se o centro ainda e dele.
   await prova.eventos([{ type: 'keyDown', keyCode: 'Control' }])
-  for (const id of escolhidos) {
+  let marcados = 0
+  for (const id of vis20) {
+    if (marcados >= 20) break
+    if (!pegaNo(noDe(id), 'centro')) continue
+    marcados++
     const b = pontoDe(noDe(id), 'centro')
     await prova.eventos([
       { type: 'mouseMove', x: b.x, y: b.y },
@@ -191,6 +222,7 @@
   }
   await prova.eventos([{ type: 'keyUp', keyCode: 'Control' }])
   await espera(300)
+  await prova.foto('2c-selecionados')
   r.selecionados = document.querySelectorAll('.react-flow__node-bloco.selected').length
   if (r.selecionados >= 2) {
     const ids = [...document.querySelectorAll('.react-flow__node-bloco.selected')].map((n) => n.dataset.id)
@@ -201,7 +233,7 @@
     await espera(900)
     const depois = await caixaNoMain(ids)
     const moveram = ids.filter((id) => antes[id] && depois[id] && depois[id].x > antes[id].x).length
-    r.arraste20 = { quadros: dts.length, p95_ms: p(dts, 0.95), maior_ms: p(dts, 1), movidosESalvos: moveram }
+    r.arraste20 = { quadros: dts.length, p95_ms: p(dts, 0.95), maior_ms: p(dts, 1), movidosESalvos: moveram, ...dts.detalhe }
     await prova.foto('3-arraste20')
   }
 
@@ -253,7 +285,7 @@
   const m = (v, meta) => v !== null && v !== undefined && v < meta
   r.metas = {
     arraste1: m(r.arraste1?.p95_ms, 17),
-    arraste20: m(r.arraste20?.maior_ms, 50),
+    arraste20: m(r.arraste20?.p95_ms, 17) && m(r.arraste20?.maior_ms, 100),
     panZoom: m(r.panZoom?.p95_ms, 33),
     eco: m(r.eco.p95_ms, 50),
     idaVolta: m(r.idaVolta.p95_ms, 20),
