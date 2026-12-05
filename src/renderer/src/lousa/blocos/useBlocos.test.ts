@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { documentoVazio, type Bloco } from '../../../../shared/blocos'
 import type { NoLousa } from '../notas'
 import { montarNosDeBlocos } from './nosDeBlocos'
-import { moverDoQueMudou, novoBloco } from './useBlocos'
+import { lembrarPendentes, moverDoQueMudou, novoBloco, sobrePendentes, type Pendentes } from './useBlocos'
 
 const sticky = (id: string, x: number): Bloco => ({
   id, tipo: 'sticky', caixa: { x, y: 0, largura: 100, altura: 80 }, z: 0, rev: 0, origem: { de: 'usuario' }, texto: '', cor: 'amarelo',
@@ -29,6 +29,25 @@ describe('moverDoQueMudou', () => {
     const nos = nosDe().map((n) => (n.id === 'b' ? { ...n, width: 300, height: 90, style: { width: 300, height: 90 } } : n))
     const op = moverDoQueMudou([{ type: 'dimensions', id: 'b', resizing: false }], nos, doc)
     expect(op).toEqual({ op: 'mover', caixas: [{ id: 'b', caixa: { x: 200, y: 0, largura: 300, altura: 90 } }] })
+  })
+})
+
+describe('pendentes (a tela renderizou menos que o React Flow)', () => {
+  it('a ultima posicao dita pelo React Flow vale, mesmo com o no antigo na tela', () => {
+    const pendentes: Pendentes = new Map()
+    lembrarPendentes(pendentes, [{ type: 'position', id: 'a', dragging: true, position: { x: 10, y: 1 } }])
+    lembrarPendentes(pendentes, [{ type: 'position', id: 'a', dragging: true, position: { x: 90, y: 4 } }])
+    const fim: NodeChange = { type: 'position', id: 'a', dragging: false }
+    const nos = sobrePendentes(nosDe(), pendentes, new Set(['a']))
+    expect(moverDoQueMudou([fim], nos, doc)).toEqual({ op: 'mover', caixas: [{ id: 'a', caixa: { x: 90, y: 4, largura: 100, altura: 80 } }] })
+  })
+
+  it('o tamanho dito no redimensionar tambem; quem nao terminou fica como esta', () => {
+    const pendentes: Pendentes = new Map()
+    lembrarPendentes(pendentes, [{ type: 'dimensions', id: 'b', resizing: true, dimensions: { width: 310, height: 95 } }])
+    const nos = sobrePendentes(nosDe(), pendentes, new Set(['b']))
+    expect(nos.find((n) => n.id === 'b')).toMatchObject({ width: 310, height: 95 })
+    expect(sobrePendentes(nosDe(), pendentes, new Set(['a'])).find((n) => n.id === 'b')).toMatchObject({ position: { x: 200, y: 0 } })
   })
 })
 

@@ -118,6 +118,7 @@ function criarCopiasDoTime(git, app, saida) {
 /**
  * `pastas` = { pastaDemo, casa, app, api }: caminhos absolutos montados pelo rodar.mjs.
  * Opcao `brilho` no casa: mais tres terminais, para 5 quadros trabalhando (T21.2).
+ * Opcao `seis` no casa: mais um terminal (t6), para 6 quadros com o `brilho` (T37.5).
  */
 export function estadoDe(nome, pastas, opcoes = []) {
   const demo = repo('rd', 'pasta-demo', pastas.pastaDemo)
@@ -130,6 +131,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
         terminal('t1', 'rd', 'principal', 40, 620),
         terminal('t2', 'rd', 'principal', 680, 520),
         ...(opcoes.includes('brilho') ? [1220, 1760, 2300].map((x, i) => terminal(`t${i + 3}`, 'rd', 'pessoal', x, 520)) : []),
+        ...(opcoes.includes('seis') ? [terminal('t6', 'rd', 'pessoal', 2840, 520)] : []),
       ],
     }
   }

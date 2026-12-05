@@ -1,4 +1,4 @@
-import type { NodeChange, ReactFlowInstance } from '@xyflow/react'
+import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { documentoVazio, novoIdBloco, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
@@ -48,6 +48,24 @@ function idsQueTerminaram(mudancas: NodeChange[]): Set<string> {
 
 const mesmaCaixa = (a: Bloco['caixa'], b: Bloco['caixa']): boolean =>
   a.x === b.x && a.y === b.y && a.largura === b.largura && a.altura === b.altura
+
+/** O que as mudancas do React Flow ja disseram sobre cada no, mesmo que a tela ainda nao tenha renderizado. */
+export type Pendentes = Map<string, { position?: XYPosition; width?: number; height?: number }>
+
+/** Guarda a ultima posicao e o ultimo tamanho de cada no que o React Flow mexeu. */
+export function lembrarPendentes(pendentes: Pendentes, mudancas: NodeChange[]): void {
+  for (const m of mudancas) {
+    if (m.type === 'position' && m.position) pendentes.set(m.id, { ...pendentes.get(m.id), position: m.position })
+    if (m.type === 'dimensions' && m.dimensions) {
+      pendentes.set(m.id, { ...pendentes.get(m.id), width: m.dimensions.width, height: m.dimensions.height })
+    }
+  }
+}
+
+/** Os nos com o que ainda nao chegou da renderizacao por cima (so os ids dados). */
+export function sobrePendentes(nos: NoLousa[], pendentes: Pendentes, ids: Set<string>): NoLousa[] {
+  return nos.map((no) => (ids.has(no.id) && pendentes.has(no.id) ? { ...no, ...pendentes.get(no.id) } : no))
+}
 
 /** O `mover` do que o usuario acabou de soltar ou redimensionar: so quem mudou de verdade. Puro. */
 export function moverDoQueMudou(mudancas: NodeChange[], nos: NoLousa[], doc: DocumentoBlocos): Op | null {
@@ -135,6 +153,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
 } {
   const { doc, recargas, docRef, enviar } = useDocumento(avisar)
   const nosRef = useRef(nos)
+  const pendentes = useRef<Pendentes>(new Map())
   useEffect(() => {
     nosRef.current = nos
   })
@@ -167,7 +186,11 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
 
   const aoMudarNos = useCallback(
     (mudancas: NodeChange<NoLousa>[]) => {
-      const op = moverDoQueMudou(mudancas, nosRef.current, docRef.current)
+      // durante o arraste a tela pode renderizar menos vezes do que o React Flow muda: vale o ultimo que ele disse
+      lembrarPendentes(pendentes.current, mudancas)
+      const terminou = idsQueTerminaram(mudancas)
+      const op = moverDoQueMudou(mudancas, sobrePendentes(nosRef.current, pendentes.current, terminou), docRef.current)
+      for (const id of terminou) pendentes.current.delete(id)
       if (op) enviar([op])
     },
     [enviar, docRef],
