@@ -70,6 +70,29 @@ describe('lerPainel', () => {
     expect(painel?.contexto).toEqual({ usado: 62, tamanho: 1_000_000 })
   })
 
+  // numeros reais de 05/12: com CLAUDE_CODE_AUTO_COMPACT_WINDOW=160000 o % e sobre 160 mil, o tamanho diz 1 milhao
+  const janela = (pct: number, lido: number, cache = 0) => ({
+    context_window: {
+      context_window_size: 1_000_000,
+      used_percentage: pct,
+      current_usage: { input_tokens: 2, cache_creation_input_tokens: cache, cache_read_input_tokens: lido },
+    },
+  })
+
+  it('janela de compactacao configurada: o tamanho vira a janela de verdade (84 mil a 53% = 160 mil)', () => {
+    expect(lerPainel(JSON.stringify(janela(53, 83_182, 1064)), AGORA)?.contexto).toEqual({ usado: 53, tamanho: 160_000 })
+    expect(lerPainel(JSON.stringify(janela(79, 126_983)), AGORA)?.contexto).toEqual({ usado: 79, tamanho: 160_000 })
+  })
+
+  it('sem janela configurada (155 mil a 16% de 1 milhao): fica o tamanho do modelo', () => {
+    expect(lerPainel(JSON.stringify(janela(16, 151_811, 3585)), AGORA)?.contexto).toEqual({ usado: 16, tamanho: 1_000_000 })
+  })
+
+  it('% baixo demais para estimar, ou estimativa fora do plausivel: fica o tamanho do modelo', () => {
+    expect(lerPainel(JSON.stringify(janela(5, 8_000)), AGORA)?.contexto?.tamanho).toBe(1_000_000)
+    expect(lerPainel(JSON.stringify(janela(62, 100)), AGORA)?.contexto?.tamanho).toBe(1_000_000)
+  })
+
   it('um limite sem resets_at ou fora de 0-100', () => {
     const limites = { five_hour: { used_percentage: 120 }, seven_day: { used_percentage: -3, resets_at: null } }
     expect(lerPainel(JSON.stringify({ rate_limits: limites }), AGORA)?.limites).toEqual({

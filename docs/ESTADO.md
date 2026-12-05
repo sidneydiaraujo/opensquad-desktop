@@ -15,8 +15,9 @@ Pendente da F2: o Sidney escolher as 7 fontes (mostruário em `docs/discovery/es
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
 `docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista: pode sair agora, com A34 e A35, antes da F1.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
-ser instalada, deixar essa caixa desmarcada na engrenagem. Ponto aberto: o anel mostra os tokens como % × 1 milhão,
-mas o % é sobre a janela de compactação (160 mil).
+ser instalada, deixar essa caixa desmarcada na engrenagem (em 05/12 estava marcada com 40%: com a janela de 160 mil,
+isso compacta a 64 mil e, somado ao automático do Claude, deu compactação a cada 4–14 min). O anel já mostra os tokens
+sobre a janela de verdade (160 mil), não mais % × 1 milhão.
 
 **Próxima versão (0.4.18): a primeira pelo `node scripts/soltar-versao.mjs` de verdade** (D72). A lógica
 tem teste, mas o fluxo inteiro (check, dist, hash, commit, tag, push) nunca rodou: acompanhar cada passo e

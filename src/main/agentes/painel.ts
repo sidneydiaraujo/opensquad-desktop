@@ -20,7 +20,18 @@ const Bruto = z.object({
     .catch(null),
   effort: z.object({ level: z.enum(ESFORCOS) }).nullish().catch(null),
   context_window: z
-    .object({ used_percentage: Numero, context_window_size: Numero.positive() })
+    .object({
+      used_percentage: Numero,
+      context_window_size: Numero.positive(),
+      current_usage: z
+        .object({
+          input_tokens: Numero.optional(),
+          cache_creation_input_tokens: Numero.optional(),
+          cache_read_input_tokens: Numero.optional(),
+        })
+        .nullish()
+        .catch(null),
+    })
     .nullish()
     .catch(null),
   rate_limits: z
@@ -37,6 +48,29 @@ const emMs = (instante: number): number => (instante < 1e11 ? instante * 1000 : 
 function limite(bruto: z.infer<typeof LimiteBruto> | null | undefined): Limite | null {
   if (!bruto) return null
   return { usado: porcento(bruto.used_percentage), zeraEm: bruto.resets_at == null ? null : emMs(bruto.resets_at) }
+}
+
+/** Abaixo disto o % inteiro erra demais para estimar a janela (5% pode ser 4,5 ou 5,4). */
+const MENOR_PCT_PARA_JANELA = 10
+/** Janela menor que isto e dado estranho, nao configuracao. */
+const MENOR_JANELA = 50_000
+
+/**
+ * A janela de verdade. Com CLAUDE_CODE_AUTO_COMPACT_WINDOW (ex.: 160 mil), o `used_percentage` e sobre
+ * essa janela, mas `context_window_size` segue o do modelo (1 milhao): % x tamanho dava 530 mil com 84 mil
+ * usados (visto em 05/12). Os tokens da ultima chamada / % = a janela, arredondada a 10 mil; fora de
+ * 50 mil a 90% do tamanho do modelo, fica o tamanho.
+ */
+function janelaDe(contexto: z.infer<typeof Bruto>['context_window']): number {
+  if (!contexto) return 0
+  const { used_percentage: pct, context_window_size: tamanho, current_usage: uso } = contexto
+  if (!uso || pct < MENOR_PCT_PARA_JANELA) return tamanho
+  const tokens = (uso.input_tokens ?? 0) + (uso.cache_creation_input_tokens ?? 0) + (uso.cache_read_input_tokens ?? 0)
+  if (tokens <= 0) return tamanho
+  const estimada = (tokens * 100) / pct
+  // fora do plausivel (uso parcial, dado estranho) ou perto do tamanho do modelo: fica o tamanho
+  if (estimada < MENOR_JANELA || estimada >= tamanho * 0.9) return tamanho
+  return Math.round(estimada / 10_000) * 10_000
 }
 
 /** Texto -> objeto JSON; null se nao for JSON, nao for objeto ou passar de 64 KB. */
@@ -58,7 +92,7 @@ export function lerPainel(json: string, agora: number): PainelAgente | null {
   return {
     modelo: model ? { id: model.id, nome: model.display_name || model.id } : null,
     esforco: effort?.level ?? null,
-    contexto: contexto ? { usado: porcento(contexto.used_percentage), tamanho: contexto.context_window_size } : null,
+    contexto: contexto ? { usado: porcento(contexto.used_percentage), tamanho: janelaDe(contexto) } : null,
     limites: limites ? { cincoHoras: limite(limites.five_hour), semana: limite(limites.seven_day) } : null,
     quando: agora,
   }
