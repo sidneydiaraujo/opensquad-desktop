@@ -1,6 +1,7 @@
 // Ponte entre a tela (sandbox, sem Node) e o main. So repassa chamadas do
 // contrato em src/shared/ipc.ts; nenhuma regra mora aqui.
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
+import type { Op } from '../shared/blocos/ops'
 import { IPC, type LousaApi } from '../shared/ipc'
 import type {
   AvisoAgente,
@@ -80,6 +81,11 @@ const api: LousaApi = {
     criar: (posicao) => ipcRenderer.invoke(IPC.notasCriar, { posicao }),
     salvar: (notaId, texto) => ipcRenderer.invoke(IPC.notasSalvar, { notaId, texto }),
     remover: (notaId) => ipcRenderer.invoke(IPC.notasRemover, { notaId }),
+  },
+  blocos: {
+    listar: () => ipcRenderer.invoke(IPC.blocosListar, {}),
+    aplicar: (ops) => ipcRenderer.invoke(IPC.blocosAplicar, { ops }),
+    aoMudar: (cb) => inscrever<{ ops: Op[] }>(IPC.blocosMudou, (p) => cb(p.ops)),
   },
   vistas: {
     salvar: (nome, layout) => ipcRenderer.invoke(IPC.vistasSalvar, { nome, layout }),

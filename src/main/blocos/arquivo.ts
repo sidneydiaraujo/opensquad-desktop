@@ -49,6 +49,8 @@ export interface Gravador {
   marcar(texto: () => string): void
   /** Grava o que esta pendente agora (usado no before-quit). */
   despejar(): Promise<void>
+  /** Tem texto esperando para gravar ou uma gravacao em curso. */
+  temPendencia(): boolean
 }
 
 export const ESPERA_PADRAO_MS = 300
@@ -96,6 +98,7 @@ export function criarGravador(o: OpcoesGravador): Gravador {
       pendente = texto
       if (relogio === null && !gravando) relogio = agendar(disparar, espera)
     },
+    temPendencia: () => pendente !== null || gravando !== null,
     async despejar() {
       if (relogio !== null) {
         cancelar(relogio)

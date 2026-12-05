@@ -39,6 +39,7 @@ import type {
   Viewport,
   VistaSalva,
 } from './model'
+import type { ApiBlocos } from './ipcBlocos'
 import type { ApiCompartilhado } from './ipcCompartilhado'
 
 export const IPC = {
@@ -82,6 +83,9 @@ export const IPC = {
   notasCriar: 'notas:criar',
   notasSalvar: 'notas:salvar',
   notasRemover: 'notas:remover',
+  blocosListar: 'blocos:listar',
+  blocosAplicar: 'blocos:aplicar',
+  blocosMudou: 'blocos:mudou', // evento main -> tela
   vistasSalvar: 'vistas:salvar',
   vistasRemover: 'vistas:remover',
   timeLigar: 'time:ligar',
@@ -335,4 +339,6 @@ export interface LousaApi {
   }
   /** Repositorio compartilhado de cada conta (D68): a copia local, a lateral e o envio por clique. */
   compartilhado: ApiCompartilhado
+  /** Blocos do espaco de planejamento (F1, fatia 37). */
+  blocos: ApiBlocos
 }

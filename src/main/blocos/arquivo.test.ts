@@ -171,10 +171,11 @@ describe('discoReal', () => {
         await g.despejar()
       }
       await gravar(0) // a primeira cria o arquivo e esquenta o disco: nao conta
-      // a suite roda outros testes em paralelo: ate 3 rodadas, vale a melhor mediana (a meta e do disco, nao da fila de CPU)
+      // a suite roda outros testes em paralelo: ate 8 rodadas, com uma pausa entre elas,, vale a melhor mediana (a meta e do disco, nao da fila de CPU)
       let melhor = Infinity
       let relato = ''
-      for (let rodada = 0; rodada < 3 && melhor >= 30; rodada++) {
+      for (let rodada = 0; rodada < 8 && melhor >= 30; rodada++) {
+        await new Promise((r) => setTimeout(r, 100))
         medidas = []
         for (let i = 1; i <= 5; i++) await gravar(i)
         const mediana = [...medidas].sort((a, b) => a - b)[2] ?? Infinity

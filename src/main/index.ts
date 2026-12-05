@@ -10,6 +10,7 @@ import { montarAtualizador } from './atualizar/montar'
 import { montarCompartilhado } from './compartilhado/montar'
 import { apagarPastaVazia, situacaoDaPasta, varrerFantasmas } from './copias/fantasmas'
 import { rodarGitReal } from './copias/git'
+import { registrarHandlersBlocos } from './handlers/blocos'
 import { registrarHandlersAgentes } from './handlers/agentes'
 import { registrarHandlersApp } from './handlers/app'
 import { registrarHandlersArquivos } from './handlers/arquivos'
@@ -75,6 +76,7 @@ function registrarCanais(): void {
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
   registrarHandlersNotas(contexto.armazem)
+  const blocos = registrarHandlersBlocos(join(app.getPath('userData'), 'blocos.json'))
   registrarHandlersVistas(contexto.armazem)
   registrarHandlersTime(contexto)
   registrarHandlersLousa(contexto)
@@ -88,7 +90,21 @@ function registrarCanais(): void {
   iniciarPonte(contexto)
   // ferramenta de criar colegas (A19): sem o servidor, os agentes so abrem sem ela
   contexto.mcp.iniciar().catch((erro: unknown) => log('warn', 'o servidor dos agentes não abriu', erro))
-  app.on('before-quit', () => {
+  let despejando = false
+  let encerrado = false
+  app.on('before-quit', (evento) => {
+    // blocos.json: o que ainda nao foi gravado grava antes de sair (uma vez so; depois o app fecha de novo)
+    if (blocos.temPendencia() && !despejando) {
+      evento.preventDefault()
+      despejando = true
+      blocos
+        .despejar()
+        .catch((erro: unknown) => log('warn', 'blocos: não deu para gravar ao sair', erro))
+        .finally(() => app.quit())
+      return
+    }
+    if (encerrado) return
+    encerrado = true
     pararHibernacao()
     compartilhado.parar()
     pararAtualizador()
