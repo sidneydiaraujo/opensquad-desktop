@@ -33,6 +33,8 @@ export interface DepsServicoQuadros {
   esperar(ms: number): Promise<void>
   /** Copias separadas (git worktree) de uma pasta (T10, D18). */
   copias: Pick<ServicoCopias, 'criar' | 'limpar'>
+  /** Depois de tirar o quadro do estado (T39.1): os blocos tiram as linhas que iam ate ele. */
+  aoTirarQuadro?(): void
 }
 
 const LARGURA = 640
@@ -254,6 +256,7 @@ export class ServicoQuadros {
     const estado = this.deps.armazem.carregar()
     estado.quadros = estado.quadros.filter((q) => q.id !== quadroId)
     this.deps.armazem.salvar(semLinhasInvalidas(estado, (id) => this.deps.perfis.obter(id)))
+    this.deps.aoTirarQuadro?.()
 
     const repo = estado.repos.find((r) => r.id === repoId)
     if (!repo?.copia || estado.quadros.some((q) => q.repoId === repoId)) return { copia: 'nenhuma' }

@@ -74,7 +74,13 @@ function registrarCanais(): void {
   registrarHandlersQuadros(contexto.quadros, contexto.time, { perfis: contexto.perfis, repos: contexto.repos })
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
-  const blocos = registrarHandlersBlocos(join(app.getPath('userData'), 'blocos.json'), () => contexto.armazem.carregar().notas ?? [])
+  const blocos = registrarHandlersBlocos(
+    join(app.getPath('userData'), 'blocos.json'),
+    () => contexto.armazem.carregar().notas ?? [],
+    () => contexto.armazem.carregar().quadros.map((q) => q.id),
+  )
+  // T39.1: quadro fechado ou pasta tirada leva junto as linhas de bloco que iam ate ele
+  contexto.tirouQuadro.ligar({ aoTirarQuadro: blocos.limparQuadros })
   registrarHandlersVistas(contexto.armazem)
   registrarHandlersTime(contexto)
   registrarHandlersLousa(contexto)

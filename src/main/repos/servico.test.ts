@@ -14,6 +14,7 @@ function montar(pastas: string[] = ['C:\\Users\\x\\pessoal\\app', 'C:\\empresa\\
   let n = 0
   const fechados: string[] = []
   const limpezas: string[] = []
+  const tirados: string[][] = []
   const servico = new ServicoRepos({
     armazem,
     perfis: {
@@ -27,6 +28,8 @@ function montar(pastas: string[] = ['C:\\Users\\x\\pessoal\\app', 'C:\\empresa\\
     ehPasta: (c) => pastas.includes(c),
     fecharTerminal: (id) => void fechados.push(id),
     novoId: () => `r${++n}`,
+    // T39.1: o gancho ve o estado ja salvo, sem os quadros da pasta
+    aoTirarQuadro: () => void tirados.push(estado.quadros.map((q) => q.id)),
     copias: {
       limpar: async (repo, caminhoOrigem) => {
         limpezas.push(`${repo.id} (${caminhoOrigem ?? '?'})`)
@@ -34,7 +37,7 @@ function montar(pastas: string[] = ['C:\\Users\\x\\pessoal\\app', 'C:\\empresa\\
       },
     },
   })
-  return { servico, armazem, fechados, limpezas, estado: () => estado }
+  return { servico, armazem, fechados, limpezas, tirados, estado: () => estado }
 }
 
 describe('ServicoRepos', () => {
@@ -67,7 +70,7 @@ describe('ServicoRepos', () => {
   })
 
   it('remover leva os quadros do repo e so os dele', async () => {
-    const { servico, armazem, fechados, limpezas, estado } = montar()
+    const { servico, armazem, fechados, limpezas, estado, tirados } = montar()
     const a = servico.adicionar('C:\\Users\\x\\pessoal\\app', 'pessoal')
     const b = servico.adicionar('C:\\empresa\\api', 'principal')
     const e = estado()
@@ -81,6 +84,7 @@ describe('ServicoRepos', () => {
     expect(estado().repos.map((r) => r.id)).toEqual([b.id])
     expect(estado().quadros.map((q) => q.id)).toEqual(['q2'])
     expect(fechados).toEqual(['q1'])
+    expect(tirados).toEqual([['q2']])
     expect(limpezas).toEqual([])
     await expect(servico.remover(a.id)).rejects.toThrow('Repositório não encontrado')
   })

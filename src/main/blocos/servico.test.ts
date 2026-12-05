@@ -9,7 +9,7 @@ const sticky = (id: string, texto = 'oi'): Bloco => ({
   id, tipo: 'sticky', caixa: { x: 0, y: 0, largura: 100, altura: 80 }, z: 0, rev: 0, origem: { de: 'usuario' }, texto, cor: 'amarelo',
 })
 
-function montar(inicial: string | null, notas?: Nota[]) {
+function montar(inicial: string | null, notas?: Nota[], quadros?: () => string[]) {
   let conteudo = inicial
   const isolados: Array<string | null> = []
   const avisos: Op[][] = []
@@ -27,7 +27,7 @@ function montar(inicial: string | null, notas?: Nota[]) {
       return Promise.resolve()
     },
   }
-  const servico = criarServicoBlocos({ disco, avisar: (ops) => avisos.push(ops), ...(notas ? { notas: () => notas } : {}) })
+  const servico = criarServicoBlocos({ disco, avisar: (ops) => avisos.push(ops), ...(notas ? { notas: () => notas } : {}), ...(quadros ? { quadros } : {}) })
   return { servico, isolados, avisos, gravacoes }
 }
 
@@ -119,5 +119,36 @@ describe('criarServicoBlocos', () => {
     await segundo.servico.despejar()
     expect(segundo.servico.listar().doc.blocos).toHaveLength(2)
     expect(segundo.gravacoes).toHaveLength(0)
+  })
+
+  it('T39.1: ao carregar, a linha de um quadro que nao existe mais sai e a tela e avisada', async () => {
+    const k = (id: string, quadro: string) => ({
+      id, de: { tipo: 'bloco', id: 'b_a' }, para: { tipo: 'quadro', id: quadro }, cor: 'cinza', estilo: 'reto', traco: 'tracejado', setas: 'fim', origem: { de: 'usuario' },
+    })
+    const arquivo = JSON.stringify({ versao: 1, blocos: [sticky('b_a')], conectores: [k('k1', 'q-vivo'), k('k2', 'q-fechou')] })
+    const { servico, avisos, gravacoes } = montar(arquivo, undefined, () => ['q-vivo'])
+    await servico.carregar()
+    expect(servico.listar().doc.conectores.map((c) => c.id)).toEqual(['k1'])
+    expect(avisos).toEqual([[{ op: 'desligar', ids: ['k2'] }]])
+    await servico.despejar()
+    expect(gravacoes).toHaveLength(1)
+  })
+
+  it('T39.1: limparQuadros depois de fechar o quadro; ligar num quadro fechado e recusado', async () => {
+    let vivos = ['q1']
+    const { servico, avisos } = montar(null, undefined, () => vivos)
+    await servico.carregar()
+    const linha = (id: string): Op => ({
+      op: 'ligar',
+      conector: { id, de: { tipo: 'bloco', id: 'a' }, para: { tipo: 'quadro', id: 'q1' }, cor: 'cinza', estilo: 'reto', traco: 'tracejado', setas: 'fim', origem: { de: 'usuario' } },
+    })
+    expect(servico.aplicar([{ op: 'criar', bloco: sticky('a') }, linha('k1')]).recusadas).toEqual([])
+    servico.limparQuadros()
+    expect(avisos).toHaveLength(1) // nada a limpar: o quadro segue vivo
+    vivos = []
+    servico.limparQuadros()
+    expect(servico.listar().doc.conectores).toEqual([])
+    expect(avisos.at(-1)).toEqual([{ op: 'desligar', ids: ['k1'] }])
+    expect(servico.aplicar([linha('k2')]).recusadas).toEqual([{ indice: 0, motivo: 'nao-existe' }])
   })
 })

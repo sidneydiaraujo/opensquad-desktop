@@ -34,6 +34,9 @@ export const SchemaBloco = z.discriminatedUnion('tipo', [
   z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor }),
 ])
 
+const Estilo = z.enum(['reto', 'curvo', 'cotovelo'])
+const Traco = z.enum(['cheio', 'tracejado'])
+const Setas = z.enum(['fim', 'inicio', 'ambas', 'nenhuma'])
 const Ponta = z.object({ tipo: z.enum(['bloco', 'quadro']), id: Id, lado: Lado.optional() })
 export const SchemaConector = z.object({
   id: Id,
@@ -41,9 +44,9 @@ export const SchemaConector = z.object({
   para: Ponta,
   rotulo: texto(letras.rotulo).optional(),
   cor: Cor,
-  estilo: z.enum(['reto', 'curvo', 'cotovelo']),
-  traco: z.enum(['cheio', 'tracejado']),
-  setas: z.enum(['fim', 'inicio', 'ambas', 'nenhuma']),
+  estilo: Estilo,
+  traco: Traco,
+  setas: Setas,
   origem: Origem,
 })
 
@@ -57,6 +60,12 @@ const Campos = z.object({
   fonte: Fonte.optional(),
 })
 
+/** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */
+const CamposConector = z
+  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional() })
+  .strict()
+  .refine((c) => Object.values(c).some((v) => v !== undefined), 'Nada para mudar')
+
 export const SchemaOp = z.discriminatedUnion('op', [
   z.object({ op: z.literal('criar'), bloco: SchemaBloco }),
   z.object({ op: z.literal('atualizar'), id: Id, revBase: z.number().int().min(0), campos: Campos }),
@@ -65,6 +74,7 @@ export const SchemaOp = z.discriminatedUnion('op', [
   z.object({ op: z.literal('ordem'), zs: z.array(z.object({ id: Id, z: coord })).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
   z.object({ op: z.literal('ligar'), conector: SchemaConector }),
   z.object({ op: z.literal('desligar'), ids: z.array(Id).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
+  z.object({ op: z.literal('ajustarConector'), id: Id, campos: CamposConector }),
 ])
 
 export const SchemaOps = z.array(SchemaOp).min(1).max(LIMITES_BLOCOS.opsPorChamada)

@@ -169,3 +169,66 @@ describe('aplicarOps: regras', () => {
     ).not.toThrow()
   })
 })
+
+describe('aplicarOps: ajustarConector (T39.1)', () => {
+  const k1 = (d: DocumentoBlocos): Conector | undefined => d.conectores.find((c) => c.id === 'k1')
+  it('cada campo muda e a inversa volta o conector identico', () => {
+    const campos = [{ cor: 'rosa' }, { estilo: 'curvo' }, { traco: 'tracejado' }, { setas: 'ambas' }, { rotulo: 'usa' }] as const
+    for (const c of campos) {
+      const depois = idaEVolta([{ op: 'ajustarConector', id: 'k1', campos: c }])
+      expect(k1(depois)).toMatchObject(c)
+    }
+  })
+  it('rotulo vazio apaga o campo; a inversa devolve o rotulo antigo', () => {
+    const comRotulo = aplicarOps(base(), [{ op: 'ajustarConector', id: 'k1', campos: { rotulo: 'velho' } }]).doc
+    const ida = aplicarOps(comRotulo, [{ op: 'ajustarConector', id: 'k1', campos: { rotulo: '' } }])
+    expect(k1(ida.doc)).not.toHaveProperty('rotulo')
+    expect(ida.inversas).toEqual([{ op: 'ajustarConector', id: 'k1', campos: { rotulo: 'velho' } }])
+    expect(k1(aplicarOps(ida.doc, ida.inversas).doc)?.rotulo).toBe('velho')
+  })
+  it('rotulo que nao existia: a inversa e rotulo vazio e o campo some de novo', () => {
+    const ida = aplicarOps(base(), [{ op: 'ajustarConector', id: 'k1', campos: { rotulo: 'novo' } }])
+    expect(ida.inversas).toEqual([{ op: 'ajustarConector', id: 'k1', campos: { rotulo: '' } }])
+    expect(k1(aplicarOps(ida.doc, ida.inversas).doc)).toEqual(k1(base()))
+  })
+  it('a inversa leva so os campos que mudaram', () => {
+    const r = aplicarOps(base(), [{ op: 'ajustarConector', id: 'k1', campos: { cor: 'cinza', setas: 'nenhuma' } }])
+    expect(r.inversas).toEqual([{ op: 'ajustarConector', id: 'k1', campos: { setas: 'fim' } }])
+    const nada = aplicarOps(base(), [{ op: 'ajustarConector', id: 'k1', campos: { cor: 'cinza', rotulo: '' } }])
+    expect(nada.inversas).toEqual([])
+    expect(nada.recusadas).toEqual([])
+  })
+  it('conector que nao existe e nao-existe; rotulo longo e limite', () => {
+    const r = aplicarOps(base(), [
+      { op: 'ajustarConector', id: 'zz', campos: { cor: 'rosa' } },
+      { op: 'ajustarConector', id: 'k1', campos: { rotulo: 'x'.repeat(LIMITES_BLOCOS.letras.rotulo + 1) } },
+    ])
+    expect(r.recusadas.map((x) => x.motivo)).toEqual(['nao-existe', 'limite'])
+    expect(r.doc).toEqual(base())
+  })
+})
+
+describe('aplicarOps: pontas do ligar (T39.1)', () => {
+  const comQuadro = (id: string, de: Conector['de'], para: Conector['para']): Conector => ({ ...liga(id, 'a', 'b'), de, para })
+  it('quadro com quadro e autoligacao sao recusados', () => {
+    const r = aplicarOps(base(), [
+      { op: 'ligar', conector: comQuadro('k5', { tipo: 'quadro', id: 'q1' }, { tipo: 'quadro', id: 'q2' }) },
+      { op: 'ligar', conector: liga('k6', 'a', 'a') },
+    ])
+    expect(r.recusadas.map((x) => x.motivo)).toEqual(['nao-existe', 'nao-existe'])
+  })
+  it('sem contexto (tela) a ponta-quadro vale sempre', () => {
+    const r = aplicarOps(base(), [{ op: 'ligar', conector: comQuadro('k5', { tipo: 'bloco', id: 'a' }, { tipo: 'quadro', id: 'q1' }) }])
+    expect(r.recusadas).toEqual([])
+  })
+  it('com contexto, quadro que fechou e recusado, inclusive na inversa do desfazer', () => {
+    const k5 = comQuadro('k5', { tipo: 'bloco', id: 'a' }, { tipo: 'quadro', id: 'q1' })
+    const vivo = aplicarOps(base(), [{ op: 'ligar', conector: k5 }], { quadros: new Set(['q1']) })
+    expect(vivo.recusadas).toEqual([])
+    const desligou = aplicarOps(vivo.doc, [{ op: 'desligar', ids: ['k5'] }], { quadros: new Set(['q1']) })
+    // o quadro q1 fechou: o desfazer manda o ligar de volta e ele volta recusado
+    const volta = aplicarOps(desligou.doc, desligou.inversas, { quadros: new Set() })
+    expect(volta.recusadas.map((x) => x.motivo)).toEqual(['nao-existe'])
+    expect(volta.doc.conectores.some((c) => c.id === 'k5')).toBe(false)
+  })
+})

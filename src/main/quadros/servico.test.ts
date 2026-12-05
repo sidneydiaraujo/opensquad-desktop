@@ -20,6 +20,8 @@ function montar() {
   const fechados: string[] = []
   const copias: string[] = []
   const limpezas: string[] = []
+  // T39.1: o gancho ve o estado ja salvo, sem o quadro tirado
+  const tirados: string[][] = []
   const fim: { atual: FimDaCopia } = { atual: { copia: 'apagada' } }
   let n = 0
   let s = 0
@@ -37,6 +39,7 @@ function montar() {
     novaSessao: () => `s${++s}`,
     copiarSessao: (de, para, id) => copias.push(`${de} -> ${para}: ${id}`) > 0,
     esperar: async () => {},
+    aoTirarQuadro: () => void tirados.push(estado.quadros.map((q) => q.id)),
     copias: {
       criar: async (origem: Repo, titulo: string, usados: string[]) => {
         const apelido = `${titulo.toLowerCase().replace(' ', '-')}${usados.length ? `-${usados.length + 1}` : ''}`
@@ -51,7 +54,7 @@ function montar() {
       },
     },
   })
-  return { servico, armazem, fechados, copias, limpezas, fim, estado: () => estado }
+  return { servico, armazem, fechados, copias, limpezas, fim, tirados, estado: () => estado }
 }
 
 describe('ServicoQuadros', () => {
@@ -106,10 +109,11 @@ describe('ServicoQuadros', () => {
   })
 
   it('remover fecha o terminal do quadro e apaga so ele', async () => {
-    const { servico, fechados, estado, limpezas } = montar()
+    const { servico, fechados, estado, limpezas, tirados } = montar()
     const a = servico.criar('r1', 'terminal', 'principal')
     const b = servico.criar('r1', 'terminal', 'principal')
     expect(await servico.remover(a.id)).toEqual({ copia: 'nenhuma' })
+    expect(tirados).toEqual([[b.id]])
     expect(fechados).toEqual([a.id])
     expect(estado().quadros.map((q) => q.id)).toEqual([b.id])
     expect(limpezas).toEqual([])

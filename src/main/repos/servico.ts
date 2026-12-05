@@ -14,6 +14,8 @@ export interface DepsServicoRepos {
   fecharTerminal(terminalId: string): void
   novoId(): string
   copias: Pick<ServicoCopias, 'limpar'>
+  /** Depois de tirar os quadros da pasta do estado (T39.1): os blocos tiram as linhas que iam ate eles. */
+  aoTirarQuadro?(): void
 }
 
 const NAO_ENCONTRADO = 'Repositório não encontrado'
@@ -71,6 +73,7 @@ export class ServicoRepos {
     // D65: quem tinha este projeto achado volta a mostrar a propria pasta
     for (const q of estado.quadros) if (q.projeto === repoId) delete q.projeto
     this.deps.armazem.salvar(estado)
+    this.deps.aoTirarQuadro?.()
     if (!repo.copia) return { copia: 'nenhuma' }
     const origem = estado.repos.find((r) => r.id === repo.copia?.origemId)
     return this.deps.copias.limpar(repo, origem?.caminho)

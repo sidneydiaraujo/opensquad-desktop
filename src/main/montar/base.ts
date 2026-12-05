@@ -42,6 +42,8 @@ export interface Base {
   ciclo: CicloDosQuadros
   /** Quem recebe o estado do agente (R4.19), ligado depois de montar agentes e time. */
   estadoDoAgente: Tomada<{ aoEstado: AoEstado }>
+  /** Quem limpa os blocos quando um quadro sai do estado (T39.1), ligado depois de registrar os blocos. */
+  tirouQuadro: Tomada<{ aoTirarQuadro(): void }>
   esperar(ms: number): Promise<void>
   /** O claude.exe ainda roda no terminal do quadro? Ele nao avisa quando sai (D39). */
   temClaude(quadroId: string): Promise<boolean>
@@ -92,6 +94,9 @@ export function montarBase(): Base {
   const home = app.getPath('home')
   const ciclo = new CicloDosQuadros((nome, id, erro) => log('warn', `${nome} não esqueceu o quadro ${id}`, erro))
   const estadoDoAgente = new Tomada<{ aoEstado: AoEstado }>('o estado do agente')
+  const tirouQuadro = new Tomada<{ aoTirarQuadro(): void }>('a limpeza das linhas dos blocos')
+  // sem a tomada ligada (ainda montando) nada a limpar: o carregar dos blocos limpa de qualquer jeito
+  const aoTirarQuadro = (): void => (tirouQuadro.ligada ? tirouQuadro.usar().aoTirarQuadro() : undefined)
   const armazem = criarArmazem(join(app.getPath('userData'), 'estado.json'))
   const perfis = new ServicoPerfis({
     armazem,
@@ -105,7 +110,7 @@ export function montarBase(): Base {
   const copias = new ServicoCopias({ git: rodarGitReal, existe: existsSync, esperar })
   // tirar o quadro (removido, pasta fechada, trocou de conta) e o momento `saiu` do ciclo
   const fecharTerminal = (id: string): void => ciclo.aconteceu('saiu', id)
-  const repos = new ServicoRepos({ armazem, perfis, ehPasta, fecharTerminal, novoId: randomUUID, copias })
+  const repos = new ServicoRepos({ armazem, perfis, ehPasta, fecharTerminal, novoId: randomUUID, copias, aoTirarQuadro })
   const quadros = new ServicoQuadros({
     armazem,
     perfis,
@@ -115,10 +120,11 @@ export function montarBase(): Base {
     copiarSessao,
     esperar,
     copias,
+    aoTirarQuadro,
   })
   const arquivos = new ServicoArquivos({ repos, ...discoReal })
   const vigia = new VigiaArquivos(observarReal, (repoId, caminhos) =>
     enviarParaJanelas(IPC.arquivosMudou, { repoId, caminhos }),
   )
-  return { armazem, perfis, repos, quadros, terminais, arquivos, vigia, ciclo, estadoDoAgente, esperar, temClaude: temClaudeEm(terminais) }
+  return { armazem, perfis, repos, quadros, terminais, arquivos, vigia, ciclo, estadoDoAgente, tirouQuadro, esperar, temClaude: temClaudeEm(terminais) }
 }

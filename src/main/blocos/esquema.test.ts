@@ -79,3 +79,24 @@ describe('SchemaOps e passaDoLimite', () => {
     expect(passaDoLimite(undefined, op)).toBe(false)
   })
 })
+
+describe('SchemaOps: ajustarConector (T39.1)', () => {
+  const op = (campos: Record<string, unknown>) => [{ op: 'ajustarConector', id: 'k1', campos }]
+  it('aceita cada campo da lista e rotulo vazio', () => {
+    for (const campos of [{ cor: 'rosa' }, { estilo: 'cotovelo' }, { traco: 'tracejado' }, { setas: 'inicio' }, { rotulo: '' }, { rotulo: 'usa' }]) {
+      expect(SchemaOps.safeParse(op(campos)).success).toBe(true)
+    }
+  })
+  it('recusa campos vazios, campo de fora e valor fora da lista', () => {
+    expect(SchemaOps.safeParse(op({})).success).toBe(false)
+    expect(SchemaOps.safeParse(op({ texto: 'x' })).success).toBe(false)
+    expect(SchemaOps.safeParse(op({ cor: 'preto' })).success).toBe(false)
+    expect(SchemaOps.safeParse(op({ setas: 'meio' })).success).toBe(false)
+  })
+  it('rotulo ate 200 letras e limpo de controles', () => {
+    expect(SchemaOps.safeParse(op({ rotulo: 'x'.repeat(200) })).success).toBe(true)
+    expect(SchemaOps.safeParse(op({ rotulo: 'x'.repeat(201) })).success).toBe(false)
+    const r = SchemaOps.parse(op({ rotulo: 'a\u001bb' }))
+    expect(r[0]).toMatchObject({ campos: { rotulo: 'ab' } })
+  })
+})
