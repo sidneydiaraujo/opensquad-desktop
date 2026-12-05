@@ -10,7 +10,7 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática em 35%, `.claude/settings.json`): começar pela A34 (minimapa discreto) e A35 (sem "+ Novo quadro"), depois F1 a F6.**
+**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34 feita; agora a A35 (sem "+ Novo quadro"), depois F1 a F6.**
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
 `docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista e vem depois da A35.
 

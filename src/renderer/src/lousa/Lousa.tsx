@@ -1,7 +1,6 @@
 import {
   Background,
   Controls,
-  MiniMap,
   ReactFlow,
   useNodesState,
   type Node,
@@ -13,7 +12,6 @@ import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
 import '../estilos/novo.css'
-import { chamaAtencao } from './atencao'
 import { BarraEnvio } from './BarraEnvio'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
@@ -22,6 +20,7 @@ import { montarNotas, type AcoesNota, type NoLousa } from './notas'
 import { NotaNode } from './NotaNode'
 import { NovoQuadro } from './NovoQuadro'
 import { juntarComAtuais } from './juntarNos'
+import { Minimapa } from './Minimapa'
 import { QuadroNode } from './QuadroNode'
 import { useEstadoLousa } from './useEstadoLousa'
 import { useNotas } from './useNotas'
@@ -30,7 +29,6 @@ import { useVistasSalvas } from './useVistasSalvas'
 import { usePanoMeio } from './usePanoMeio'
 import { useAmpliar, type Ampliacao } from './useAmpliar'
 import { useLigacoes } from './useLigacoes'
-import { useMapaAtencao } from './useAtencao'
 import { useSalvarLayout } from './useSalvarLayout'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
@@ -87,21 +85,6 @@ function useAlvos(nos: Node[]): string[] {
   const chave = selecionados.join(',')
   useEffect(() => marcarSelecionados(chave ? chave.split(',') : []), [chave])
   return selecionados
-}
-
-/** Minimapa com a cor da conta; quadro que pede atencao fica ambar. */
-function Minimapa(): React.JSX.Element {
-  const mapa = useMapaAtencao()
-  return (
-    <MiniMap<NoLousa>
-      pannable
-      zoomable
-      nodeColor={(no) => {
-        if (no.type === 'nota') return '#8a7440'
-        return chamaAtencao(mapa.get(no.id)) ? '#f0b44c' : (no.data.perfil?.cor ?? '#555')
-      }}
-    />
-  )
 }
 
 /** Botoes do canto de cima da lousa. */

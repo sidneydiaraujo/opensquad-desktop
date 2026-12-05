@@ -296,3 +296,7 @@ Chega sozinha: com a 0.4.16 instalada, deixe o PC parado 10 min com os agentes p
 - [ ] 139. Com um agente Claude trabalhando, troque o esforço no cabeçalho (ex.: médio → alto): ele não para nem reabre, o terminal mostra "Set effort level to high (this session only)", o botão fica "alto" sem ⚠, o que estava escrito na caixa volta e o VSCode e os outros quadros da conta continuam com o padrão deles.
 
 - [ ] 140. Num agente Claude, clique em "📱 celular" (ele acende). Parado, o agente reabre na mesma conversa (trabalhando, reabre quando parar) e o cabeçalho do Claude mostra "/rc". No celular, abra o app do Claude, aba Code: aparece "<pasta> · <nome do agente>"; mande um prompt de lá e veja o agente trabalhar no quadro. Clique de novo para desligar: depois de reabrir, some do celular.
+
+## Próxima versão — lousa de planejamento (A34, A35)
+
+- [ ] 141. Com dois ou mais quadros na lousa, o minimapa (canto de baixo, à direita) fica apagadinho e só firma com o mouse em cima; o "–" no canto dele o recolhe numa bolinha "▦" e o terminal que estava por baixo recebe o clique. Feche e abra o Mãozinha: continua recolhido. Clique na bolinha: o minimapa volta.

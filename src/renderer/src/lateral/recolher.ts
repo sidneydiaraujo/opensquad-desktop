@@ -1,32 +1,15 @@
-// Lateral recolhida (A32): mais espaco para a lousa. A escolha fica neste PC (localStorage); se o
+// Lateral recolhida (A32): mais espaco para a lousa. A escolha fica neste PC (ver preferencia.ts); se o
 // navegador nao deixar ler ou gravar, a lateral so volta aberta. O Ctrl+K tambem alterna.
+import { armazemPadrao, gravarLigada, lerLigada, type Guardar } from '../preferencia'
 
 const CHAVE = 'lousa.lateralRecolhida'
 
-type Guardar = Pick<Storage, 'getItem' | 'setItem'>
-
-function guardado(): Guardar | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage
-  } catch {
-    return null
-  }
+export function lerRecolhida(armazem: Guardar | null = armazemPadrao()): boolean {
+  return lerLigada(CHAVE, armazem)
 }
 
-export function lerRecolhida(armazem: Guardar | null = guardado()): boolean {
-  try {
-    return armazem?.getItem(CHAVE) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function gravarRecolhida(recolhida: boolean, armazem: Guardar | null = guardado()): void {
-  try {
-    armazem?.setItem(CHAVE, recolhida ? '1' : '0')
-  } catch {
-    // sem armazenamento: vale so ate fechar o app
-  }
+export function gravarRecolhida(recolhida: boolean, armazem: Guardar | null = armazemPadrao()): void {
+  gravarLigada(CHAVE, recolhida, armazem)
 }
 
 const ouvintes = new Set<() => void>()

@@ -224,3 +224,64 @@
 .botao-novo-quadro:hover {
   background: var(--principal-hover);
 }
+
+/* Minimapa discreto (A34): translucido; firme com o mouse em cima; recolhe numa bolinha. A caixa
+   em volta nao pega clique: so o mapa e o botao pegam. */
+.minimapa {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 230px;
+  height: 180px;
+  pointer-events: none;
+  opacity: 0.3;
+  transition: opacity 0.15s ease;
+}
+
+.minimapa:hover {
+  opacity: 1;
+}
+
+.minimapa .react-flow__minimap,
+.minimapa-recolher {
+  pointer-events: auto;
+}
+
+.minimapa-recolher,
+.minimapa-bolinha {
+  position: absolute;
+  font: inherit;
+  line-height: 1;
+  color: var(--apagado);
+  background: var(--vidro);
+  border: 1px solid var(--borda);
+  cursor: pointer;
+}
+
+.minimapa-recolher {
+  z-index: 6; /* o painel do mapa tem z-index 5 e cobriria o botao */
+  top: 15px;
+  right: 15px;
+  width: 20px;
+  height: 20px;
+  font-size: 14px;
+  border-radius: var(--raio-p);
+}
+
+.minimapa-bolinha {
+  right: 15px;
+  bottom: 15px;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.minimapa-recolher:hover,
+.minimapa-bolinha:hover {
+  color: var(--texto);
+  opacity: 1;
+}
