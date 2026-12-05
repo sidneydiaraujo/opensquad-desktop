@@ -17,6 +17,7 @@ const Id = z.string().min(1).max(64)
 const Cor = z.enum(['amarelo', 'laranja', 'vermelho', 'rosa', 'roxo', 'azul', 'verde', 'cinza', 'branco', 'giz'])
 const Forma = z.enum(['retangulo', 'arredondado', 'elipse', 'losango', 'cilindro', 'hexagono', 'paralelogramo'])
 const Tamanho = z.enum(['p', 'm', 'g', 'titulo'])
+const Fonte = z.enum(['arial', 'leitura', 'serifa', 'titulo', 'mono', 'manuscrita', 'condensada', 'arredondada'])
 const Lado = z.enum(['cima', 'baixo', 'esquerda', 'direita'])
 const Origem = z.union([
   z.object({ de: z.literal('usuario') }),
@@ -27,9 +28,9 @@ const Origem = z.union([
 const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem }
 
 export const SchemaBloco = z.discriminatedUnion('tipo', [
-  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor }),
-  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor }),
-  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho }),
+  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, fonte: Fonte.optional() }),
+  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, fonte: Fonte.optional() }),
+  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, fonte: Fonte.optional() }),
   z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor }),
 ])
 
@@ -53,6 +54,7 @@ const Campos = z.object({
   borda: Cor.optional(),
   tamanho: Tamanho.optional(),
   titulo: texto(letras.frame).optional(),
+  fonte: Fonte.optional(),
 })
 
 export const SchemaOp = z.discriminatedUnion('op', [

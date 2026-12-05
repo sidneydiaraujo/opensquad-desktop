@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { documentoVazio, LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../blocos'
+import { documentoVazio, fonteDoBloco, LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../blocos'
 import { aplicarOps, type Op } from './ops'
 
 function congelar<T>(valor: T): T {
@@ -80,6 +80,28 @@ describe('aplicarOps: ida e volta', () => {
       { op: 'remover', ids: ['n'] },
       { op: 'mover', caixas: [{ id: 'a', caixa: caixa(77) }] },
     ])
+  })
+})
+
+describe('aplicarOps: fonte', () => {
+  it('bloco sem fonte: a inversa leva a padrao do tipo, explicita, e volta ao padrao', () => {
+    const ida = aplicarOps(base(), [{ op: 'atualizar', id: 'a', revBase: 0, campos: { fonte: 'serifa' } }])
+    expect(ida.doc.blocos[0]).toMatchObject({ fonte: 'serifa', rev: 1 })
+    expect(ida.inversas).toEqual([{ op: 'atualizar', id: 'a', revBase: 1, campos: { fonte: 'manuscrita' } }])
+    const volta = aplicarOps(ida.doc, ida.inversas)
+    expect(volta.recusadas).toEqual([])
+    expect(fonteDoBloco(volta.doc.blocos[0] as Bloco)).toBe('manuscrita')
+  })
+  it('forma sem fonte volta para leitura; bloco com fonte volta para a dele', () => {
+    const f = aplicarOps(base(), [{ op: 'atualizar', id: 'c', revBase: 0, campos: { fonte: 'mono' } }])
+    expect(f.inversas[0]).toMatchObject({ campos: { fonte: 'leitura' } })
+    const de = aplicarOps(f.doc, [{ op: 'atualizar', id: 'c', revBase: 1, campos: { fonte: 'titulo' } }])
+    expect(de.inversas[0]).toMatchObject({ campos: { fonte: 'mono' } })
+  })
+  it('pedir a fonte padrao num bloco sem fonte nao muda nada', () => {
+    const r = aplicarOps(base(), [{ op: 'atualizar', id: 'a', revBase: 0, campos: { fonte: 'manuscrita' } }])
+    expect(r.inversas).toEqual([])
+    expect(r.doc.blocos[0]?.rev).toBe(0)
   })
 })
 

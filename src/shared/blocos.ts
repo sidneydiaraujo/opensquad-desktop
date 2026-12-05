@@ -8,6 +8,13 @@ export type Cor = 'amarelo' | 'laranja' | 'vermelho' | 'rosa' | 'roxo' | 'azul' 
 export type TipoForma = 'retangulo' | 'arredondado' | 'elipse' | 'losango' | 'cilindro' | 'hexagono' | 'paralelogramo'
 export type Lado = 'cima' | 'baixo' | 'esquerda' | 'direita'
 export type TamanhoTexto = 'p' | 'm' | 'g' | 'titulo'
+/** Papel da fonte, nao o nome: trocar a fonte escolhida nao exige migrar dados. */
+export type Fonte = 'arial' | 'leitura' | 'serifa' | 'titulo' | 'mono' | 'manuscrita' | 'condensada' | 'arredondada'
+
+export const FONTES: readonly Fonte[] = ['arial', 'leitura', 'serifa', 'titulo', 'mono', 'manuscrita', 'condensada', 'arredondada']
+/** A ordem da fileira de cores da barra. */
+export const CORES: readonly Cor[] = ['amarelo', 'laranja', 'vermelho', 'rosa', 'roxo', 'azul', 'verde', 'cinza', 'branco', 'giz']
+export const FORMAS: readonly TipoForma[] = ['retangulo', 'arredondado', 'elipse', 'losango', 'cilindro', 'hexagono', 'paralelogramo']
 
 export type OrigemBloco =
   | { de: 'usuario' }
@@ -22,12 +29,21 @@ interface BlocoBase {
   origem: OrigemBloco
 }
 
-export type BlocoSticky = BlocoBase & { tipo: 'sticky'; texto: string; cor: Cor }
-export type BlocoForma = BlocoBase & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor }
-export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto }
+// `fonte` ausente = padrao do tipo (FONTE_PADRAO): o blocos.json da F1 continua valido sem migracao
+export type BlocoSticky = BlocoBase & { tipo: 'sticky'; texto: string; cor: Cor; fonte?: Fonte }
+export type BlocoForma = BlocoBase & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; fonte?: Fonte }
+export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto; fonte?: Fonte }
 export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor }
 export type Bloco = BlocoSticky | BlocoForma | BlocoTexto | BlocoFrame
 export type TipoBloco = Bloco['tipo']
+
+/** Fonte de quem nao tem `fonte` gravada. Frame nao tem fonte. */
+export const FONTE_PADRAO: Record<'sticky' | 'forma' | 'texto', Fonte> = { sticky: 'manuscrita', forma: 'leitura', texto: 'leitura' }
+
+/** A fonte que o bloco usa de fato (a gravada ou a padrao do tipo); null para frame. */
+export function fonteDoBloco(b: Bloco): Fonte | null {
+  return b.tipo === 'frame' ? null : (b.fonte ?? FONTE_PADRAO[b.tipo])
+}
 
 export type Ponta = { tipo: 'bloco'; id: string; lado?: Lado } | { tipo: 'quadro'; id: string; lado?: Lado }
 

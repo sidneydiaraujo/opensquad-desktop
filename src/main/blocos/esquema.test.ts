@@ -53,6 +53,11 @@ describe('SchemaBloco', () => {
     expect(SchemaBloco.safeParse(caixa(10, 10, 1e7)).success).toBe(false)
     expect(SchemaBloco.safeParse(caixa(10, 10, 1_000_000)).success).toBe(true)
   })
+  it('fonte e opcional e so aceita os papeis da lista', () => {
+    expect(SchemaBloco.safeParse(sticky('a')).success).toBe(true)
+    expect(SchemaBloco.safeParse(sticky('a', { fonte: 'serifa' })).success).toBe(true)
+    expect(SchemaBloco.safeParse(sticky('a', { fonte: 'Comic Sans' })).success).toBe(false)
+  })
   it('texto acima do teto do tipo recusado', () => {
     expect(SchemaBloco.safeParse(sticky('a', { texto: 'x'.repeat(1001) })).success).toBe(false)
     expect(SchemaBloco.safeParse(sticky('a', { texto: 'x'.repeat(1000) })).success).toBe(true)

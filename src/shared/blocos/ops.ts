@@ -2,11 +2,13 @@
 // a inversa volta na resposta para a tela montar o desfazer (F2).
 import {
   LIMITES_BLOCOS,
+  fonteDoBloco,
   type Bloco,
   type Caixa,
   type Conector,
   type Cor,
   type DocumentoBlocos,
+  type Fonte,
   type TamanhoTexto,
   type TipoForma,
 } from '../blocos'
@@ -18,6 +20,7 @@ export interface CamposConteudo {
   borda?: Cor
   tamanho?: TamanhoTexto
   titulo?: string
+  fonte?: Fonte
 }
 
 export type Op =
@@ -38,9 +41,9 @@ export interface Recusa {
 type Chave = keyof CamposConteudo
 /** Que campos de conteudo cada tipo de bloco tem. */
 const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
-  sticky: ['texto', 'cor'],
-  forma: ['texto', 'cor', 'forma', 'borda'],
-  texto: ['texto', 'tamanho'],
+  sticky: ['texto', 'cor', 'fonte'],
+  forma: ['texto', 'cor', 'forma', 'borda', 'fonte'],
+  texto: ['texto', 'tamanho', 'fonte'],
   frame: ['titulo', 'cor'],
 }
 
@@ -68,8 +71,10 @@ function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: Ca
   const registro = atual as unknown as Record<string, unknown>
   for (const chave of CAMPOS_DO_TIPO[atual.tipo]) {
     const valor = campos[chave]
-    if (valor === undefined || registro[chave] === valor) continue
-    velho[chave] = registro[chave]
+    // fonte ausente vale a padrao do tipo: a inversa leva o valor explicito (um `undefined` seria ignorado)
+    const antes = chave === 'fonte' ? fonteDoBloco(atual) : registro[chave]
+    if (valor === undefined || antes === valor) continue
+    velho[chave] = antes
     novo[chave] = valor
   }
   if (Object.keys(novo).length === 0) return { doc, inversas: [] }
