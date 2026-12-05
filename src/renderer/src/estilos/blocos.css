@@ -39,15 +39,7 @@
 .cor-branco { --bloco-cor: var(--bloco-branco); }
 .cor-giz { --bloco-cor: var(--bloco-giz); }
 
-/* Fonte pelo papel (T38.2): ate a T38.8 trazer as embutidas, todas caem em fontes do sistema. */
-.fonte-arial { font-family: Arial, sans-serif; }
-.fonte-leitura { font-family: 'Segoe UI', system-ui, sans-serif; }
-.fonte-serifa { font-family: Georgia, 'Times New Roman', serif; }
-.fonte-titulo { font-family: Bahnschrift, 'Segoe UI', sans-serif; }
-.fonte-mono { font-family: 'Cascadia Mono', Consolas, monospace; }
-.fonte-manuscrita { font-family: 'Segoe Print', 'Comic Sans MS', cursive; }
-.fonte-condensada { font-family: 'Bahnschrift Condensed', 'Arial Narrow', sans-serif; }
-.fonte-arredondada { font-family: 'Segoe UI', system-ui, sans-serif; }
+/* Fonte pelo papel: as classes fonte-* ficam em fontes.css (T38.8). */
 
 .bloco-sticky {
   background: var(--bloco-cor);

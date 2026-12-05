@@ -85,7 +85,7 @@
   font-display: block;
 }
 
-/* papel -> familia (vence a pilha do sistema de blocos.css porque entra depois) */
+/* papel -> familia (unico lugar das classes fonte-*) */
 .fonte-arial {
   font-family: Arial, sans-serif;
 }

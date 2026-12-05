@@ -5,6 +5,7 @@ import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
 import type { NoLousa } from '../notas'
+import { useFontesProntas } from './fontesProntas'
 import { montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
 import { useDesfazer } from './useDesfazer'
 import { useDocumento } from './useDocumento'
@@ -96,6 +97,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
   const nosRef = useRef(nos)
   const pendentes = useRef<Pendentes>(new Map())
+  const fontesProntas = useFontesProntas()
   useEffect(() => {
     nosRef.current = nos
   })
@@ -113,6 +115,8 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   )
 
   useEffect(() => {
+    // a primeira montagem espera as fontes embutidas (ou 1 s): o texto nao pula de tamanho ao abrir
+    if (!fontesProntas) return
     setNos((atuais) => {
       const anteriores = new Map(atuais.filter((n): n is BlocoNo => n.type === 'bloco').map((n) => [n.id, n]))
       const novos = montarNosDeBlocos(doc, acoes, recargas, anteriores)
@@ -124,7 +128,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
       })
       return [...atuais.filter((n) => n.type !== 'bloco'), ...mesclados]
     })
-  }, [doc, acoes, recargas, setNos])
+  }, [doc, acoes, recargas, setNos, fontesProntas])
 
   const aoMudarNos = useCallback(
     (mudancas: NodeChange<NoLousa>[]) => {
