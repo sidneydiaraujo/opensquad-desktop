@@ -5,7 +5,8 @@ import { MiniMap } from '@xyflow/react'
 import { useState } from 'react'
 import { gravarLigada, lerLigada } from '../preferencia'
 import { chamaAtencao } from './atencao'
-import type { NoLousa } from './notas'
+import { corNoMapa } from './blocos/corNoMapa'
+import type { NoLousa } from './nos'
 import { useMapaAtencao } from './useAtencao'
 
 export const CHAVE_MINIMAPA = 'lousa.minimapaRecolhido'
@@ -18,8 +19,7 @@ function Mapa(): React.JSX.Element {
       pannable
       zoomable
       nodeColor={(no) => {
-        if (no.type === 'nota') return '#8a7440'
-        if (no.type === 'bloco') return '#3d4a5c'
+        if (no.type === 'bloco') return corNoMapa(no.data.bloco)
         return chamaAtencao(mapa.get(no.id)) ? '#f0b44c' : (no.data.perfil?.cor ?? '#555')
       }}
     />

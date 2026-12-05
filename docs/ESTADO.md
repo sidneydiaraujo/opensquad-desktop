@@ -68,6 +68,8 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 **Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34 e A35 feitas (D75);
 falta F1 (espinha e medição) a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
 `docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 e 142.
+**Furo aberto desde a T38.7:** a nota virou bloco de texto e o "➤ Mandar" dela saiu junto; mandar um bloco
+para o terminal só volta na F4. A prova `notas` fica quebrada até a T38.9 (vira `blocos`).
 
 **Adiados ou guardados:**
 

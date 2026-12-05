@@ -2,7 +2,7 @@
 // de novo no mesmo quadro, volta para a vista de antes. Posicao e tamanho dos quadros nao mudam.
 import { getViewportForBounds, type ReactFlowInstance, type Viewport } from '@xyflow/react'
 import { useCallback, useMemo, useRef, type RefObject } from 'react'
-import type { NoLousa } from './notas'
+import type { NoLousa } from './nos'
 
 const DURACAO_MS = 300
 

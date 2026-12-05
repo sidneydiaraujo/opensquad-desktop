@@ -8,7 +8,7 @@ import { Leitor } from './leitor/Leitor'
 import { useArquivoAberto } from './leitor/useArquivoAberto'
 import { AvisoBranches } from './lousa/AvisoBranches'
 import { useContarCompactar } from './lousa/useContarCompactar'
-import { pedirFoco, pedirNovaNota, pedirNovoBloco, pedirNovoQuadro } from './lousa/foco'
+import { pedirFoco, pedirNovoBloco, pedirNovoQuadro } from './lousa/foco'
 import { Lousa } from './lousa/Lousa'
 import { PedidoColegas } from './lousa/PedidoColegas'
 import { mandarAosAlvos } from './lousa/mandar'
@@ -100,7 +100,6 @@ export function App(): React.JSX.Element {
             if (item.tipo === 'quadro') pedirFoco(item.quadroId)
             else if (item.tipo === 'pasta') pedirNovoQuadro(item.repoId)
             else if (item.tipo === 'mensagem') void mandarAosAlvos(item.texto)
-            else if (item.tipo === 'novaNota') pedirNovaNota()
             else if (item.tipo === 'novoBloco') pedirNovoBloco(item.bloco)
             else if (item.tipo === 'lateral') alternarLateral()
             else if (item.tipo === 'vista') pedirVista(item.pedido)

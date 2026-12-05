@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Bloco } from '../../shared/blocos'
 import type { Op } from '../../shared/blocos/ops'
+import type { Nota } from '../../shared/model'
 import type { DiscoBlocos } from './arquivo'
 import { criarServicoBlocos } from './servico'
 
@@ -8,7 +9,7 @@ const sticky = (id: string, texto = 'oi'): Bloco => ({
   id, tipo: 'sticky', caixa: { x: 0, y: 0, largura: 100, altura: 80 }, z: 0, rev: 0, origem: { de: 'usuario' }, texto, cor: 'amarelo',
 })
 
-function montar(inicial: string | null) {
+function montar(inicial: string | null, notas?: Nota[]) {
   let conteudo = inicial
   const isolados: Array<string | null> = []
   const avisos: Op[][] = []
@@ -26,7 +27,7 @@ function montar(inicial: string | null) {
       return Promise.resolve()
     },
   }
-  const servico = criarServicoBlocos({ disco, avisar: (ops) => avisos.push(ops) })
+  const servico = criarServicoBlocos({ disco, avisar: (ops) => avisos.push(ops), ...(notas ? { notas: () => notas } : {}) })
   return { servico, isolados, avisos, gravacoes }
 }
 
@@ -101,5 +102,22 @@ describe('criarServicoBlocos', () => {
     expect(r.aviso).toMatch(/8 MB/)
     expect(r.recusadas).toHaveLength(200)
     expect(servico.listar().doc.blocos).toHaveLength(400)
+  })
+
+  it('T38.7: as notas do estado viram blocos de texto ao carregar e gravam uma vez so', async () => {
+    const nota: Nota = { id: 'n-1', texto: 'nota velha', caixa: { x: 40, y: 50, largura: 300, altura: 200 } }
+    const primeiro = montar(JSON.stringify({ versao: 1, blocos: [sticky('b_a')], conectores: [] }), [nota])
+    await primeiro.servico.carregar()
+    const { doc } = primeiro.servico.listar()
+    expect(doc.notasMigradas).toBe(true)
+    expect(doc.blocos.find((b) => b.id === 'n-1')).toMatchObject({ tipo: 'texto', texto: 'nota velha', caixa: nota.caixa, z: 1 })
+    await primeiro.servico.despejar()
+    expect(primeiro.gravacoes).toHaveLength(1)
+    // ao reabrir com o arquivo gravado, nada muda nem duplica
+    const segundo = montar(primeiro.gravacoes[0] ?? null, [nota])
+    await segundo.servico.carregar()
+    await segundo.servico.despejar()
+    expect(segundo.servico.listar().doc.blocos).toHaveLength(2)
+    expect(segundo.gravacoes).toHaveLength(0)
   })
 })

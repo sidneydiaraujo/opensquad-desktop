@@ -1,8 +1,10 @@
 // Dono do documento de blocos em memoria (T37.3): carrega uma vez, aplica operacoes, avisa a tela e
 // manda gravar agrupado. Nao conhece Electron: o disco e o aviso chegam por fora (testado com disco em memoria).
 import { LIMITES_BLOCOS, documentoVazio, type DocumentoBlocos } from '../../shared/blocos'
+import { migrarNotas } from '../../shared/blocos/migrar'
 import { aplicarOps, type Op, type Recusa } from '../../shared/blocos/ops'
 import type { RespostaAplicar } from '../../shared/ipcBlocos'
+import type { Nota } from '../../shared/model'
 import { log } from '../log'
 import { criarGravador, type DiscoBlocos, type Gravador } from './arquivo'
 import { lerBlocos, passaDoLimite } from './esquema'
@@ -11,6 +13,8 @@ export interface DepsServicoBlocos {
   disco: DiscoBlocos
   avisar(ops: Op[]): void
   gravador?: Gravador
+  /** As notas do estado (T26), para virarem blocos de texto uma vez so (T38.7). O estado nao e alterado. */
+  notas?(): Nota[]
 }
 
 export interface ServicoBlocos {
@@ -52,22 +56,35 @@ export function criarServicoBlocos(deps: DepsServicoBlocos): ServicoBlocos {
     }
   }
 
+  async function ler(): Promise<{ aviso: string | null }> {
+    const texto = await deps.disco.ler()
+    if (texto === null) return { aviso: null }
+    try {
+      const lido = lerBlocos(JSON.parse(texto))
+      doc = lido.doc
+      soLeitura = lido.soLeitura
+      if (lido.descartados > 0) log('warn', `blocos: ${lido.descartados} item(ns) fora do formato saíram na leitura`)
+      return { aviso: lido.soLeitura ? AVISO_NOVO : null }
+    } catch (erro) {
+      log('warn', 'blocos: arquivo estragado', erro)
+      await isolar()
+      doc = documentoVazio()
+      return { aviso: AVISO_ESTRAGADO }
+    }
+  }
+
   return {
     async carregar() {
-      const texto = await deps.disco.ler()
-      if (texto === null) return { aviso: null }
-      try {
-        const lido = lerBlocos(JSON.parse(texto))
-        doc = lido.doc
-        soLeitura = lido.soLeitura
-        if (lido.descartados > 0) log('warn', `blocos: ${lido.descartados} item(ns) fora do formato saíram na leitura`)
-        return { aviso: lido.soLeitura ? AVISO_NOVO : null }
-      } catch (erro) {
-        log('warn', 'blocos: arquivo estragado', erro)
-        await isolar()
-        doc = documentoVazio()
-        return { aviso: AVISO_ESTRAGADO }
+      const r = await ler()
+      // T38.7: as notas entram uma vez so; um documento so de leitura nao muda
+      if (deps.notas && !soLeitura) {
+        const m = migrarNotas(doc, deps.notas())
+        if (m.mudou) {
+          doc = m.doc
+          gravador.marcar(() => JSON.stringify(doc))
+        }
       }
+      return r
     },
 
     listar: () => ({ doc, soLeitura }),

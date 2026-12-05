@@ -25,11 +25,10 @@ describe('aplicarLayout', () => {
     expect(novo.quadros[0]?.caixa).toEqual(c(0))
   })
 
-  it('notas tambem guardam posicao e tamanho (T26); sem notas, nada aparece', () => {
+  it('as notas antigas ficam como estao (T38.7: viraram blocos; o estado so e lido)', () => {
     const comNota = { ...estado, notas: [{ id: 'n1', texto: 'oi', caixa: c(0) }] }
     const novo = aplicarLayout(comNota, { quadros: [{ id: 'n1', caixa: c(30) }], viewport: vp })
-    expect(novo.notas).toEqual([{ id: 'n1', texto: 'oi', caixa: c(30) }])
-    expect('notas' in aplicarLayout(estado, { quadros: [], viewport: vp })).toBe(false)
+    expect(novo.notas).toEqual([{ id: 'n1', texto: 'oi', caixa: c(0) }])
   })
 })
 

@@ -21,7 +21,6 @@ import type {
   ColegaNovo,
   Ligacao,
   ModoLigacao,
-  Nota,
   PainelAgente,
   OndeEscreve,
   PerfilComConta,
@@ -80,9 +79,6 @@ export const IPC = {
   copiasApagarBranches: 'copias:apagarBranches',
   mensagensListar: 'mensagens:listar',
   mensagensSalvar: 'mensagens:salvar',
-  notasCriar: 'notas:criar',
-  notasSalvar: 'notas:salvar',
-  notasRemover: 'notas:remover',
   blocosListar: 'blocos:listar',
   blocosAplicar: 'blocos:aplicar',
   blocosMudou: 'blocos:mudou', // evento main -> tela
@@ -243,13 +239,6 @@ export interface LousaApi {
     listar(): Promise<string[]>
     /** Grava a lista inteira; volta limpa (sem vazias nem repetidas, ate 30). */
     salvar(mensagens: string[]): Promise<string[]>
-  }
-  /** Notas soltas na lousa (T26, D34): so texto, sem pasta nem conta. */
-  notas: {
-    /** Nota vazia em `posicao`, ou no lugar livre mais perto. */
-    criar(posicao: Posicao): Promise<Nota>
-    salvar(notaId: string, texto: string): Promise<void>
-    remover(notaId: string): Promise<void>
   }
   /** Vistas salvas (T27, D35): arrumacoes da lousa com nome. Voltar a uma e coisa da tela. */
   vistas: {

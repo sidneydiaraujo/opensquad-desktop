@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Op } from '../../shared/blocos/ops'
 import { IPC } from '../../shared/ipc'
+import type { Nota } from '../../shared/model'
 import { discoReal } from '../blocos/arquivo'
 import { SchemaOps } from '../blocos/esquema'
 import { criarServicoBlocos } from '../blocos/servico'
@@ -9,10 +10,12 @@ import { log } from '../log'
 import { enviarParaJanelas } from '../montar/janelas'
 
 /** Blocos do espaco de planejamento (F1): `blocos:listar` e `blocos:aplicar`; o aviso `blocos:mudou` leva so as operacoes aceitas. */
-export function registrarHandlersBlocos(caminho: string): { despejar(): Promise<void>; temPendencia(): boolean } {
+/** `notas` le as notas do estado (T26): viram blocos de texto uma vez so (T38.7), sem apagar o estado. */
+export function registrarHandlersBlocos(caminho: string, notas: () => Nota[]): { despejar(): Promise<void>; temPendencia(): boolean } {
   const servico = criarServicoBlocos({
     disco: discoReal(caminho),
     avisar: (ops: Op[]) => enviarParaJanelas(IPC.blocosMudou, { ops }),
+    notas,
   })
   // a janela pode pedir antes de o arquivo terminar de ler: os dois canais esperam a carga
   const carga = servico.carregar().catch((erro: unknown) => {

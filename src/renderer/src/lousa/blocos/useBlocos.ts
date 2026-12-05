@@ -4,7 +4,7 @@ import { novoIdBloco, type Bloco, type DocumentoBlocos } from '../../../../share
 import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
-import type { NoLousa } from '../notas'
+import type { NoLousa } from '../nos'
 import { propsDaBarra } from './barra'
 import { BarraSelecao } from './BarraSelecao'
 import { useFontesProntas } from './fontesProntas'
@@ -88,7 +88,7 @@ export function moverDoQueMudou(mudancas: NodeChange[], nos: NoLousa[], doc: Doc
 
 /**
  * Blocos da lousa (F1, T37.4): o documento mora no main; aqui fica uma copia que acompanha `aoMudar`.
- * Os nos de bloco entram no `setNos` sem tocar nos de quadro e nota.
+ * Os nos de bloco entram no `setNos` sem tocar nos de quadro.
  */
 export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   aoMudarNos(mudancas: NodeChange<NoLousa>[]): void

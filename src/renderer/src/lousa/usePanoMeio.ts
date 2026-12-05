@@ -1,6 +1,6 @@
 import type { ReactFlowInstance, Viewport } from '@xyflow/react'
 import { useCallback, type RefObject } from 'react'
-import type { NoLousa } from './notas'
+import type { NoLousa } from './nos'
 
 /** Botao do meio do mouse (o esquerdo fica com o terminal e o cabecalho do quadro). */
 const BOTAO_MEIO = 1

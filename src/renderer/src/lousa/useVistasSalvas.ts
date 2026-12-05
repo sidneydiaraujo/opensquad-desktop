@@ -3,7 +3,7 @@ import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction }
 import type { EstadoTela, VistaSalva } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
 import { caixaDoNo } from './nos'
-import type { NoLousa } from './notas'
+import type { NoLousa } from './nos'
 import { aoPedirVista, aplicarVista, publicarVistas, type PedidoVista } from './vistas'
 
 interface Opcoes {

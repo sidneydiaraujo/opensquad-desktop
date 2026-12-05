@@ -1,7 +1,7 @@
 import type { NodeChange } from '@xyflow/react'
 import { describe, expect, it } from 'vitest'
 import { documentoVazio, type Bloco } from '../../../../shared/blocos'
-import type { NoLousa } from '../notas'
+import type { NoLousa } from '../nos'
 import { montarNosDeBlocos } from './nosDeBlocos'
 import { lembrarPendentes, moverDoQueMudou, novoBloco, sobrePendentes, type Pendentes } from './useBlocos'
 

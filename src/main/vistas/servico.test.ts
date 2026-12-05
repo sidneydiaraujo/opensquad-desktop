@@ -25,7 +25,7 @@ let n = 0
 const novoId = (): string => `v${++n}`
 
 describe('ServicoVistas', () => {
-  it('guarda camera e caixas so dos quadros e notas que existem', () => {
+  it('guarda camera e caixas so dos quadros que existem (nota nao e mais no, T38.7)', () => {
     const armazem = armazemNaMemoria()
     const lista = new ServicoVistas({ armazem, novoId }).salvar('  Revisão  ', {
       quadros: [
@@ -35,7 +35,7 @@ describe('ServicoVistas', () => {
       ],
       viewport: vp,
     })
-    expect(lista).toEqual([{ id: expect.any(String), nome: 'Revisão', viewport: vp, caixas: { q1: c(10), n1: c(20) } }])
+    expect(lista).toEqual([{ id: expect.any(String), nome: 'Revisão', viewport: vp, caixas: { q1: c(10) } }])
     expect(armazem.estado.vistas).toEqual(lista)
   })
 

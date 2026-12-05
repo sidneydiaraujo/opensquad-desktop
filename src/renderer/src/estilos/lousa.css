@@ -35,7 +35,7 @@
 }
 
 /* so na lousa sem terminal (A35). Mora dentro do ReactFlow: z-index 0 fica acima do fundo (-1) e
-   abaixo do desenho dos quadros e notas (4); o duplo clique em cima dele chega a lousa. */
+   abaixo do desenho dos quadros e blocos (4); o duplo clique em cima dele chega a lousa. */
 .lousa-vazia {
   z-index: 0;
   pointer-events: none;

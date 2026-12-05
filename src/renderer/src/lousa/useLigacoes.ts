@@ -22,7 +22,7 @@ import { comColega, comLigacao, dadosDaTela, montarArestas, type DadosLinha } fr
 import { LinhaTime } from './LinhaTime'
 import { MenuLinha, type PedidoMenuLinha } from './MenuLinha'
 import { limparRepasse } from './repasses'
-import type { NoLousa } from './notas'
+import type { NoLousa } from './nos'
 
 // Fora do hook: o React Flow recriaria as arestas a cada render.
 const edgeTypes = { time: LinhaTime }

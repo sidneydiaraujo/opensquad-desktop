@@ -11,9 +11,9 @@ export interface DepsServicoVistas {
   novoId(): string
 }
 
-/** So guarda caixa de quadro ou nota que existe agora: a tela nao inventa ids. */
+/** So guarda caixa de quadro que existe agora: a tela nao inventa ids. */
 function caixasQueExistem(estado: EstadoSalvo, layout: Layout): VistaSalva['caixas'] {
-  const ids = new Set([...estado.quadros, ...(estado.notas ?? [])].map((q) => q.id))
+  const ids = new Set(estado.quadros.map((q) => q.id))
   return Object.fromEntries(layout.quadros.filter((q) => ids.has(q.id)).map((q) => [q.id, q.caixa]))
 }
 

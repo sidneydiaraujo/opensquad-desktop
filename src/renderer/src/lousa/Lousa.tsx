@@ -18,15 +18,12 @@ import { BlocoNode } from './blocos/BlocoNode'
 import { useBlocos } from './blocos/useBlocos'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
-import { algumQuadroVisivel, montarNos, type AcoesLousa } from './nos'
-import { montarNotas, type AcoesNota, type NoLousa } from './notas'
-import { NotaNode } from './NotaNode'
+import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './nos'
 import { NovoQuadro } from './NovoQuadro'
 import { juntarComAtuais } from './juntarNos'
 import { Minimapa } from './Minimapa'
 import { QuadroNode } from './QuadroNode'
 import { useEstadoLousa } from './useEstadoLousa'
-import { useNotas } from './useNotas'
 import { useNovoQuadro } from './useNovoQuadro'
 import { useVistasSalvas } from './useVistasSalvas'
 import { usePanoMeio } from './usePanoMeio'
@@ -36,7 +33,7 @@ import { useModoLousa } from './useModoLousa'
 import { useSalvarLayout } from './useSalvarLayout'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
-const nodeTypes = { quadro: QuadroNode, nota: NotaNode, bloco: BlocoNode }
+const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode }
 const OPCOES_FIXAS = {
   colorMode: 'dark',
   minZoom: 0.2,
@@ -81,40 +78,23 @@ function usePedidos(
   useEffect(() => aoPedirAviso(avisar), [avisar])
 }
 
-/** Selecao e ultimo quadro usado: para quem vai uma mensagem pronta ou uma nota (T25.2). */
+/** Selecao e ultimo quadro usado: para quem vai uma mensagem pronta (T25.2). */
 function useAlvos(nos: Node[]): string[] {
   useUltimoQuadro()
-  // nota selecionada nao conta: a mensagem vai so para quadros
+  // bloco selecionado nao conta: a mensagem vai so para quadros
   const selecionados = nos.filter((n) => n.selected && n.type === 'quadro').map((n) => n.id)
   const chave = selecionados.join(',')
   useEffect(() => marcarSelecionados(chave ? chave.split(',') : []), [chave])
   return selecionados
 }
 
-/** "+ Nota" no canto de cima da lousa; quadro novo nasce do duplo clique (A35, D75). */
-function BotaoNota(p: { aoNovaNota(): void }): React.JSX.Element {
-  return (
-    <button className="botao-nova-nota" title="Texto solto na lousa (markdown)" onClick={p.aoNovaNota}>
-      + Nota
-    </button>
-  )
-}
-
-/** Quadros e notas viram os nos do React Flow sempre que o estado muda; o que nao mudou fica (R4.23). */
-function useMontarNos(
-  estado: EstadoTela | null,
-  acoes: { quadros: AcoesLousa; notas: AcoesNota },
-  setNos: Dispatch<SetStateAction<NoLousa[]>>,
-): void {
-  const { quadros, notas } = acoes
+/** Quadros viram os nos do React Flow sempre que o estado muda; o que nao mudou fica (R4.23). */
+function useMontarNos(estado: EstadoTela | null, quadros: AcoesLousa, setNos: Dispatch<SetStateAction<NoLousa[]>>): void {
   useEffect(() => {
     if (!estado) return
     // os blocos tem o proprio efeito (useBlocos): aqui eles passam sem mudar
-    setNos((atuais) => [
-      ...juntarComAtuais([...montarNos(estado, quadros), ...montarNotas(estado, notas)], atuais),
-      ...atuais.filter((n) => n.type === 'bloco'),
-    ])
-  }, [estado, quadros, notas, setNos])
+    setNos((atuais) => [...juntarComAtuais(montarNos(estado, quadros), atuais), ...atuais.filter((n) => n.type === 'bloco')])
+  }, [estado, quadros, setNos])
 }
 
 function Avisos(p: { erro: string | null; aviso: string | null; aoFecharErro(): void }): React.JSX.Element {
@@ -146,18 +126,13 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   })
   const [nos, setNos, aoMudarNos] = useNodesState<NoLousa>([])
   const novo = useNovoQuadro({ instancia, area, setEstado })
-  const notas = useNotas({ instancia, area, setEstado, falhou })
   const blocos = useBlocos({ instancia, area, nos, setNos, avisar: setAviso })
-  const { aoMudar, aoMoverVista } = useSalvarLayout({
-    nos, aoMudarNos,
-    viewportInicial: estado?.viewport,
-    aoFalhar: falhou,
-  })
+  const { aoMudar, aoMoverVista } = useSalvarLayout({ nos, aoMudarNos, viewportInicial: estado?.viewport, aoFalhar: falhou })
   const aoMudarTudo = (m: NodeChange<NoLousa>[]): void => (aoMudar(m), blocos.aoMudarNos(m))
   const aoApertarMeio = usePanoMeio(instancia, aoMoverVista, ampliacao.esquecer)
   usePedidos(ampliacao, novo.abrirNoCentro, setAviso)
   const selecionados = useAlvos(nos)
-  useMontarNos(estado, { quadros: acoes, notas: notas.acoes }, setNos)
+  useMontarNos(estado, acoes, setNos)
   useVistasSalvas({ instancia, estado, setEstado, nos, setNos, aoMoverVista, avisar: setAviso })
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
   const modo = useModoLousa()
@@ -172,7 +147,6 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
     >
       <Avisos erro={erro} aoFecharErro={limparErro} aviso={aviso} />
       <BarraEnvio quadroIds={selecionados} />
-      {estado && <BotaoNota aoNovaNota={notas.criarNoCentro} />}
       {estado && (
         <ReactFlow
           nodes={nos}
@@ -193,7 +167,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           fitViewOptions={{ maxZoom: 1 }}
         >
           <Background gap={24} />
-          {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e notas (A35) */}
+          {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
           {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
           <Controls showInteractive={false}>{modo.botao}</Controls>
           <Minimapa />

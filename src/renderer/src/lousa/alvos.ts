@@ -1,4 +1,4 @@
-// Para quem vai uma mensagem pronta ou uma nota (T25.2, D33): os quadros selecionados na lousa
+// Para quem vai uma mensagem pronta (T25.2, D33): os quadros selecionados na lousa
 // ou, sem selecao, o ultimo quadro em que o usuario clicou ou digitou.
 import { useEffect } from 'react'
 

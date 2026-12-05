@@ -2,7 +2,7 @@ import type { ReactFlowInstance } from '@xyflow/react'
 import { useCallback, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { EstadoTela, Posicao, Quadro, Repo, TipoQuadro } from '../../../shared/model'
 import { TIPO_ARRASTE_CONTA } from './nos'
-import type { NoLousa } from './notas'
+import type { NoLousa } from './nos'
 
 /** Tamanho do quadro novo (igual ao do main): o "Novo quadro em <pasta>" do Ctrl+K centraliza o quadro na vista. */
 const METADE_QUADRO = { x: 320, y: 210 }

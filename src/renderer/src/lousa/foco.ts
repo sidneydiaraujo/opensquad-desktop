@@ -47,18 +47,6 @@ export function aoPedirAviso(cb: (texto: string) => void): () => void {
   return () => ouvintesAviso.delete(cb)
 }
 
-// Ctrl+K "Nova nota" (T26.2): a lousa cria a nota no centro da vista.
-const ouvintesNota = new Set<() => void>()
-
-export function pedirNovaNota(): void {
-  for (const ouvinte of ouvintesNota) ouvinte()
-}
-
-export function aoPedirNovaNota(cb: () => void): () => void {
-  ouvintesNota.add(cb)
-  return () => ouvintesNota.delete(cb)
-}
-
 // Ctrl+K "Novo sticky / Nova forma / Novo texto" (T37.4): a lousa cria o bloco no centro da vista.
 export type TipoBlocoNovo = 'sticky' | 'forma' | 'texto'
 const ouvintesBloco = new Set<(tipo: TipoBlocoNovo) => void>()

@@ -21,12 +21,11 @@ export type Layout = z.infer<typeof SchemaLayout>
 
 /** Devolve um estado novo; ids desconhecidos sao ignorados. */
 export function aplicarLayout(estado: EstadoSalvo, layout: Layout): EstadoSalvo {
-  // `quadros` traz todos os nos da lousa: quadros e notas (T26)
+  // `quadros` traz os nos de terminal; nota nao e mais no (T38.7: virou bloco, com o proprio arquivo)
   const caixas = new Map(layout.quadros.map((q) => [q.id, q.caixa]))
   return {
     ...estado,
     quadros: estado.quadros.map((q) => ({ ...q, caixa: caixas.get(q.id) ?? q.caixa })),
-    ...(estado.notas ? { notas: estado.notas.map((n) => ({ ...n, caixa: caixas.get(n.id) ?? n.caixa })) } : {}),
     viewport: layout.viewport,
   }
 }

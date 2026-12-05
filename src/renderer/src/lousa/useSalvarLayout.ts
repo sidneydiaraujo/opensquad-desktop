@@ -7,7 +7,7 @@ import { caixaDoNo } from './nos'
 const ESPERA_SALVAR_MS = 500
 
 function layoutDosNos(nos: Node[], viewport: Viewport): LayoutLousa {
-  // bloco tem o proprio arquivo (blocos.json); nota ainda vive no estado.json ate a F2
+  // bloco tem o proprio arquivo (blocos.json); a nota virou bloco (T38.7)
   return { quadros: nos.filter((no) => no.type !== 'bloco').map((no) => ({ id: no.id, caixa: caixaDoNo(no) })), viewport }
 }
 

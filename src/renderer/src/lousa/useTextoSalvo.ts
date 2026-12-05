@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const ESPERA_SALVAR_MS = 500
 
-/** Guarda o texto 500 ms depois da ultima tecla, e na hora ao sair da edicao (nota e bloco). */
+/** Guarda o texto 500 ms depois da ultima tecla, e na hora ao sair da edicao (texto do bloco). */
 export function useTextoSalvo(inicial: string, salvar: (texto: string) => void) {
   const [texto, setTexto] = useState(inicial)
   const salvo = useRef(inicial)

@@ -56,9 +56,10 @@ describe('itensDeMensagem', () => {
 })
 
 describe('itensDeAcao', () => {
-  it('"Nova nota" so quando a consulta casa', () => {
+  it('so quando a consulta casa; "Nova nota" saiu (T38.7), "Novo texto" fica', () => {
     expect(itensDeAcao('')).toEqual([])
-    expect(itensDeAcao('nota').map((i) => i.tipo)).toEqual(['novaNota'])
+    expect(itensDeAcao('nota').map((i) => i.tipo)).toEqual([])
+    expect(itensDeAcao('novo texto').map((i) => i.chave)).toContain('acao:bloco:texto')
     expect(itensDeAcao('zzz')).toEqual([])
   })
 

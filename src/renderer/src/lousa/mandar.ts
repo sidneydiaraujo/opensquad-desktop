@@ -1,4 +1,4 @@
-// Mandar um texto pronto (Ctrl+K "Mandar: …", nota "Mandar para o agente") aos alvos de agora:
+// Mandar um texto pronto (Ctrl+K "Mandar: …") aos alvos de agora:
 // os quadros selecionados ou o ultimo usado (T25.2, D33). O resultado aparece no topo da lousa.
 import { alvosAgora } from './alvos'
 import { quadrosPorExtenso } from './envio'

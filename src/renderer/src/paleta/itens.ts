@@ -9,7 +9,6 @@ export type ItemPaleta =
   | { tipo: 'pasta'; chave: string; titulo: string; detalhe: string; repoId: string }
   | { tipo: 'arquivo'; chave: string; titulo: string; detalhe: string; repoId: string; relativo: string }
   | { tipo: 'mensagem'; chave: string; titulo: string; detalhe: string; texto: string }
-  | { tipo: 'novaNota'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'novoBloco'; chave: string; titulo: string; detalhe: string; bloco: TipoBlocoNovo }
   | { tipo: 'lateral'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'vista'; chave: string; titulo: string; detalhe: string; pedido: PedidoVista }
@@ -86,10 +85,9 @@ export function itensDeMensagem(mensagens: string[], consulta: string): ItemPale
     )
 }
 
-/** Acoes da lousa no Ctrl+K: "Nova nota" (T26.2), blocos (T37.4) e recolher a lateral (A32). So aparecem quando a consulta casa. */
+/** Acoes da lousa no Ctrl+K: blocos (T37.4; a "Nova nota" saiu na T38.7) e recolher a lateral (A32). So aparecem quando a consulta casa. */
 export function itensDeAcao(consulta: string): ItemPaleta[] {
   const acoes: ItemPaleta[] = [
-    { tipo: 'novaNota', chave: 'acao:nota', titulo: 'Nova nota', detalhe: 'Texto solto na lousa (markdown)' },
     { tipo: 'novoBloco', chave: 'acao:bloco:sticky', titulo: 'Novo sticky', detalhe: 'Papel colado na lousa (planejamento)', bloco: 'sticky' },
     { tipo: 'novoBloco', chave: 'acao:bloco:forma', titulo: 'Nova forma', detalhe: 'Caixa com texto na lousa (planejamento)', bloco: 'forma' },
     { tipo: 'novoBloco', chave: 'acao:bloco:texto', titulo: 'Novo texto', detalhe: 'Texto solto em markdown (planejamento)', bloco: 'texto' },
@@ -118,6 +116,6 @@ export function itensDeVista(vistas: Pick<VistaSalva, 'id' | 'nome'>[], consulta
   const guardar: ItemPaleta[] =
     nome === '' || jaExiste
       ? []
-      : [{ tipo: 'vista', chave: 'vg', titulo: `Guardar vista atual como "${nome}"`, detalhe: 'Câmera e lugar de cada quadro e nota', pedido: { tipo: 'guardar', nome } }]
+      : [{ tipo: 'vista', chave: 'vg', titulo: `Guardar vista atual como "${nome}"`, detalhe: 'Câmera e lugar de cada quadro', pedido: { tipo: 'guardar', nome } }]
   return [...achados.slice(0, 8), ...guardar]
 }

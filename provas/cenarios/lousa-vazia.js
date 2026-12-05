@@ -1,8 +1,8 @@
 // estado: livre
 // A35 (D75): sem o botao "+ Novo quadro". A lousa sem terminal mostra "De duplo clique na tela para
-// abrir um terminal", inclusive com nota; o duplo clique em cima do proprio recado abre a janela do
-// Novo quadro; com um terminal aberto o recado some. O "+ Nota" fica no canto. Fotos: 1-vazia,
-// 2-janela, 3-com-nota, 4-com-quadro.
+// abrir um terminal", inclusive com um bloco de texto; o duplo clique em cima do proprio recado abre a janela do
+// Novo quadro; com um terminal aberto o recado some. O "+ Nota" saiu (T38.7: a nota virou bloco). Fotos: 1-vazia,
+// 2-janela, 3-com-bloco, 4-com-quadro.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -36,7 +36,7 @@
     // fora do ReactFlow ele ficava escondido atras do fundo da lousa (visto na foto, nao no DOM)
     r.recadoDentroDaLousa = !!recado()?.closest('.react-flow') && getComputedStyle(recado()).visibility === 'visible'
     r.semBotaoNovoQuadro = !todos('button').some((b) => b.textContent.includes('Novo quadro'))
-    r.temBotaoNota = !!q('.botao-nova-nota')
+    r.semBotaoNota = !q('.botao-nova-nota')
     await prova.foto('1-vazia')
   })
 
@@ -56,18 +56,24 @@
     r.janelaFechou = await ate(() => !q('.novo-quadro'))
   })
 
-  await passo('3 com nota', async () => {
-    q('.botao-nova-nota').click()
-    await ate(() => q('.nota'))
-    q('.react-flow__pane').click()
+  await passo('3 com bloco', async () => {
+    // bloco de texto em cima do recado (o recado fica a 45% da altura, nao no centro exato)
+    const pane = q('.react-flow__pane').getBoundingClientRect()
+    const rec = recado().getBoundingClientRect()
+    const [, tx, ty, k] = q('.react-flow__viewport').style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).map(Number)
+    const x = Math.round((rec.left + rec.width / 2 - pane.left - tx) / k - 140)
+    const y = Math.round((rec.top + rec.height / 2 - pane.top - ty) / k - 30)
+    const bloco = { id: 'b_vazia', tipo: 'texto', texto: 'Um texto', tamanho: 'm', caixa: { x, y, largura: 280, altura: 60 }, z: 0, rev: 0, origem: { de: 'usuario' } }
+    await window.lousa.blocos.aplicar([{ op: 'criar', bloco }])
+    await ate(() => q('.react-flow__node-bloco'))
     await espera(300)
-    r.recadoComNota = !!q('.nota') && !!recado()
-    const n = q('.nota').getBoundingClientRect()
+    r.recadoComBloco = !!q('.react-flow__node-bloco') && !!recado()
+    const n = q('.react-flow__node-bloco').getBoundingClientRect()
     const t = recado().getBoundingClientRect()
     const cruza = n.left < t.right && t.left < n.right && n.top < t.bottom && t.top < n.bottom
     const noMeio = document.elementFromPoint(Math.round(t.left + t.width / 2), Math.round(t.top + t.height / 2))
-    r.notaCobreRecado = !cruza || !!noMeio?.closest('.nota')
-    await prova.foto('3-com-nota')
+    r.blocoCobreRecado = !cruza || !!noMeio?.closest('.react-flow__node-bloco')
+    await prova.foto('3-com-bloco')
   })
 
   await passo('4 com quadro', async () => {
@@ -88,9 +94,9 @@
     r.texto === 'Dê duplo clique na tela para abrir um terminal' &&
     r.recadoDentroDaLousa &&
     r.semBotaoNovoQuadro &&
-    r.temBotaoNota &&
-    r.recadoComNota &&
-    r.notaCobreRecado &&
+    r.semBotaoNota &&
+    r.recadoComBloco &&
+    r.blocoCobreRecado &&
     r.recadoDeixaPassar &&
     r.janelaAbriu &&
     r.janelaFechou &&

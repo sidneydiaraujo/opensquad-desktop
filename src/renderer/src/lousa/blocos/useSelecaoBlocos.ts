@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
-import type { NoLousa } from '../notas'
+import type { NoLousa } from '../nos'
 import { copiarBlocos, opsCriar, opsOrdem, planoApagar } from './colar'
 import type { Enviar } from './useDesfazer'
 

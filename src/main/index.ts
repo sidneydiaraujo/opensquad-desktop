@@ -18,7 +18,6 @@ import { registrarHandlersCompartilhado } from './handlers/compartilhado'
 import { registrarHandlersCopias } from './handlers/copias'
 import { registrarHandlersLousa } from './handlers/lousa'
 import { registrarHandlersMensagens } from './handlers/mensagens'
-import { registrarHandlersNotas } from './handlers/notas'
 import { registrarHandlersVistas } from './handlers/vistas'
 import { registrarHandlersPerfis } from './handlers/perfis'
 import { registrarHandlersQuadros } from './handlers/quadros'
@@ -75,8 +74,7 @@ function registrarCanais(): void {
   registrarHandlersQuadros(contexto.quadros, contexto.time, { perfis: contexto.perfis, repos: contexto.repos })
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
-  registrarHandlersNotas(contexto.armazem)
-  const blocos = registrarHandlersBlocos(join(app.getPath('userData'), 'blocos.json'))
+  const blocos = registrarHandlersBlocos(join(app.getPath('userData'), 'blocos.json'), () => contexto.armazem.carregar().notas ?? [])
   registrarHandlersVistas(contexto.armazem)
   registrarHandlersTime(contexto)
   registrarHandlersLousa(contexto)

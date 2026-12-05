@@ -1,6 +1,7 @@
 // Converte o estado salvo em nos do React Flow (T3.4b, D13: so quadros, soltos; D14: a pasta da o nome). Funcao pura.
 import type { Node } from '@xyflow/react'
 import type { Caixa, EstadoTela, PerfilComConta, QuandoAjusta, Quadro, Repo, TipoQuadro, Viewport } from '../../../shared/model'
+import type { BlocoNo } from './blocos/nosDeBlocos'
 import { projetoDo } from './projeto'
 
 export interface AcoesLousa {
@@ -19,6 +20,9 @@ export interface AcoesLousa {
   /** Liga ou desliga o Remote Control do agente (A33); tambem reabre quando ele parar. */
   ligarCelular(quadroId: string, ligado: boolean): Promise<QuandoAjusta>
 }
+
+/** Todo no da lousa: quadro (terminal ou agente) ou bloco do espaco de planejamento (a nota virou bloco, T38.7). */
+export type NoLousa = QuadroNo | BlocoNo
 
 export type QuadroNo = Node<
   {

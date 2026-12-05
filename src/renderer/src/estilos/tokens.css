@@ -45,13 +45,6 @@
   --diff-menos: #ffc1bc;
   --diff-menos-fundo: color-mix(in srgb, #f85149 18%, transparent);
 
-  /* nota: papel ambar escuro */
-  --nota-fundo: #2a2418;
-  --nota-realce: #3a3120;
-  --nota-borda: #6b5a33;
-  --nota-texto: #ecdcb8;
-  --nota-apagado: #a59573;
-
   /* times de agentes (T28.2, D39): uma cor por time, longe do ambar de "mesma pasta" */
   --time-1: #7fd1c7;
   --time-2: #c7a2f0;

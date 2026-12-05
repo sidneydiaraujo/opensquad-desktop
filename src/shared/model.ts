@@ -274,7 +274,6 @@ export interface EstadoTela {
   repos: Repo[]
   quadros: Quadro[]
   viewport: Viewport
-  notas?: Nota[]      // T26; o main sempre manda (vazia = [])
   vistas?: VistaSalva[] // T27; o main sempre manda (vazia = [])
   ligacoes?: Ligacao[] // T28; o main sempre manda (vazia = [])
 }
