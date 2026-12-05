@@ -25,6 +25,7 @@ Faça as tarefas **na ordem**: cada uma usa o que a anterior entregou.
 | 28 a 32. Time de agentes | Linhas entre agentes (como no n8n): o time se conhece, o trabalho passa adiante sozinho, juntar o time (D39) | `fatia-28-a-32-time.md` |
 | 33. Kanban em md | `KANBAN.md` por projeto que os agentes atualizam, aberto no leitor (D52) | `fatia-33-kanban.md` |
 | 34. O agente cria colegas | Ferramenta `criar_colegas` (MCP só neste PC): o agente pede, o Sidney confirma, o colega nasce ligado com a tarefa (D56) | `fatia-34-colegas-pelo-agente.md` |
+| A34, A35, 37 a 42. Lousa de planejamento | Minimapa discreto, sem "+ Novo quadro"; depois blocos, conectores, templates e bloco → agente (D74) | `lousa-planejamento.md` (cada fatia ganha o seu arquivo quando chegar a vez) |
 
 Ordem das Fatias 15 a 21: 15 e 16 são independentes; 17 vem antes de 18, 19 e 20; 21 por
 último. Comece cada uma numa sessão nova.
