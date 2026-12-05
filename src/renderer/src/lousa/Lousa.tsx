@@ -181,7 +181,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           {blocos.barra}
         </ReactFlow>
       )}
-      {time.menu}
+      {time.menu}{blocos.menu}
       {estado && novo.novo && (
         <NovoQuadro
           perfis={estado.perfis}

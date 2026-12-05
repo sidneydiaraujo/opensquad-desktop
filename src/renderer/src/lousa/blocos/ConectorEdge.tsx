@@ -25,10 +25,12 @@ function ConectorEdgeBase({ id, data, sourceX, sourceY, targetX, targetY, select
   )
   const [caminho, x, y] = caminhoDo(conector.estilo, pontas)
   const rotulo = conector.rotulo ?? (contexto ? 'contexto' : '')
+  // selecionada, a linha guarda a cor dela (a troca de cor no menu aparece na hora) e ganha um brilho em volta
   const estilo = {
-    stroke: selected ? 'var(--destaque)' : corDoConector(conector, contexto),
+    stroke: corDoConector(conector, contexto),
     strokeWidth: selected ? 3 : 2,
     strokeDasharray: conector.traco === 'tracejado' ? '6 5' : undefined,
+    filter: selected ? 'drop-shadow(0 0 3px var(--destaque))' : undefined,
   }
   return (
     <>

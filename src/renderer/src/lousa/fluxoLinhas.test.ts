@@ -14,7 +14,13 @@ function montar(valido = true) {
     isValidConnection: vi.fn(() => valido),
     connectOnClick: false,
   }
-  const conector: FluxoConector = { onConnectStart: vi.fn(), onConnectEnd: vi.fn() }
+  const conector: FluxoConector = {
+    onConnectStart: vi.fn(),
+    onConnectEnd: vi.fn(),
+    onEdgeClick: vi.fn(),
+    onEdgeDoubleClick: vi.fn(),
+    onEdgesChange: vi.fn(),
+  }
   return { time, conector, fluxo: fluxoLinhas(time, conector, (id) => tipos[id]) }
 }
 
@@ -57,12 +63,19 @@ describe('fluxoLinhas', () => {
     expect(fluxo.isValidConnection(ligacao('t1', BOLINHA_SAIDA))).toBe(true)
     expect(montar(false).fluxo.isValidConnection(ligacao('t1', BOLINHA_SAIDA))).toBe(false)
   })
-  it('clique em aresta so chega ao time quando ela e do time', () => {
-    const { time, fluxo } = montar()
+  it('clique na linha abre o menu do dono dela: time ao time, conector ao conector', () => {
+    const { time, conector, fluxo } = montar()
     const clique = {} as React.MouseEvent
     fluxo.onEdgeClick(clique, { id: 'c1', type: 'conector', source: 'b1', target: 't1' } as Edge)
     expect(time.onEdgeClick).not.toHaveBeenCalled()
+    expect(conector.onEdgeClick).toHaveBeenCalledTimes(1)
     fluxo.onEdgeClick(clique, { id: 'l1', type: 'time', source: 't1', target: 't2' } as Edge)
     expect(time.onEdgeClick).toHaveBeenCalledTimes(1)
+    expect(conector.onEdgeClick).toHaveBeenCalledTimes(1)
+  })
+  it('duplo clique e selecao das linhas vao ao conector', () => {
+    const { conector, fluxo } = montar()
+    expect(fluxo.onEdgeDoubleClick).toBe(conector.onEdgeDoubleClick)
+    expect(fluxo.onEdgesChange).toBe(conector.onEdgesChange)
   })
 })

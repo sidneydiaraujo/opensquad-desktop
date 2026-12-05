@@ -1,0 +1,90 @@
+/* Menu da linha do conector (T39.5): a caixa e a do menu da linha do time (.conta-menu); dentro, fileiras de
+   escolhas em pilula e as cores em bolinhas. A escolha atual fica preenchida com o destaque. */
+.menu-conector {
+  min-width: 236px;
+  max-width: 300px;
+}
+
+.menu-conector-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+.menu-conector-nome {
+  font-size: 11px;
+  color: var(--apagado);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.menu-conector-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.menu-conector-opcao {
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.menu-conector-opcao:hover {
+  background: var(--cartao);
+}
+
+.menu-conector-opcao.atual {
+  color: var(--fundo);
+  background: var(--destaque);
+  border-color: var(--destaque);
+}
+
+.menu-conector-cor {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.menu-conector-cor .barra-bolinha {
+  width: 18px;
+  height: 18px;
+}
+
+.menu-conector-cor:hover .barra-bolinha {
+  filter: brightness(1.2);
+}
+
+.menu-conector-cor.atual {
+  box-shadow: 0 0 0 2px var(--destaque);
+}
+
+.menu-conector-campo {
+  margin: 2px 4px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--texto);
+  background: var(--fundo);
+  border: 1px solid var(--destaque);
+  border-radius: var(--raio-m);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-conector-opcao {
+    transition: none;
+  }
+}

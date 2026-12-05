@@ -54,11 +54,35 @@ export function opsOrdem(doc: DocumentoBlocos, ids: string[], para: 'frente' | '
   return { op: 'ordem', zs: escolhidos.map((b, i) => ({ id: b.id, z: inicio + i })) }
 }
 
-/** O que o Delete faz com a selecao: apaga so os blocos; terminal nunca e fechado por ele (o aviso diz). */
-export function planoApagar(selecionados: Array<{ id: string; type?: string }>): { ids: string[]; aviso: string } | null {
-  const ids = selecionados.filter((n) => n.type === 'bloco').map((n) => n.id)
-  if (ids.length === 0) return null
-  const quantos = ids.length === 1 ? '1 bloco apagado' : `${ids.length} blocos apagados`
-  const comTerminal = selecionados.some((n) => n.type === 'quadro')
-  return { ids, aviso: `${quantos} · Ctrl+Z desfaz${comTerminal ? ' · Terminais não são fechados pelo Delete' : ''}` }
+type Selecionado = { id: string; type?: string }
+
+const contar = (n: number, um: string, varios: string): string => (n === 1 ? `1 ${um}` : `${n} ${varios}`)
+
+/**
+ * Delete com a selecao (T38.4, T39.5): blocos e linhas de conector selecionados saem; terminais e a linha do time
+ * nao. `null` quando nao ha o que apagar.
+ */
+export function planoApagar(
+  nos: Selecionado[],
+  arestas: Selecionado[] = [],
+): { ids: string[]; conectores: string[]; aviso: string } | null {
+  const ids = nos.filter((n) => n.type === 'bloco').map((n) => n.id)
+  const conectores = arestas.filter((a) => a.type === 'conector').map((a) => a.id)
+  if (ids.length === 0 && conectores.length === 0) return null
+  const partes = [ids.length > 0 && contar(ids.length, 'bloco', 'blocos'), conectores.length > 0 && contar(conectores.length, 'linha', 'linhas')]
+  const juntas = partes.filter(Boolean).join(' e ')
+  // so linhas: feminino; com bloco: masculino
+  const genero = ids.length === 0 ? 'apagada' : 'apagado'
+  const apagados = ids.length + conectores.length === 1 ? genero : genero + 's'
+  const comTerminal = nos.some((n) => n.type === 'quadro')
+  return { ids, conectores, aviso: `${juntas} ${apagados} · Ctrl+Z desfaz${comTerminal ? ' · Terminais não são fechados pelo Delete' : ''}` }
+}
+
+/** As ops do Delete, num `enviar` so (um Ctrl+Z devolve tudo). As linhas saem antes: o `remover` de um bloco ja
+ * leva as linhas dele, e um `desligar` depois seria recusado. */
+export function opsApagar(plano: { ids: string[]; conectores: string[] }): Op[] {
+  const ops: Op[] = []
+  if (plano.conectores.length > 0) ops.push({ op: 'desligar', ids: plano.conectores })
+  if (plano.ids.length > 0) ops.push({ op: 'remover', ids: plano.ids })
+  return ops
 }

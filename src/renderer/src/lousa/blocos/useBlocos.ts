@@ -15,7 +15,9 @@ import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
 import { useTeclasLousa } from '../useTeclasLousa'
 import type { ArestaConector } from './arestasConectores'
 import { useConectores } from './useConectores'
-import { useGestoConector, type GestoConector } from './useGestoConector'
+import { useGestoConector } from './useGestoConector'
+import { useMenuConector } from './useMenuConector'
+import type { FluxoConector } from '../fluxoLinhas'
 
 interface Opcoes {
   instancia: RefObject<ReactFlowInstance<NoLousa> | null>
@@ -99,7 +101,9 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   selecao: AcoesSelecao
   barra: JSX.Element
   conectores: ArestaConector[]
-  gesto: GestoConector
+  /** Gesto de desenhar (T39.4), cliques no menu da linha e selecao da linha (T39.5). */
+  gesto: FluxoConector
+  menu: JSX.Element | null
 } {
   const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
@@ -164,13 +168,21 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   // Ctrl+K "Novo sticky / Nova forma / Novo texto"
   useEffect(() => aoPedirNovoBloco(criarNoCentro), [criarNoCentro])
 
-  const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar })
+  const conectores = useConectores({ doc, nos })
+  const arestasSelecionadas = conectores.selecionadas
+  const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas })
   // um keydown na janela; so age quando a tecla e da lousa (foco fora de campo, terminal e janela)
   const { apagar, copiar, colar, duplicar } = selecao
   useTeclasLousa({ desfazer, refazer, apagar, copiar, colar, duplicar })
 
   // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: selecao })
-  const gesto = useGestoConector({ instancia, docRef, enviar, avisar })
-  return { aoMudarNos, criarNoCentro, selecao, barra, conectores: useConectores({ doc, nos }), gesto }
+  const { onConnectStart, onConnectEnd } = useGestoConector({ instancia, docRef, enviar, avisar })
+  const { onEdgeClick, onEdgeDoubleClick, menu } = useMenuConector({ doc, enviar, avisar })
+  const onEdgesChange = conectores.aoMudarArestas
+  const gesto = useMemo<FluxoConector>(
+    () => ({ onConnectStart, onConnectEnd, onEdgeClick, onEdgeDoubleClick, onEdgesChange }),
+    [onConnectStart, onConnectEnd, onEdgeClick, onEdgeDoubleClick, onEdgesChange],
+  )
+  return { aoMudarNos, criarNoCentro, selecao, barra, conectores: conectores.arestas, gesto, menu }
 }

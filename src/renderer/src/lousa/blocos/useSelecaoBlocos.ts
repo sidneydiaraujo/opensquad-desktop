@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject,
 import { LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
 import type { NoLousa } from '../nos'
-import { copiarBlocos, opsCriar, opsOrdem, planoApagar } from './colar'
+import { copiarBlocos, opsApagar, opsCriar, opsOrdem, planoApagar } from './colar'
 import type { Enviar } from './useDesfazer'
 
 interface Opcoes {
@@ -12,6 +12,8 @@ interface Opcoes {
   setNos: Dispatch<SetStateAction<NoLousa[]>>
   enviar: Enviar
   avisar(texto: string): void
+  /** Linhas selecionadas (T39.5): o Delete apaga as de conector junto com os blocos. */
+  arestasSelecionadas(): Array<{ id: string; type?: string }>
 }
 
 export interface AcoesSelecao {
@@ -28,7 +30,7 @@ const MUITOS = `Dá para colar até ${LIMITES_BLOCOS.opsPorChamada} blocos e lig
 
 /** Acoes sobre os blocos selecionados (T38.4). Cada acao e uma chamada `aplicar` = um passo de desfazer.
  * A area de copia e a memoria da sessao (nao a area de transferencia do Windows). */
-export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar }: Opcoes): AcoesSelecao {
+export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas }: Opcoes): AcoesSelecao {
   const area = useRef<{ blocos: Bloco[]; conectores: Conector[]; vez: number } | null>(null)
   // depois de colar ou duplicar, a selecao passa para as copias quando elas chegarem do main
   const aSelecionar = useRef<Set<string> | null>(null)
@@ -58,12 +60,12 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar }
   )
 
   const apagar = useCallback(() => {
-    const plano = planoApagar(nosRef.current.filter((n) => n.selected))
+    const plano = planoApagar(nosRef.current.filter((n) => n.selected), arestasSelecionadas())
     if (!plano) return
-    void enviar([{ op: 'remover', ids: plano.ids }]).then((r) => {
+    void enviar(opsApagar(plano)).then((r) => {
       if (r && r.inversas.length > 0) avisar(plano.aviso)
     })
-  }, [nosRef, enviar, avisar])
+  }, [nosRef, enviar, avisar, arestasSelecionadas])
 
   const copiar = useCallback(() => {
     const blocos = selecionados()

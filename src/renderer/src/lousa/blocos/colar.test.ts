@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Bloco, Conector, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps } from '../../../../shared/blocos/ops'
-import { copiarBlocos, opsCriar, opsOrdem, planoApagar } from './colar'
+import { copiarBlocos, opsApagar, opsCriar, opsOrdem, planoApagar } from './colar'
 
 const sticky = (id: string, z: number, x = 0): Bloco => ({
   id, tipo: 'sticky', caixa: { x, y: 10, largura: 100, altura: 80 }, z, rev: 7,
@@ -77,7 +77,7 @@ describe('opsOrdem', () => {
 describe('planoApagar', () => {
   it('so blocos: apaga e avisa quantos', () => {
     expect(planoApagar([{ id: 'a', type: 'bloco' }, { id: 'b', type: 'bloco' }, { id: 'c', type: 'bloco' }]))
-      .toEqual({ ids: ['a', 'b', 'c'], aviso: '3 blocos apagados · Ctrl+Z desfaz' })
+      .toEqual({ ids: ['a', 'b', 'c'], conectores: [], aviso: '3 blocos apagados · Ctrl+Z desfaz' })
     expect(planoApagar([{ id: 'a', type: 'bloco' }])?.aviso).toBe('1 bloco apagado · Ctrl+Z desfaz')
   })
   it('com terminal: apaga so os blocos e avisa; so terminais: nada', () => {
@@ -85,5 +85,34 @@ describe('planoApagar', () => {
     expect(r?.ids).toEqual(['a'])
     expect(r?.aviso).toContain('Terminais não são fechados pelo Delete')
     expect(planoApagar([{ id: 'q1', type: 'quadro' }, { id: 'q2', type: 'quadro' }])).toBeNull()
+  })
+  it('1 linha apagada', () => {
+    expect(planoApagar([], [{ id: 'c1', type: 'conector' }])).toEqual({ ids: [], conectores: ['c1'], aviso: '1 linha apagada · Ctrl+Z desfaz' })
+    expect(planoApagar([], [{ id: 'c1', type: 'conector' }, { id: 'c2', type: 'conector' }])?.aviso).toBe('2 linhas apagadas · Ctrl+Z desfaz')
+  })
+  it('2 blocos e 1 linha apagados', () => {
+    const r = planoApagar([{ id: 'a', type: 'bloco' }, { id: 'b', type: 'bloco' }], [{ id: 'c1', type: 'conector' }])
+    expect(r).toEqual({ ids: ['a', 'b'], conectores: ['c1'], aviso: '2 blocos e 1 linha apagados · Ctrl+Z desfaz' })
+  })
+  it('linha do time selecionada nao e apagada pelo Delete', () => {
+    expect(planoApagar([], [{ id: 'l1', type: 'time' }])).toBeNull()
+    expect(planoApagar([{ id: 'a', type: 'bloco' }], [{ id: 'l1', type: 'time' }])?.conectores).toEqual([])
+  })
+})
+
+describe('opsApagar', () => {
+  const doc: DocumentoBlocos = { versao: 1, blocos: [sticky('a', 0), sticky('b', 1), sticky('c', 2)], conectores: [liga('k1', 'a', 'b'), liga('k2', 'b', 'c')] }
+  it('linha selecionada junto com o bloco dela: nada recusado, e um Ctrl+Z devolve tudo', () => {
+    const ops = opsApagar({ ids: ['a'], conectores: ['k1', 'k2'] })
+    expect(ops.map((o) => o.op)).toEqual(['desligar', 'remover'])
+    const r = aplicarOps(doc, ops)
+    expect(r.recusadas).toEqual([])
+    expect(r.doc.conectores).toEqual([])
+    expect(r.doc.blocos.map((b) => b.id)).toEqual(['b', 'c'])
+    expect(aplicarOps(r.doc, r.inversas).doc.conectores.map((c) => c.id).sort()).toEqual(['k1', 'k2'])
+  })
+  it('so linha: um desligar; so bloco: um remover', () => {
+    expect(opsApagar({ ids: [], conectores: ['k1'] })).toEqual([{ op: 'desligar', ids: ['k1'] }])
+    expect(opsApagar({ ids: ['a'], conectores: [] })).toEqual([{ op: 'remover', ids: ['a'] }])
   })
 })
