@@ -4,7 +4,7 @@ import type { EstadoTela, Posicao, Quadro, Repo, TipoQuadro } from '../../../sha
 import { TIPO_ARRASTE_CONTA } from './nos'
 import type { NoLousa } from './notas'
 
-/** Tamanho do quadro novo (igual ao do main): o "+ Novo quadro" centraliza o quadro na vista. */
+/** Tamanho do quadro novo (igual ao do main): o "Novo quadro em <pasta>" do Ctrl+K centraliza o quadro na vista. */
 const METADE_QUADRO = { x: 320, y: 210 }
 const METADE_JANELA = { x: 170, y: 200 }
 
@@ -31,8 +31,9 @@ interface Opcoes {
 }
 
 /**
- * As tres portas para o "Novo quadro" (T5.3, D14): o botao "+ Novo quadro", duplo clique no
- * vazio e soltar uma conta arrastada da barra. Todas abrem a mesma janelinha.
+ * As portas para o "Novo quadro" (T5.3, D14): duplo clique no vazio, soltar uma conta arrastada da
+ * barra e "Novo quadro em <pasta>" do Ctrl+K. Todas abrem a mesma janelinha. O botao "+ Novo quadro"
+ * saiu na A35 (D75).
  */
 export function useNovoQuadro({ instancia, area, setEstado }: Opcoes) {
   const [novo, setNovo] = useState<PedidoNovo | null>(null)
@@ -42,7 +43,7 @@ export function useNovoQuadro({ instancia, area, setEstado }: Opcoes) {
     [instancia],
   )
 
-  /** Botao "+ Novo quadro": sem conta marcada, a janelinha sugere a ultima usada na pasta. */
+  /** Ctrl+K "Novo quadro em <pasta>": sem conta marcada, a janelinha sugere a ultima usada na pasta. */
   const abrirNoCentro = useCallback(
     (perfilId?: string, repoId?: string) => {
       const r = area.current?.getBoundingClientRect()

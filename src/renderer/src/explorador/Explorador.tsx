@@ -186,7 +186,7 @@ export function Explorador(props: Props): React.JSX.Element {
       <div className="arvore" role="tree">
         {repos.length === 0 && (
           <p className="apagado explorador-vazio">
-            Nenhuma pasta ainda. Abra um quadro (“+ Novo quadro”) e a pasta dele aparece aqui.
+            Nenhuma pasta ainda. Dê duplo clique na lousa para abrir um quadro e a pasta dele aparece aqui.
           </p>
         )}
         {locais.map(desenhar)}

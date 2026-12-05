@@ -13,6 +13,11 @@
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const todos = (s) => [...document.querySelectorAll(s)]
+  const duploCliqueNaLousa = () => {
+    const pano = document.querySelector('.react-flow__pane')
+    const c = pano.getBoundingClientRect()
+    pano.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: c.left + c.width / 2, clientY: c.bottom - 140 }))
+  }
   const r = { erros: [] }
   const ate = async (condicao, vezes = 40) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
@@ -72,7 +77,7 @@
     // A22: "Novo quadro" traz a caixa do kanban, ja marcada no projeto que tem um; desmarcada, o
     // agente novo guarda a escolha e nenhum KANBAN.md a mais aparece
     const clicarTexto = (seletor, alvo) => todos(seletor).find((e) => e.textContent.includes(alvo))?.click()
-    clicarTexto('button', '+ Novo quadro')
+    duploCliqueNaLousa()
     await ate(() => !!q('.novo-quadro'))
     todos('.pasta-escolha').find((e) => e.querySelector('strong')?.textContent === 'app')?.click()
     const t0 = performance.now()

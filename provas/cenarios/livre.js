@@ -11,6 +11,11 @@
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const todos = (s) => [...document.querySelectorAll(s)]
+  const duploCliqueNaLousa = () => {
+    const pano = document.querySelector('.react-flow__pane')
+    const c = pano.getBoundingClientRect()
+    pano.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: c.left + c.width / 2, clientY: c.bottom - 140 }))
+  }
   const r = { erros: [] }
   const ate = async (condicao, vezes = 40) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
@@ -26,7 +31,7 @@
     r.pastaLivreNaConta = barra(conta?.pastaLivre ?? '') === barra(prova.dados.app).replace(/\/app$/, '')
 
     // 1. Novo quadro: "Livre" ja vem marcado
-    todos('button').find((e) => e.textContent.includes('+ Novo quadro'))?.click()
+    duploCliqueNaLousa()
     await ate(() => q('.novo-quadro'))
     todos('.chip-escolha').find((e) => e.textContent === 'Pessoal')?.click()
     r.livreMarcado = await ate(() => q('.novo-livre [role="radio"]')?.getAttribute('aria-checked') === 'true')

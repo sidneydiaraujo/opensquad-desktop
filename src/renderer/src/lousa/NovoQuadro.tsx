@@ -183,7 +183,7 @@ function BotoesAbrir(p: { desligado: boolean; aoAbrir(tipo: TipoQuadro): void })
 
 /**
  * "Novo quadro" (T5.3, D14): conta + pasta no mesmo gesto. Unica forma de abrir um quadro;
- * chega pelo botao "+ Novo quadro", duplo clique na lousa ou arrastando o cartao da conta.
+ * chega pelo duplo clique na lousa, arrastando o cartao da conta ou pelo Ctrl+K (sem botao desde a A35).
  */
 /** Conta, pasta e copia marcadas na janelinha, com as sugestoes de cada uma. */
 function useEscolhas({ perfis, repos, quadros, perfilInicial, repoInicial }: Props) {

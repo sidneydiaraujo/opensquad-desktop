@@ -89,12 +89,12 @@
   font-style: italic;
 }
 
-/* "+ Nota", ao lado do "+ Novo quadro" */
+/* "+ Nota", no canto de cima da lousa (o "+ Novo quadro" saiu na A35) */
 .botao-nova-nota {
   position: absolute;
   z-index: 5;
   top: 12px;
-  left: 148px;
+  left: 12px;
   padding: 7px 12px;
   font: inherit;
   font-size: 13px;

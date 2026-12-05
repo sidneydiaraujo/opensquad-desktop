@@ -10,9 +10,9 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34 feita; agora a A35 (sem "+ Novo quadro"), depois F1 a F6.**
+**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34 e A35 feitas (D75); agora a F1 (espinha e medição), depois F2 a F6.**
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
-`docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista e vem depois da A35.
+`docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista: pode sair agora, com A34 e A35, antes da F1.
 
 **Próxima versão (0.4.18): a primeira pelo `node scripts/soltar-versao.mjs` de verdade** (D72). A lógica
 tem teste, mas o fluxo inteiro (check, dist, hash, commit, tag, push) nunca rodou: acompanhar cada passo e
@@ -62,11 +62,9 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
 
-**Lousa de planejamento (blocos, templates, bloco → agente): plano aprovado, guardado para implementar.**
-Leia `docs/discovery/espaco-planejamento/00-plano.md` e `05-decisoes-do-sidney.md` (respostas e 5 pedidos do
-protótipo). Ordem sugerida: A34 (minimapa transparente e minimizável), A35 (sem "+ Novo quadro", recado do
-duplo clique só com a lousa vazia), depois F1 (espinha e medição) a F6. Nada disso foi implementado; a
-correção do `digitar.ts` já foi (D73).
+**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34 e A35 feitas (D75);
+falta F1 (espinha e medição) a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
+`docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 e 142.
 
 **Adiados ou guardados:**
 

@@ -1,11 +1,16 @@
 // estado: git
-// Fatia 10 (D18): "+ Novo quadro" numa pasta que ja tem quadro vem com "Copia separada" marcada;
+// Fatia 10 (D18): O Novo quadro (duplo clique) numa pasta que ja tem quadro vem com "Copia separada" marcada;
 // o quadro novo mostra "app ⑂ terminal-N", com pasta e branch proprias. Fechar a copia limpa
 // apaga a pasta e a branch; fechar a copia com arquivo novo mantem tudo. Fotos 1..5.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const todos = (s) => [...document.querySelectorAll(s)]
+  const duploCliqueNaLousa = () => {
+    const pano = document.querySelector('.react-flow__pane')
+    const c = pano.getBoundingClientRect()
+    pano.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: c.left + c.width / 2, clientY: c.bottom - 140 }))
+  }
   const r = {}
   // sem espacos: a linha quebrada logo depois de um espaco perde esse espaco na tela
   const texto = (id) => todos(`[data-quadro="${id}"] .xterm-rows > div`).map((d) => d.textContent).join('').replace(/\s+/g, '')
@@ -27,7 +32,7 @@
   /** Abre um terminal na pasta app pela janelinha e devolve o id, a pasta e a branch dele. */
   const novoTerminal = async (foto) => {
     const antes = ids()
-    clicarTexto('button', '+ Novo quadro')
+    duploCliqueNaLousa()
     await ate(() => q('.novo-quadro'))
     todos('.pasta-escolha').find((e) => e.querySelector('strong')?.textContent === 'app')?.click()
     await espera(300)
@@ -82,7 +87,7 @@
   r.fecharSuja.branches = await perguntar('q1', "(git branch --list 'lousa/*') -join ','")
 
   // a copia mantida volta a lista de pastas; sem quadro nela, a janelinha nao sugere copia
-  clicarTexto('button', '+ Novo quadro')
+  duploCliqueNaLousa()
   await ate(() => q('.novo-quadro'))
   r.pastasNaJanelinha = todos('.pasta-escolha strong').map((e) => e.textContent)
   await prova.foto('5-lista')

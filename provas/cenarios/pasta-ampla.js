@@ -7,6 +7,11 @@
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const todos = (s) => [...document.querySelectorAll(s)]
+  const duploCliqueNaLousa = () => {
+    const pano = document.querySelector('.react-flow__pane')
+    const c = pano.getBoundingClientRect()
+    pano.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: c.left + c.width / 2, clientY: c.bottom - 140 }))
+  }
   const r = {}
   const ate = async (condicao, vezes = 40) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
@@ -17,7 +22,7 @@
 
   r.ipc = { casa: await window.lousa.repos.pastaAmpla('home'), projeto: await window.lousa.repos.pastaAmpla('rd') }
 
-  todos('button').find((e) => e.textContent.includes('+ Novo quadro'))?.click()
+  duploCliqueNaLousa()
   await ate(() => q('.novo-quadro'))
   marcar('casa')
   r.avisoNaCasa = (await ate(() => q('.novo-aviso-ampla'), 20)) ? q('.novo-aviso-ampla').textContent : null

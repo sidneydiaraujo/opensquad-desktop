@@ -87,17 +87,12 @@ function useAlvos(nos: Node[]): string[] {
   return selecionados
 }
 
-/** Botoes do canto de cima da lousa. */
-function BotoesCriar(p: { aoNovoQuadro(): void; aoNovaNota(): void }): React.JSX.Element {
+/** "+ Nota" no canto de cima da lousa; quadro novo nasce do duplo clique (A35, D75). */
+function BotaoNota(p: { aoNovaNota(): void }): React.JSX.Element {
   return (
-    <>
-      <button className="botao-novo-quadro" onClick={p.aoNovoQuadro}>
-        + Novo quadro
-      </button>
-      <button className="botao-nova-nota" title="Texto solto na lousa (markdown)" onClick={p.aoNovaNota}>
-        + Nota
-      </button>
-    </>
+    <button className="botao-nova-nota" title="Texto solto na lousa (markdown)" onClick={p.aoNovaNota}>
+      + Nota
+    </button>
   )
 }
 
@@ -114,8 +109,8 @@ function useMontarNos(
   }, [estado, quadros, notas, setNos])
 }
 
-function Avisos(p: { erro: string | null; aviso: string | null; vazia: boolean; aoFecharErro(): void }): React.JSX.Element {
-  const { erro, aviso, vazia } = p
+function Avisos(p: { erro: string | null; aviso: string | null; aoFecharErro(): void }): React.JSX.Element {
+  const { erro, aviso } = p
   return (
     <>
       {erro && (
@@ -126,11 +121,6 @@ function Avisos(p: { erro: string | null; aviso: string | null; vazia: boolean; 
       {!erro && aviso && (
         <p className="lousa-aviso" role="status">
           {aviso}
-        </p>
-      )}
-      {vazia && (
-        <p className="lousa-vazia">
-          Clique em “+ Novo quadro”, dê duplo clique aqui ou arraste o ícone de uma conta (no alto) para cá.
         </p>
       )}
     </>
@@ -172,9 +162,9 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
       onDragOver={novo.aoArrastarPorCima}
       onDrop={novo.aoSoltar}
     >
-      <Avisos erro={erro} aoFecharErro={limparErro} aviso={aviso} vazia={estado?.quadros.length === 0 && !estado.notas?.length} />
+      <Avisos erro={erro} aoFecharErro={limparErro} aviso={aviso} />
       <BarraEnvio quadroIds={selecionados} />
-      {estado && <BotoesCriar aoNovoQuadro={() => novo.abrirNoCentro()} aoNovaNota={notas.criarNoCentro} />}
+      {estado && <BotaoNota aoNovaNota={notas.criarNoCentro} />}
       {estado && (
         <ReactFlow
           nodes={nos}
@@ -194,6 +184,8 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           fitViewOptions={{ maxZoom: 1 }}
         >
           <Background gap={24} />
+          {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e notas (A35) */}
+          {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
           <Controls showInteractive={false} />
           <Minimapa />
         </ReactFlow>

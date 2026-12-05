@@ -8,6 +8,11 @@
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const todos = (s) => [...document.querySelectorAll(s)]
+  const duploCliqueNaLousa = () => {
+    const pano = document.querySelector('.react-flow__pane')
+    const c = pano.getBoundingClientRect()
+    pano.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: c.left + c.width / 2, clientY: c.bottom - 140 }))
+  }
   const r = {}
   const texto = (id) => todos(`[data-quadro="${id}"] .xterm-rows > div`).map((d) => d.textContent).join('').replace(/\s+/g, '')
   const ids = () => todos('[data-quadro]').map((e) => e.dataset.quadro)
@@ -28,7 +33,7 @@
   const janela = () => todos('.janela-juntar p, .juntar-arquivos li').map((e) => e.textContent.trim())
   const novaCopia = async () => {
     const antes = ids()
-    clicarTexto('button', '+ Novo quadro')
+    duploCliqueNaLousa()
     await ate(() => q('.novo-quadro'))
     todos('.pasta-escolha').find((e) => e.querySelector('strong')?.textContent === 'app')?.click()
     await espera(300)

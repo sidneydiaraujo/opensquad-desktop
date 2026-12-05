@@ -300,3 +300,4 @@ Chega sozinha: com a 0.4.16 instalada, deixe o PC parado 10 min com os agentes p
 ## Próxima versão — lousa de planejamento (A34, A35)
 
 - [ ] 141. Com dois ou mais quadros na lousa, o minimapa (canto de baixo, à direita) fica apagadinho e só firma com o mouse em cima; o "–" no canto dele o recolhe numa bolinha "▦" e o terminal que estava por baixo recebe o clique. Feche e abra o Mãozinha: continua recolhido. Clique na bolinha: o minimapa volta.
+- [ ] 142. Feche todos os terminais: no meio da lousa aparece "Dê duplo clique na tela para abrir um terminal" e não há mais o botão "+ Novo quadro" (o "+ Nota" fica no canto). Crie uma nota: o recado continua, por baixo dela. Dê duplo clique numa parte vazia: abre a janela do Novo quadro; abra um terminal e o recado some.

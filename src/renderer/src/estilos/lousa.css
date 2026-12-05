@@ -34,7 +34,11 @@
   border-radius: var(--raio);
 }
 
+/* so na lousa sem terminal (A35). Mora dentro do ReactFlow: z-index 0 fica acima do fundo (-1) e
+   abaixo do desenho dos quadros e notas (4); o duplo clique em cima dele chega a lousa. */
 .lousa-vazia {
+  z-index: 0;
+  pointer-events: none;
   top: 45%;
   color: var(--apagado);
   font-size: 15px;
@@ -203,28 +207,6 @@
   padding: 6px 14px;
   font-size: 13px;
 }
-
-.botao-novo-quadro {
-  position: absolute;
-  z-index: 5;
-  top: 12px;
-  left: 12px;
-  padding: 7px 14px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--principal-texto);
-  background: var(--principal);
-  border: 0;
-  border-radius: var(--raio);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
-  cursor: pointer;
-}
-
-.botao-novo-quadro:hover {
-  background: var(--principal-hover);
-}
-
 /* Minimapa discreto (A34): translucido; firme com o mouse em cima; recolhe numa bolinha. A caixa
    em volta nao pega clique: so o mapa e o botao pegam. */
 .minimapa {
