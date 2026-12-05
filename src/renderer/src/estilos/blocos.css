@@ -105,3 +105,34 @@ textarea.bloco-centro { display: block; text-align: center; }
 .bloco-md > :first-child { margin-top: 0; }
 .bloco-md > :last-child { margin-bottom: 0; }
 .bloco-vazio { color: var(--apagado); }
+
+/* Ponto invisivel no centro do no (T39.3): o conector se prende nele e o ConectorEdge corta na borda. */
+.react-flow__handle.ponta-centro {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Conector (T39.3): pilula do rotulo no meio da linha. */
+.rotulo-conector {
+  position: absolute;
+  padding: 1px 8px;
+  font-size: 11px;
+  color: var(--texto);
+  white-space: nowrap;
+  pointer-events: all;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pilula);
+}
+
+.rotulo-conector.contexto {
+  color: var(--brilho);
+}

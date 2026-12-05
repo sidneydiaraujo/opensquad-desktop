@@ -10,6 +10,7 @@ import '../estilos/alca.css'
 import { AnelContexto } from './AnelContexto'
 import { brilhoDoQuadro, chamaAtencao, seloDoAviso } from './atencao'
 import { BolinhasTime } from './BolinhasTime'
+import { PontaCentro } from './blocos/PontaCentro'
 import { CelularDoQuadro } from './CelularDoQuadro'
 import { KanbanDoQuadro } from './KanbanDoQuadro'
 import { BotaoAoLado } from './BotaoAoLado'
@@ -262,6 +263,7 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
         )}
       </div>
       {data.noTime && <BolinhasTime quadroId={quadro.id} />}
+      <PontaCentro />
     </>
   )
 }

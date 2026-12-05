@@ -7,6 +7,7 @@ import { renderizarMarkdown } from '../../leitor/markdown'
 import { useTextoSalvo } from '../useTextoSalvo'
 import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
+import { PontaCentro } from './PontaCentro'
 
 interface PropsConteudo<B extends Bloco> {
   bloco: B
@@ -122,6 +123,7 @@ function BlocoNodeBase({ data, selected, width, height }: NodeProps<BlocoNo>): J
   return (
     <>
       <NodeResizer minWidth={min.l} minHeight={min.a} isVisible={selected} />
+      <PontaCentro />
       {/* recarga: o campo recomeca do texto novo quando outra mao trocou o bloco */}
       <Conteudo
         key={recarga}

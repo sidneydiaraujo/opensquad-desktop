@@ -1,0 +1,115 @@
+// Conectores do documento viram arestas do React Flow (T39.3). Puro: so dados, sem React.
+import { MarkerType, type Edge, type EdgeMarker } from '@xyflow/react'
+import type { Conector, Cor, DocumentoBlocos } from '../../../../shared/blocos'
+import type { NoLousa } from '../nos'
+
+export interface Tamanho {
+  largura: number
+  altura: number
+}
+
+export interface DadosConector extends Record<string, unknown> {
+  conector: Conector
+  de: Tamanho
+  para: Tamanho
+  /** Uma ponta e quadro: desenho de "contexto". */
+  contexto: boolean
+}
+
+export type ArestaConector = Edge<DadosConector, 'conector'>
+
+/**
+ * Hex de cada cor (copia de --bloco-* em blocos.css). O id do marcador do React Flow junta as chaves do objeto:
+ * com `var(...)` ele sairia com parenteses no id, e o SVG nao acharia a seta.
+ */
+export const COR_HEX: Record<Cor, string> = {
+  amarelo: '#f4dc78',
+  laranja: '#f4b77a',
+  vermelho: '#f29a8e',
+  rosa: '#f2a9cf',
+  roxo: '#c4a5f2',
+  azul: '#8db6ff',
+  verde: '#8fdc9a',
+  cinza: '#b6bec9',
+  branco: '#f7f6f1',
+  giz: '#e6e1d3',
+}
+
+/** Cor do --brilho (tokens.css): a linha de contexto, que liga um bloco a um terminal. */
+export const COR_CONTEXTO = '#9cc4f0'
+
+/** Acima dos blocos (z de -2000 a -1001) e abaixo dos quadros (z 0). */
+const Z_CONECTOR = -1
+
+export function corDoConector(c: Conector, contexto: boolean): string {
+  return contexto ? COR_CONTEXTO : COR_HEX[c.cor]
+}
+
+function marcadores(c: Conector, cor: string): Pick<ArestaConector, 'markerStart' | 'markerEnd'> {
+  const seta: EdgeMarker = { type: MarkerType.ArrowClosed, color: cor, width: 18, height: 18 }
+  return {
+    markerEnd: c.setas === 'fim' || c.setas === 'ambas' ? seta : undefined,
+    markerStart: c.setas === 'inicio' || c.setas === 'ambas' ? seta : undefined,
+  }
+}
+
+const mesmoTamanho = (a: Tamanho, b: Tamanho): boolean => a.largura === b.largura && a.altura === b.altura
+
+/** Uma aresta por conector cujas duas pontas estao em `tamanhos`; reusa a anterior quando nada mudou. */
+export function montarArestasConectores(
+  doc: DocumentoBlocos,
+  tamanhos: ReadonlyMap<string, Tamanho>,
+  anteriores?: ReadonlyMap<string, ArestaConector>,
+): ArestaConector[] {
+  const arestas: ArestaConector[] = []
+  for (const c of doc.conectores) {
+    const de = tamanhos.get(c.de.id)
+    const para = tamanhos.get(c.para.id)
+    // quadro ainda nao montado (ou bloco que saiu): sem aresta, e a tela nao quebra
+    if (!de || !para) continue
+    const antiga = anteriores?.get(c.id)
+    if (antiga?.data && antiga.data.conector === c && mesmoTamanho(antiga.data.de, de) && mesmoTamanho(antiga.data.para, para)) {
+      arestas.push(antiga)
+      continue
+    }
+    const contexto = c.de.tipo === 'quadro' || c.para.tipo === 'quadro'
+    arestas.push({
+      id: c.id,
+      type: 'conector',
+      source: c.de.id,
+      target: c.para.id,
+      sourceHandle: 'centro',
+      targetHandle: 'centro',
+      zIndex: Z_CONECTOR,
+      // a prova acha a linha de contexto pela classe (T39.7)
+      className: contexto ? 'conector conector-contexto' : 'conector',
+      ...marcadores(c, corDoConector(c, contexto)),
+      data: { conector: c, de: { ...de }, para: { ...para }, contexto },
+    })
+  }
+  return arestas
+}
+
+const numero = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined)
+
+/** Tamanho de cada no (blocos e quadros) a partir dos nos do React Flow (measured > width/height > style). */
+export function tamanhosDosNos(nos: NoLousa[]): Map<string, Tamanho> {
+  const mapa = new Map<string, Tamanho>()
+  for (const no of nos) {
+    const largura = no.measured?.width ?? no.width ?? numero(no.style?.width)
+    const altura = no.measured?.height ?? no.height ?? numero(no.style?.height)
+    if (largura !== undefined && altura !== undefined) mapa.set(no.id, { largura, altura })
+  }
+  return mapa
+}
+
+/** Chave de texto dos tamanhos: muda so quando um tamanho (ou a lista de nos) muda, nunca com a posicao. */
+export function chaveDosTamanhos(tamanhos: ReadonlyMap<string, Tamanho>): string {
+  return JSON.stringify([...tamanhos].map(([id, t]) => [id, t.largura, t.altura]))
+}
+
+/** O caminho de volta da chave: os tamanhos dependem so do texto, e o memo do React confere so ele. */
+export function tamanhosDaChave(chave: string): Map<string, Tamanho> {
+  const lista = JSON.parse(chave) as Array<[string, number, number]>
+  return new Map(lista.map(([id, largura, altura]) => [id, { largura, altura }]))
+}

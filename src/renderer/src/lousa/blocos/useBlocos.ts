@@ -13,6 +13,8 @@ import { useDesfazer } from './useDesfazer'
 import { useDocumento } from './useDocumento'
 import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
 import { useTeclasLousa } from '../useTeclasLousa'
+import type { ArestaConector } from './arestasConectores'
+import { useConectores } from './useConectores'
 
 interface Opcoes {
   instancia: RefObject<ReactFlowInstance<NoLousa> | null>
@@ -95,6 +97,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   criarNoCentro(tipo: keyof typeof NOVO): void
   selecao: AcoesSelecao
   barra: JSX.Element
+  conectores: ArestaConector[]
 } {
   const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
@@ -166,5 +169,5 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
 
   // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: selecao })
-  return { aoMudarNos, criarNoCentro, selecao, barra }
+  return { aoMudarNos, criarNoCentro, selecao, barra, conectores: useConectores({ doc, nos }) }
 }

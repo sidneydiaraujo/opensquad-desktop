@@ -19,13 +19,11 @@ import { mensagemDe } from '../componentes/erro'
 import { aoPedirColega, aoPedirMenuLinha } from './foco'
 import { JanelaJuntarTime, type CopiaDoTime } from './JanelaJuntarTime'
 import { comColega, comLigacao, dadosDaTela, montarArestas, type DadosLinha } from './linhas'
-import { LinhaTime } from './LinhaTime'
 import { MenuLinha, type PedidoMenuLinha } from './MenuLinha'
 import { limparRepasse } from './repasses'
 import type { NoLousa } from './nos'
 
 // Fora do hook: o React Flow recriaria as arestas a cada render.
-const edgeTypes = { time: LinhaTime }
 /** Arraste menor que isto e um clique: quem cuida e a propria bolinha (BolinhasTime). */
 const CLIQUE_PX = 10
 
@@ -161,6 +159,8 @@ export function useLigacoes(deps: Deps) {
   }, [])
   const onConnectEnd = useFimDaConexao(deps, acoes, inicio)
   const onEdgeClick = useCallback((evento: React.MouseEvent, aresta: Edge) => {
+    // so a linha do time abre este menu: o conector (T39.3) tambem tem `data`, sem `ligacao`
+    if (aresta.type !== 'time') return
     const d = aresta.data as DadosLinha | undefined
     if (d) setMenu({ ligacao: d.ligacao, mesmaPasta: d.mesmaPasta, x: evento.clientX, y: evento.clientY })
   }, [])
@@ -197,7 +197,6 @@ export function useLigacoes(deps: Deps) {
     /** Espalhado no <ReactFlow>. O clique na bolinha nao comeca linha: cria um colega (T28.3). */
     flow: {
       edges: arestas,
-      edgeTypes,
       onConnect,
       onConnectStart,
       onConnectEnd,

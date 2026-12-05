@@ -9,12 +9,13 @@ import {
   type Viewport,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react'
 import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
 import '../estilos/novo.css'
 import { BarraEnvio } from './BarraEnvio'
 import { BlocoNode } from './blocos/BlocoNode'
+import { ConectorEdge } from './blocos/ConectorEdge'
 import { useBlocos } from './blocos/useBlocos'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
@@ -22,6 +23,7 @@ import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './
 import { NovoQuadro } from './NovoQuadro'
 import { juntarComAtuais } from './juntarNos'
 import { Minimapa } from './Minimapa'
+import { LinhaTime } from './LinhaTime'
 import { QuadroNode } from './QuadroNode'
 import { useEstadoLousa } from './useEstadoLousa'
 import { useNovoQuadro } from './useNovoQuadro'
@@ -34,6 +36,7 @@ import { useSalvarLayout } from './useSalvarLayout'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
 const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode }
+const edgeTypes = { time: LinhaTime, conector: ConectorEdge }
 const OPCOES_FIXAS = {
   colorMode: 'dark',
   minZoom: 0.2,
@@ -136,6 +139,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   useVistasSalvas({ instancia, estado, setEstado, nos, setNos, aoMoverVista, avisar: setAviso })
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
   const modo = useModoLousa()
+  const arestas = useMemo(() => [...time.flow.edges, ...blocos.conectores], [time.flow.edges, blocos.conectores])
   return (
     <div
       className={`lousa ${modo.classe}`}
@@ -152,11 +156,13 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           nodes={nos}
           {...time.flow}
           {...modo.flow}
+          edges={arestas}
           onNodesChange={aoMudarTudo}
           // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado"
           onMoveStart={(evento) => evento && ampliacao.esquecer()}
           onMoveEnd={(_, viewport) => aoMoverVista(viewport)}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           onInit={(i) => {
             instancia.current = i
             enquadrarSeSumiu(i, estado)

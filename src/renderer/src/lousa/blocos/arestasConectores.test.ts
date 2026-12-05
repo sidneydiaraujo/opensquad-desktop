@@ -1,0 +1,120 @@
+import { MarkerType } from '@xyflow/react'
+import { describe, expect, it } from 'vitest'
+import type { Conector, DocumentoBlocos } from '../../../../shared/blocos'
+import type { NoLousa } from '../nos'
+import {
+  COR_CONTEXTO,
+  COR_HEX,
+  chaveDosTamanhos,
+  montarArestasConectores,
+  tamanhosDaChave,
+  tamanhosDosNos,
+  type ArestaConector,
+} from './arestasConectores'
+
+function conector(extra: Partial<Conector> = {}): Conector {
+  return {
+    id: 'c1',
+    de: { tipo: 'bloco', id: 'b1' },
+    para: { tipo: 'bloco', id: 'b2' },
+    cor: 'verde',
+    estilo: 'reto',
+    traco: 'cheio',
+    setas: 'fim',
+    origem: { de: 'usuario' },
+    ...extra,
+  }
+}
+
+const doc = (...conectores: Conector[]): DocumentoBlocos => ({ versao: 1, blocos: [], conectores })
+const tamanhos = new Map([
+  ['b1', { largura: 200, altura: 100 }],
+  ['b2', { largura: 120, altura: 80 }],
+  ['t1', { largura: 640, altura: 380 }],
+])
+const porId = (arestas: ArestaConector[]): Map<string, ArestaConector> => new Map(arestas.map((a) => [a.id, a]))
+
+describe('montarArestasConectores', () => {
+  it('liga o centro das duas pontas, abaixo dos quadros, com os dados para o desenho', () => {
+    const [a] = montarArestasConectores(doc(conector()), tamanhos)
+    expect(a).toMatchObject({
+      id: 'c1',
+      type: 'conector',
+      source: 'b1',
+      target: 'b2',
+      sourceHandle: 'centro',
+      targetHandle: 'centro',
+      data: { de: { largura: 200, altura: 100 }, para: { largura: 120, altura: 80 }, contexto: false },
+    })
+    expect(a?.zIndex).toBeLessThan(0)
+  })
+
+  it('cada setas da os marcadores certos, na cor do conector', () => {
+    const seta = { type: MarkerType.ArrowClosed, color: COR_HEX.verde }
+    const casos = { fim: [false, true], inicio: [true, false], ambas: [true, true], nenhuma: [false, false] } as const
+    for (const [setas, [inicio, fim]] of Object.entries(casos)) {
+      const [a] = montarArestasConectores(doc(conector({ setas: setas as Conector['setas'] })), tamanhos)
+      if (inicio) expect(a?.markerStart).toMatchObject(seta)
+      else expect(a?.markerStart).toBeUndefined()
+      if (fim) expect(a?.markerEnd).toMatchObject(seta)
+      else expect(a?.markerEnd).toBeUndefined()
+    }
+  })
+
+  it('ponta num quadro e linha de contexto, na cor do brilho', () => {
+    const [a] = montarArestasConectores(doc(conector({ para: { tipo: 'quadro', id: 't1' } })), tamanhos)
+    expect(a?.data?.contexto).toBe(true)
+    expect(a?.markerEnd).toMatchObject({ color: COR_CONTEXTO })
+  })
+
+  it('ponta que nao esta nos tamanhos nao vira aresta', () => {
+    const arestas = montarArestasConectores(doc(conector({ para: { tipo: 'quadro', id: 'nao-montado' } }), conector({ id: 'c2' })), tamanhos)
+    expect(arestas.map((a) => a.id)).toEqual(['c2'])
+  })
+
+  it('reusa o mesmo objeto quando conector e tamanhos nao mudaram', () => {
+    const c = conector()
+    const d = doc(c)
+    const antes = montarArestasConectores(d, tamanhos)
+    const depois = montarArestasConectores(d, new Map(tamanhos), porId(antes))
+    expect(depois[0]).toBe(antes[0])
+  })
+
+  it('remonta quando o conector ou um tamanho muda', () => {
+    const c = conector()
+    const antes = porId(montarArestasConectores(doc(c), tamanhos))
+    const outroConector = montarArestasConectores(doc({ ...c, cor: 'azul' }), tamanhos, antes)
+    expect(outroConector[0]).not.toBe(antes.get('c1'))
+    expect(outroConector[0]?.markerEnd).toMatchObject({ color: COR_HEX.azul })
+    const maior = new Map(tamanhos).set('b2', { largura: 300, altura: 80 })
+    const outroTamanho = montarArestasConectores(doc(c), maior, antes)
+    expect(outroTamanho[0]).not.toBe(antes.get('c1'))
+    expect(outroTamanho[0]?.data?.para.largura).toBe(300)
+  })
+})
+
+describe('tamanhosDosNos', () => {
+  it('measured vale mais que width/height, que valem mais que style', () => {
+    const nos = [
+      { id: 'a', type: 'bloco', position: { x: 0, y: 0 }, data: {}, measured: { width: 10, height: 20 }, width: 1, height: 2 },
+      { id: 'b', type: 'bloco', position: { x: 0, y: 0 }, data: {}, width: 30, height: 40, style: { width: 3, height: 4 } },
+      { id: 'c', type: 'quadro', position: { x: 0, y: 0 }, data: {}, style: { width: 50, height: 60 } },
+      { id: 'd', type: 'bloco', position: { x: 0, y: 0 }, data: {} },
+    ] as unknown as NoLousa[]
+    const t = tamanhosDosNos(nos)
+    expect(t.get('a')).toEqual({ largura: 10, altura: 20 })
+    expect(t.get('b')).toEqual({ largura: 30, altura: 40 })
+    expect(t.get('c')).toEqual({ largura: 50, altura: 60 })
+    expect(t.has('d')).toBe(false)
+  })
+
+  it('a chave muda com o tamanho e nao com a posicao', () => {
+    const no = { id: 'a', type: 'bloco', position: { x: 0, y: 0 }, data: {}, width: 10, height: 20 }
+    const chave = chaveDosTamanhos(tamanhosDosNos([no] as unknown as NoLousa[]))
+    const movido = chaveDosTamanhos(tamanhosDosNos([{ ...no, position: { x: 99, y: 9 } }] as unknown as NoLousa[]))
+    const maior = chaveDosTamanhos(tamanhosDosNos([{ ...no, width: 11 }] as unknown as NoLousa[]))
+    expect(movido).toBe(chave)
+    expect(maior).not.toBe(chave)
+    expect(tamanhosDaChave(chave)).toEqual(new Map([['a', { largura: 10, altura: 20 }]]))
+  })
+})
