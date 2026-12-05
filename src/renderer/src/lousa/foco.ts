@@ -59,6 +59,19 @@ export function aoPedirNovaNota(cb: () => void): () => void {
   return () => ouvintesNota.delete(cb)
 }
 
+// Ctrl+K "Novo sticky / Nova forma / Novo texto" (T37.4): a lousa cria o bloco no centro da vista.
+export type TipoBlocoNovo = 'sticky' | 'forma' | 'texto'
+const ouvintesBloco = new Set<(tipo: TipoBlocoNovo) => void>()
+
+export function pedirNovoBloco(tipo: TipoBlocoNovo): void {
+  for (const ouvinte of ouvintesBloco) ouvinte(tipo)
+}
+
+export function aoPedirNovoBloco(cb: (tipo: TipoBlocoNovo) => void): () => void {
+  ouvintesBloco.add(cb)
+  return () => ouvintesBloco.delete(cb)
+}
+
 // Clique na bolinha de saida de um agente (T28.3): a lousa pede ao main um colega ja ligado.
 const ouvintesColega = new Set<(quadroId: string) => void>()
 

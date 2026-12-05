@@ -1,6 +1,7 @@
 // Notas na lousa (T26.2, D34): viram nos do React Flow ao lado dos quadros. Puro.
 import type { Node } from '@xyflow/react'
 import type { EstadoTela, Nota } from '../../../shared/model'
+import type { BlocoNo } from './blocos/nosDeBlocos'
 import type { QuadroNo } from './nos'
 
 export interface AcoesNota {
@@ -10,8 +11,8 @@ export interface AcoesNota {
 
 export type NotaNo = Node<{ nota: Nota; acoes: AcoesNota }, 'nota'>
 
-/** Todo no da lousa: quadro (terminal ou agente) ou nota. */
-export type NoLousa = QuadroNo | NotaNo
+/** Todo no da lousa: quadro (terminal ou agente), nota ou bloco do espaco de planejamento. */
+export type NoLousa = QuadroNo | NotaNo | BlocoNo
 
 /** Tamanho de uma nota nova (igual ao do main): "+ Nota" centraliza na vista. */
 export const METADE_NOTA = { x: 190, y: 140 }

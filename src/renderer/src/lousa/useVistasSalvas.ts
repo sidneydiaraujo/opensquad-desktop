@@ -41,7 +41,7 @@ export function useVistasSalvas(o: Opcoes): void {
           avisar(`Vista "${vista.nome}"`)
         } else if (pedido.tipo === 'guardar') {
           const viewport = instancia.current?.getViewport() ?? estado?.viewport ?? { x: 0, y: 0, zoom: 1 }
-          const layout = { quadros: nos.map((n) => ({ id: n.id, caixa: caixaDoNo(n) })), viewport }
+          const layout = { quadros: nos.filter((n) => n.type !== 'bloco').map((n) => ({ id: n.id, caixa: caixaDoNo(n) })), viewport }
           window.lousa.vistas
             .salvar(pedido.nome, layout)
             .then((novas) => {

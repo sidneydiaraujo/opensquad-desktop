@@ -4,6 +4,7 @@ import {
   ReactFlow,
   useNodesState,
   type Node,
+  type NodeChange,
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react'
@@ -13,6 +14,8 @@ import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
 import '../estilos/novo.css'
 import { BarraEnvio } from './BarraEnvio'
+import { BlocoNode } from './blocos/BlocoNode'
+import { useBlocos } from './blocos/useBlocos'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
 import { algumQuadroVisivel, montarNos, type AcoesLousa } from './nos'
@@ -32,7 +35,7 @@ import { useLigacoes } from './useLigacoes'
 import { useSalvarLayout } from './useSalvarLayout'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
-const nodeTypes = { quadro: QuadroNode, nota: NotaNode }
+const nodeTypes = { quadro: QuadroNode, nota: NotaNode, bloco: BlocoNode }
 const OPCOES_FIXAS = {
   colorMode: 'dark',
   minZoom: 0.2,
@@ -105,7 +108,11 @@ function useMontarNos(
   const { quadros, notas } = acoes
   useEffect(() => {
     if (!estado) return
-    setNos((atuais) => juntarComAtuais([...montarNos(estado, quadros), ...montarNotas(estado, notas)], atuais))
+    // os blocos tem o proprio efeito (useBlocos): aqui eles passam sem mudar
+    setNos((atuais) => [
+      ...juntarComAtuais([...montarNos(estado, quadros), ...montarNotas(estado, notas)], atuais),
+      ...atuais.filter((n) => n.type === 'bloco'),
+    ])
   }, [estado, quadros, notas, setNos])
 }
 
@@ -139,20 +146,19 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   const [nos, setNos, aoMudarNos] = useNodesState<NoLousa>([])
   const novo = useNovoQuadro({ instancia, area, setEstado })
   const notas = useNotas({ instancia, area, setEstado, falhou })
-
+  const blocos = useBlocos({ instancia, area, nos, setNos, avisar: setAviso })
   const { aoMudar, aoMoverVista } = useSalvarLayout({
-    nos,
-    aoMudarNos,
+    nos, aoMudarNos,
     viewportInicial: estado?.viewport,
     aoFalhar: falhou,
   })
+  const aoMudarTudo = (m: NodeChange<NoLousa>[]): void => (aoMudar(m), blocos.aoMudarNos(m))
   const aoApertarMeio = usePanoMeio(instancia, aoMoverVista, ampliacao.esquecer)
   usePedidos(ampliacao, novo.abrirNoCentro, setAviso)
   const selecionados = useAlvos(nos)
   useMontarNos(estado, { quadros: acoes, notas: notas.acoes }, setNos)
   useVistasSalvas({ instancia, estado, setEstado, nos, setNos, aoMoverVista, avisar: setAviso })
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
-
   return (
     <div
       className="lousa"
@@ -169,7 +175,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
         <ReactFlow
           nodes={nos}
           {...time.flow}
-          onNodesChange={aoMudar}
+          onNodesChange={aoMudarTudo}
           // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado"
           onMoveStart={(evento) => evento && ampliacao.esquecer()}
           onMoveEnd={(_, viewport) => aoMoverVista(viewport)}

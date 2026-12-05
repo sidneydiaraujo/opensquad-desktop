@@ -1,6 +1,7 @@
 // O que o Ctrl+K oferece (T12.1): ir a um quadro, abrir um quadro numa pasta, abrir um arquivo.
 import type { PerfilComConta, Quadro, Repo, VistaSalva } from '../../../shared/model'
 import { pontuar } from '../../../shared/pontuar'
+import type { TipoBlocoNovo } from '../lousa/foco'
 import type { PedidoVista } from '../lousa/vistas'
 
 export type ItemPaleta =
@@ -9,6 +10,7 @@ export type ItemPaleta =
   | { tipo: 'arquivo'; chave: string; titulo: string; detalhe: string; repoId: string; relativo: string }
   | { tipo: 'mensagem'; chave: string; titulo: string; detalhe: string; texto: string }
   | { tipo: 'novaNota'; chave: string; titulo: string; detalhe: string }
+  | { tipo: 'novoBloco'; chave: string; titulo: string; detalhe: string; bloco: TipoBlocoNovo }
   | { tipo: 'lateral'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'vista'; chave: string; titulo: string; detalhe: string; pedido: PedidoVista }
 
@@ -84,10 +86,13 @@ export function itensDeMensagem(mensagens: string[], consulta: string): ItemPale
     )
 }
 
-/** Acoes da lousa no Ctrl+K: "Nova nota" (T26.2) e recolher a lateral (A32). So aparecem quando a consulta casa. */
+/** Acoes da lousa no Ctrl+K: "Nova nota" (T26.2), blocos (T37.4) e recolher a lateral (A32). So aparecem quando a consulta casa. */
 export function itensDeAcao(consulta: string): ItemPaleta[] {
   const acoes: ItemPaleta[] = [
     { tipo: 'novaNota', chave: 'acao:nota', titulo: 'Nova nota', detalhe: 'Texto solto na lousa (markdown)' },
+    { tipo: 'novoBloco', chave: 'acao:bloco:sticky', titulo: 'Novo sticky', detalhe: 'Papel colado na lousa (planejamento)', bloco: 'sticky' },
+    { tipo: 'novoBloco', chave: 'acao:bloco:forma', titulo: 'Nova forma', detalhe: 'Caixa com texto na lousa (planejamento)', bloco: 'forma' },
+    { tipo: 'novoBloco', chave: 'acao:bloco:texto', titulo: 'Novo texto', detalhe: 'Texto solto em markdown (planejamento)', bloco: 'texto' },
     // A32: mais espaco para a lousa
     { tipo: 'lateral', chave: 'acao:lateral', titulo: 'Recolher ou mostrar a lateral', detalhe: 'Pastas e histórico; mais espaço para a lousa' },
   ]

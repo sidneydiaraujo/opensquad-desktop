@@ -13,7 +13,7 @@ interface Props {
   aoFechar(): void
 }
 
-const ICONE = { quadro: '▣', pasta: '+', arquivo: '📄', mensagem: '★', novaNota: '📝', lateral: '◧', vista: '◫' } as const
+const ICONE = { quadro: '▣', pasta: '+', arquivo: '📄', mensagem: '★', novaNota: '📝', novoBloco: '▤', lateral: '◧', vista: '◫' } as const
 
 /** Arquivos do main, 150 ms depois da ultima tecla (a busca anda pelas pastas). */
 function useArquivos(texto: string, repos: Repo[]): ItemPaleta[] {

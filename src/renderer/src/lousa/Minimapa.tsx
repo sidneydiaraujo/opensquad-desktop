@@ -19,6 +19,7 @@ function Mapa(): React.JSX.Element {
       zoomable
       nodeColor={(no) => {
         if (no.type === 'nota') return '#8a7440'
+        if (no.type === 'bloco') return '#3d4a5c'
         return chamaAtencao(mapa.get(no.id)) ? '#f0b44c' : (no.data.perfil?.cor ?? '#555')
       }}
     />
