@@ -1,12 +1,14 @@
 import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
-import { documentoVazio, novoIdBloco, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
+import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { novoIdBloco, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
-import { mensagemDe } from '../../componentes/erro'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
 import type { NoLousa } from '../notas'
-import { mesclarOps, montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
+import { montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
+import { useDesfazer } from './useDesfazer'
+import { useDocumento } from './useDocumento'
+import { useTeclasLousa } from '../useTeclasLousa'
 
 interface Opcoes {
   instancia: RefObject<ReactFlowInstance<NoLousa> | null>
@@ -84,74 +86,12 @@ export function moverDoQueMudou(mudancas: NodeChange[], nos: NoLousa[], doc: Doc
  * Blocos da lousa (F1, T37.4): o documento mora no main; aqui fica uma copia que acompanha `aoMudar`.
  * Os nos de bloco entram no `setNos` sem tocar nos de quadro e nota.
  */
-/** A copia do documento na tela e o jeito de mandar operacoes ao main. */
-function useDocumento(avisar: (texto: string) => void): {
-  doc: DocumentoBlocos
-  recargas: ReadonlyMap<string, number>
-  docRef: RefObject<DocumentoBlocos>
-  enviar(ops: Op[]): void
-} {
-  const [doc, setDoc] = useState<DocumentoBlocos>(documentoVazio)
-  const [recargas, setRecargas] = useState<ReadonlyMap<string, number>>(new Map())
-  const docRef = useRef(doc)
-  const soLeitura = useRef(false)
-  useEffect(() => {
-    docRef.current = doc
-  })
-  const falhar = useCallback((e: unknown) => avisar(mensagemDe(e)), [avisar])
-
-  const enviar = useCallback(
-    (ops: Op[]) => {
-      if (soLeitura.current) return
-      window.lousa.blocos
-        .aplicar(ops)
-        .then((r) => {
-          if (r.aviso) avisar(r.aviso)
-          // rev-velha: outra mao mexeu primeiro; fica o texto que esta valendo
-          const velhos = r.recusadas.filter((x) => x.motivo === 'rev-velha' && x.atual)
-          if (velhos.length === 0) return
-          const atuais = new Map(velhos.map((x) => [x.atual!.id, x.atual!]))
-          setDoc((d) => ({ ...d, blocos: d.blocos.map((b) => atuais.get(b.id) ?? b) }))
-          setRecargas((m) => new Map([...m, ...[...atuais.keys()].map((id): [string, number] => [id, (m.get(id) ?? 0) + 1])]))
-          avisar('O texto deste bloco mudou em outro lugar; mostrei o que está valendo')
-        })
-        .catch(falhar)
-    },
-    [avisar, falhar],
-  )
-
-  // carga + eco: o que o main aceita (inclusive do proprio aplicar) chega por aoMudar
-  useEffect(() => {
-    let carregado = false
-    const antes: Op[][] = []
-    const parar = window.lousa.blocos.aoMudar((ops) => {
-      if (carregado) setDoc((d) => mesclarOps(d, ops))
-      else antes.push(ops)
-    })
-    window.lousa.blocos
-      .listar()
-      .then((r) => {
-        soLeitura.current = r.soLeitura
-        carregado = true
-        setDoc(antes.reduce(mesclarOps, r.doc))
-        if (r.aviso) avisar(r.aviso)
-      })
-      .catch(falhar)
-    return parar
-  }, [avisar, falhar])
-
-  return { doc, recargas, docRef, enviar }
-}
-
-/**
- * Blocos da lousa (F1, T37.4): o documento mora no main; aqui fica uma copia que acompanha `aoMudar`.
- * Os nos de bloco entram no `setNos` sem tocar nos de quadro e nota.
- */
 export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   aoMudarNos(mudancas: NodeChange<NoLousa>[]): void
   criarNoCentro(tipo: keyof typeof NOVO): void
 } {
-  const { doc, recargas, docRef, enviar } = useDocumento(avisar)
+  const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
+  const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
   const nosRef = useRef(nos)
   const pendentes = useRef<Pendentes>(new Map())
   useEffect(() => {
@@ -164,7 +104,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
         const bloco = docRef.current.blocos.find((b) => b.id === blocoId)
         if (!bloco) return
         const campos = bloco.tipo === 'frame' ? { titulo: texto } : { texto }
-        enviar([{ op: 'atualizar', id: blocoId, revBase: bloco.rev, campos }])
+        void enviar([{ op: 'atualizar', id: blocoId, revBase: bloco.rev, campos }], { chave: 'texto:' + blocoId })
       },
     }),
     [enviar, docRef],
@@ -191,7 +131,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
       const terminou = idsQueTerminaram(mudancas)
       const op = moverDoQueMudou(mudancas, sobrePendentes(nosRef.current, pendentes.current, terminou), docRef.current)
       for (const id of terminou) pendentes.current.delete(id)
-      if (op) enviar([op])
+      if (op) void enviar([op])
     },
     [enviar, docRef],
   )
@@ -202,13 +142,16 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
       const centro = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: 600, y: 400 }
       const naLousa = instancia.current?.screenToFlowPosition(centro) ?? centro
       const zAcima = docRef.current.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
-      enviar([{ op: 'criar', bloco: novoBloco(tipo, naLousa, zAcima) }])
+      void enviar([{ op: 'criar', bloco: novoBloco(tipo, naLousa, zAcima) }])
     },
     [area, instancia, enviar, docRef],
   )
 
   // Ctrl+K "Novo sticky / Nova forma / Novo texto"
   useEffect(() => aoPedirNovoBloco(criarNoCentro), [criarNoCentro])
+
+  // Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z (um keydown na janela; so quando a tecla e da lousa)
+  useTeclasLousa({ desfazer, refazer })
 
   return { aoMudarNos, criarNoCentro }
 }
