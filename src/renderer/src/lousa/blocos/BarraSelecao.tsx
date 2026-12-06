@@ -35,6 +35,7 @@ import {
   IconeSeta,
   IconeTras,
 } from './BarraSelecao.icones'
+import { GrupoAgente } from './GrupoAgente'
 import type { AcoesSelecao } from './useSelecaoBlocos'
 
 /** Acima dos quadros, mesmo do selecionado (+1000 do React Flow). */
@@ -322,6 +323,8 @@ export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element 
         <Acao titulo="Trazer para a frente" fazer={acoes.frente}><IconeFrente /></Acao>
         <Acao titulo="Mandar para trás" fazer={acoes.tras}><IconeTras /></Acao>
         <Acao titulo="Apagar (Delete)" classe="barra-apagar" fazer={acoes.apagar}><IconeLixeira /></Acao>
+        <Separador />
+        <GrupoAgente ids={ids} />
       </div>
     </NodeToolbar>
   )

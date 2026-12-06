@@ -173,3 +173,71 @@
   font-size: 13px;
   color: var(--texto);
 }
+
+/* Mandar ao agente (T40.3): popover alinhado a direita do botao, que fica no fim da barra */
+.barra-mandar {
+  left: auto;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 340px;
+  padding: 10px;
+  color: var(--texto);
+  white-space: normal;
+}
+.barra-mandar-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.barra-mandar-para {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.barra-mandar-para.vazio {
+  font-weight: 400;
+  color: var(--apagado);
+}
+.barra-mandar-blocos {
+  flex: none;
+  color: var(--apagado-2);
+}
+.barra-mandar-pedido {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+  background: color-mix(in srgb, var(--texto) 4%, transparent);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.barra-mandar-pedido:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: -1px;
+}
+.barra-mandar-rodape {
+  display: flex;
+  justify-content: flex-end;
+}
+.barra-menu button.barra-mandar-botao {
+  padding: 0 12px;
+  background: var(--principal);
+  color: var(--principal-texto);
+  font-weight: 600;
+}
+.barra-menu button.barra-mandar-botao:hover {
+  background: var(--principal-hover);
+  color: var(--principal-texto);
+}
+.barra-menu button.barra-mandar-botao:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

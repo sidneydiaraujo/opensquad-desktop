@@ -71,3 +71,17 @@ export function IconeForma({ forma, tamanho = 18 }: { forma: TipoForma; tamanho?
     </svg>
   )
 }
+
+/** Mandar ao agente: aviao de papel. */
+export const IconeAviao = (): JSX.Element => (
+  <Icone>
+    <path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z" />
+  </Icone>
+)
+
+/** Abrir agente: o prompt `>_`. */
+export const IconePrompt = (): JSX.Element => (
+  <Icone>
+    <path d="M5 7l5 5-5 5M12 18h7" />
+  </Icone>
+)
