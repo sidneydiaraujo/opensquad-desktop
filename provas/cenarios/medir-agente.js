@@ -40,7 +40,7 @@
       await ate(() => /❯\s*(\d\.\s*)?Yes/.test(texto('a1')), 20)
       await lousa.terminais.escrever('a1', '\r')
     }
-    await ate(() => /❯/.test(texto('a1')) && /\? for shortcuts|bypass|accept edits|plan mode|esc/i.test(texto('a1')), 160)
+    await ate(() => /❯/.test(texto('a1')) && /\? for shortcuts|bypass|accept edits|auto mode|plan mode|esc/i.test(texto('a1')), 160)
     await lousa.blocos.aplicar([
       {
         op: 'criar',
@@ -58,7 +58,12 @@
 
   const inicio = Date.now()
   await passo('pedir', async () => {
-    await lousa.terminais.escrever('a1', 'monte um fluxo de onboarding de um app de tarefas')
+    const pedido = 'monte um fluxo de onboarding de um app de tarefas'
+    // a caixa do Claude pode engolir o que chega antes de ficar pronta: digita de novo ate o texto aparecer
+    for (let i = 0; i < 5 && !texto('a1').includes('app de tarefas'); i++) {
+      await lousa.terminais.escrever('a1', pedido)
+      await ate(() => texto('a1').includes('app de tarefas'), 8)
+    }
     for (let i = 0; i < 4 && !r.comecou; i++) {
       await espera(500)
       await lousa.terminais.escrever('a1', '\r')
@@ -92,7 +97,10 @@
     r.blocos = doAgente.length
     r.frames = frames.map((f) => ({ titulo: f.titulo, caixa: f.caixa }))
     r.tipos = outros.reduce((m, b) => ({ ...m, [b.tipo + (b.forma ? `:${b.forma}` : '')]: (m[b.tipo + (b.forma ? `:${b.forma}` : '')] ?? 0) + 1 }), {})
-    r.foraDeFrame = outros.filter((b) => !frames.some((f) => dentro(b, f))).map((b) => b.id)
+    const fUser = doc.blocos.find((x) => x.id === 'f_user')
+    // o frame vazio que o usuario ligou tambem vale como frame do agente (D81, 06/12)
+    r.foraDeFrame = outros.filter((b) => ![...frames, fUser].some((f) => dentro(b, f))).map((b) => b.id)
+    r.frameDoUsuarioCresceu = fUser.caixa
     const pares = []
     for (let i = 0; i < outros.length; i++) for (let j = i + 1; j < outros.length; j++) if (cruza(outros[i], outros[j])) pares.push([outros[i].texto ?? outros[i].id, outros[j].texto ?? outros[j].id])
     r.sobrepostos = pares

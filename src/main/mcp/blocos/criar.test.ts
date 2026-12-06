@@ -95,17 +95,32 @@ describe('planejarCriacao: regras', () => {
     expect(Math.abs(fr.caixa.x - 3000)).toBeLessThan(800)
   })
 
-  it('frame de outro dono e recusado; o proprio recebe os blocos e cresce', () => {
+  it('frame do usuario ligado e vazio vale; o proprio recebe os blocos e cresce', () => {
     const doUsuario = frame('b_fu', { x: 2000, y: 0, largura: 400, altura: 300 })
     const meu = frame('b_fm', { x: 1000, y: 1000, largura: 400, altura: 300 }, { de: 'agente', quadroId: 'a1', lote: 'l_x' })
     const d = doc([doUsuario, meu], [aoQuadro('c_1', 'b_fu')])
-    expect(erro(d, pedido({ frame: 'b_fu', blocos: [s('a', 0, 0)] }))).toContain('não foi criado por você')
+    expect(ok(d, pedido({ frame: 'b_fu', blocos: [s('a', 0, 0)] })).frameId).toBe('b_fu') // vazio e ligado: vale (D81)
     const r = ok(d, pedido({ frame: 'b_fm', blocos: [s('a', 400, 0)] }))
     expect(r.frameId).toBe('b_fm')
     expect(criados(r.ops)).toHaveLength(1)
     const mover = r.ops.find((o) => o.op === 'mover')
     expect(mover).toMatchObject({ caixas: [{ id: 'b_fm', caixa: { largura: 40 + 400 + 200 + 40 } }] })
     expect(ligados(r.ops)).toHaveLength(0) // o frame ja estava ligado (e do agente)
+  })
+
+  it('frame vazio que o usuario ligou recebe o desenho; com bloco alheio dentro, ou sem ligar, e recusado', () => {
+    const fu = frame('b_fu', { x: 2000, y: 0, largura: 600, altura: 400 })
+    const ligado = [aoQuadro('c_1', 'b_fu')]
+    const r = ok(doc([fu], ligado), pedido({ frame: 'b_fu', blocos: [s('a', 0, 0)] }))
+    expect(r.frameId).toBe('b_fu')
+    expect(criados(r.ops)).toHaveLength(1)
+    const meuDentro = sticky('b_m', [2100, 100], { de: 'agente', quadroId: 'a1', lote: 'l_x' })
+    expect(ok(doc([fu, meuDentro], ligado), pedido({ frame: 'b_fu', blocos: [s('a', 0, 200)] })).frameId).toBe('b_fu')
+    const doUsuarioDentro = sticky('b_u', [2100, 100])
+    expect(erro(doc([fu, doUsuarioDentro], ligado), pedido({ frame: 'b_fu', blocos: [s('a', 0, 0)] }))).toContain('frame vazio')
+    expect(erro(doc([fu], []), pedido({ frame: 'b_fu', blocos: [s('a', 0, 0)] }))).toContain('frame vazio')
+    const deOutro = frame('b_fo', { x: 0, y: 0, largura: 400, altura: 300 }, { de: 'agente', quadroId: 'a2', lote: 'l_y' })
+    expect(erro(doc([deOutro], [aoQuadro('c_2', 'b_fo')]), pedido({ frame: 'b_fo', blocos: [s('a', 0, 0)] }))).toContain('frame vazio')
   })
 
   it('ref repetida e ponta desconhecida sao recusadas; ponta no alcance vale', () => {

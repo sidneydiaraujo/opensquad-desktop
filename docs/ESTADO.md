@@ -10,7 +10,7 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) F3 (conectores e frames), F4 (bloco → agente, D79) e F5 (12 templates, D80) feitas. F6 feita (06/12, fatia 42, D81): o agente escreve na lousa por MCP. Próxima: soltar a 0.4.18, com o ok do Sidney, e a decisão do frame vazio do usuário (D81, "Aberto"); depois a F7.**
+**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) F3 (conectores e frames), F4 (bloco → agente, D79) e F5 (12 templates, D80) feitas. F6 feita (06/12, fatia 42, D81): o agente escreve na lousa por MCP. O agente desenha também no frame vazio que o usuário ligou (D81, resposta de 06/12). Próxima: soltar a 0.4.18, com o ok do Sidney.**
 As 7 fontes do plano foram aprovadas pelo Sidney em 06/12 (fecha a pendência da F2).
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
 `docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) está pronta para sair (a F6 acabou), com o ok dele para o push.

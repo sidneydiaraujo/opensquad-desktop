@@ -1,5 +1,6 @@
 // As recusas do `criar_blocos` (F6, T42.2), antes de qualquer op. Puro. Cada mensagem diz ao agente como acertar.
-import type { DocumentoBlocos } from '../../../shared/blocos'
+import type { Bloco, DocumentoBlocos } from '../../../shared/blocos'
+import { dentroDoFrame } from '../../../shared/blocos/geometria'
 import { templatePorId } from '../../../shared/templates'
 import { ehDoQuadro } from './alcance'
 import type { PedidoCriar } from './criar'
@@ -23,8 +24,19 @@ function conferirLugar(doc: DocumentoBlocos, quadroId: string, alcance: Readonly
   if (pedido.perto !== undefined && !alcance.has(pedido.perto)) return `O bloco ${pedido.perto} (perto) não existe ou está fora do seu alcance.`
   if (pedido.frame === undefined) return null
   const f = doc.blocos.find((b) => b.id === pedido.frame)
-  const meu = f !== undefined && f.tipo === 'frame' && ehDoQuadro(f, quadroId)
-  return meu ? null : `O frame ${pedido.frame} não existe ou não foi criado por você; sem "frame", crio um novo.`
+  if (f === undefined || f.tipo !== 'frame') return `O frame ${pedido.frame} não existe; sem "frame", crio um novo.`
+  if (ehDoQuadro(f, quadroId) || frameDoUsuarioLivre(doc, quadroId, alcance, f)) return null
+  return `O frame ${pedido.frame} não é seu nem um frame vazio que o usuário ligou a você; sem "frame", crio um novo.`
+}
+
+/**
+ * Frame do usuario que ele ligou ao quadro e onde so ha o que este agente criou (vazio, na primeira vez): o agente
+ * desenha nele (D81, resposta do Sidney em 06/12). Frame de outro agente, fora do alcance ou com algo de outro dono, nao.
+ */
+function frameDoUsuarioLivre(doc: DocumentoBlocos, quadroId: string, alcance: ReadonlySet<string>, f: Bloco): boolean {
+  if (f.origem.de !== 'usuario' || !alcance.has(f.id)) return false
+  const dentro = new Set(dentroDoFrame(f, doc.blocos))
+  return doc.blocos.every((b) => !dentro.has(b.id) || ehDoQuadro(b, quadroId))
 }
 
 function conferirRefs(alcance: ReadonlySet<string>, pedido: PedidoCriar): string | null {
