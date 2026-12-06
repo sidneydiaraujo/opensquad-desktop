@@ -24,20 +24,21 @@ export const sticky = (chave: string, texto: string, cor: Cor, o: Onde): BlocoMo
   cor,
 })
 
-export const forma = (chave: string, tipo: TipoForma, texto: string, cor: Cor, o: Onde): BlocoModelo => ({
-  ...base(chave, o),
-  tipo: 'forma',
-  forma: tipo,
-  texto,
-  cor,
-  borda: cor,
-})
+/** Forma com o texto dentro; a borda tem a cor do fundo. */
+const formaDe =
+  (tipo: TipoForma) =>
+  (chave: string, texto: string, cor: Cor, o: Onde): BlocoModelo => ({
+    ...base(chave, o),
+    tipo: 'forma',
+    forma: tipo,
+    texto,
+    cor,
+    borda: cor,
+  })
 
-export const cartao = (chave: string, texto: string, cor: Cor, o: Onde): BlocoModelo =>
-  forma(chave, 'arredondado', texto, cor, o)
-export const elipse = (chave: string, texto: string, cor: Cor, o: Onde): BlocoModelo => forma(chave, 'elipse', texto, cor, o)
-export const losango = (chave: string, texto: string, cor: Cor, o: Onde): BlocoModelo =>
-  forma(chave, 'losango', texto, cor, o)
+export const cartao = formaDe('arredondado')
+export const elipse = formaDe('elipse')
+export const losango = formaDe('losango')
 
 export const texto = (chave: string, conteudo: string, tamanho: TamanhoTexto, o: Onde): BlocoModelo => ({
   ...base(chave, o),

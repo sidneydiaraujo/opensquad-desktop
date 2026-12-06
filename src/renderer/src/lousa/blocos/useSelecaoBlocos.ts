@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
+import type { Posicao } from '../../../../shared/model'
+import { instanciar } from '../../../../shared/templates/instanciar'
+import type { Template } from '../../../../shared/templates/tipo'
 import type { NoLousa } from '../nos'
 import { copiarBlocos, opsApagar, opsCriar, opsOrdem, planoApagar } from './colar'
 import type { Enviar } from './useDesfazer'
@@ -24,6 +27,8 @@ export interface AcoesSelecao {
   frente(): void
   tras(): void
   mudar(campos: CamposConteudo): void
+  /** Template na lousa (T41.3) num passo de desfazer, ja selecionado. Devolve quantos blocos entraram. */
+  inserirTemplate(t: Template, canto: Posicao): Promise<number>
   /** "Abrir agente" com um bloco (T40.4): a janela do quadro novo, ligada a ele. */
   abrirAgente?(blocoId: string): void
 }
@@ -103,8 +108,20 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
     [selecionados, enviar],
   )
 
+  const inserirTemplate = useCallback(
+    async (t: Template, canto: Posicao): Promise<number> => {
+      const zs = docRef.current.blocos.map((b) => b.z)
+      const novo = instanciar(t, canto, { menor: Math.min(0, ...zs), maior: Math.max(-1, ...zs) })
+      aSelecionar.current = new Set(novo.blocos.map((b) => b.id))
+      const r = await enviar(opsCriar(novo))
+      // cada bloco criado volta como um `remover` na lista de desfazer
+      return r ? r.inversas.filter((o) => o.op === 'remover').length : 0
+    },
+    [docRef, enviar],
+  )
+
   return useMemo(
-    () => ({ apagar, copiar, colar, duplicar, frente: () => ordem('frente'), tras: () => ordem('tras'), mudar }),
-    [apagar, copiar, colar, duplicar, ordem, mudar],
+    () => ({ apagar, copiar, colar, duplicar, frente: () => ordem('frente'), tras: () => ordem('tras'), mudar, inserirTemplate }),
+    [apagar, copiar, colar, duplicar, ordem, mudar, inserirTemplate],
   )
 }

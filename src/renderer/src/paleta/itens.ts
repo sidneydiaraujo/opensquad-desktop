@@ -11,6 +11,7 @@ export type ItemPaleta =
   | { tipo: 'mensagem'; chave: string; titulo: string; detalhe: string; texto: string }
   | { tipo: 'novoBloco'; chave: string; titulo: string; detalhe: string; bloco: TipoBlocoNovo }
   | { tipo: 'lateral'; chave: string; titulo: string; detalhe: string }
+  | { tipo: 'templates'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'vista'; chave: string; titulo: string; detalhe: string; pedido: PedidoVista }
 
 const MAXIMO_LOCAIS = 12
@@ -92,6 +93,7 @@ export function itensDeAcao(consulta: string): ItemPaleta[] {
     { tipo: 'novoBloco', chave: 'acao:bloco:forma', titulo: 'Nova forma', detalhe: 'Caixa com texto na lousa (planejamento)', bloco: 'forma' },
     { tipo: 'novoBloco', chave: 'acao:bloco:texto', titulo: 'Novo texto', detalhe: 'Texto solto em markdown (planejamento)', bloco: 'texto' },
     { tipo: 'novoBloco', chave: 'acao:bloco:frame', titulo: 'Novo frame', detalhe: 'Moldura com título que leva os blocos de dentro (planejamento)', bloco: 'frame' },
+    { tipo: 'templates', chave: 'acao:templates', titulo: 'Inserir template', detalhe: 'Kanban, fluxo, retro, roadmap e outros (planejamento)' },
     // A32: mais espaco para a lousa
     { tipo: 'lateral', chave: 'acao:lateral', titulo: 'Recolher ou mostrar a lateral', detalhe: 'Pastas e histórico; mais espaço para a lousa' },
   ]
