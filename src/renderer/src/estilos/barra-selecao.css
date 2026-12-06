@@ -241,3 +241,24 @@
   opacity: 0.5;
   cursor: default;
 }
+/* Perguntas prontas do template (T41.4): pilulas que poem o texto na caixa; quem manda ainda e o Enter */
+.barra-mandar-perguntas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.barra-menu button.barra-mandar-pergunta {
+  height: auto;
+  min-height: 26px;
+  justify-content: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pilula);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+.barra-menu button.barra-mandar-pergunta:hover {
+  border-color: var(--destaque);
+}
