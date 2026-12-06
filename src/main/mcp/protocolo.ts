@@ -2,6 +2,17 @@
 // `esperar_colegas` por MCP (HTTP, so neste PC) e o Mãozinha pergunta ao usuario antes de criar.
 // Aqui so o protocolo: conferir o pedido HTTP e responder o JSON-RPC. As ferramentas estao em
 // ferramentas.ts; quem cria, quem espera e quem pergunta fica fora. Puro.
+import type { z } from 'zod'
+import {
+  ArgumentosAtualizar,
+  ArgumentosCriarBlocos,
+  ArgumentosLer,
+  ATUALIZAR_BLOCOS,
+  CRIAR_BLOCOS,
+  DEFINICOES_BLOCOS,
+  LER,
+  recusaDosArgumentos,
+} from './blocos/definicoes'
 import { ArgumentosCriar, CRIAR, DEFINICOES, ESPERAR, LIMITE_COLEGAS, NOME_SERVIDOR, type Ferramentas, type RespostaFerramenta } from './ferramentas'
 
 export const VERSAO_PROTOCOLO = '2025-06-18'
@@ -25,7 +36,7 @@ export async function responderRpc(msg: unknown, ferramentas: Ferramentas, versa
   if (id === undefined || id === null) return null
   if (method === 'initialize') return resultado(id, inicio(params, versaoApp))
   if (method === 'ping') return resultado(id, {})
-  if (method === 'tools/list') return resultado(id, { tools: DEFINICOES })
+  if (method === 'tools/list') return resultado(id, { tools: [...DEFINICOES, ...DEFINICOES_BLOCOS] })
   if (method !== 'tools/call') return falha(id, -32601, `Método desconhecido: ${method}`)
   return chamarFerramenta(id, params, ferramentas)
 }
@@ -49,15 +60,35 @@ async function chamarFerramenta(id: unknown, params: unknown, ferramentas: Ferra
   }
 }
 
+type Despacho = (args: unknown, f: Ferramentas) => Promise<RespostaFerramenta>
+
+/** Confere os argumentos no esquema; o que nao passa volta como `isError` com a frase do limite. */
+function com<S extends z.ZodType>(nome: string, esquema: S, fazer: (a: z.output<S>, f: Ferramentas) => Promise<RespostaFerramenta>): Despacho {
+  return (args, f) => {
+    const lidos = esquema.safeParse(args ?? {})
+    return lidos.success ? fazer(lidos.data, f) : Promise.resolve({ texto: recusaDosArgumentos(nome, lidos.error), erro: true })
+  }
+}
+
+const RECUSA_COLEGAS = `Pedido recusado: de 1 a ${LIMITE_COLEGAS} colegas, cada um com papel (até 40 letras) e tarefa.`
+
+/** Cada ferramenta: nome → o que fazer com os argumentos. */
+const DESPACHO: Record<string, Despacho> = {
+  [CRIAR]: (args, f) => {
+    const lidos = ArgumentosCriar.safeParse(args)
+    return lidos.success ? f.criar(lidos.data.colegas, lidos.data.paralelo ?? false) : Promise.resolve({ texto: RECUSA_COLEGAS, erro: true })
+  },
+  [ESPERAR]: (_args, f) => f.esperar(),
+  [LER]: com(LER, ArgumentosLer, (a, f) => f.ler(a.pagina ?? 1)),
+  [CRIAR_BLOCOS]: com(CRIAR_BLOCOS, ArgumentosCriarBlocos, (a, f) => f.criarBlocos(a)),
+  [ATUALIZAR_BLOCOS]: com(ATUALIZAR_BLOCOS, ArgumentosAtualizar, (a, f) => f.atualizarBlocos(a.blocos)),
+}
+
 async function executar(id: unknown, params: unknown, ferramentas: Ferramentas): Promise<object> {
   const { name, arguments: args } = (params ?? {}) as { name?: unknown; arguments?: unknown }
-  if (name === ESPERAR) return resultado(id, texto(await ferramentas.esperar()))
-  if (name !== CRIAR) return falha(id, -32602, `Ferramenta desconhecida: ${String(name)}`)
-  const lidos = ArgumentosCriar.safeParse(args)
-  if (!lidos.success) {
-    return resultado(id, texto({ texto: `Pedido recusado: de 1 a ${LIMITE_COLEGAS} colegas, cada um com papel (até 40 letras) e tarefa.`, erro: true }))
-  }
-  return resultado(id, texto(await ferramentas.criar(lidos.data.colegas, lidos.data.paralelo ?? false)))
+  const despacho = typeof name === 'string' && Object.hasOwn(DESPACHO, name) ? DESPACHO[name] : undefined
+  if (!despacho) return falha(id, -32602, `Ferramenta desconhecida: ${String(name)}`)
+  return resultado(id, texto(await despacho(args, ferramentas)))
 }
 
 export interface PedidoHttp {

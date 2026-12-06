@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import { ATUALIZAR_BLOCOS, CRIAR_BLOCOS, LER } from './blocos/definicoes'
 import { CRIAR as FERRAMENTA, ESPERAR, type Ferramentas, type PedidoColega } from './ferramentas'
 import { conferirPedido, responderRpc } from './protocolo'
 
 const pedidos: PedidoColega[][] = []
 const paralelos: boolean[] = []
 let esperas = 0
+const blocos: Array<[string, unknown]> = []
+const anotar = (nome: string) => async (args: unknown) => {
+  blocos.push([nome, args])
+  return { texto: `fiz ${nome}` }
+}
 const chamar: Ferramentas = {
+  ler: anotar(LER),
+  criarBlocos: anotar(CRIAR_BLOCOS),
+  atualizarBlocos: anotar(ATUALIZAR_BLOCOS),
   criar: async (c, paralelo) => {
     pedidos.push(c)
     paralelos.push(paralelo)
@@ -20,6 +29,7 @@ const rpc = (method: string, params?: unknown, id: unknown = 1) => responderRpc(
 
 describe('responderRpc: ferramenta que lanca (R1.3)', () => {
   const quebrada: Ferramentas = {
+    ...chamar,
     criar: async () => {
       throw new Error('disco cheio')
     },
@@ -51,9 +61,9 @@ describe('responderRpc (A19)', () => {
     expect(await responderRpc({ jsonrpc: '2.0', method: 'notifications/initialized' }, chamar, 'x')).toBeNull()
   })
 
-  it('tools/list: criar_colegas (no maximo 4) e esperar_colegas', async () => {
+  it('tools/list: criar_colegas (no maximo 4), esperar_colegas e as 3 da lousa', async () => {
     const r = (await rpc('tools/list')) as { result: { tools: Array<{ name: string; inputSchema: { properties: { colegas: { maxItems: number } } } }> } }
-    expect(r.result.tools.map((t) => t.name)).toEqual([FERRAMENTA, ESPERAR])
+    expect(r.result.tools.map((t) => t.name)).toEqual([FERRAMENTA, ESPERAR, LER, CRIAR_BLOCOS, ATUALIZAR_BLOCOS])
     expect(r.result.tools[0]?.inputSchema.properties.colegas.maxItems).toBe(4)
   })
 
@@ -88,6 +98,42 @@ describe('responderRpc (A19)', () => {
   it('lixo ou lote: pedido invalido', async () => {
     expect(await responderRpc([{ id: 1, method: 'ping' }], chamar, 'x')).toMatchObject({ error: { code: -32600 } })
     expect(await responderRpc('oi', chamar, 'x')).toMatchObject({ error: { code: -32600 } })
+  })
+})
+
+describe('responderRpc: ferramentas da lousa (T42.4)', () => {
+  const chamarBloco = (name: string, args?: unknown) => rpc('tools/call', { name, arguments: args })
+
+  it('cada uma chega com os argumentos ja conferidos (e os padroes do esquema)', async () => {
+    blocos.length = 0
+    await chamarBloco(LER, {})
+    await chamarBloco(LER, { pagina: 3 })
+    await chamarBloco(CRIAR_BLOCOS, { blocos: [{ ref: 'a', tipo: 'sticky', x: 0, y: 0, texto: 'oi' }] })
+    const r = await chamarBloco(ATUALIZAR_BLOCOS, { blocos: [{ id: 'b_1', rev: 0, cor: 'azul' }] })
+    expect(blocos).toEqual([
+      [LER, 1],
+      [LER, 3],
+      [CRIAR_BLOCOS, { blocos: [{ ref: 'a', tipo: 'sticky', x: 0, y: 0, texto: 'oi' }], conectores: [] }],
+      [ATUALIZAR_BLOCOS, [{ id: 'b_1', rev: 0, cor: 'azul' }]],
+    ])
+    expect(r).toMatchObject({ result: { content: [{ text: `fiz ${ATUALIZAR_BLOCOS}` }], isError: false } })
+  })
+
+  it('argumento fora do esquema: isError com a frase e o campo, sem chamar', async () => {
+    blocos.length = 0
+    const r = (await chamarBloco(ATUALIZAR_BLOCOS, { blocos: [] })) as { result: { isError: boolean; content: Array<{ text: string }> } }
+    expect(r.result.isError).toBe(true)
+    expect(r.result.content[0]?.text).toContain('cada um com id e rev')
+    expect(r.result.content[0]?.text).toContain('campo blocos')
+    const cor = (await chamarBloco(CRIAR_BLOCOS, { blocos: [{ ref: 'a', tipo: 'sticky', x: 0, y: 0, cor: 'roxo-neon' }] })) as { result: { isError: boolean } }
+    expect(cor.result.isError).toBe(true)
+    expect(((await chamarBloco(LER, { pagina: 0 })) as { result: { isError: boolean } }).result.isError).toBe(true)
+    expect(blocos).toEqual([])
+  })
+
+  it('nome herdado do objeto nao vira ferramenta', async () => {
+    expect(await chamarBloco('toString', {})).toMatchObject({ error: { code: -32602 } })
+    expect(await chamarBloco('__proto__', {})).toMatchObject({ error: { code: -32602 } })
   })
 })
 

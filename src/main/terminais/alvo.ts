@@ -3,6 +3,7 @@
 import type { AlvoTerminal, Perfil, Quadro, Repo } from '../../shared/model'
 import { caminhoServe } from '../agentes/ponte'
 import { dentroDe } from '../compartilhado/validar'
+import { REGRA_BLOCOS } from '../mcp/blocos/definicoes'
 import { REGRA_COLEGAS } from '../mcp/ferramentas'
 import { comandoAgente, shellLogin, type ExtrasAgente } from './comandos'
 
@@ -67,7 +68,7 @@ function arquivosDoClaude(
 ): Pick<ExtrasAgente, 'settings' | 'mcp' | 'regra' | 'pastasExtras'> {
   const mcp = deps.mcpDoQuadro?.(quadroId) ?? undefined
   // com a ferramenta, o agente fica sabendo que colegas nascem por ela, nao pelos subagentes (A19)
-  const regras = [regra, mcp ? REGRA_COLEGAS : null, compartilhado ? regraCompartilhado(compartilhado) : null].filter(Boolean).join(' ')
+  const regras = [regra, mcp ? `${REGRA_COLEGAS} ${REGRA_BLOCOS}` : null, compartilhado ? regraCompartilhado(compartilhado) : null].filter(Boolean).join(' ')
   return {
     settings: deps.settingsDoAgente?.(quadroId, compartilhado ? [compartilhado] : []) ?? undefined,
     mcp,

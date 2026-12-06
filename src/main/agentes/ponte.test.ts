@@ -101,7 +101,7 @@ describe('PonteAgentes', () => {
       statusLine: { type: 'command', command: 'findstr "^" > "C:/Users/x/AppData/Roaming/lousa-ia/agentes/q1.json"' },
       // D63: os ganchos de estado entram junto com o de escrita, sem apagar o PostToolUse dele
       hooks: juntarGanchos(ganchoDeEscrita(join(PASTA, 'q1.escrita.json')), ganchosDeEstado(join(PASTA, 'q1.estado.json'))),
-      permissions: { allow: ['mcp__maozinha__criar_colegas', 'mcp__maozinha__esperar_colegas'] },
+      permissions: { allow: ['criar_colegas', 'esperar_colegas', 'ler_blocos', 'criar_blocos', 'atualizar_blocos'].map((n) => `mcp__maozinha__${n}`) },
       // A31: sem a aceleracao do Claude, cada giro da roda rola 3 linhas
       wheelScrollAccelerationEnabled: false,
     })

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { montarHibernacao, RITMO_NORMAL } from './agentes/montarHibernacao'
 import { AvisosDoWindows } from './avisos/notificar'
 import { pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
+import type { Caixa } from '../shared/model'
 import { criarContexto, type Contexto } from './contexto'
 import { montarAtualizador } from './atualizar/montar'
 import { montarCompartilhado } from './compartilhado/montar'
@@ -85,6 +86,10 @@ function registrarCanais(): void {
   registrarHandlersQuadros(contexto.quadros, contexto.time, pastasQuadros, blocos.ligarBloco)
   // T39.1: quadro fechado ou pasta tirada leva junto as linhas de bloco que iam ate ele
   contexto.tirouQuadro.ligar({ aoTirarQuadro: blocos.limparQuadros })
+  // T42.4: as ferramentas da lousa do agente respondem "ainda abrindo" ate o arquivo dos blocos terminar de ler
+  const caixaDo = (id: string): Caixa | undefined => contexto.armazem.carregar().quadros.find((q) => q.id === id)?.caixa
+  const caixasDosQuadros = (): Caixa[] => contexto.armazem.carregar().quadros.map((q) => q.caixa)
+  void blocos.acesso.then((a) => contexto.portaBlocos.ligar({ ...a, quadros: caixasDosQuadros, caixaDo }))
   registrarHandlersVistas(contexto.armazem)
   registrarHandlersTime(contexto)
   registrarHandlersLousa(contexto)
