@@ -67,9 +67,9 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
 
-**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34, A35 (D75), F1 a F4 feitas;
-falta F5 e F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
-`docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 a 146.
+**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34, A35 (D75), F1 a F5 feitas;
+falta a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
+`docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 a 149.
 Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Claude ou Codex) pelo
 "Mandar ao agente"; para um terminal comum (PowerShell) não há caminho, como a nota tinha.
 
