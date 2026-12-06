@@ -60,10 +60,22 @@
     await prova.eventos([{ type: 'mouseDown', ...p, button: 'left', clickCount: 1 }, { type: 'mouseUp', ...p, button: 'left', clickCount: 1 }])
     await espera(300)
   }
+  // a barra se recentraliza depois de cada mudanca (a largura muda): so clica quando a posicao parou
+  const parado = async (seletor) => {
+    let antes = ''
+    for (let i = 0; i < 20; i++) {
+      const b = q(seletor)?.getBoundingClientRect()
+      const agora = b ? `${Math.round(b.left)},${Math.round(b.top)}` : ''
+      if (agora && agora === antes) return q(seletor)
+      antes = agora
+      await espera(100)
+    }
+    return q(seletor)
+  }
   const escolher = async (menu, rotulo) => {
-    await clicar(q(`[data-menu="${menu}"] .barra-controle`))
+    await clicar(await parado(`[data-menu="${menu}"] .barra-controle`))
     const botao = await ate(() => q(`.barra-menu button[aria-label^="${rotulo}"]`), 8)
-    if (botao) await clicar(q(`.barra-menu button[aria-label^="${rotulo}"]`))
+    if (botao) await clicar(await parado(`.barra-menu button[aria-label^="${rotulo}"]`))
     await espera(400)
   }
 

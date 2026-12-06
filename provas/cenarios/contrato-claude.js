@@ -5,9 +5,9 @@
 // - a linha de status chega (painel com modelo, esforco e limites);
 // - o t1 (mesma conta) ve um processo claude.exe rodando;
 // - "/compact" digitado sem Enter mostra "Free up context" no menu; os Backspaces apagam;
-// - Ctrl+S tira o rascunho da caixa;
+// - Ctrl+S tira o rascunho da caixa; uma colagem de 12 000 letras vira o resumo "[Pasted text…]" e o Ctrl+S a tira;
 // - depois de sair do Claude, o `claude --help` no t1 lista as opcoes que a Lousa usa.
-// Fotos: 1-aberto, 2-menu, 3-guardado, 4-ajuda.
+// Fotos: 1-aberto, 2-menu, 3-guardado, 3b-colado, 4-ajuda.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -60,6 +60,16 @@
   r.ctrlSGuardou = await ate(() => !texto('a1').includes(RASCUNHO), 20)
   await prova.foto('3-guardado')
 
+  // T40.5: a colagem do teto (12 000 letras em 200 linhas) vira o resumo "[Pasted text…]" na caixa e o Ctrl+S a tira
+  const linhas = Array.from({ length: 200 }, (_, i) => `L${String(i + 1).padStart(3, '0')} ` + 'x'.repeat(54))
+  const colagem = linhas.join('\n')
+  r.letrasColadas = colagem.length
+  await window.lousa.terminais.escrever('a1', '\x1b[200~' + colagem + '\x1b[201~')
+  r.resumoDaColagem = await ate(() => /Pasted text #\d+ \+\d+ lines/i.test(texto('a1')), 40)
+  await prova.foto('3b-colado')
+  await window.lousa.terminais.escrever('a1', '\x13')
+  r.ctrlSTirouColagem = await ate(() => !/Pasted text #\d+/i.test(texto('a1')), 20)
+
   // sai do Claude sem mandar nada
   await window.lousa.terminais.escrever('a1', '\x03')
   await espera(500)
@@ -92,6 +102,8 @@
     r.menuDoCompact &&
     r.rascunhoNaCaixa &&
     r.ctrlSGuardou &&
+    r.resumoDaColagem &&
+    r.ctrlSTirouColagem &&
     r.opcoes === OPCOES.length
   return r
 })()

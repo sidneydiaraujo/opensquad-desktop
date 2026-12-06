@@ -152,8 +152,9 @@ export function contextoDaSelecao(doc: DocumentoBlocos, ids: readonly string[], 
   // a etiqueta so aparece uma vez: um bloco que escreve `<json-canvas>` no markdown nao simula outra secao
   const semEtiqueta = legivel.replace(/<(\/?)json-canvas/gi, '‹$1json-canvas')
   const texto = semControles(`${semEtiqueta}\n<json-canvas>${json(itens, saidas)}</json-canvas>`)
-  if (blocos.length > TETO_CONTEXTO.blocos || texto.length > TETO_CONTEXTO.letras) {
-    return { ok: false, motivo: 'grande', blocos: blocos.length, letras: texto.length }
+  // o frame so agrupa: o teto e o aviso contam como o cabecalho do texto (frame + 60 stickies = 60 blocos)
+  if (naoFrames > TETO_CONTEXTO.blocos || texto.length > TETO_CONTEXTO.letras) {
+    return { ok: false, motivo: 'grande', blocos: naoFrames, letras: texto.length }
   }
   return { ok: true, texto, blocos: naoFrames }
 }

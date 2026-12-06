@@ -166,6 +166,13 @@ describe('contextoDaSelecao: teto e seguranca', () => {
     expect(contextoDaSelecao(doc(muitos.slice(0, TETO_CONTEXTO.blocos)), ids).ok).toBe(true)
   })
 
+  it('o frame nao conta no teto nem no aviso: frame + 60 vai, frame + 61 diz 61', () => {
+    const f = frame('b_f', 'Muitos', [0, 0, 2000, 400])
+    const dentro = Array.from({ length: 61 }, (_, i) => sticky(`b_${i}`, `n${i}`, 'amarelo', [10 + i * 30, 10, 20, 20]))
+    expect(contextoDaSelecao(doc([f, ...dentro.slice(0, 60)]), ['b_f'])).toMatchObject({ ok: true, blocos: 60 })
+    expect(contextoDaSelecao(doc([f, ...dentro]), ['b_f'])).toMatchObject({ ok: false, motivo: 'grande', blocos: 61 })
+  })
+
   it('texto acima de 12 000 letras = grande, com o numero de letras', () => {
     const grandes = Array.from({ length: 4 }, (_, i) => texto(`b_${i}`, 'y'.repeat(2000), [0, i * 200]))
     const r = contextoDaSelecao(doc(grandes), grandes.map((b) => b.id))
