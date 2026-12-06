@@ -128,6 +128,12 @@ relativa ao repo, proteção contra `..` e junções), `kanban/` (`KANBAN.md` po
   (cor, borda, forma, fonte, tamanho); `fontesProntas` espera as fontes embutidas. Na `lousa/`: `useTeclasLousa`
   + puro `teclasLousa` (Delete, Ctrl+Z/Y/C/V/D só com foco na lousa), `useModoLousa`/`BotaoModo` (tecla V),
   `useTextoSalvo` (500 ms e na saída da edição). Tipos e ops em `src/shared/blocos.ts` e `shared/blocos/`.
+  F3 (conectores e frames): `arestasConectores` (puro: pontas flutuantes na borda) + `useConectores`/`ConectorEdge`/
+  `PontaCentro`; gesto de desenhar em `BolinhasBloco` + `useGestoConector` + puro `novoConector` (sticky solto no vazio);
+  menu da linha em `MenuConector` + `useMenuConector` + puro `opcoesConector`; frames em `FrameNode`, puro `frames.ts`
+  (`dentroDoFrame`, `comFilhosDoFrame`, `ordemDosFrames`) e `useArrastarFrame`; `recemCriados` (ids que nasceram na tela:
+  título do frame e sticky do conector abrem em edição) + `focoInsistente` (puro: repete o foco enquanto o nó não mede);
+  `mesclarComTela` em `nosDeBlocos` (a tela só vale sobre o documento enquanto o `mover` dela não chegou).
 - `lateral/`, `explorador/` (árvore lida só quando abre), `leitor/` (markdown-it com `html: false`), `paleta/`
   (Ctrl+K na captura), `topo/` (contas, uso, aparência, prontos, atualização), `estilos/` (CSS puro por área).
 

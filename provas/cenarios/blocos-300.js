@@ -1,12 +1,12 @@
 // estado: casa
 // Fatia 37 (T37.5): a lousa com 300 blocos (200 sticky, 60 forma, 40 texto) e os quadros trabalhando.
-// Mede: arraste de 1 bloco, arraste de 20 blocos, pan/zoom, eco da tecla com o t2 jorrando, ida e volta
-// do `aplicar` e memoria. A gravacao do blocos.json sai no log do main ("blocos: gravou ... em N ms").
+// Mede: arraste de 1 e de 20, pan/zoom, eco com o t2 jorrando, ida e volta do `aplicar`, memoria (gravacao: log do main).
 // Opcoes: `brilho` (5 quadros trabalhando, como desempenho), `seis` (um sexto terminal), `mil` (1000 blocos;
 // so imprime, nao reprova), `base` (40 blocos: a linha de base do custo fixo de agarrar). Metas (D77): tempo entre
 // batidas do relogio de 4 ms (ver `medir`): arraste de 1 e de 20 p95 < 17 ms; arraste de 20 maior < 100 ms (agarrar
 // custa ~65-80 ms fixos, igual com 40 blocos); pan/zoom p95 < 33 ms; eco p95 < 50 ms; ida e volta p95 < 20 ms;
-// gravacao < 30 ms.
+// gravacao < 30 ms. `conectores` (T39.7): 250 conectores, 20 deles bloco -> quadro. `frame`: um frame com 20 blocos
+// dentro; mede o arraste dele pelo titulo (metas do arraste de 20).
 ;(async () => {
   const { espera } = prova
   const opcoes = prova.dados.opcoes
@@ -23,8 +23,6 @@
     return o.length ? +o[Math.min(o.length - 1, Math.floor(f * o.length))].toFixed(1) : null
   }
   const zoomAtual = () => Number(q('.react-flow__viewport').style.transform.match(/scale\(([\d.]+)\)/)?.[1])
-
-  // semente fixa
   let s = 37
   const sorteio = () => {
     s |= 0
@@ -72,6 +70,19 @@
     if (res.recusadas.length) r.recusadasNaCriacao = (r.recusadasNaCriacao ?? 0) + res.recusadas.length
   }
   r.criar_ms = Math.round(performance.now() - t0)
+  if (opcoes.includes('conectores')) {
+    const lig = []
+    for (let i = 0; i < 250; i++) {
+      const de = Math.floor(sorteio() * total)
+      const para = i < 20 ? { tipo: 'quadro', id: i % 2 ? 't1' : 't2' } : { tipo: 'bloco', id: `b_prova${(de + 1 + Math.floor(sorteio() * (total - 1))) % total}` }
+      lig.push({ op: 'ligar', conector: { id: `c_prova${i}`, de: { tipo: 'bloco', id: `b_prova${de}` }, para, cor: escolhe(CORES), estilo: escolhe(['curvo', 'reto', 'cotovelo']), traco: 'cheio', setas: 'fim', origem: { de: 'usuario' } } })
+    }
+    for (let i = 0; i < lig.length; i += 200) {
+      const res = await lousa.blocos.aplicar(lig.slice(i, i + 200))
+      if (res.recusadas.length) r.recusadasNaLigacao = (r.recusadasNaLigacao ?? 0) + res.recusadas.length
+    }
+    r.conectoresNoMain = (await lousa.blocos.listar()).doc.conectores.length
+  }
   r.noMain = (await lousa.blocos.listar()).doc.blocos.length
   r.naTela = await ate(() => document.querySelectorAll('.react-flow__node-bloco').length >= Math.min(60, total), 60)
   await espera(1500)
@@ -79,9 +90,8 @@
   r.zoomInicial = zoomAtual()
   await prova.foto('1-blocos')
 
-  // A janela da rodada fica escondida: o rAF cai para ~1 quadro por segundo e nao mede nada. Entao o
-  // que se mede e o relogio de 4 ms: cada intervalo maior que ~5 ms e a tarefa principal ocupada
-  // (eventos, React, layout). Nao inclui pintura nem GPU: e um piso do tempo de quadro, nao o tempo todo.
+  // Janela escondida: o rAF cai para ~1 quadro por segundo. Mede-se o relogio de 4 ms: intervalo > ~5 ms = tarefa
+  // principal ocupada (eventos, React, layout), sem pintura nem GPU: e um piso do tempo de quadro.
   const medir = async (acao) => {
     const dts = []
     const horas = []
@@ -112,7 +122,7 @@
     await espera(100)
     obs.disconnect()
     for (const t of ['pointerdown', 'pointerup']) removeEventListener(t, marca, true)
-    // os 3 maiores intervalos, com a hora em que terminaram (contada do inicio da acao)
+    // os 3 maiores intervalos e a hora em que terminaram
     const picos = dts
       .map((dt, i) => [Math.round(horas[i] - inicio), Math.round(dt)])
       .sort((a, b) => b[1] - a[1])
@@ -138,12 +148,23 @@
     const alvo = document.elementFromPoint(x, y)
     return !!alvo && alvo.closest('.react-flow__node-bloco') === no && !alvo.closest('.nodrag')
   }
-  const visiveis = () => {
+  // um ponto do bloco que o mouse pega (linhas de conector passam por cima dos blocos e tomam o clique): centro primeiro
+  const livreDe = (no) => {
+    const b = no.getBoundingClientRect()
+    for (const [fx, fy] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75], [0.5, 0.2], [0.5, 0.8], [0.2, 0.5], [0.8, 0.5]]) {
+      const x = Math.round(b.left + b.width * fx)
+      const y = Math.round(b.top + b.height * fy)
+      const alvo = document.elementFromPoint(x, y)
+      if (alvo && alvo.closest('.react-flow__node-bloco') === no && !alvo.closest('.nodrag')) return { x, y }
+    }
+    return null
+  }
+  const visiveis = (serve = (no) => pegaNo(no, 'centro') && pegaNo(no, 'canto')) => {
     const achados = []
     for (const no of document.querySelectorAll('.react-flow__node-bloco')) {
       const b = no.getBoundingClientRect()
       if (b.top < 110 || b.bottom > innerHeight - 10 || b.left < 10 || b.right > innerWidth - 10 || b.width < 30) continue
-      if (pegaNo(no, 'centro') && pegaNo(no, 'canto')) achados.push(no.dataset.id)
+      if (serve(no)) achados.push(no.dataset.id)
     }
     return achados
   }
@@ -194,8 +215,7 @@
     await prova.foto('2-panzoom')
   }
 
-  // 4. arraste de 20 blocos (Ctrl+clique em 20 e arrasta um). Antes, o botao de afastar do React Flow
-  // ate sobrar blocos suficientes na tela (a roda nao e confiavel para isso).
+  // 4. arraste de 20 blocos (Ctrl+clique em 20 e arrasta um); antes afasta ate sobrar blocos na tela.
   for (let i = 0; i < 8 && zoomAtual() > 0.35; i++) {
     q('.react-flow__controls-zoomout')?.click()
     await espera(500)
@@ -203,17 +223,16 @@
   r.zoomPara20 = zoomAtual()
   await prova.foto('2b-afastado')
   await prova.eventos([{ type: 'mouseDown', x: ponto?.x ?? 5, y: ponto?.y ?? 5, button: 'left', clickCount: 1 }, { type: 'mouseUp', x: ponto?.x ?? 5, y: ponto?.y ?? 5, button: 'left', clickCount: 1 }])
-  const vis20 = visiveis()
+  const vis20 = visiveis((no) => !!livreDe(no))
   r.visiveisPara20 = vis20.length
-  // o React Flow so entende a multiselecao pela tecla Control apertada (keydown); o modificador no clique nao basta.
-  // O selecionado sobe de camada e pode cobrir o proximo: so clica se o centro ainda e dele.
+  // multiselecao so pela tecla Control apertada (keydown); o selecionado sobe de camada: so clica se o centro e dele.
   await prova.eventos([{ type: 'keyDown', keyCode: 'Control' }])
   let marcados = 0
   for (const id of vis20) {
     if (marcados >= 20) break
-    if (!pegaNo(noDe(id), 'centro')) continue
+    const b = livreDe(noDe(id))
+    if (!b) continue
     marcados++
-    const b = pontoDe(noDe(id), 'centro')
     await prova.eventos([
       { type: 'mouseMove', x: b.x, y: b.y },
       { type: 'mouseDown', x: b.x, y: b.y, button: 'left', clickCount: 1 },
@@ -228,13 +247,43 @@
     const ids = [...document.querySelectorAll('.react-flow__node-bloco.selected')].map((n) => n.dataset.id)
     const antes = await caixaNoMain(ids)
     // selecionado, o canto tem as alcas de redimensionar: agarra pelo centro
-    const ponta = { id: ids[0], ...pontoDe(noDe(ids[0]), 'centro') }
+    const ponta = ids.map((id) => ({ id, ...livreDe(noDe(id)) })).find((o) => o.x !== undefined) ?? { id: ids[0], ...pontoDe(noDe(ids[0]), 'centro') }
     const dts = await medir(() => arrastar(ponta, 30, 8))
     await espera(900)
     const depois = await caixaNoMain(ids)
     const moveram = ids.filter((id) => antes[id] && depois[id] && depois[id].x > antes[id].x).length
     r.arraste20 = { quadros: dts.length, p95_ms: p(dts, 0.95), maior_ms: p(dts, 1), movidosESalvos: moveram, ...dts.detalhe }
     await prova.foto('3-arraste20')
+  }
+
+  // 4b. arraste de um frame com 20 blocos dentro (linhas 2 e 3, 10 colunas); os blocos voltam ao lugar de criacao antes
+  if (opcoes.includes('frame') && !mil) {
+    const dentro = [2, 3].flatMap((l) => Array.from({ length: 10 }, (_, c) => blocos[l * 25 + c]))
+    await lousa.blocos.aplicar([{ op: 'mover', caixas: dentro.map((b) => ({ id: b.id, caixa: b.caixa })) }])
+    const aprumo = livre()
+    if (aprumo) await prova.eventos([{ type: 'mouseDown', x: aprumo.x, y: aprumo.y, button: 'left', clickCount: 1 }, { type: 'mouseUp', x: aprumo.x, y: aprumo.y, button: 'left', clickCount: 1 }])
+    await lousa.blocos.aplicar([{ op: 'criar', bloco: { id: 'f_prova', tipo: 'frame', titulo: 'Frame de prova', cor: 'azul', z: -1, rev: 0, origem: { de: 'usuario' }, caixa: { x: 20, y: 480 + 2 * 240 - 20, largura: 2600, altura: 480 } } }])
+    await ate(() => q('.react-flow__node[data-id="f_prova"] .bloco-frame-titulo'), 20)
+    await espera(800)
+    const tit = q('.react-flow__node[data-id="f_prova"] .bloco-frame-titulo')?.getBoundingClientRect()
+    const de = tit && { x: Math.round(tit.left + tit.width / 2), y: Math.round(tit.top + tit.height / 2) }
+    r.frameTituloVisivel = !!de && de.x > 10 && de.x < innerWidth - 10 && de.y > 110 && de.y < innerHeight - 10 && !!document.elementFromPoint(de.x, de.y)?.closest('.bloco-frame-titulo')
+    if (r.frameTituloVisivel) {
+      const ids = dentro.map((b) => b.id)
+      const antes = await caixaNoMain(['f_prova', ...ids])
+      const [, tx, , k] = q('.react-flow__viewport').style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).map(Number)
+      const base = q('.react-flow').getBoundingClientRect()
+      // a tela tem de bater com o documento (posicao devolvida por `mover` de fora precisa aparecer)
+      const telaMenosDoc = ids.map((id) => `${id}:${Math.round((noDe(id).getBoundingClientRect().left - base.left - tx) / k - antes[id].x)}`).filter((t) => !t.endsWith(':0'))
+      r.telaBateComDoc = telaMenosDoc.length === 0
+      const dts = await medir(() => arrastar(de, 30, 8))
+      await espera(900)
+      const depois = await caixaNoMain(['f_prova', ...ids])
+      const dx = depois.f_prova.x - antes.f_prova.x
+      const iguais = ids.filter((id) => Math.abs(depois[id].x - antes[id].x - dx) < 0.01 && Math.abs(depois[id].y - antes[id].y - (depois.f_prova.y - antes.f_prova.y)) < 0.01).length
+      r.arrasteFrame = { quadros: dts.length, p95_ms: p(dts, 0.95), maior_ms: p(dts, 1), andou: dx, acompanharam: iguais, ...dts.detalhe }
+      await prova.foto('3b-arraste-frame')
+    }
   }
 
   // 5. eco da tecla no t1 com o t2 jorrando
@@ -290,7 +339,10 @@
     eco: m(r.eco.p95_ms, 50),
     idaVolta: m(r.idaVolta.p95_ms, 20),
   }
-  const mecanica = r.noMain === total && r.naTela && !!r.arraste1?.salvo && r.selecionados >= 20 && r.arraste20?.movidosESalvos >= 20
+  if (opcoes.includes('frame')) r.metas.arrasteFrame = m(r.arrasteFrame?.p95_ms, 17) && m(r.arrasteFrame?.maior_ms, 100)
+  const mecanica = r.noMain === total && r.naTela && !!r.arraste1?.salvo && r.selecionados >= 20 && r.arraste20?.movidosESalvos >= 20 &&
+    (!opcoes.includes('conectores') || r.conectoresNoMain === 250) &&
+    (!opcoes.includes('frame') || (r.telaBateComDoc && r.arrasteFrame?.andou > 0 && r.arrasteFrame.acompanharam === 20))
   r.ok = mecanica && (mil || Object.values(r.metas).every(Boolean))
   return r
 })()

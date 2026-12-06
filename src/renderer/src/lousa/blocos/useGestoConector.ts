@@ -6,6 +6,7 @@ import { novoIdBloco, type DocumentoBlocos, type Ponta } from '../../../../share
 import type { Posicao } from '../../../../shared/model'
 import { fimDoConector } from '../despachoLinha'
 import type { NoLousa } from '../nos'
+import { marcarRecemCriado } from './recemCriados'
 import { conectorPadrao, jaLigados, opsStickyLigado, TEXTO_JA_LIGADOS } from './novoConector'
 import type { Enviar } from './useDesfazer'
 
@@ -68,7 +69,9 @@ export function useGestoConector({ instancia, docRef, enviar, avisar }: Deps): G
       const fim = fimDoConector(comeco.de, sob, naLousa, arrasto)
       if (fim.faz === 'avisar') return avisar(fim.texto)
       if (fim.faz === 'sticky') {
-        void enviar(opsStickyLigado(docRef.current, comeco.de, fim.ponto, { bloco: novoIdBloco(), conector: novoIdBloco() }))
+        const bloco = novoIdBloco()
+        marcarRecemCriado(bloco)
+        void enviar(opsStickyLigado(docRef.current, comeco.de, fim.ponto, { bloco, conector: novoIdBloco() }))
         return
       }
       if (fim.faz !== 'ligar') return

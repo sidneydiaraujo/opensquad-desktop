@@ -8,7 +8,7 @@ import type { NoLousa } from '../nos'
 import { propsDaBarra } from './barra'
 import { BarraSelecao } from './BarraSelecao'
 import { useFontesProntas } from './fontesProntas'
-import { montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
+import { mesclarComTela, montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
 import { useArrastarFrame } from './useArrastarFrame'
 import { marcarRecemCriado } from './recemCriados'
 import { useDesfazer } from './useDesfazer'
@@ -137,11 +137,11 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
     setNos((atuais) => {
       const anteriores = new Map(atuais.filter((n): n is BlocoNo => n.type === 'bloco').map((n) => [n.id, n]))
       const novos = montarNosDeBlocos(doc, acoes, recargas, anteriores)
-      // posicao e tamanho que o usuario acabou de ajustar valem ate o eco chegar; selecao tambem
+      // posicao e tamanho que o usuario acabou de ajustar valem ate o eco chegar; selecao tambem (ver mesclarComTela)
       const mesclados = novos.map((n) => {
         const antigo = anteriores.get(n.id)
         if (!antigo || antigo === n) return antigo ?? n
-        return { ...n, selected: antigo.selected, position: antigo.position, width: antigo.width, height: antigo.height, style: antigo.style }
+        return mesclarComTela(n, antigo)
       })
       return [...atuais.filter((n) => n.type !== 'bloco'), ...mesclados]
     })

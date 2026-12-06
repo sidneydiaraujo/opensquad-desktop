@@ -10,7 +10,7 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) feitas; agora a F3, depois F4 a F6.**
+**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) e F3 (conectores e frames) feitas; agora a F4, depois F5 e F6.**
 Pendente da F2: o Sidney escolher as 7 fontes (mostruário em `docs/discovery/espaco-planejamento/mostruario-fontes.html`); hoje vão as do plano.
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
 `docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista: pode sair agora, com A34 e A35, antes da F1.
@@ -67,9 +67,9 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
 
-**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34, A35 (D75), F1 e F2 feitas;
-falta F3 a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
-`docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 e 142.
+**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34, A35 (D75), F1, F2 e F3 feitas;
+falta F4 a F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
+`docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 a 144.
 **Furo aberto desde a T38.7:** a nota virou bloco de texto e o "➤ Mandar" dela saiu junto; mandar um bloco
 para o terminal só volta na F4.
 
@@ -92,6 +92,11 @@ terminal"; o Sidney mandou seguir assim em 07/11.
 Nenhum.
 
 ## Pontos de atenção
+
+- `blocos-300` com 250 conectores (T39.7): a ida e volta (meta p95 < 20 ms) oscila entre rodadas iguais,
+  de 10 a 61 ms (2 ok em 5), e já oscilava antes da F3 (50,7 ms em 2cc4894). Investigar o `aplicar` com
+  muitos conectores antes da F6; as outras metas da D77 ficaram dentro. A `vistas` falha às vezes (moveu 0)
+  com e sem a F3 (3 em 6 e 3 em 7).
 
 - Uma rodada do `npm run check` teve um teste falhando uma vez, sem nome, e não repetiu (07/11). Se voltar,
   anotar qual foi.

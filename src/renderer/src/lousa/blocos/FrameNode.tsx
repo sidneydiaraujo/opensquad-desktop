@@ -3,6 +3,7 @@ import type { Bloco } from '../../../../shared/blocos'
 import '../../estilos/blocos.css'
 import { useTextoSalvo } from '../useTextoSalvo'
 import type { AcoesBloco } from './nosDeBlocos'
+import { insistirNoFoco } from './focoInsistente'
 import { eraRecemCriado, esquecerRecemCriado } from './recemCriados'
 
 interface Props {
@@ -24,17 +25,7 @@ export function FrameNode({ bloco, acoes, aoEditar }: Props): JSX.Element {
   useEffect(() => aoEditar?.(editando), [editando, aoEditar])
   const campo = useRef<HTMLInputElement>(null)
   // O no nasce escondido ate o React Flow medir e a paleta (Ctrl+K) ainda esta fechando: o autoFocus nao pega.
-  // Tenta de novo a cada 60 ms ate o campo ter o foco (no maximo ~1,5 s).
-  useEffect(() => {
-    if (!editando) return
-    let vezes = 0
-    const t = window.setInterval(() => {
-      const el = campo.current
-      el?.focus()
-      if (++vezes > 25 || (el && document.activeElement === el)) window.clearInterval(t)
-    }, 60)
-    return () => window.clearInterval(t)
-  }, [editando])
+  useEffect(() => (editando ? insistirNoFoco(() => campo.current, () => document.activeElement) : undefined), [editando])
   const parar = (): void => {
     salvarJa()
     setEditando(false)

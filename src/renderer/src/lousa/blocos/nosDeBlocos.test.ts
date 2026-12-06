@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { documentoVazio, type Bloco } from '../../../../shared/blocos'
 import { aplicarOps } from '../../../../shared/blocos/ops'
-import { mesclarOps, montarNosDeBlocos, type AcoesBloco } from './nosDeBlocos'
+import { mesclarComTela, mesclarOps, montarNosDeBlocos, type AcoesBloco } from './nosDeBlocos'
 
 const acoes: AcoesBloco = { salvarTexto: () => undefined }
 const sticky = (id: string, z: number, x = 0): Bloco => ({
@@ -69,5 +69,36 @@ describe('mesclarOps', () => {
     expect(z('pequeno') + 1000).toBeLessThan(z('s'))
     expect(nos.find((n) => n.id === 'pequeno')?.className).toBe('bloco-no-frame')
     expect(nos.find((n) => n.id === 's')?.className).toBeUndefined()
+  })
+})
+
+describe('mesclarComTela', () => {
+  const noDe = (b: Bloco) => ao(montarNosDeBlocos(docCom(b), acoes), 0)
+
+  it('caixa do documento igual: vale a posicao, o tamanho e a selecao que ja estao na tela', () => {
+    const antigo = { ...noDe(sticky('a', 0, 40)), selected: true, position: { x: 300, y: 5 }, width: 120, height: 90 }
+    const novo = noDe({ ...sticky('a', 0, 40), tipo: 'sticky', texto: 'outro' } as Bloco)
+    const r = mesclarComTela(novo, antigo)
+    expect(r.position).toEqual({ x: 300, y: 5 })
+    expect(r.width).toBe(120)
+    expect(r.selected).toBe(true)
+    expect(r.data.bloco).toMatchObject({ texto: 'outro' })
+  })
+
+  it('caixa do documento mudou (outra mao ou desfazer): o documento manda, a selecao fica', () => {
+    const antigo = { ...noDe(sticky('a', 0, 40)), selected: true, position: { x: 300, y: 5 }, width: 120, height: 90 }
+    const novo = noDe(sticky('a', 0, 500))
+    const r = mesclarComTela(novo, antigo)
+    expect(r.position).toEqual({ x: 500, y: 0 })
+    expect(r.selected).toBe(true)
+    expect(r.width).toBe(120)
+  })
+
+  it('tamanho do documento mudou: o tamanho novo vale e o medido antigo sai', () => {
+    const antigo = { ...noDe(sticky('a', 0)), width: 100, height: 80 }
+    const novo = noDe({ ...sticky('a', 0), caixa: { x: 0, y: 0, largura: 200, altura: 160 } })
+    const r = mesclarComTela(novo, antigo)
+    expect(r.width).toBeUndefined()
+    expect(r.style).toEqual({ width: 200, height: 160 })
   })
 })

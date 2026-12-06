@@ -301,3 +301,6 @@ Chega sozinha: com a 0.4.16 instalada, deixe o PC parado 10 min com os agentes p
 
 - [ ] 141. Com dois ou mais quadros na lousa, o minimapa (canto de baixo, à direita) fica apagadinho e só firma com o mouse em cima; o "–" no canto dele o recolhe numa bolinha "▦" e o terminal que estava por baixo recebe o clique. Feche e abra o Mãozinha: continua recolhido. Clique na bolinha: o minimapa volta.
 - [ ] 142. Feche todos os terminais: no meio da lousa aparece "Dê duplo clique na tela para abrir um terminal" e não há mais o botão "+ Novo quadro" (o "+ Nota" fica no canto). Crie uma nota: o recado continua, por baixo dela. Dê duplo clique numa parte vazia: abre a janela do Novo quadro; abra um terminal e o recado some.
+
+- [ ] 143. Na lousa de blocos, arraste da bolinha de um sticky até outro: nasce a linha, presa na borda dos dois, e acompanha quando você move um deles. Solte a linha no vazio: nasce um sticky novo ligado, já com o cursor para escrever. Clique na linha: abre o menu (estilo, seta, traço, cor, rótulo, apagar); cada troca vale e o Ctrl+Z desfaz uma por uma.
+- [ ] 144. Ctrl+K "Novo frame": nasce uma moldura cinza com o título já em edição; escreva e dê Enter. Ponha alguns stickies dentro e arraste o frame pelo título: eles vão junto, o que está fora não. Clicar no miolo vazio não seleciona o frame; um Ctrl+Z devolve tudo de uma vez.

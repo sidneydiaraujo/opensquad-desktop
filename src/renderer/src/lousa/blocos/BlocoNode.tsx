@@ -1,5 +1,5 @@
 import { NodeResizer, type NodeProps } from '@xyflow/react'
-import { memo, useMemo, useState, type JSX } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { fonteDoBloco, type Bloco } from '../../../../shared/blocos'
 import '../../estilos/blocos.css'
 import '../../estilos/fontes.css'
@@ -9,6 +9,8 @@ import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
 import { BolinhasBloco } from './BolinhasBloco'
 import { FrameNode } from './FrameNode'
+import { insistirNoFoco } from './focoInsistente'
+import { eraRecemCriado } from './recemCriados'
 import { PontaCentro } from './PontaCentro'
 
 interface PropsConteudo<B extends Bloco> {
@@ -43,13 +45,18 @@ function useCampo(bloco: Bloco, acoes: AcoesBloco, texto: string) {
     salvarJa()
     setEditando(false)
   }
-  return { atual, setTexto, editando, setEditando, parar }
+  return { id: bloco.id, atual, setTexto, editando, setEditando, parar }
 }
 
 function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe: string }): JSX.Element {
   const { c } = p
+  const campo = useRef<HTMLTextAreaElement>(null)
+  // O sticky que nasce de um conector solto no vazio nasce escondido (o React Flow ainda nao mediu): o autoFocus
+  // nao pega e o foco ficava no no de onde se puxou a linha. So esse insiste; copia e colar nao roubam o foco.
+  useEffect(() => (c.editando && eraRecemCriado(c.id) ? insistirNoFoco(() => campo.current, () => document.activeElement) : undefined), [c.editando, c.id])
   return c.editando ? (
     <textarea
+      ref={campo}
       className={`${p.classe} bloco-campo nodrag nowheel`}
       value={c.atual}
       autoFocus

@@ -54,6 +54,24 @@ export function montarNosDeBlocos(
   })
 }
 
+/**
+ * O no novo (do documento) sobre o que ja esta na tela. Posicao e tamanho que o usuario acabou de ajustar valem
+ * ate o eco chegar; mas se a caixa do documento mudou (outra mao moveu, ou desfazer), o documento manda.
+ * A selecao fica sempre.
+ */
+export function mesclarComTela(novo: BlocoNo, antigo: BlocoNo): BlocoNo {
+  const a = antigo.data.bloco.caixa
+  const b = novo.data.bloco.caixa
+  const mesmaPosicao = a.x === b.x && a.y === b.y
+  const mesmoTamanho = a.largura === b.largura && a.altura === b.altura
+  return {
+    ...novo,
+    selected: antigo.selected,
+    position: mesmaPosicao ? antigo.position : novo.position,
+    ...(mesmoTamanho ? { width: antigo.width, height: antigo.height, style: antigo.style } : {}),
+  }
+}
+
 /** Aplica no documento da tela o que o main aceitou (as recusas nao importam: ele ja decidiu). */
 export function mesclarOps(doc: DocumentoBlocos, ops: Op[]): DocumentoBlocos {
   return aplicarOps(doc, ops).doc
