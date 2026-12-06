@@ -10,10 +10,10 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) F3 (conectores e frames), F4 (bloco → agente, D79) e F5 (12 templates, D80) feitas. A F6 espera o Sidney: decidir quando começar, o push e a 0.4.18.**
-Pendente da F2: o Sidney escolher as 7 fontes (mostruário em `docs/discovery/espaco-planejamento/mostruario-fontes.html`); hoje vão as do plano.
+**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) F3 (conectores e frames), F4 (bloco → agente, D79) e F5 (12 templates, D80) feitas. F6 em andamento (06/12): fatia 42, o agente escreve na lousa por MCP; plano em `docs/plano/fatia-42-agente-escreve.md`.**
+As 7 fontes do plano foram aprovadas pelo Sidney em 06/12 (fecha a pendência da F2).
 O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
-`docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista: pode sair agora, com A34 e A35, antes da F1.
+`docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) sai só no fim da F6 (pedido do Sidney em 06/12), com ok dele para o push.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
 ser instalada, deixar essa caixa desmarcada na engrenagem (em 05/12 estava marcada com 40%: com a janela de 160 mil,
 isso compacta a 64 mil e, somado ao automático do Claude, deu compactação a cada 4–14 min). O anel já mostra os tokens
