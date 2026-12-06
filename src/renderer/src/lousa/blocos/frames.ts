@@ -1,22 +1,14 @@
 // Frames (T39.6): quem esta dentro de um frame, o que anda junto com ele e a ordem de empilhar. Puro.
 import type { NodeChange } from '@xyflow/react'
 import type { Bloco } from '../../../../shared/blocos'
+import { dentroDoFrame } from '../../../../shared/blocos/geometria'
 import type { NoLousa } from '../nos'
 
-type Caixa = Bloco['caixa']
+export { dentroDoFrame }
 
 /** Os frames ficam de -4000 a -3001: com a elevacao de +1000 da selecao ainda ficam abaixo dos outros blocos (-2000). */
 export const Z_FRAME_BASE = -4000
 const Z_FRAME_MAXIMO = 999
-
-const contem = (f: Caixa, c: Caixa): boolean =>
-  c.x >= f.x && c.y >= f.y && c.x + c.largura <= f.x + f.largura && c.y + c.altura <= f.y + f.altura
-
-/** Ids dos blocos inteiros dentro do frame (caixa contida, inclusive frames menores e o que esta dentro deles). */
-export function dentroDoFrame(frame: Bloco, blocos: Bloco[]): string[] {
-  // caixa contida na do frame ja inclui frames menores e o que esta dentro deles (contencao e transitiva)
-  return blocos.filter((b) => b.id !== frame.id && contem(frame.caixa, b.caixa)).map((b) => b.id)
-}
 
 /**
  * Mudancas de posicao extras: quando um frame anda, os de dentro andam o mesmo delta (os que ja tem mudanca

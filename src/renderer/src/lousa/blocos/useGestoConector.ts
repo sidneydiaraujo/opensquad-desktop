@@ -7,7 +7,8 @@ import type { Posicao } from '../../../../shared/model'
 import { fimDoConector } from '../despachoLinha'
 import type { NoLousa } from '../nos'
 import { marcarRecemCriado } from './recemCriados'
-import { conectorPadrao, jaLigados, opsStickyLigado, TEXTO_JA_LIGADOS } from './novoConector'
+import { conectorPadrao, jaLigados } from '../../../../shared/blocos/conector'
+import { opsStickyLigado, TEXTO_JA_LIGADOS } from './novoConector'
 import type { Enviar } from './useDesfazer'
 
 interface Deps {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Conector, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps } from '../../../../shared/blocos/ops'
 import { ajusteDoMenu, rotuloLimpo, selecaoDasArestas } from './opcoesConector'
-import { conectorPadrao } from './novoConector'
+import { conectorPadrao } from '../../../../shared/blocos/conector'
 
 const c = conectorPadrao('c1', { tipo: 'bloco', id: 'a' }, { tipo: 'bloco', id: 'b' })
 const comRotulo: Conector = { ...c, rotulo: 'usa' }
