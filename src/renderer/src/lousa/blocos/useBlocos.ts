@@ -13,6 +13,7 @@ import { useArrastarFrame } from './useArrastarFrame'
 import { marcarRecemCriado } from './recemCriados'
 import { useDesfazer } from './useDesfazer'
 import { useDocumento } from './useDocumento'
+import { useLotesDoAgente, useReceberLotes, type LotesDoAgente } from './useLotesDoAgente'
 import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
 import { useTeclasLousa } from '../useTeclasLousa'
 import type { ArestaConector } from './arestasConectores'
@@ -117,9 +118,13 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   menu: JSX.Element | null
   /** Botao dos controles e painel de templates (T41.3). */
   templates: { botao: JSX.Element; painel: JSX.Element | null }
+  /** Avisos "criou N blocos · Desfazer" do que os agentes desenharam (T42.5). */
+  lotes: LotesDoAgente
 } {
-  const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
+  const recebidos = useReceberLotes()
+  const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar, recebidos.receber)
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
+  const lotes = useLotesDoAgente(recebidos, docRef, enviar)
   const nosRef = useRef(nos)
   const pendentes = useRef<Pendentes>(new Map())
   const fontesProntas = useFontesProntas()
@@ -195,7 +200,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: comAbrir(selecao, docRef, abrirAgente) })
   const templates = useTemplates({ instancia, area, nos, inserir: selecao.inserirTemplate, avisar })
   const { gesto, menu } = useGestoEMenu({ instancia, doc, docRef, enviar, avisar, aoMudarArestas: conectores.aoMudarArestas })
-  return { aoMudarNos, criarNoCentro, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu, templates }
+  return { aoMudarNos, criarNoCentro, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu, templates, lotes }
 }
 
 /** Puxar seta de um bloco (T39.3) e o menu do conector (T39.4), juntos no formato que o ReactFlow pede. */
