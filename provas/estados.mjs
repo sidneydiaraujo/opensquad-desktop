@@ -13,6 +13,8 @@
 // mas nao e projeto; nenhum quadro: o cenario abre o quadro livre.
 // atualizar: o demo com um instalador de mentira da 9.9.9 pronto na pasta de atualizacao (D69).
 // compartilhado: a conta Pessoal com o repositorio compartilhado ligado (D68), servidor --bare local.
+// agente-escreve: dois agentes (a1 Pessoal, a2 Principal) na pasta de exemplo, para o agente desenhar
+// na lousa pelo MCP (F6); rodar com sem-claude, o PowerShell do a1 faz o papel do Claude.
 // agente: UM AGENTE DE VERDADE (claude.exe, conta Pessoal) na copia da pasta de exemplo, para a
 // linha de status (Fatia 17). Pede o ok do Sidney; o cenario nao manda mensagem nenhuma.
 import { execFileSync } from 'node:child_process'
@@ -34,7 +36,7 @@ const terminal = (id, repoId, perfilId, x, largura) => ({
 
 const repo = (id, nome, caminho) => ({ id, nome, caminho, perfilPadraoId: 'principal' })
 
-export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar']
+export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar', 'agente-escreve']
 
 /** Repositorio git com um commit; identidade e fim de linha locais (o autocrlf do PC nao vale aqui). */
 function criarRepo(pasta) {
@@ -219,6 +221,10 @@ export function estadoDe(nome, pastas, opcoes = []) {
     // R4.21: o agente de verdade e um terminal comum na mesma conta, para conferir o claude.exe e o --help
     const a1 = { ...terminal('a1', 'rd', 'pessoal', 40, 900), tipo: 'agente', titulo: 'Claude 1' }
     return { ...base, repos: [demo], quadros: [a1, terminal('t1', 'rd', 'pessoal', 980, 620)] }
+  }
+  if (nome === 'agente-escreve') {
+    const agente = (id, perfilId, x) => ({ ...terminal(id, 'rd', perfilId, x, 620), tipo: 'agente', titulo: `Claude ${id.slice(1)}` })
+    return { ...base, viewport: { x: 0, y: 0, zoom: 0.6 }, repos: [demo], quadros: [agente('a1', 'pessoal', 40), agente('a2', 'principal', 1400)] }
   }
   if (nome === 'agente') {
     const a1 = { ...terminal('a1', 'rd', 'pessoal', 40, 900), tipo: 'agente', titulo: 'Claude 1' }
