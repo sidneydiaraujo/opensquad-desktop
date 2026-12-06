@@ -60,6 +60,55 @@
 .tamanho-g { font-size: 20px; }
 .tamanho-titulo { font-size: 28px; font-weight: 700; }
 
+/* Frame (T39.6): moldura que deixa o miolo passar o clique; o titulo fica fora da caixa, em cima a esquerda. */
+.bloco-frame {
+  background: color-mix(in srgb, var(--painel) 70%, transparent);
+  border: 2px solid var(--bloco-cor);
+  border-radius: 20px;
+}
+.bloco-frame-titulo {
+  position: absolute;
+  bottom: 100%;
+  left: 6px;
+  max-width: 100%;
+  margin-bottom: 4px;
+  font: 15px Bahnschrift, 'Segoe UI', sans-serif;
+  color: var(--bloco-cor);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: grab;
+}
+.bloco-frame-campo {
+  width: 260px;
+  padding: 0 4px;
+  font: inherit;
+  color: var(--texto);
+  background: var(--painel);
+  border: 1px solid var(--bloco-cor);
+  border-radius: 6px;
+  outline: 0;
+}
+/* o no do frame e o miolo nao pegam clique; titulo, borda e controles de redimensionar sim */
+.react-flow__node.bloco-no-frame { pointer-events: none !important; }
+.bloco-no-frame .react-flow__resize-control { pointer-events: auto; }
+.bloco-frame-borda { position: absolute; pointer-events: auto; cursor: grab; }
+.bloco-frame-cima, .bloco-frame-baixo { left: 0; right: 0; height: 8px; }
+.bloco-frame-esquerda, .bloco-frame-direita { top: 0; bottom: 0; width: 8px; }
+.bloco-frame-cima { top: 0; }
+.bloco-frame-baixo { bottom: 0; }
+.bloco-frame-esquerda { left: 0; }
+.bloco-frame-direita { right: 0; }
+
+.bloco-texto { padding: 0; }
+
+.bloco-livre {
+  --bloco-tinta: var(--texto);
+}
+.tamanho-p { font-size: 12px; }
+.tamanho-m { font-size: 15px; }
+.tamanho-g { font-size: 20px; }
+.tamanho-titulo { font-size: 28px; font-weight: 700; }
+
 .bloco-frame {
   align-items: flex-start;
   background: color-mix(in srgb, var(--bloco-cor) 8%, transparent);

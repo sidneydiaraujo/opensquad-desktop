@@ -119,6 +119,18 @@ function Avisos(p: { erro: string | null; aviso: string | null; aoFecharErro(): 
   )
 }
 
+/** Mudancas dos nos: o frame arrastado leva os de dentro (T39.6), depois quadros e blocos cada um com a sua parte. */
+function juntarMudancas(
+  blocos: Pick<ReturnType<typeof useBlocos>, 'expandirMudancas' | 'aoMudarNos'>,
+  aoMudar: (m: NodeChange<NoLousa>[]) => void,
+): (m: NodeChange<NoLousa>[]) => void {
+  return (m) => {
+    const todas = blocos.expandirMudancas(m)
+    aoMudar(todas)
+    blocos.aoMudarNos(todas)
+  }
+}
+
 export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.JSX.Element {
   const instancia = useRef<ReactFlowInstance<NoLousa> | null>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -132,7 +144,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   const novo = useNovoQuadro({ instancia, area, setEstado })
   const blocos = useBlocos({ instancia, area, nos, setNos, avisar: setAviso })
   const { aoMudar, aoMoverVista } = useSalvarLayout({ nos, aoMudarNos, viewportInicial: estado?.viewport, aoFalhar: falhou })
-  const aoMudarTudo = (m: NodeChange<NoLousa>[]): void => (aoMudar(m), blocos.aoMudarNos(m))
+  const aoMudarTudo = juntarMudancas(blocos, aoMudar)
   const aoApertarMeio = usePanoMeio(instancia, aoMoverVista, ampliacao.esquecer)
   usePedidos(ampliacao, novo.abrirNoCentro, setAviso)
   const selecionados = useAlvos(nos)

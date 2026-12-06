@@ -48,7 +48,7 @@ export function aoPedirAviso(cb: (texto: string) => void): () => void {
 }
 
 // Ctrl+K "Novo sticky / Nova forma / Novo texto" (T37.4): a lousa cria o bloco no centro da vista.
-export type TipoBlocoNovo = 'sticky' | 'forma' | 'texto'
+export type TipoBlocoNovo = 'sticky' | 'forma' | 'texto' | 'frame'
 const ouvintesBloco = new Set<(tipo: TipoBlocoNovo) => void>()
 
 export function pedirNovoBloco(tipo: TipoBlocoNovo): void {

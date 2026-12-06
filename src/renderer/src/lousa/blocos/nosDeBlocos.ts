@@ -2,6 +2,7 @@
 import type { Node } from '@xyflow/react'
 import type { Bloco, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps, type Op } from '../../../../shared/blocos/ops'
+import { ordemDosFrames } from './frames'
 
 export interface AcoesBloco {
   /** Texto novo (ou titulo do frame); a tela manda `atualizar` com o `rev` que ela conhece. */
@@ -31,10 +32,11 @@ export function montarNosDeBlocos(
   recargas: ReadonlyMap<string, number> = new Map(),
   anteriores: ReadonlyMap<string, BlocoNo> = new Map(),
 ): BlocoNo[] {
+  const zFrames = ordemDosFrames(doc.blocos)
   const ordenados = doc.blocos.map((b, i) => ({ b, i })).sort((x, y) => x.b.z - y.b.z || x.i - y.i)
   return ordenados.map(({ b }, rank): BlocoNo => {
     const recarga = recargas.get(b.id) ?? 0
-    const zIndex = Z_BASE + Math.min(rank, Z_MAXIMO)
+    const zIndex = zFrames.get(b.id) ?? Z_BASE + Math.min(rank, Z_MAXIMO)
     const antigo = anteriores.get(b.id)
     if (antigo && antigo.data.bloco === b && antigo.data.acoes === acoes && antigo.data.recarga === recarga && antigo.zIndex === zIndex) {
       return antigo
@@ -45,6 +47,8 @@ export function montarNosDeBlocos(
       position: { x: b.caixa.x, y: b.caixa.y },
       style: { width: b.caixa.largura, height: b.caixa.altura },
       zIndex,
+      // o CSS do frame deixa o miolo vazio sem clique (sem :has()); ver FrameNode
+      ...(b.tipo === 'frame' ? { className: 'bloco-no-frame' } : {}),
       data: { bloco: b, acoes, recarga },
     }
   })

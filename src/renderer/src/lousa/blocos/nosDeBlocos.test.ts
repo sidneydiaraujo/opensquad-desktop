@@ -58,4 +58,16 @@ describe('mesclarOps', () => {
     expect(mesclarOps(uma, [...ops])).toEqual(uma)
     expect(aplicarOps(doc, [...ops]).doc).toEqual(uma)
   })
+
+  it('frame fica atras dos outros blocos (o maior atras do menor) e leva a classe do CSS', () => {
+    const f = (id: string, l: number): Bloco => ({
+      id, tipo: 'frame', caixa: { x: 0, y: 0, largura: l, altura: l }, z: 9, rev: 0, origem: { de: 'usuario' }, titulo: id, cor: 'cinza',
+    })
+    const nos = montarNosDeBlocos(docCom(sticky('s', 0), f('pequeno', 100), f('grande', 900)), acoes)
+    const z = (id: string): number => nos.find((n) => n.id === id)?.zIndex ?? 0
+    expect(z('grande')).toBeLessThan(z('pequeno'))
+    expect(z('pequeno') + 1000).toBeLessThan(z('s'))
+    expect(nos.find((n) => n.id === 'pequeno')?.className).toBe('bloco-no-frame')
+    expect(nos.find((n) => n.id === 's')?.className).toBeUndefined()
+  })
 })

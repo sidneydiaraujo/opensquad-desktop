@@ -9,6 +9,8 @@ import { propsDaBarra } from './barra'
 import { BarraSelecao } from './BarraSelecao'
 import { useFontesProntas } from './fontesProntas'
 import { montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
+import { useArrastarFrame } from './useArrastarFrame'
+import { marcarRecemCriado } from './recemCriados'
 import { useDesfazer } from './useDesfazer'
 import { useDocumento } from './useDocumento'
 import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
@@ -27,14 +29,15 @@ interface Opcoes {
   avisar(texto: string): void
 }
 
-const NOVO: Record<'sticky' | 'forma' | 'texto', { largura: number; altura: number }> = {
+const NOVO: Record<TipoBlocoNovo, { largura: number; altura: number }> = {
   sticky: { largura: 200, altura: 200 },
   forma: { largura: 220, altura: 140 },
   texto: { largura: 280, altura: 60 },
+  frame: { largura: 800, altura: 500 },
 }
 
 /** Bloco novo no ponto dado (centro da caixa), em cima dos outros. Puro. */
-export function novoBloco(tipo: keyof typeof NOVO, centro: { x: number; y: number }, zAcima: number): Bloco {
+export function novoBloco(tipo: TipoBlocoNovo, centro: { x: number; y: number }, zAcima: number): Bloco {
   const { largura, altura } = NOVO[tipo]
   const base = {
     id: novoIdBloco(),
@@ -44,6 +47,7 @@ export function novoBloco(tipo: keyof typeof NOVO, centro: { x: number; y: numbe
     origem: { de: 'usuario' as const },
   }
   if (tipo === 'sticky') return { ...base, tipo, texto: '', cor: 'amarelo' }
+  if (tipo === 'frame') return { ...base, tipo, titulo: 'Frame', cor: 'cinza' }
   if (tipo === 'forma') return { ...base, tipo, forma: 'retangulo', texto: '', cor: 'azul', borda: 'azul' }
   return { ...base, tipo, texto: '', tamanho: 'm' }
 }
@@ -97,7 +101,8 @@ export function moverDoQueMudou(mudancas: NodeChange[], nos: NoLousa[], doc: Doc
  */
 export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   aoMudarNos(mudancas: NodeChange<NoLousa>[]): void
-  criarNoCentro(tipo: keyof typeof NOVO): void
+  criarNoCentro(tipo: TipoBlocoNovo): void
+  expandirMudancas(m: NodeChange<NoLousa>[]): NodeChange<NoLousa>[]
   selecao: AcoesSelecao
   barra: JSX.Element
   conectores: ArestaConector[]
@@ -159,21 +164,24 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
       const r = area.current?.getBoundingClientRect()
       const centro = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: 600, y: 400 }
       const naLousa = instancia.current?.screenToFlowPosition(centro) ?? centro
-      const zAcima = docRef.current.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
-      void enviar([{ op: 'criar', bloco: novoBloco(tipo, naLousa, zAcima) }])
+      const zs = docRef.current.blocos.map((b) => b.z)
+      // frame nasce abaixo de todos; os outros, em cima
+      const z = tipo === 'frame' ? Math.min(0, ...zs) - 1 : Math.max(-1, ...zs) + 1
+      const bloco = novoBloco(tipo, naLousa, z)
+      if (tipo === 'frame') marcarRecemCriado(bloco.id)
+      void enviar([{ op: 'criar', bloco }])
     },
     [area, instancia, enviar, docRef],
   )
 
-  // Ctrl+K "Novo sticky / Nova forma / Novo texto"
+  // Ctrl+K "Novo sticky / Nova forma / Novo texto / Novo frame"
   useEffect(() => aoPedirNovoBloco(criarNoCentro), [criarNoCentro])
 
+  const expandirMudancas = useArrastarFrame(docRef, nosRef)
   const conectores = useConectores({ doc, nos })
-  const arestasSelecionadas = conectores.selecionadas
-  const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas })
+  const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas: conectores.selecionadas })
   // um keydown na janela; so age quando a tecla e da lousa (foco fora de campo, terminal e janela)
-  const { apagar, copiar, colar, duplicar } = selecao
-  useTeclasLousa({ desfazer, refazer, apagar, copiar, colar, duplicar })
+  useTeclasLousa({ desfazer, refazer, apagar: selecao.apagar, copiar: selecao.copiar, colar: selecao.colar, duplicar: selecao.duplicar })
 
   // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: selecao })
@@ -184,5 +192,5 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
     () => ({ onConnectStart, onConnectEnd, onEdgeClick, onEdgeDoubleClick, onEdgesChange }),
     [onConnectStart, onConnectEnd, onEdgeClick, onEdgeDoubleClick, onEdgesChange],
   )
-  return { aoMudarNos, criarNoCentro, selecao, barra, conectores: conectores.arestas, gesto, menu }
+  return { aoMudarNos, criarNoCentro, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu }
 }

@@ -8,6 +8,7 @@ import { useTextoSalvo } from '../useTextoSalvo'
 import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
 import { BolinhasBloco } from './BolinhasBloco'
+import { FrameNode } from './FrameNode'
 import { PontaCentro } from './PontaCentro'
 
 interface PropsConteudo<B extends Bloco> {
@@ -16,6 +17,8 @@ interface PropsConteudo<B extends Bloco> {
   selecionado: boolean
   largura: number
   altura: number
+  /** So o frame usa: titulo entrou ou saiu de edicao (as bolinhas somem enquanto escreve). */
+  aoEditar?(editando: boolean): void
 }
 
 /** Menor caixa de cada tipo no redimensionar (04-experiencia 2.4). */
@@ -100,20 +103,11 @@ function Texto({ bloco, acoes }: PropsConteudo<Extract<Bloco, { tipo: 'texto' }>
   )
 }
 
-/** Frame ainda nao tem tela nesta fatia (F2): so a moldura e o titulo. */
-function Frame({ bloco }: PropsConteudo<Extract<Bloco, { tipo: 'frame' }>>): JSX.Element {
-  return (
-    <div className={`bloco bloco-frame cor-${bloco.cor}`}>
-      <span className="bloco-frame-titulo">{bloco.titulo}</span>
-    </div>
-  )
-}
-
 const CONTEUDO: { [T in Bloco['tipo']]: (p: PropsConteudo<Extract<Bloco, { tipo: T }>>) => JSX.Element } = {
   sticky: Sticky,
   forma: Forma,
   texto: Texto,
-  frame: Frame,
+  frame: FrameNode,
 }
 
 /** Bloco do espaco de planejamento (F1, T37.4): o bloco inteiro arrasta; so o campo de texto nao. */
@@ -121,17 +115,19 @@ function BlocoNodeBase({ data, selected, width, height }: NodeProps<BlocoNo>): J
   const { bloco, acoes, recarga } = data
   const Conteudo = CONTEUDO[bloco.tipo] as (p: PropsConteudo<Bloco>) => JSX.Element
   const min = MINIMO[bloco.tipo]
+  const [escondidas, setEscondidas] = useState(false)
   return (
     <>
       <NodeResizer minWidth={min.l} minHeight={min.a} isVisible={selected} />
       <PontaCentro />
-      <BolinhasBloco />
+      <BolinhasBloco escondidas={escondidas} />
       {/* recarga: o campo recomeca do texto novo quando outra mao trocou o bloco */}
       <Conteudo
         key={recarga}
         bloco={bloco}
         acoes={acoes}
         selecionado={!!selected}
+        aoEditar={setEscondidas}
         largura={width ?? bloco.caixa.largura}
         altura={height ?? bloco.caixa.altura}
       />
