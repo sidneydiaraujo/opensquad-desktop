@@ -13,14 +13,21 @@ export function ehDoQuadro(b: Bloco | Conector, quadroId: string): boolean {
   return b.origem.de === 'agente' && b.origem.quadroId === quadroId
 }
 
+/** O bloco na outra ponta de um conector que sai (ou chega) do quadro. */
+function outraPonta(c: Conector, quadroId: string): string | undefined {
+  const [a, b] = [c.de, c.para]
+  if (a.tipo === 'quadro' && a.id === quadroId && b.tipo === 'bloco') return b.id
+  if (b.tipo === 'quadro' && b.id === quadroId && a.tipo === 'bloco') return a.id
+  return undefined
+}
+
 /** Ids dos blocos que o quadro enxerga: ligados a ele, o que esta nos frames ligados e o que ele criou. */
 export function alcanceDoQuadro(doc: DocumentoBlocos, quadroId: string): Set<string> {
   const porId = new Map(doc.blocos.map((b) => [b.id, b]))
   const raiz = new Set<string>()
   for (const c of doc.conectores) {
-    const [a, b] = [c.de, c.para]
-    if (a.tipo === 'quadro' && a.id === quadroId && b.tipo === 'bloco') raiz.add(b.id)
-    if (b.tipo === 'quadro' && b.id === quadroId && a.tipo === 'bloco') raiz.add(a.id)
+    const id = outraPonta(c, quadroId)
+    if (id !== undefined) raiz.add(id)
   }
   for (const b of doc.blocos) if (ehDoQuadro(b, quadroId)) raiz.add(b.id)
   const alcance = new Set<string>()

@@ -1,6 +1,6 @@
 import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import { createElement, useCallback, useEffect, useMemo, useRef, type Dispatch, type JSX, type RefObject, type SetStateAction } from 'react'
-import { novoIdBloco, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
+import { novoIdBloco, TAMANHO_NOVO, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
@@ -32,16 +32,9 @@ interface Opcoes {
   abrirAgente?(bloco: Bloco): void
 }
 
-const NOVO: Record<TipoBlocoNovo, { largura: number; altura: number }> = {
-  sticky: { largura: 200, altura: 200 },
-  forma: { largura: 220, altura: 140 },
-  texto: { largura: 280, altura: 60 },
-  frame: { largura: 800, altura: 500 },
-}
-
 /** Bloco novo no ponto dado (centro da caixa), em cima dos outros. Puro. */
 export function novoBloco(tipo: TipoBlocoNovo, centro: { x: number; y: number }, zAcima: number): Bloco {
-  const { largura, altura } = NOVO[tipo]
+  const { largura, altura } = TAMANHO_NOVO[tipo]
   const base = {
     id: novoIdBloco(),
     caixa: { x: Math.round(centro.x - largura / 2), y: Math.round(centro.y - altura / 2), largura, altura },

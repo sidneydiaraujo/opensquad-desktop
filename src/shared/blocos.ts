@@ -37,6 +37,14 @@ export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor }
 export type Bloco = BlocoSticky | BlocoForma | BlocoTexto | BlocoFrame
 export type TipoBloco = Bloco['tipo']
 
+/** Tamanho de um bloco novo de cada tipo: o da tela (barra, tecla) e o do agente (criar_blocos) sao o mesmo. */
+export const TAMANHO_NOVO: Record<TipoBloco, { largura: number; altura: number }> = {
+  sticky: { largura: 200, altura: 200 },
+  forma: { largura: 220, altura: 140 },
+  texto: { largura: 280, altura: 60 },
+  frame: { largura: 800, altura: 500 },
+}
+
 /** Fonte de quem nao tem `fonte` gravada. Frame nao tem fonte. */
 export const FONTE_PADRAO: Record<'sticky' | 'forma' | 'texto', Fonte> = { sticky: 'manuscrita', forma: 'leitura', texto: 'leitura' }
 
