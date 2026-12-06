@@ -3,6 +3,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { Op } from '../shared/blocos/ops'
 import { IPC, type LousaApi } from '../shared/ipc'
+import { IPC_BLOCOS_ENVIAR } from '../shared/ipcBlocos'
 import type {
   AvisoAgente,
   AvisoPedidoColegas,
@@ -81,6 +82,7 @@ const api: LousaApi = {
     listar: () => ipcRenderer.invoke(IPC.blocosListar, {}),
     aplicar: (ops) => ipcRenderer.invoke(IPC.blocosAplicar, { ops }),
     aoMudar: (cb) => inscrever<{ ops: Op[] }>(IPC.blocosMudou, (p) => cb(p.ops)),
+    enviar: (blocoIds, quadroIds, pedido) => ipcRenderer.invoke(IPC_BLOCOS_ENVIAR, { blocoIds, quadroIds, pedido }),
   },
   vistas: {
     salvar: (nome, layout) => ipcRenderer.invoke(IPC.vistasSalvar, { nome, layout }),

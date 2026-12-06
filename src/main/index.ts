@@ -25,6 +25,7 @@ import { registrarHandlersRepos } from './handlers/repos'
 import { registrarHandlersTerminais } from './handlers/terminais'
 import { registrarHandlersTime } from './handlers/time'
 import { gravarEm, log } from './log'
+import { envioDeBlocos } from './montar/envioDeBlocos'
 import { FichasDePasta } from './repos/fichas'
 import { iniciarRegistros } from './registros'
 import { iniciarSmoke } from './smoke'
@@ -78,6 +79,7 @@ function registrarCanais(): void {
     join(app.getPath('userData'), 'blocos.json'),
     () => contexto.armazem.carregar().notas ?? [],
     () => contexto.armazem.carregar().quadros.map((q) => q.id),
+    envioDeBlocos(contexto),
   )
   // T39.1: quadro fechado ou pasta tirada leva junto as linhas de bloco que iam ate ele
   contexto.tirouQuadro.ligar({ aoTirarQuadro: blocos.limparQuadros })

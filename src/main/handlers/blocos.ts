@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import type { Op } from '../../shared/blocos/ops'
+import { MAIOR_PEDIDO } from '../../shared/blocos/contexto'
 import { IPC } from '../../shared/ipc'
+import { IPC_BLOCOS_ENVIAR } from '../../shared/ipcBlocos'
 import type { Nota } from '../../shared/model'
 import { discoReal } from '../blocos/arquivo'
+import { enviarBlocos, type DepsEnviar } from '../blocos/enviar'
 import { SchemaOps } from '../blocos/esquema'
 import { criarServicoBlocos } from '../blocos/servico'
 import { handle } from '../ipc'
@@ -12,10 +15,12 @@ import { enviarParaJanelas } from '../montar/janelas'
 /** Blocos do espaco de planejamento (F1): `blocos:listar` e `blocos:aplicar`; o aviso `blocos:mudou` leva so as operacoes aceitas. */
 /** `notas` le as notas do estado (T26): viram blocos de texto uma vez so (T38.7), sem apagar o estado. */
 /** `quadros` da os ids dos quadros do estado: ponta-quadro so vale se ele existe (T39.1). */
+/** `envio` diz quem e cada quadro e como a mensagem chega nele (T40.2); o documento vem do servico daqui. */
 export function registrarHandlersBlocos(
   caminho: string,
   notas: () => Nota[],
   quadros: () => string[],
+  envio: Omit<DepsEnviar, 'doc'>,
 ): { despejar(): Promise<void>; temPendencia(): boolean; limparQuadros(): void } {
   const servico = criarServicoBlocos({
     disco: discoReal(caminho),
@@ -35,6 +40,16 @@ export function registrarHandlersBlocos(
   handle(IPC.blocosAplicar, z.object({ ops: SchemaOps }), async ({ ops }) => {
     await carga
     return servico.aplicar(ops as Op[])
+  })
+  // a tela manda so ids e a frase; conta, provedor e terminal vem do quadro salvo
+  const SchemaEnviar = z.object({
+    blocoIds: z.array(z.string().min(1).max(100)).min(1).max(500),
+    quadroIds: z.array(z.string().min(1).max(100)).min(1).max(20),
+    pedido: z.string().max(MAIOR_PEDIDO).optional(),
+  })
+  handle(IPC_BLOCOS_ENVIAR, SchemaEnviar, async (pedido) => {
+    await carga
+    return enviarBlocos({ ...envio, doc: () => servico.listar().doc }, pedido)
   })
   // quadro tirado antes de o arquivo terminar de ler: o carregar ja limpa no fim
   const limparQuadros = (): void => void carga.then(() => servico.limparQuadros())
