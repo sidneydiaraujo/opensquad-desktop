@@ -202,13 +202,13 @@ export interface LousaApi {
       repoId: string,
       tipo: TipoQuadro,
       perfilId: string,
-      opcoes?: { posicao?: Posicao; separado?: boolean; kanban?: boolean },
-    ): Promise<{ quadro: Quadro; repo: Repo | null }>
+      opcoes?: { posicao?: Posicao; separado?: boolean; kanban?: boolean; blocoOrigem?: string }, // T40.4: id do bloco
+    ): Promise<{ quadro: Quadro; repo: Repo | null; aviso?: string }>
     /**
      * Quadro livre (D65): nasce na pasta livre da conta, sem escolher pasta; `repo` e essa pasta
      * (nova na lista ou a que ja estava). Conta sem pasta livre lanca.
      */
-    criarLivre(tipo: TipoQuadro, perfilId: string, opcoes?: { posicao?: Posicao; kanban?: boolean }): Promise<{ quadro: Quadro; repo: Repo }>
+    criarLivre(tipo: TipoQuadro, perfilId: string, opcoes?: { posicao?: Posicao; kanban?: boolean; blocoOrigem?: string }): Promise<{ quadro: Quadro; repo: Repo; aviso?: string }>
     /** O agente comecou a mexer noutro projeto (D65): o quadro com o `projeto` novo e a pasta dele. */
     aoProjeto(cb: (mudou: { quadro: Quadro; repo: Repo }) => void): () => void
     /** Fechar o ultimo quadro de uma copia tenta limpa-la sem perder trabalho. */

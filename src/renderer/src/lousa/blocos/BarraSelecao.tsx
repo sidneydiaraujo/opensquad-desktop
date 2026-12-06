@@ -324,7 +324,7 @@ export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element 
         <Acao titulo="Mandar para trás" fazer={acoes.tras}><IconeTras /></Acao>
         <Acao titulo="Apagar (Delete)" classe="barra-apagar" fazer={acoes.apagar}><IconeLixeira /></Acao>
         <Separador />
-        <GrupoAgente ids={ids} />
+        <GrupoAgente ids={ids} abrirAgente={acoes.abrirAgente} />
       </div>
     </NodeToolbar>
   )

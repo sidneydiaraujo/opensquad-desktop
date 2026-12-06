@@ -3,8 +3,9 @@ import type { Op } from '../../shared/blocos/ops'
 import { MAIOR_PEDIDO } from '../../shared/blocos/contexto'
 import { IPC } from '../../shared/ipc'
 import { IPC_BLOCOS_ENVIAR } from '../../shared/ipcBlocos'
-import type { Nota } from '../../shared/model'
+import type { Nota, Quadro } from '../../shared/model'
 import { discoReal } from '../blocos/arquivo'
+import { ligarBlocoAoAgente } from '../blocos/abrir'
 import { enviarBlocos, type DepsEnviar } from '../blocos/enviar'
 import { SchemaOps } from '../blocos/esquema'
 import { criarServicoBlocos } from '../blocos/servico'
@@ -21,7 +22,12 @@ export function registrarHandlersBlocos(
   notas: () => Nota[],
   quadros: () => string[],
   envio: Omit<DepsEnviar, 'doc'>,
-): { despejar(): Promise<void>; temPendencia(): boolean; limparQuadros(): void } {
+): {
+  despejar(): Promise<void>
+  temPendencia(): boolean
+  limparQuadros(): void
+  ligarBloco(blocoId: string, quadro: Quadro): Promise<string | null>
+} {
   const servico = criarServicoBlocos({
     disco: discoReal(caminho),
     avisar: (ops: Op[]) => enviarParaJanelas(IPC.blocosMudou, { ops }),
@@ -53,5 +59,11 @@ export function registrarHandlersBlocos(
   })
   // quadro tirado antes de o arquivo terminar de ler: o carregar ja limpa no fim
   const limparQuadros = (): void => void carga.then(() => servico.limparQuadros())
-  return { despejar: () => servico.despejar(), temPendencia: () => servico.temPendencia(), limparQuadros }
+  // "Abrir agente" de um bloco (T40.4): o handler de quadros chama depois de criar o quadro
+  const ligarBloco = async (blocoId: string, quadro: Quadro): Promise<string | null> => {
+    await carga
+    const deps = { doc: () => servico.listar().doc, aplicar: servico.aplicar, provedor: envio.provedor, enfileirar: envio.enfileirar }
+    return ligarBlocoAoAgente(deps, blocoId, quadro)
+  }
+  return { despejar: () => servico.despejar(), temPendencia: () => servico.temPendencia(), limparQuadros, ligarBloco }
 }

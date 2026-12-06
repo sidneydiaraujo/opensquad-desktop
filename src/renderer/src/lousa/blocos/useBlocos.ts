@@ -27,6 +27,8 @@ interface Opcoes {
   nos: NoLousa[]
   setNos: Dispatch<SetStateAction<NoLousa[]>>
   avisar(texto: string): void
+  /** "Abrir agente" com o bloco (T40.4): a janela do quadro novo, do useNovoQuadro. */
+  abrirAgente?(bloco: Bloco): void
 }
 
 const NOVO: Record<TipoBlocoNovo, { largura: number; altura: number }> = {
@@ -95,11 +97,21 @@ export function moverDoQueMudou(mudancas: NodeChange[], nos: NoLousa[], doc: Doc
   return caixas.length > 0 ? { op: 'mover', caixas } : null
 }
 
+/** A barra recebe o id; quem abre a janela precisa do bloco inteiro (T40.4). */
+function comAbrir(selecao: AcoesSelecao, docRef: RefObject<DocumentoBlocos>, abrir?: (bloco: Bloco) => void): AcoesSelecao {
+  if (!abrir) return selecao
+  const abrirAgente = (id: string): void => {
+    const bloco = docRef.current.blocos.find((b) => b.id === id)
+    if (bloco) abrir(bloco)
+  }
+  return { ...selecao, abrirAgente }
+}
+
 /**
  * Blocos da lousa (F1, T37.4): o documento mora no main; aqui fica uma copia que acompanha `aoMudar`.
  * Os nos de bloco entram no `setNos` sem tocar nos de quadro.
  */
-export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
+export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }: Opcoes): {
   aoMudarNos(mudancas: NodeChange<NoLousa>[]): void
   criarNoCentro(tipo: TipoBlocoNovo): void
   expandirMudancas(m: NodeChange<NoLousa>[]): NodeChange<NoLousa>[]
@@ -184,7 +196,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar }: Opcoes): {
   useTeclasLousa({ desfazer, refazer, apagar: selecao.apagar, copiar: selecao.copiar, colar: selecao.colar, duplicar: selecao.duplicar })
 
   // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
-  const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: selecao })
+  const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: comAbrir(selecao, docRef, abrirAgente) })
   const { onConnectStart, onConnectEnd } = useGestoConector({ instancia, docRef, enviar, avisar })
   const { onEdgeClick, onEdgeDoubleClick, menu } = useMenuConector({ doc, enviar, avisar })
   const onEdgesChange = conectores.aoMudarArestas

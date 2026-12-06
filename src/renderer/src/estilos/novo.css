@@ -18,6 +18,13 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
 }
 
+.novo-titulo {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cor);
+}
+
 .novo-rotulo {
   margin: 0;
   font-size: 12px;

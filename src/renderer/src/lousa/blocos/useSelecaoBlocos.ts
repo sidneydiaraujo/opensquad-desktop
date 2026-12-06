@@ -24,6 +24,8 @@ export interface AcoesSelecao {
   frente(): void
   tras(): void
   mudar(campos: CamposConteudo): void
+  /** "Abrir agente" com um bloco (T40.4): a janela do quadro novo, ligada a ele. */
+  abrirAgente?(blocoId: string): void
 }
 
 const MUITOS = `Dá para colar até ${LIMITES_BLOCOS.opsPorChamada} blocos e ligações de uma vez`

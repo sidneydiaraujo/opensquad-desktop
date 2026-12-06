@@ -72,7 +72,6 @@ function registrarCanais(): void {
   compartilhado.iniciar()
   // atualizar sozinho quando o PC esta parado (D69); so no app instalado
   const pararAtualizador = montarAtualizador(contexto)
-  registrarHandlersQuadros(contexto.quadros, contexto.time, { perfis: contexto.perfis, repos: contexto.repos })
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
   const blocos = registrarHandlersBlocos(
@@ -81,6 +80,9 @@ function registrarCanais(): void {
     () => contexto.armazem.carregar().quadros.map((q) => q.id),
     envioDeBlocos(contexto),
   )
+  // T40.4: "Abrir agente" de um bloco cria o quadro aqui e liga o bloco a ele pelo servico de blocos
+  const pastasQuadros = { perfis: contexto.perfis, repos: contexto.repos }
+  registrarHandlersQuadros(contexto.quadros, contexto.time, pastasQuadros, blocos.ligarBloco)
   // T39.1: quadro fechado ou pasta tirada leva junto as linhas de bloco que iam ate ele
   contexto.tirouQuadro.ligar({ aoTirarQuadro: blocos.limparQuadros })
   registrarHandlersVistas(contexto.armazem)

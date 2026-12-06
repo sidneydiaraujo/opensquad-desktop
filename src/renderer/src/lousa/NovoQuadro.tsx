@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PerfilComConta, Quadro, Repo, TipoQuadro } from '../../../shared/model'
+import { BotoesAbrir, TituloDoBloco } from './BotoesNovo'
 import { sugerirSeparado } from './copia'
 import { PastasRecentes } from './PastasRecentes'
 import { AvisoPastaAmpla } from './PastaAmpla'
@@ -13,6 +14,8 @@ interface Props {
   perfilInicial?: string
   /** Veio do Ctrl+K "Novo quadro em <pasta>" (T12.1): ja vem marcada. */
   repoInicial?: string
+  /** "Abrir agente" de um bloco (T40.4): so agente; a conta fica a vista para o usuario conferir. */
+  doBloco?: boolean
   /** Onde a janelinha aparece, em pixels da tela. */
   tela: { x: number; y: number }
   aoCriar(repoId: string, tipo: TipoQuadro, perfilId: string, opcoes: { separado: boolean; kanban: boolean }): Promise<void>
@@ -168,19 +171,6 @@ function useKanbanDaPasta(repoId: string | null): boolean {
   return existe?.repoId === repoId && existe.sim
 }
 
-function BotoesAbrir(p: { desligado: boolean; aoAbrir(tipo: TipoQuadro): void }): React.JSX.Element {
-  return (
-    <div className="novo-botoes">
-      <button className="botao-principal" disabled={p.desligado} onClick={() => p.aoAbrir('agente')}>
-        Abrir agente
-      </button>
-      <button className="botao-pequeno" disabled={p.desligado} onClick={() => p.aoAbrir('terminal')}>
-        Abrir terminal
-      </button>
-    </div>
-  )
-}
-
 /**
  * "Novo quadro" (T5.3, D14): conta + pasta no mesmo gesto. Unica forma de abrir um quadro;
  * chega pelo duplo clique na lousa, arrastando o cartao da conta ou pelo Ctrl+K (sem botao desde a A35).
@@ -286,6 +276,7 @@ export function NovoQuadro(props: Props): React.JSX.Element {
     <>
       <div className="novo-fundo" onMouseDown={aoCancelar} />
       <div className="novo-quadro" role="dialog" aria-label="Novo quadro" style={{ left, top, width: LARGURA }}>
+        <TituloDoBloco doBloco={props.doBloco} />
         <p className="novo-rotulo">Conta · quem paga</p>
         <ChipsConta perfis={perfis} marcada={perfilId} aoMarcar={setPerfilId} />
         <p className="novo-rotulo">Pasta · onde o trabalho fica</p>
@@ -310,12 +301,8 @@ export function NovoQuadro(props: Props): React.JSX.Element {
         {escolhas.temDestino && (
           <CaixaKanban marcada={escolhas.kanban} existe={!escolhas.livre && escolhas.kanbanExiste} aoMudar={escolhas.setKanban} />
         )}
-        {erro && (
-          <p className="erro" role="alert">
-            {erro}
-          </p>
-        )}
-        <BotoesAbrir desligado={!escolhas.temDestino || ocupado} aoAbrir={(tipo) => void abrir(tipo)} />
+        {erro && <p className="erro" role="alert">{erro}</p>}
+        <BotoesAbrir desligado={!escolhas.temDestino || ocupado} doBloco={props.doBloco} aoAbrir={(tipo) => void abrir(tipo)} />
       </div>
     </>
   )

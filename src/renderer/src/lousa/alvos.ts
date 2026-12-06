@@ -25,6 +25,11 @@ export function alvosAgora(): string[] {
   return escolherAlvos(estado.selecionados, estado.ultimo, quadrosNaTela())
 }
 
+/** O ultimo quadro tocado, se ainda esta na tela (T40.4: a conta do "Abrir agente" de um bloco). */
+export function ultimoQuadro(): string | null {
+  return estado.ultimo && quadrosNaTela().includes(estado.ultimo) ? estado.ultimo : null
+}
+
 /** Guarda o ultimo quadro tocado: clique ou foco em qualquer coisa dentro dele. */
 export function useUltimoQuadro(): void {
   useEffect(() => {

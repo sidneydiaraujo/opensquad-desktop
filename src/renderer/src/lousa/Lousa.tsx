@@ -142,7 +142,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   })
   const [nos, setNos, aoMudarNos] = useNodesState<NoLousa>([])
   const novo = useNovoQuadro({ instancia, area, setEstado })
-  const blocos = useBlocos({ instancia, area, nos, setNos, avisar: setAviso })
+  const blocos = useBlocos({ instancia, area, nos, setNos, avisar: setAviso, abrirAgente: novo.abrirDoBloco })
   const { aoMudar, aoMoverVista } = useSalvarLayout({ nos, aoMudarNos, viewportInicial: estado?.viewport, aoFalhar: falhou })
   const aoMudarTudo = juntarMudancas(blocos, aoMudar)
   const aoApertarMeio = usePanoMeio(instancia, aoMoverVista, ampliacao.esquecer)
@@ -200,7 +200,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           repos={estado.repos}
           quadros={estado.quadros}
           perfilInicial={novo.novo.perfilId}
-          repoInicial={novo.novo.repoId}
+          repoInicial={novo.novo.repoId} doBloco={!!novo.novo.blocoOrigem}
           tela={novo.novo.tela}
           aoCriar={novo.criar}
           aoCriarLivre={novo.criarLivre}
