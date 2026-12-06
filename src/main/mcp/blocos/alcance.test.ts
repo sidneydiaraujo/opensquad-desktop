@@ -44,6 +44,17 @@ describe('alcanceDoQuadro', () => {
     expect([...alcanceDoQuadro(d, 'a1')].sort()).toEqual(['b_meu', 'b_usuario'])
   })
 
+  it('conector feito por agente (o "criou") nao amplia o alcance: so o usuario liga', () => {
+    const criou = { ...aoQuadro('c_1', 'b_alheio', 'a1'), origem: doAgente('a2') }
+    const d = doc([sticky('b_alheio', 'Do usuário, ligado ao a2', [0, 0])], [criou, aoQuadro('c_2', 'b_alheio', 'a2')])
+    expect(alcanceDoQuadro(d, 'a1').size).toBe(0)
+  })
+
+  it('bloco de outro agente no alcance aparece como "de outro agente", nao "do usuário"', () => {
+    const d = doc([sticky('b_x', 'X', [0, 0], doAgente('a2'))], [aoQuadro('c_1', 'b_x', 'a1')])
+    expect(lerBlocos(d, 'a1', 1)).toContain('b_x · sticky amarelo · rev 0 · de outro agente ·')
+  })
+
   it('conector que aponta para bloco inexistente nao quebra', () => {
     const d = doc([], [aoQuadro('c_1', 'b_sumiu', 'a1')])
     expect(alcanceDoQuadro(d, 'a1').size).toBe(0)

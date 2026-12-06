@@ -98,14 +98,17 @@ function zsDe(doc: DocumentoBlocos): { menor: number; maior: number } {
   return { menor: Math.min(...doc.blocos.map((b) => b.z)), maior: Math.max(...doc.blocos.map((b) => b.z)) }
 }
 
+/** Arredonda e prende no teto das coordenadas da lousa (o arquivo descarta o que passa dele ao recarregar). */
+const noTeto = (v: number): number => Math.round(Math.min(LIMITES_BLOCOS.coordenada, v))
+
 /** A caixa absoluta: `zero` e o ponto 0,0 do interior do frame; posicao negativa vira 0. */
 function caixaDo(p: BlocoPedido, zero: { x: number; y: number }): Caixa {
   const padrao = TAMANHO_NOVO[p.tipo]
   return {
-    x: Math.round(zero.x + Math.max(0, p.x)),
-    y: Math.round(zero.y + Math.max(0, p.y)),
-    largura: Math.round(Math.max(LIMITES_BLOCOS.ladoMinimo, p.largura ?? padrao.largura)),
-    altura: Math.round(Math.max(LIMITES_BLOCOS.ladoMinimo, p.altura ?? padrao.altura)),
+    x: noTeto(zero.x + Math.max(0, p.x)),
+    y: noTeto(zero.y + Math.max(0, p.y)),
+    largura: noTeto(Math.max(LIMITES_BLOCOS.ladoMinimo, p.largura ?? padrao.largura)),
+    altura: noTeto(Math.max(LIMITES_BLOCOS.ladoMinimo, p.altura ?? padrao.altura)),
   }
 }
 
@@ -187,7 +190,7 @@ function crescer(pl: Plano, frame: Bloco, dentro: Caixa[]): { op?: Op; aviso?: s
   const f = frame.caixa
   const direita = Math.max(f.x + f.largura, ...dentro.map((c) => c.x + c.largura + MARGEM_FRAME))
   const baixo = Math.max(f.y + f.altura, ...dentro.map((c) => c.y + c.altura + MARGEM_FRAME))
-  const caixa = { ...f, largura: direita - f.x, altura: baixo - f.y }
+  const caixa = { ...f, largura: noTeto(direita - f.x), altura: noTeto(baixo - f.y) }
   if (caixa.largura === f.largura && caixa.altura === f.altura) return {}
   const outros = [...pl.doc.blocos.filter((b) => b.id !== frame.id && !pl.alcance.has(b.id)).map((b) => b.caixa), ...pl.ctx.quadros]
   const encosta = outros.some((c) => cruzam(caixa, c) && !cruzam(f, c))

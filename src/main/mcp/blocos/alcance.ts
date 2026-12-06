@@ -21,11 +21,15 @@ function outraPonta(c: Conector, quadroId: string): string | undefined {
   return undefined
 }
 
-/** Ids dos blocos que o quadro enxerga: ligados a ele, o que esta nos frames ligados e o que ele criou. */
+/**
+ * Ids dos blocos que o quadro enxerga: ligados a ele pelo usuario, o que esta nos frames ligados e o que ele criou.
+ * Conector de agente (o "criou" do quadro ao frame) nao conta: so o usuario amplia o alcance (D81).
+ */
 export function alcanceDoQuadro(doc: DocumentoBlocos, quadroId: string): Set<string> {
   const porId = new Map(doc.blocos.map((b) => [b.id, b]))
   const raiz = new Set<string>()
   for (const c of doc.conectores) {
+    if (c.origem.de !== 'usuario') continue
     const id = outraPonta(c, quadroId)
     if (id !== undefined) raiz.add(id)
   }
@@ -68,7 +72,7 @@ function descricao(b: Bloco): string {
 /** Uma linha por bloco; o texto vai como string JSON (aspas e quebras escapadas), entao nao imita outra linha. */
 function linhaDoBloco(b: Bloco, quadroId: string, frame: Bloco | undefined): string {
   const { x, y, largura, altura } = b.caixa
-  const dono = ehDoQuadro(b, quadroId) ? 'seu' : 'do usuário'
+  const dono = ehDoQuadro(b, quadroId) ? 'seu' : b.origem.de === 'agente' ? 'de outro agente' : 'do usuário'
   const onde = frame ? ` · no frame ${frame.id}` : ''
   const conteudo = b.tipo === 'frame' ? `titulo ${JSON.stringify(b.titulo)}` : `texto ${JSON.stringify(b.texto)}`
   return `- ${b.id} · ${descricao(b)} · rev ${b.rev} · ${dono} · caixa x=${Math.round(x)} y=${Math.round(y)} ${Math.round(largura)}×${Math.round(altura)}${onde} · ${conteudo}`

@@ -1,10 +1,10 @@
 // As ferramentas da lousa para um quadro (F6, T42.4): leem o documento, planejam com as funcoes puras e aplicam
 // pelo servico de blocos (o mesmo da tela: grava, avisa a tela e respeita o modo so de leitura).
 import { novoIdBloco, type Caixa, type DocumentoBlocos } from '../../../shared/blocos'
-import type { Op } from '../../../shared/blocos/ops'
+import { aplicarOps, type Op } from '../../../shared/blocos/ops'
 import type { RespostaAplicar } from '../../../shared/ipcBlocos'
 import type { RespostaFerramenta } from '../ferramentas'
-import { lerBlocos } from './alcance'
+import { alcanceDoQuadro, lerBlocos } from './alcance'
 import { planejarAtualizacao, respostaDaAtualizacao, type ItemAtualizar } from './atualizar'
 import { planejarCriacao, type Criacao, type PedidoCriar } from './criar'
 
@@ -25,6 +25,20 @@ export interface FerramentasBlocos {
 
 export const AINDA_ABRINDO = '[Mãozinha] A lousa ainda está abrindo; tente de novo em alguns segundos.'
 
+export const AMPLIA_ALCANCE =
+  'O frame ficaria por cima de blocos que você não vê; nada mudou. Desenhe em outro lugar ou crie um frame novo (criar_blocos sem "frame").'
+
+/**
+ * Mexer na caixa de um frame proprio nao pode trazer para o alcance o que o usuario nao ligou ao quadro (D81): confere
+ * o alcance depois das ops e recusa se entrou algum bloco que nao estava nele e nao nasceu nelas.
+ */
+export function ampliaAlcance(doc: DocumentoBlocos, quadroId: string, ops: Op[]): boolean {
+  const antes = alcanceDoQuadro(doc, quadroId)
+  const criados = new Set(ops.flatMap((o) => (o.op === 'criar' ? [o.bloco.id] : [])))
+  const depois = alcanceDoQuadro(aplicarOps(doc, ops).doc, quadroId)
+  return [...depois].some((id) => !antes.has(id) && !criados.has(id))
+}
+
 const novoLote = (): string => `l${novoIdBloco().slice(1)}`
 
 function recusasDoAplicar(r: RespostaAplicar, total: number): string[] {
@@ -38,12 +52,15 @@ function respostaDaCriacao(c: Extract<Criacao, { ok: true }>, r: RespostaAplicar
   const recusas = recusasDoAplicar(r, c.ops.length)
   if (r.aviso) return { texto: `[Mãozinha] Nada foi criado. ${r.aviso}`, erro: true }
   const frame = c.blocos.find((b) => b.id === c.frameId)
+  // lote pela metade: conta so os blocos que nasceram
+  const caidos = r.recusadas.filter((x) => c.ops[x.indice]?.op === 'criar').length
+  const feitos = c.blocos.length - caidos
   const ids = [...c.refs].map(([ref, id]) => `- ${ref} → ${id}`)
   const comoFrame = frame
     ? ` O frame ${frame.id} está em x=${frame.caixa.x} y=${frame.caixa.y} ${frame.caixa.largura}×${frame.caixa.altura} (absoluto).`
     : ` No frame ${c.frameId}.`
   const linhas = [
-    `[Mãozinha] Criei ${c.blocos.length} ${c.blocos.length === 1 ? 'bloco' : 'blocos'} (rev 0).${comoFrame}`,
+    `[Mãozinha] Criei ${feitos} ${feitos === 1 ? 'bloco' : 'blocos'} (rev 0).${comoFrame}`,
     ...(pedido.template === undefined ? ['', 'Ids de cada ref:', ...ids] : []),
     ...(c.avisos.length > 0 || recusas.length > 0 ? ['', 'Avisos:', ...c.avisos.map((a) => `- ${a}`), ...recusas.map((a) => `- ${a}`)] : []),
     '',
@@ -62,11 +79,13 @@ export function ferramentasDeBlocos(acesso: AcessoBlocos, quadroId: string, novo
       const ctx = { quadros: acesso.quadros(), quadro, novoId, lote: novoLote() }
       const c = planejarCriacao(acesso.doc(), quadroId, ctx, pedido)
       if (!c.ok) return Promise.resolve({ texto: `[Mãozinha] ${c.erro}`, erro: true })
+      if (ampliaAlcance(acesso.doc(), quadroId, c.ops)) return Promise.resolve({ texto: `[Mãozinha] ${AMPLIA_ALCANCE}`, erro: true })
       return Promise.resolve(respostaDaCriacao(c, acesso.aplicar(c.ops), pedido))
     },
     atualizarBlocos: (itens) => {
       const p = planejarAtualizacao(acesso.doc(), quadroId, itens)
       if (!p.ok) return Promise.resolve({ texto: `[Mãozinha] ${p.erro}`, erro: true })
+      if (ampliaAlcance(acesso.doc(), quadroId, p.ops)) return Promise.resolve({ texto: `[Mãozinha] ${AMPLIA_ALCANCE}`, erro: true })
       const r = p.ops.length > 0 ? acesso.aplicar(p.ops) : { inversas: [], recusadas: [] }
       return Promise.resolve({ texto: respostaDaAtualizacao(itens, p, r, acesso.doc()) })
     },
