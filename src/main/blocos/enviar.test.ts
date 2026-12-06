@@ -3,6 +3,7 @@ import type { Bloco, DocumentoBlocos } from '../../shared/blocos'
 import { contextoDaSelecao } from '../../shared/blocos/contexto'
 import type { Quadro } from '../../shared/model'
 import {
+  AVISO_CLAUDE_FECHADO,
   AVISO_CODEX_FECHADO,
   AVISO_SEM_AGENTE,
   AVISO_VAZIO,
@@ -43,12 +44,19 @@ const esperado = (pedido?: string): string => {
 }
 
 describe('enviarBlocos', () => {
-  it('Claude vai para a fila com o texto exato, mesmo fechado', async () => {
-    const { deps, fila, digitados } = falsas()
+  it('Claude aberto vai para a fila com o texto exato, sem aviso', async () => {
+    const { deps, fila, digitados } = falsas(['q_c1'])
     const r = await enviarBlocos(deps, { blocoIds: ['b_a'], quadroIds: ['q_c1'], pedido: 'resuma' })
     expect(r).toEqual({ enviados: ['q_c1'], aviso: null })
     expect(fila).toEqual([['q_c1', esperado('resuma')]])
     expect(digitados).toEqual([])
+  })
+
+  it('Claude fechado entra na fila, mas o aviso diz que so chega quando abrir', async () => {
+    const { deps, fila } = falsas()
+    const r = await enviarBlocos(deps, { blocoIds: ['b_a'], quadroIds: ['q_c1'] })
+    expect(r).toEqual({ enviados: ['q_c1'], aviso: AVISO_CLAUDE_FECHADO })
+    expect(fila).toEqual([['q_c1', esperado()]])
   })
 
   it('dois Claude recebem o mesmo texto; id repetido conta uma vez', async () => {
@@ -66,8 +74,8 @@ describe('enviarBlocos', () => {
     expect(fila).toEqual([])
   })
 
-  it('Codex fechado fica fora com aviso; o Claude junto recebe', async () => {
-    const { deps, digitados } = falsas()
+  it('Codex fechado fica fora com aviso; o Claude aberto junto recebe', async () => {
+    const { deps, digitados } = falsas(['q_c1'])
     const r = await enviarBlocos(deps, { blocoIds: ['b_a'], quadroIds: ['q_x', 'q_c1'] })
     expect(r).toEqual({ enviados: ['q_c1'], aviso: AVISO_CODEX_FECHADO })
     expect(digitados).toEqual([])
@@ -81,8 +89,8 @@ describe('enviarBlocos', () => {
     expect(digitados).toEqual([])
   })
 
-  it('quadro inexistente junto de um Claude: so o Claude recebe, sem aviso', async () => {
-    const { deps } = falsas()
+  it('quadro inexistente junto de um Claude aberto: so o Claude recebe, sem aviso', async () => {
+    const { deps } = falsas(['q_c2'])
     expect(await enviarBlocos(deps, { blocoIds: ['b_a'], quadroIds: ['q_nao', 'q_c2'] })).toEqual({ enviados: ['q_c2'], aviso: null })
   })
 

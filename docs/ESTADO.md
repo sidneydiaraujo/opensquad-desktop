@@ -98,8 +98,9 @@ Nenhum.
   muitos conectores antes da F6; as outras metas da D77 ficaram dentro. A `vistas` falha às vezes (moveu 0)
   com e sem a F3 (3 em 6 e 3 em 7).
 
-- Uma rodada do `npm run check` teve um teste falhando uma vez, sem nome, e não repetiu (07/11). Se voltar,
-  anotar qual foi.
+- Uma rodada do `npm run check` teve um teste falhando uma vez, sem nome, e não repetiu (07/11). Voltou em
+  05/12, depois da T40.4: "Errors 1 error" com 1145 testes passando, e a rodada seguinte passou. Sem nome de
+  novo: na próxima vez, rodar `npx vitest run --reporter=verbose` e anotar o arquivo.
 - A prova `selecao` falhou uma vez logo depois da `desempenho`, na cópia com a lousa a 80%, e passou nas
   3 rodadas seguintes (08/11, R4.23). Se voltar, olhar o zoom reduzido.
 - Provas com Claude de verdade (conta Pessoal, nenhuma mensagem) rodam sem pedir o ok do Sidney desde

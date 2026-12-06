@@ -26,6 +26,8 @@ export interface PedidoEnviar {
 export const AVISO_VAZIO = 'Selecione um bloco.'
 export const AVISO_SEM_AGENTE = 'Clique num agente (ou selecione com Ctrl+clique) e mande de novo.'
 export const AVISO_CODEX_FECHADO = 'O agente Codex está fechado: abra o terminal dele e mande de novo.'
+/** O Claude fechado recebe (fila), mas so quando o terminal abrir: sem isto a tela diria "Enviado" e nada chegaria. */
+export const AVISO_CLAUDE_FECHADO = 'O agente Claude está fechado: a mensagem chega quando o terminal dele abrir.'
 
 export const avisoGrande = (blocos: number, letras: number): string =>
   `Grande demais para mandar (${blocos} blocos, ${letras} letras): selecione menos.`
@@ -58,6 +60,7 @@ export async function enviarBlocos(deps: DepsEnviar, pedido: PedidoEnviar): Prom
     if (provedor === 'claude') {
       await deps.enfileirar(id, contexto.texto)
       enviados.push(id)
+      if (!deps.aberto(id)) avisos.push(AVISO_CLAUDE_FECHADO)
     } else if (!deps.aberto(id)) {
       avisos.push(AVISO_CODEX_FECHADO)
     } else if (await deps.digitar(id, contexto.texto)) {
