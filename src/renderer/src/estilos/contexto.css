@@ -28,6 +28,13 @@
   stroke-linecap: round;
 }
 
+.anel-fixo {
+  fill: none;
+  stroke: color-mix(in srgb, var(--anel-cor) 72%, #000);
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
 .anel text {
   font-size: 8.5px;
   font-weight: 600;

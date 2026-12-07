@@ -178,7 +178,9 @@ export interface Limite { usado: number; zeraEm: number | null }  // usado 0-100
 export interface PainelAgente {
   modelo: { id: string; nome: string } | null
   esforco: Esforco | null
-  contexto: { usado: number; tamanho: number } | null            // usado 0-100; null antes da 1ª mensagem
+  /** usado 0-100; null antes da 1ª mensagem. tokens: da ultima chamada (0 sem dado). fixo: tokens logo
+   * depois de abrir ou compactar (A36), o que o /compact nao tira; sem ele, ainda nao medido. */
+  contexto: { usado: number; tamanho: number; tokens?: number; fixo?: number } | null
   limites: { cincoHoras: Limite | null; semana: Limite | null } | null // null = conta sem plano
   quando: number
 }

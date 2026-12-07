@@ -7,7 +7,8 @@
 // - na engrenagem, "Sempre": o anel aparece com 30, 75 (ambar) e 95 (vermelho), na hora;
 // - trabalhando: o anel fica cinza, o clique nao abre nada e o main recusa o compactar;
 // - parado: o clique pergunta "Compactar a conversa agora?" (o cenario cancela).
-// Fotos: 1-30, 2-75, 3-95, 4-trabalhando, 5-pergunta.
+// - A36: com a parte fixa, um trecho mais escuro (43 de 58) e o balao diz quantos mil sao fixos.
+// Fotos: 1-30, 2-75, 3-95, 3b-fixo, 4-trabalhando, 5-pergunta.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -20,11 +21,11 @@
   }
   const anel = () => q('[data-quadro="a1"] .anel-contexto')
   let quando = Date.now()
-  const painel = async (usado) => {
+  const painel = async (usado, contexto = { usado, tamanho: 200000 }) => {
     quando += 1000
     await prova.ipc('agentes:painel', {
       quadroId: 'a1',
-      painel: { modelo: null, esforco: null, contexto: { usado, tamanho: 200000 }, limites: null, quando },
+      painel: { modelo: null, esforco: null, contexto, limites: null, quando },
     })
     await espera(400)
   }
@@ -67,6 +68,18 @@
   await painel(95)
   r.com95 = { numero: anel()?.textContent, nivel: anel()?.dataset.nivel }
   await prova.foto('3-95')
+  // A36: "compactei e ja estou em 52%": a parte fixa (o que o /compact nao tira) vem mais escura
+  await painel(58, { usado: 58, tamanho: 160000, tokens: 93000, fixo: 68635 })
+  const fixo = q('[data-quadro="a1"] .anel-fixo')
+  const cheio = q('[data-quadro="a1"] .anel-cheio')
+  const arco = (c) => Number(c?.getAttribute('stroke-dasharray')?.split(' ')[0] ?? 0)
+  r.comFixo = {
+    numero: anel()?.textContent,
+    balao: anel()?.getAttribute('aria-label'),
+    proporcao: Math.round((arco(fixo) / arco(cheio)) * 100),
+    maisEscuro: fixo ? getComputedStyle(fixo).stroke !== getComputedStyle(cheio).stroke : false,
+  }
+  await prova.foto('3b-fixo')
 
   await estado('trabalhando')
   r.cinzaTrabalhando = anel()?.getAttribute('aria-disabled') === 'true' && anel()?.classList.contains('anel-esperar')
@@ -106,6 +119,10 @@
     r.com75.cinza === false &&
     r.com95.numero === '95' &&
     r.com95.nivel === 'perigo' &&
+    r.comFixo.numero === '58' &&
+    r.comFixo.balao === '58% do contexto usado (93 mil de 160 mil · 69 mil fixos depois de compactar)' &&
+    r.comFixo.proporcao === 74 &&
+    r.comFixo.maisEscuro &&
     r.cinzaTrabalhando &&
     r.cliqueNaoAbre &&
     r.mainRecusou &&

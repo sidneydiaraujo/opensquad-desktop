@@ -11,6 +11,7 @@ import { FERRAMENTAS_NO_CLAUDE } from '../mcp/ferramentas'
 import { caminhoEscrito, ganchoDeEscrita } from './escrita'
 import { ehCompactacao, ganchosDeEstado, juntarGanchos, lerGancho, type LidoDoGancho } from './estadoPorGancho'
 import { lerPainel, textoDoArquivo } from './painel'
+import { aoCompactar, aoLerTokens, PISO_NOVO, type EstadoPiso } from './piso'
 import { caminhoTocado } from './projeto'
 
 export const ESPERA_MS = 250
@@ -94,6 +95,8 @@ function lerNome(nome: string): { id: string; fim: string } | null {
 
 export class PonteAgentes {
   private readonly ultimos = new Map<string, PainelAgente>()
+  /** A parte fixa do contexto de cada quadro (A36); recomeca a cada terminal aberto. */
+  private readonly pisos = new Map<string, EstadoPiso>()
   private readonly relogios = new Map<string, () => void>()
   private pararVigia: (() => void) | null = null
 
@@ -132,6 +135,7 @@ export class PonteAgentes {
     )
     // o estado da conversa anterior nao vale para este terminal
     disco.apagar(join(pasta, `${quadroId}${ESTADO}`))
+    this.pisos.delete(quadroId)
     // a ferramenta de criar colegas (A19) ja pergunta na tela do Mãozinha: o Claude nao pergunta de novo
     const deny = somenteLeitura.map((p) => `Edit(${regraDeCaminho(p)}/**)`)
     const permissions = deny.length > 0 ? { allow: FERRAMENTAS_NO_CLAUDE, deny } : { allow: FERRAMENTAS_NO_CLAUDE }
@@ -161,6 +165,7 @@ export class PonteAgentes {
       this.relogios.delete(chave)
     }
     this.ultimos.delete(quadroId)
+    this.pisos.delete(quadroId)
     this.deps.disco.apagar(join(this.deps.pasta, `${quadroId}.json`))
     this.deps.disco.apagar(join(this.deps.pasta, `${quadroId}${SETTINGS}`))
     this.deps.disco.apagar(join(this.deps.pasta, `${quadroId}${ESCRITA}`))
@@ -200,7 +205,10 @@ export class PonteAgentes {
     }
     const lido = lerGancho(texto)
     if (lido) this.deps.aoEstado?.(quadroId, lido)
-    if (ehCompactacao(texto)) this.deps.aoCompactou?.(quadroId)
+    if (ehCompactacao(texto)) {
+      this.pisos.set(quadroId, aoCompactar(this.pisos.get(quadroId) ?? PISO_NOVO))
+      this.deps.aoCompactou?.(quadroId)
+    }
     const tocado = caminhoTocado(texto)
     if (tocado) this.deps.aoTocar?.(quadroId, tocado)
   }
@@ -214,6 +222,11 @@ export class PonteAgentes {
       return // apagado no meio do caminho: o proximo aviso traz de novo
     }
     if (!painel) return
+    if (painel.contexto) {
+      const piso = aoLerTokens(this.pisos.get(quadroId) ?? PISO_NOVO, painel.contexto.tokens ?? 0)
+      this.pisos.set(quadroId, piso)
+      if (piso.fixo !== null) painel = { ...painel, contexto: { ...painel.contexto, fixo: piso.fixo } }
+    }
     this.ultimos.set(quadroId, painel)
     this.deps.emitir(quadroId, painel)
   }

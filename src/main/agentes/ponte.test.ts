@@ -152,7 +152,7 @@ describe('PonteAgentes', () => {
     expect(recebidos).toHaveLength(1)
     expect(recebidos[0]?.quadroId).toBe('q1')
     expect(recebidos[0]?.painel.modelo?.nome).toBe('Opus 5.5')
-    expect(ponte.ultimo('q1')?.contexto).toEqual({ usado: 10, tamanho: 1_000_000 })
+    expect(ponte.ultimo('q1')?.contexto).toEqual({ usado: 10, tamanho: 1_000_000, tokens: 0 })
     expect(ponte.ultimo('q2')).toBeNull()
   })
 
@@ -167,6 +167,32 @@ describe('PonteAgentes', () => {
     claudeGrava('q1.settings', JSON_CLAUDE) // o proprio settings mudando
     passarTempo()
     expect(recebidos).toEqual([])
+  })
+
+  it('parte fixa (A36): a 1a leitura depois de abrir e depois do PreCompact; reabrir mede de novo', () => {
+    const { ponte, claudeGrava, estadoGrava, passarTempo } = montar()
+    const uso = (pct: number, tokens: number): string =>
+      JSON.stringify({ context_window: { used_percentage: pct, context_window_size: 160_000, current_usage: { cache_read_input_tokens: tokens } } })
+    const fixo = (): number | undefined => ponte.ultimo('q1')?.contexto?.fixo
+    ponte.iniciar([])
+    ponte.preparar('q1')
+    claudeGrava('q1', uso(26, 41_000))
+    passarTempo()
+    claudeGrava('q1', uso(75, 120_000))
+    passarTempo()
+    expect(fixo()).toBe(41_000)
+    estadoGrava('q1', JSON.stringify({ hook_event_name: 'PreCompact', trigger: 'manual' }))
+    passarTempo()
+    claudeGrava('q1', uso(75, 120_000)) // a linha de status repete o valor velho
+    passarTempo()
+    expect(fixo()).toBe(41_000)
+    claudeGrava('q1', uso(43, 68_635))
+    passarTempo()
+    expect(fixo()).toBe(68_635)
+    ponte.preparar('q1')
+    claudeGrava('q1', uso(58, 93_000))
+    passarTempo()
+    expect(fixo()).toBe(93_000)
   })
 
   it('esquecer apaga os dois arquivos, o ultimo painel e a leitura pendente', () => {

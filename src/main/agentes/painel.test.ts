@@ -36,7 +36,7 @@ describe('lerPainel', () => {
     expect(lerPainel(JSON.stringify(COMPLETO), AGORA)).toEqual({
       modelo: { id: 'claude-opus-5-5', nome: 'Opus 5.5' },
       esforco: 'high',
-      contexto: { usado: 62, tamanho: 1_000_000 },
+      contexto: { usado: 62, tamanho: 1_000_000, tokens: 1 },
       limites: {
         cincoHoras: { usado: 24, zeraEm: 1_792_475_400_000 },
         semana: { usado: 31, zeraEm: 1_792_735_200_000 },
@@ -67,7 +67,7 @@ describe('lerPainel', () => {
     const painel = lerPainel(JSON.stringify(estranho), AGORA)
     expect(painel?.esforco).toBeNull()
     expect(painel?.modelo).toBeNull()
-    expect(painel?.contexto).toEqual({ usado: 62, tamanho: 1_000_000 })
+    expect(painel?.contexto).toEqual({ usado: 62, tamanho: 1_000_000, tokens: 1 })
   })
 
   // numeros reais de 05/12: com CLAUDE_CODE_AUTO_COMPACT_WINDOW=160000 o % e sobre 160 mil, o tamanho diz 1 milhao
@@ -80,12 +80,12 @@ describe('lerPainel', () => {
   })
 
   it('janela de compactacao configurada: o tamanho vira a janela de verdade (84 mil a 53% = 160 mil)', () => {
-    expect(lerPainel(JSON.stringify(janela(53, 83_182, 1064)), AGORA)?.contexto).toEqual({ usado: 53, tamanho: 160_000 })
-    expect(lerPainel(JSON.stringify(janela(79, 126_983)), AGORA)?.contexto).toEqual({ usado: 79, tamanho: 160_000 })
+    expect(lerPainel(JSON.stringify(janela(53, 83_182, 1064)), AGORA)?.contexto).toEqual({ usado: 53, tamanho: 160_000, tokens: 84_248 })
+    expect(lerPainel(JSON.stringify(janela(79, 126_983)), AGORA)?.contexto).toEqual({ usado: 79, tamanho: 160_000, tokens: 126_985 })
   })
 
   it('sem janela configurada (155 mil a 16% de 1 milhao): fica o tamanho do modelo', () => {
-    expect(lerPainel(JSON.stringify(janela(16, 151_811, 3585)), AGORA)?.contexto).toEqual({ usado: 16, tamanho: 1_000_000 })
+    expect(lerPainel(JSON.stringify(janela(16, 151_811, 3585)), AGORA)?.contexto).toEqual({ usado: 16, tamanho: 1_000_000, tokens: 155_398 })
   })
 
   it('% baixo demais para estimar, ou estimativa fora do plausivel: fica o tamanho do modelo', () => {

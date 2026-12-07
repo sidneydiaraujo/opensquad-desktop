@@ -34,6 +34,7 @@ describe('vistaDoContexto', () => {
       visivel: true,
       numero: 38,
       nivel: 'ok',
+      fixo: 0,
       texto: '38% do contexto livre (76 mil de 200 mil)',
     })
     expect(vistaDoContexto(95, { ...P, mostrarRestante: true })).toMatchObject({ numero: 5, nivel: 'perigo' })
@@ -41,6 +42,27 @@ describe('vistaDoContexto', () => {
 
   it('balao do plano: "62% do contexto usado (124 mil de 200 mil)"', () => {
     expect(vistaDoContexto(62, P, 200_000)).toMatchObject({ texto: '62% do contexto usado (124 mil de 200 mil)' })
+  })
+
+  // A36: "compactei e ja estou em 52%" (07/12): 68 mil dos 83 mil sao a parte que o /compact nao tira
+  it('parte fixa: trecho escuro em % da volta e o texto diz quanto e fixo', () => {
+    expect(vistaDoContexto(58, P, 160_000, 68_635)).toMatchObject({
+      fixo: 43,
+      texto: '58% do contexto usado (93 mil de 160 mil · 69 mil fixos depois de compactar)',
+    })
+  })
+
+  it('parte fixa: nunca passa do usado; sem tamanho ou sem medida, sem trecho', () => {
+    expect(vistaDoContexto(50, P, 160_000, 120_000)).toMatchObject({ fixo: 50 })
+    expect(vistaDoContexto(58, P, undefined, 68_635)).toMatchObject({ fixo: 0, texto: '58% do contexto usado' })
+    expect(vistaDoContexto(58, P, 160_000)).toMatchObject({ fixo: 0 })
+  })
+
+  it('parte fixa com o restante no meio: so no texto (o anel mostra o livre)', () => {
+    expect(vistaDoContexto(58, { ...P, mostrarRestante: true }, 160_000, 68_635)).toMatchObject({
+      fixo: 0,
+      texto: '42% do contexto livre (67 mil de 160 mil · 69 mil fixos depois de compactar)',
+    })
   })
 
   it('numero inteiro: 62,4 e 62,0 dao o mesmo (a tela nao muda a cada decimal)', () => {
