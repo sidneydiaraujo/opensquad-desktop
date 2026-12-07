@@ -41,7 +41,10 @@ export function linhaHash(arquivo, bytes) {
 }
 
 function rodar(cmd, args, raiz) {
-  const r = spawnSync(cmd, args, { cwd: raiz, stdio: 'inherit', shell: process.platform === 'win32' })
+  // só o npm (npm.cmd) precisa do cmd.exe; o git vai direto, porque o cmd não põe aspas nos argumentos
+  // e o "<e-mail>" do Co-Authored-By vira redirecionamento ("A sintaxe do comando está incorreta")
+  const shell = process.platform === 'win32' && cmd === 'npm'
+  const r = spawnSync(cmd, args, { cwd: raiz, stdio: 'inherit', shell })
   return r.status === 0
 }
 
