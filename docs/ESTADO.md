@@ -17,10 +17,13 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   frame, conectores, barra da seleção, Ctrl+Z, tecla V, fontes embutidas) e bloco → agente ("Mandar ao agente" e
   "Abrir agente"). Aceite: itens 141 a 146 e 150 a 153. Ao abrir, as notas viram blocos de texto uma vez só (o
   `estado.json` guarda as antigas).
-- **0.4.19 (release 2): F5, os 12 templates** (branch até `c25c980`). Só depois do aceite da 0.4.18.
+- **0.4.19 (release 2): F5 (os 12 templates), a barra de ferramentas vertical à esquerda e o anel com a parte fixa
+  (A36).** Pedido do Sidney em 07/12, junto com a 0.4.18 em uso: a barra é a entrada dos blocos e dos templates; o
+  anel mostra mais escuro o que o /compact não tira ("compactei e já estou em 52%"). Aceite: 147 a 149, 153 a 155.
 - **0.4.20 (release 3): F6, o agente desenha na lousa por MCP, também no frame vazio do usuário (D81)** (branch até `0e70398`).
 
-**Próxima tarefa: o Sidney instalar a 0.4.18 e passar o aceite;** o que ele achar corrige antes da 0.4.19.
+**Próxima tarefa: o Sidney instalar a 0.4.19 e passar o aceite (147 a 149, 153 a 155);** a 0.4.20 (F6) só sai depois.
+Push da 0.4.18 e da 0.4.19 (commits e tags) espera o ok dele.
 As 7 fontes do plano foram aprovadas por ele em 06/12. Plano de execução, time de cada fatia e portas:
 `docs/plano/lousa-planejamento.md`.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela

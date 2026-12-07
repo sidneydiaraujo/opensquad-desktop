@@ -193,7 +193,7 @@ parte (avanço rápido, sem reescrever a história).
 | Versão | O que leva | Corte na branch | Aceite |
 |---|---|---|---|
 | 0.4.18 (MVP) | A34, A35, D76, anel do contexto, F1 a F4: blocos, edição, conectores, frames e bloco → agente | `a2172b7` (T40.5) | 141 a 146, 150 a 153 |
-| 0.4.19 | F5: os 12 templates e as perguntas prontas no "Mandar ao agente" | `c25c980` | 147 a 149 |
+| 0.4.19 | F5: os 12 templates e as perguntas prontas no "Mandar ao agente"; barra de ferramentas vertical e anel com a parte fixa (A36), pedidos em 07/12 | `c25c980` | 147 a 149, 153 a 155 |
 | 0.4.20 | F6: o agente lê e desenha na lousa por MCP, também no frame vazio do usuário (D81) | `0e70398` | novo item da F6 |
 
 Por que o MVP não é menor:
