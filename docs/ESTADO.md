@@ -10,10 +10,19 @@ próxima tarefa, um item aberto ou um bloqueio mudam. Teto: ~120 linhas (R4.25).
 
 ## Próxima tarefa
 
-**Lousa de planejamento (plano: Opus escreve o arquivo da fatia, Sonnet implementa; compactação automática com janela de 160 mil, `.claude/settings.json`): A34, A35 (D75), F1 (espinha e medição, D77) e F2 (edição estilo Miro, fim da nota, tecla V, fontes) F3 (conectores e frames) e F4 (bloco → agente, D79) feitas; agora a F5 (templates), depois a F6.**
-Pendente da F2: o Sidney escolher as 7 fontes (mostruário em `docs/discovery/espaco-planejamento/mostruario-fontes.html`); hoje vão as do plano.
-O Sidney aprovou em 04/12 e dispensou novo protótipo. Plano de execução, time de cada fatia, fontes e portas:
-`docs/plano/lousa-planejamento.md`. A 0.4.18 (primeira pelo `soltar-versao`) segue prevista: pode sair agora, com A34 e A35, antes da F1.
+**Lousa de planejamento em 3 versões (pedido do Sidney, 06/12): cada uma entrega uma parte que funciona
+sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1 a F6) já estão prontas na branch
+`lousa/claude-49`; o main avança até o fim de cada parte. Cortes e porquês: `docs/plano/lousa-planejamento.md`, seção "Versões".
+- **0.4.18 (release 1, MVP): A34, A35, D76, anel do contexto, F1 a F4.** Lousa de blocos (sticky, forma, texto,
+  frame, conectores, barra da seleção, Ctrl+Z, tecla V, fontes embutidas) e bloco → agente ("Mandar ao agente" e
+  "Abrir agente"). Aceite: itens 141 a 146 e 150 a 153. Ao abrir, as notas viram blocos de texto uma vez só (o
+  `estado.json` guarda as antigas).
+- **0.4.19 (release 2): F5, os 12 templates** (branch até `c25c980`). Só depois do aceite da 0.4.18.
+- **0.4.20 (release 3): F6, o agente desenha na lousa por MCP, também no frame vazio do usuário (D81)** (branch até `0e70398`).
+
+**Próxima tarefa: o Sidney instalar a 0.4.18 e passar o aceite;** o que ele achar corrige antes da 0.4.19.
+As 7 fontes do plano foram aprovadas por ele em 06/12. Plano de execução, time de cada fatia e portas:
+`docs/plano/lousa-planejamento.md`.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
 ser instalada, deixar essa caixa desmarcada na engrenagem (em 05/12 estava marcada com 40%: com a janela de 160 mil,
 isso compacta a 64 mil e, somado ao automático do Claude, deu compactação a cada 4–14 min). O anel já mostra os tokens
@@ -67,8 +76,8 @@ branches `lousa/claude-2` e `lousa/claude-4`, que já foram juntadas (R3.16).
 | T4.2, T5.4 | Aceites da jornada e da lousa livre | 🟡 parciais; o que faltou foi para a T6.6 (✅) |
 | itens 17 a 49 e 60 a 79 | Aceite dos itens da 0.4.4 | ⬜ |
 
-**Lousa de planejamento (blocos, templates, bloco → agente): em implementação.** A34, A35 (D75), F1 a F4 feitas;
-falta F5 e F6. Plano em `docs/plano/lousa-planejamento.md`; discovery em
+**Lousa de planejamento (blocos, templates, bloco → agente): sai em 3 versões.** A34, A35 (D75) e F1 a F6 feitas na
+branch `lousa/claude-49`; F1 a F4 na 0.4.18, F5 na 0.4.19, F6 na 0.4.20. Plano em `docs/plano/lousa-planejamento.md`; discovery em
 `docs/discovery/espaco-planejamento/` (`00-plano.md`, `05-decisoes-do-sidney.md`). Aceite: itens 141 a 146.
 Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Claude ou Codex) pelo
 "Mandar ao agente"; para um terminal comum (PowerShell) não há caminho, como a nota tinha.

@@ -184,6 +184,28 @@ projeto fica na 12.12 e só se discute 13 se a F1 reprovar mesmo com memo e plan
 
 ---
 
+## Versões (pedido do Sidney, 06/12)
+
+Em vez de uma versão só no fim, três: cada uma entrega uma parte que funciona sozinha, o Sidney usa e passa o aceite,
+e só então sai a seguinte. As fatias já estavam prontas na branch `lousa/claude-49`; o main avança até o fim de cada
+parte (avanço rápido, sem reescrever a história).
+
+| Versão | O que leva | Corte na branch | Aceite |
+|---|---|---|---|
+| 0.4.18 (MVP) | A34, A35, D76, anel do contexto, F1 a F4: blocos, edição, conectores, frames e bloco → agente | `a2172b7` (T40.5) | 141 a 146, 150 a 153 |
+| 0.4.19 | F5: os 12 templates e as perguntas prontas no "Mandar ao agente" | `c25c980` | 147 a 149 |
+| 0.4.20 | F6: o agente lê e desenha na lousa por MCP, também no frame vazio do usuário (D81) | `0e70398` | novo item da F6 |
+
+Por que o MVP não é menor:
+- **Só a F1 não serve:** sem a F2 não há apagar, desfazer nem cor; o bloco ficaria pela metade.
+- **F1 a F3 seriam uma perda:** a F2 transforma as notas em blocos e tira o "mandar a nota ao terminal". Esse
+  caminho só volta com a F4 ("Mandar ao agente"). Soltar antes da F4 tiraria uma função que o Sidney já tinha.
+- **F3 não dá para separar sem reescrever:** conectores e frames vêm antes da F4 na branch. Tirar a F3 exigiria
+  refazer a ordem dos commits. O ganho seria pequeno e o risco, alto.
+
+Isto também conserta a porta da F6 ("só começa se a F4 virar uso real"). A F6 foi construída antes de a F4 ser
+usada. Agora ela só sai depois do aceite da F4 e da F5.
+
 ## Renumeração e documentação
 
 - Decisões do rascunho (D73 a D82 do arquiteto) viram a partir da **D75** (D73 e D74 já existem). Cada fatia grava a
