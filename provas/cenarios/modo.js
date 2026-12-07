@@ -1,6 +1,7 @@
 // estado: casa
 // Fatia 38 (T38.6): tecla V troca seta e mao. "v" num terminal fica no terminal; "v" num bloco em edicao fica no
-// texto; "v" com foco na lousa troca o icone, o modo e o cursor. O botao nos controles tambem troca.
+// texto; "v" com foco na lousa acende o outro botao, troca o modo e o cursor. Os dois botoes da barra de
+// ferramentas (0.4.19) tambem trocam.
 // Fotos: 1-mover, 2-selecionar.
 ;(async () => {
   const { espera } = prova
@@ -17,8 +18,8 @@
       { type: 'char', keyCode, modifiers },
       { type: 'keyUp', keyCode, modifiers },
     ])
-  const modo = () => q('.botao-modo')?.dataset.modo
-  const titulo = () => q('.botao-modo')?.title
+  const modo = () => q('.barra-ferramentas-botao.ativa')?.dataset.ferramenta
+  const titulo = () => q('.barra-ferramentas-botao.ativa')?.getAttribute('aria-label')
   const cursor = () => getComputedStyle(q('.react-flow__pane')).cursor
   const terminal = () => [...document.querySelectorAll('[data-quadro="t1"] .xterm-rows > div')].map((d) => d.textContent).join('\n')
   const livre = () => {
@@ -78,17 +79,20 @@
   r.depoisDoSegundoV = modo()
 
   // 4. o botao tambem troca
-  q('.botao-modo').click()
+  q('[data-ferramenta="selecionar"]').click()
   await espera(300)
   r.depoisDoBotao = modo()
-  q('.botao-modo').click()
+  r.acesos = document.querySelectorAll('.barra-ferramentas-botao.ativa').length
+  q('[data-ferramenta="mover"]').click()
+  await espera(300)
+  r.voltouPelaMao = modo()
   await lousa.blocos.aplicar([{ op: 'remover', ids: ['b_v'] }])
 
   r.ok =
-    r.inicio.modo === 'mover' && r.inicio.titulo === 'Mover a vista (V)' && r.inicio.cursor === 'grab' &&
+    r.inicio.modo === 'mover' && r.inicio.titulo?.startsWith('Mão') && r.inicio.cursor === 'grab' &&
     r.noTerminal && r.modoDepoisDoTerminal === 'mover' &&
     r.editando && /vv/i.test(r.noTexto ?? '') && r.modoDepoisDoTexto === 'mover' &&
-    r.depoisDoV.modo === 'selecionar' && r.depoisDoV.titulo === 'Selecionar (V)' && r.depoisDoV.cursor === 'default' &&
-    r.depoisDoSegundoV === 'mover' && r.depoisDoBotao === 'selecionar'
+    r.depoisDoV.modo === 'selecionar' && r.depoisDoV.titulo?.startsWith('Selecionar') && r.depoisDoV.cursor === 'default' &&
+    r.depoisDoSegundoV === 'mover' && r.depoisDoBotao === 'selecionar' && r.acesos === 1 && r.voltouPelaMao === 'mover'
   return r
 })()

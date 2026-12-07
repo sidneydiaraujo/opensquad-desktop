@@ -14,6 +14,7 @@ import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
 import '../estilos/novo.css'
 import { BarraEnvio } from './BarraEnvio'
+import { BarraFerramentas } from './barra/BarraFerramentas'
 import { BlocoNode } from './blocos/BlocoNode'
 import { ConectorEdge } from './blocos/ConectorEdge'
 import { useBlocos } from './blocos/useBlocos'
@@ -32,7 +33,7 @@ import { usePanoMeio } from './usePanoMeio'
 import { useAmpliar, type Ampliacao } from './useAmpliar'
 import { useLigacoes } from './useLigacoes'
 import { useLinhasDaLousa } from './fluxoLinhas'
-import { useModoLousa } from './useModoLousa'
+import { useModoLousa, type ModoDaLousa } from './useModoLousa'
 import { useSalvarLayout } from './useSalvarLayout'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
@@ -131,6 +132,16 @@ function juntarMudancas(
   }
 }
 
+/** Zoom no canto de baixo e a barra vertical na borda esquerda (0.4.19). */
+function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<typeof useBlocos> }): React.JSX.Element {
+  return (
+    <>
+      <Controls showInteractive={false} />
+      <BarraFerramentas modo={modo.modo} aoMudarModo={modo.definir} aoDesfazer={blocos.desfazer} aoRefazer={blocos.refazer} />
+    </>
+  )
+}
+
 export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.JSX.Element {
   const instancia = useRef<ReactFlowInstance<NoLousa> | null>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -188,7 +199,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           <Background gap={24} />
           {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
           {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
-          <Controls showInteractive={false}>{modo.botao}{blocos.templates.botao}</Controls>
+          <Ferramentas modo={modo} blocos={blocos} />
           <Minimapa />
           {blocos.barra}
         </ReactFlow>

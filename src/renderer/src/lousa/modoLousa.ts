@@ -18,6 +18,3 @@ export function propsDoModo(modo: ModoLousa): PropsModo {
 }
 
 export const outroModo = (modo: ModoLousa): ModoLousa => (modo === 'mover' ? 'selecionar' : 'mover')
-
-/** O title do botao diz o modo atual (o icone tambem: seta ou mao). */
-export const tituloDoModo = (modo: ModoLousa): string => (modo === 'selecionar' ? 'Selecionar (V)' : 'Mover a vista (V)')

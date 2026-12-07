@@ -1,5 +1,5 @@
-// Botao "Templates" nos controles, o painel e a insercao (F5, T41.3).
-import { ControlButton, type ReactFlowInstance } from '@xyflow/react'
+// Painel de templates e a insercao (F5, T41.3). Abre pelo Ctrl+K ou pela barra de ferramentas (pedirTemplates).
+import type { ReactFlowInstance } from '@xyflow/react'
 import { useCallback, useEffect, useState, type JSX, type RefObject } from 'react'
 import { tamanhoDo } from '../../../../shared/templates/instanciar'
 import type { Template } from '../../../../shared/templates/tipo'
@@ -17,20 +17,11 @@ interface Opcoes {
   avisar(texto: string): void
 }
 
-const IconeTemplates = (): JSX.Element => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" aria-hidden="true">
-    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-  </svg>
-)
-
-export function useTemplates({ instancia, area, nos, inserir, avisar }: Opcoes): { botao: JSX.Element; painel: JSX.Element | null } {
+export function useTemplates({ instancia, area, nos, inserir, avisar }: Opcoes): { painel: JSX.Element | null } {
   const [aberto, setAberto] = useState(false)
   const abrir = useCallback(() => setAberto(true), [])
   const fechar = useCallback(() => setAberto(false), [])
-  // Ctrl+K "Inserir template"
+  // Ctrl+K "Inserir template" e o botao da barra de ferramentas
   useEffect(() => aoPedirTemplates(abrir), [abrir])
 
   const escolher = useCallback(
@@ -48,10 +39,5 @@ export function useTemplates({ instancia, area, nos, inserir, avisar }: Opcoes):
     [area, instancia, nos, inserir, avisar],
   )
 
-  const botao = (
-    <ControlButton className="botao-templates" title="Templates" aria-label="Templates" onClick={abrir}>
-      <IconeTemplates />
-    </ControlButton>
-  )
-  return { botao, painel: aberto ? <PainelTemplates aoEscolher={escolher} aoFechar={fechar} /> : null }
+  return { painel: aberto ? <PainelTemplates aoEscolher={escolher} aoFechar={fechar} /> : null }
 }

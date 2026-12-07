@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest'
+import { criaBloco, ferramentaAtiva, GRUPOS } from './ferramentas'
+
+const todas = GRUPOS.flat()
+
+describe('barra de ferramentas', () => {
+  it('tem os quatro grupos do desenho, sem botao repetido', () => {
+    expect(GRUPOS.map((g) => g.map((f) => f.id))).toEqual([
+      ['selecionar', 'mover'],
+      ['sticky', 'texto', 'forma', 'frame'],
+      ['templates'],
+      ['desfazer', 'refazer'],
+    ])
+    expect(new Set(todas.map((f) => f.id)).size).toBe(todas.length)
+  })
+  it('so o modo atual fica aceso', () => {
+    expect(ferramentaAtiva('mover', 'mover')).toBe(true)
+    expect(ferramentaAtiva('selecionar', 'mover')).toBe(false)
+    expect(ferramentaAtiva('selecionar', 'selecionar')).toBe(true)
+    expect(ferramentaAtiva('sticky', 'selecionar')).toBe(false)
+  })
+  it('os quatro do meio criam bloco; os outros nao', () => {
+    expect(todas.filter((f) => criaBloco(f.id)).map((f) => f.id)).toEqual(['sticky', 'texto', 'forma', 'frame'])
+  })
+  it('nenhuma dica promete atalho de uma letra que ainda nao existe', () => {
+    for (const f of todas) expect(f.titulo).not.toMatch(/\((?!V\)|Ctrl)[A-Z]\)/)
+  })
+})

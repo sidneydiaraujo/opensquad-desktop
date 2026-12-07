@@ -1,6 +1,6 @@
 // estado: casa
 // Fatia 41, T41.5 (F5, templates). Documento de blocos vazio, com os terminais t1 e t2 na lousa:
-// 1. o botao "Templates" dos controles abre o painel com os 12; a busca "retro" deixa 1; limpar volta os 12;
+// 1. o botao "Templates" da barra de ferramentas abre o painel com os 12; a busca "retro" deixa 1; limpar volta os 12;
 // 2. um a um pelo painel (cada um num painel aberto de novo): o numero de blocos sobe o que o aviso diz, todos os
 //    novos tem origem desse template e ficam selecionados, nenhum fica em cima de um terminal; um Ctrl+Z tira o
 //    template inteiro e a lousa volta a zero bloco;
@@ -35,7 +35,7 @@
   const aviso = () => q('p.lousa-aviso[role=status]')?.textContent ?? ''
   const cruza = (a, b) => a.x < b.x + b.largura && b.x < a.x + a.largura && a.y < b.y + b.altura && b.y < a.y + a.altura
   const abrirPainel = async () => {
-    q('.botao-templates').click()
+    q('[data-ferramenta="templates"]').click()
     return ate(() => todos('.templates-cartao').length > 0, 20)
   }
 

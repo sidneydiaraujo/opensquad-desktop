@@ -1,5 +1,4 @@
-import { createElement, useCallback, useState, type JSX } from 'react'
-import { BotaoModo } from './BotaoModo'
+import { useCallback, useState } from 'react'
 import { outroModo, propsDoModo, type ModoLousa, type PropsModo } from './modoLousa'
 import { useTeclasLousa } from './useTeclasLousa'
 
@@ -9,8 +8,8 @@ export interface ModoDaLousa {
   flow: PropsModo
   /** Classe da area da lousa: o cursor acompanha o modo. */
   classe: string
-  /** Vai dentro do <Controls>. */
-  botao: JSX.Element
+  /** Os dois botoes do modo na barra de ferramentas (0.4.19). */
+  definir(modo: ModoLousa): void
 }
 
 /**
@@ -21,10 +20,5 @@ export function useModoLousa(): ModoDaLousa {
   const [modo, setModo] = useState<ModoLousa>('mover')
   const alternar = useCallback(() => setModo(outroModo), [])
   useTeclasLousa({ alternarModo: alternar })
-  return {
-    modo,
-    flow: propsDoModo(modo),
-    classe: `modo-${modo}`,
-    botao: createElement(BotaoModo, { modo, aoAlternar: alternar }),
-  }
+  return { modo, flow: propsDoModo(modo), classe: `modo-${modo}`, definir: setModo }
 }

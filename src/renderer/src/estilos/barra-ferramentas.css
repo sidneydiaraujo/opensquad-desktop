@@ -1,0 +1,77 @@
+/* Barra de ferramentas vertical (0.4.19): pilula de vidro na borda esquerda da lousa, centrada na altura. */
+.react-flow__panel.barra-ferramentas {
+  margin-left: 12px;
+  box-sizing: border-box;
+  width: 48px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--vidro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  box-shadow: var(--sombra-flutuante);
+}
+
+.barra-ferramentas-botao {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-g);
+  background: transparent;
+  color: var(--apagado);
+  cursor: pointer;
+}
+
+.barra-ferramentas-botao:hover {
+  color: var(--texto);
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+}
+
+.barra-ferramentas-botao:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 1px;
+}
+
+.barra-ferramentas-botao.ativa {
+  color: var(--destaque);
+  background: color-mix(in srgb, var(--destaque) 18%, transparent);
+}
+
+.barra-ferramentas-traco {
+  width: 24px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--borda);
+}
+
+/* dica a direita, sem esperar o title do sistema (que demora e aparece em cima do cursor) */
+.barra-ferramentas-botao::after {
+  content: attr(data-dica);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--texto);
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+  box-shadow: var(--sombra-flutuante);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease 250ms;
+}
+
+.barra-ferramentas-botao:hover::after,
+.barra-ferramentas-botao:focus-visible::after {
+  opacity: 1;
+}

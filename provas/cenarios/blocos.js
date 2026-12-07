@@ -47,7 +47,7 @@
   const doc = async () => (await lousa.blocos.listar()).doc
   const ids = async () => (await doc()).blocos.map((b) => b.id).sort()
   const no = (id) => q(`.react-flow__node-bloco[data-id="${id}"]`)
-  const modo = () => q('.botao-modo')?.dataset.modo
+  const modo = () => q('.barra-ferramentas-botao.ativa')?.dataset.ferramenta
   const terminal = () => [...document.querySelectorAll('[data-quadro="t1"] .xterm-rows > div')].map((d) => d.textContent).join('\n')
   const livre = () => {
     for (const [x, y] of [[innerWidth - 40, innerHeight - 240], [innerWidth - 40, 300], [innerWidth / 2, innerHeight - 20]]) {
