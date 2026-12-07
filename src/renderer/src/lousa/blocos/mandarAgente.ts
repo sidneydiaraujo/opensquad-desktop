@@ -1,6 +1,8 @@
 // "Mandar ao agente" (F4, T40.3): quem recebe (so quadros agente, entre os alvos de agora) e a frase do resultado
 // no topo da lousa. Puro: a tela le os quadros do React Flow e o main decide de verdade quem recebe (T40.2).
+import type { Bloco } from '../../../../shared/blocos'
 import type { Quadro } from '../../../../shared/model'
+import { templatePorId } from '../../../../shared/templates'
 import type { RespostaEnviar } from '../../../../shared/ipcBlocos'
 import { quadrosPorExtenso } from '../envio'
 
@@ -37,4 +39,15 @@ export function fraseDoEnvio(r: RespostaEnviar, alvos: readonly Alvo[]): string 
   const nomes = r.enviados.map((id) => alvos.find((a) => a.id === id)?.nome ?? id)
   const para = nomes.length <= NOMES_NA_FRASE ? nomes.join(', ') : quadrosPorExtenso(nomes.length)
   return r.aviso ? `Enviado para ${para}. ${r.aviso}` : `Enviado para ${para}`
+}
+
+/**
+ * Perguntas prontas (F5, T41.4): se os blocos que vieram de template sao todos do mesmo, as 2 perguntas dele;
+ * blocos do usuario no meio nao atrapalham. Dois templates misturados, ou nenhum, nao sugerem nada.
+ */
+export function perguntasDaSelecao(blocos: readonly Pick<Bloco, 'origem'>[]): readonly string[] {
+  const ids = new Set(blocos.flatMap((b) => (b.origem.de === 'template' ? [b.origem.templateId] : [])))
+  if (ids.size !== 1) return []
+  const [id] = ids
+  return templatePorId(id!)?.perguntas ?? []
 }

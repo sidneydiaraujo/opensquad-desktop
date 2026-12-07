@@ -1,5 +1,5 @@
 // Quadro novo nasce num espaco livre (T24.1, D32): nunca em cima de outro quadro. Puro.
-import type { Caixa, Posicao } from '../../shared/model'
+import type { Caixa, Posicao } from './model'
 
 /** Folga minima entre dois quadros. */
 export const FOLGA = 24

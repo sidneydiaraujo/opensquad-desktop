@@ -18,7 +18,7 @@ import type { Armazem } from '../estado/armazem'
 import type { ServicoPerfis } from '../perfis/servico'
 import { limparPapel } from '../../shared/time'
 import { semLinhasInvalidas } from '../time/servico'
-import { lugarLivre } from './lugar'
+import { lugarLivre } from '../../shared/lugar'
 
 export interface DepsServicoQuadros {
   armazem: Armazem

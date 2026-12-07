@@ -4,6 +4,7 @@
  *   ┌ Para: Claude 2, Codex 1          A partir de 3 blocos ┐
  *   │ ┌ O que o agente deve fazer com isto? (opcional) ┐    │
  *   │ └───────────────────────────────────────────────┘    │
+ *   │ (pergunta pronta 1) (pergunta pronta 2)  so quando vem de um template (T41.4)
  *   └                                          [Mandar ↵]  ┘
  *
  * Enter manda, Shift+Enter quebra linha, Esc fecha. Os alvos sao lidos ao abrir (o que o usuario ve e o que vai).
@@ -16,13 +17,17 @@ import { mensagemDe } from '../../componentes/erro'
 import { alvosAgora } from '../alvos'
 import { pedirAviso } from '../foco'
 import type { NoLousa } from '../nos'
-import { agentesDosAlvos, fraseDoEnvio, linhaBlocos, linhaPara, PEDIR_AGENTE } from './mandarAgente'
+import { agentesDosAlvos, fraseDoEnvio, linhaBlocos, linhaPara, PEDIR_AGENTE, perguntasDaSelecao } from './mandarAgente'
 
 export function PopoverMandar({ ids, fechar }: { ids: string[]; fechar(): void }): JSX.Element {
   const flow = useReactFlow<NoLousa>()
   const [alvos] = useState(() => {
     const quadros = flow.getNodes().flatMap((n) => (n.type === 'quadro' ? [n.data.quadro] : []))
     return agentesDosAlvos(alvosAgora(), quadros)
+  })
+  const [perguntas] = useState(() => {
+    const escolhidos = new Set(ids)
+    return perguntasDaSelecao(flow.getNodes().flatMap((n) => (n.type === 'bloco' && escolhidos.has(n.id) ? [n.data.bloco] : [])))
   })
   const [pedido, setPedido] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -73,6 +78,23 @@ export function PopoverMandar({ ids, fechar }: { ids: string[]; fechar(): void }
         value={pedido}
         onChange={(e) => setPedido(e.target.value)}
       />
+      {perguntas.length > 0 && (
+        <div className="barra-mandar-perguntas" aria-label="Perguntas prontas">
+          {perguntas.map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="barra-mandar-pergunta"
+              onClick={() => {
+                setPedido(p)
+                caixa.current?.focus()
+              }}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="barra-mandar-rodape">
         <button type="button" className="barra-mandar-botao" disabled={enviando || alvos.length === 0} onClick={() => void mandar()}>
           Mandar ↵

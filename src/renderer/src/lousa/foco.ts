@@ -100,3 +100,15 @@ export function aoPedirExcluirColega(cb: (quadroId: string) => void): () => void
   ouvintesExcluir.add(cb)
   return () => ouvintesExcluir.delete(cb)
 }
+
+// Ctrl+K "Inserir template" (T41.3): a lousa abre o painel de templates.
+const ouvintesTemplates = new Set<() => void>()
+
+export function pedirTemplates(): void {
+  for (const ouvinte of ouvintesTemplates) ouvinte()
+}
+
+export function aoPedirTemplates(cb: () => void): () => void {
+  ouvintesTemplates.add(cb)
+  return () => ouvintesTemplates.delete(cb)
+}

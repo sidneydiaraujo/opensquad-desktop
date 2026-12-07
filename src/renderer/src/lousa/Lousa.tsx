@@ -188,12 +188,12 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           <Background gap={24} />
           {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
           {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
-          <Controls showInteractive={false}>{modo.botao}</Controls>
+          <Controls showInteractive={false}>{modo.botao}{blocos.templates.botao}</Controls>
           <Minimapa />
           {blocos.barra}
         </ReactFlow>
       )}
-      {time.menu}{blocos.menu}
+      {time.menu}{blocos.menu}{blocos.templates.painel}
       {estado && novo.novo && (
         <NovoQuadro
           perfis={estado.perfis}

@@ -17,6 +17,7 @@ import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
 import { useTeclasLousa } from '../useTeclasLousa'
 import type { ArestaConector } from './arestasConectores'
 import { useConectores } from './useConectores'
+import { useTemplates } from '../templates/useTemplates'
 import { useGestoConector } from './useGestoConector'
 import { useMenuConector } from './useMenuConector'
 import type { FluxoConector } from '../fluxoLinhas'
@@ -121,6 +122,8 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   /** Gesto de desenhar (T39.4), cliques no menu da linha e selecao da linha (T39.5). */
   gesto: FluxoConector
   menu: JSX.Element | null
+  /** Botao dos controles e painel de templates (T41.3). */
+  templates: { botao: JSX.Element; painel: JSX.Element | null }
 } {
   const { doc, recargas, docRef, enviar: enviarCru } = useDocumento(avisar)
   const { enviar, desfazer, refazer } = useDesfazer(enviarCru, avisar)
@@ -197,12 +200,21 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
 
   // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: comAbrir(selecao, docRef, abrirAgente) })
-  const { onConnectStart, onConnectEnd } = useGestoConector({ instancia, docRef, enviar, avisar })
-  const { onEdgeClick, onEdgeDoubleClick, menu } = useMenuConector({ doc, enviar, avisar })
-  const onEdgesChange = conectores.aoMudarArestas
+  const templates = useTemplates({ instancia, area, nos, inserir: selecao.inserirTemplate, avisar })
+  const { gesto, menu } = useGestoEMenu({ instancia, doc, docRef, enviar, avisar, aoMudarArestas: conectores.aoMudarArestas })
+  return { aoMudarNos, criarNoCentro, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu, templates }
+}
+
+/** Puxar seta de um bloco (T39.3) e o menu do conector (T39.4), juntos no formato que o ReactFlow pede. */
+function useGestoEMenu(
+  p: Parameters<typeof useGestoConector>[0] & Parameters<typeof useMenuConector>[0] & { aoMudarArestas: FluxoConector['onEdgesChange'] },
+): { gesto: FluxoConector; menu: ReturnType<typeof useMenuConector>['menu'] } {
+  const { onConnectStart, onConnectEnd } = useGestoConector(p)
+  const { onEdgeClick, onEdgeDoubleClick, menu } = useMenuConector(p)
+  const onEdgesChange = p.aoMudarArestas
   const gesto = useMemo<FluxoConector>(
     () => ({ onConnectStart, onConnectEnd, onEdgeClick, onEdgeDoubleClick, onEdgesChange }),
     [onConnectStart, onConnectEnd, onEdgeClick, onEdgeDoubleClick, onEdgesChange],
   )
-  return { aoMudarNos, criarNoCentro, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu }
+  return { gesto, menu }
 }

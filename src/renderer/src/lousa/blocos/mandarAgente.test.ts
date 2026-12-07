@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { agentesDosAlvos, fraseDoEnvio, linhaBlocos, linhaPara, PEDIR_AGENTE, SEM_AGENTE } from './mandarAgente'
+import { templatePorId } from '../../../../shared/templates'
+import { agentesDosAlvos, fraseDoEnvio, linhaBlocos, linhaPara, PEDIR_AGENTE, perguntasDaSelecao, SEM_AGENTE } from './mandarAgente'
 
 const QUADROS = [
   { id: 'q1', tipo: 'agente' as const, titulo: 'Claude 2' },
@@ -55,5 +56,25 @@ describe('fraseDoEnvio', () => {
   it('ninguem recebeu: so o aviso (ou o pedido de agente)', () => {
     expect(fraseDoEnvio({ enviados: [], aviso: 'Selecione um bloco.' }, alvos)).toBe('Selecione um bloco.')
     expect(fraseDoEnvio({ enviados: [], aviso: null }, alvos)).toBe(PEDIR_AGENTE)
+  })
+})
+
+describe('perguntasDaSelecao', () => {
+  const doTemplate = (templateId: string) => ({ origem: { de: 'template' as const, templateId } })
+  const doUsuario = { origem: { de: 'usuario' as const } }
+  const doAgente = { origem: { de: 'agente' as const, quadroId: 'q1', lote: 'l1' } }
+
+  it('todos do mesmo template: as 2 perguntas dele, mesmo com blocos do usuario e do agente no meio', () => {
+    const kanban = templatePorId('kanban')!.perguntas
+    expect(kanban).toHaveLength(2)
+    expect(perguntasDaSelecao([doTemplate('kanban'), doTemplate('kanban')])).toEqual(kanban)
+    expect(perguntasDaSelecao([doUsuario, doTemplate('kanban'), doAgente])).toEqual(kanban)
+  })
+
+  it('dois templates, nenhum template ou template que nao existe mais: nada', () => {
+    expect(perguntasDaSelecao([doTemplate('kanban'), doTemplate('retro')])).toEqual([])
+    expect(perguntasDaSelecao([doUsuario, doAgente])).toEqual([])
+    expect(perguntasDaSelecao([])).toEqual([])
+    expect(perguntasDaSelecao([doTemplate('sumiu')])).toEqual([])
   })
 })
