@@ -1,7 +1,8 @@
 // "Solta a versão" (retro 29/11/2026, item 19): o ritual que era pedido à mão a cada versão, num comando.
 // 1) confere que só docs/ mudou e que o docs/ESTADO.md já fala da versão nova; 2) sobe a versão no
 // package.json e no lock; 3) `npm run check`; 4) `npm run dist` (instalador + atualização + limpeza);
-// 5) grava o hash em release/SHA256.txt; 6) commit (package + docs), tag vX.Y.Z e push.
+// 5) grava o hash em release/SHA256.txt; 6) commit (package + docs já rastreados: um arquivo novo de outra
+// sessão em docs/ não entra), tag vX.Y.Z e push.
 // Falhou o check: volta o package.json e o lock e para. Nada é apagado.
 // uso: node scripts/soltar-versao.mjs [patch|minor|major|X.Y.Z] [--qual] [--sem-push] [--mensagem "..."]
 import { spawnSync } from 'node:child_process'
@@ -83,7 +84,7 @@ function main(argv) {
 
   const titulo = `chore: version ${nova}${opcoes.mensagem ? ` with ${opcoes.mensagem}` : ''}`
   const corpo = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
-  if (!rodar('git', ['add', 'package.json', 'package-lock.json', 'docs'], raiz)) throw new Error('git add falhou')
+  if (!rodar('git', ['add', '-u', 'package.json', 'package-lock.json', 'docs'], raiz)) throw new Error('git add falhou')
   if (!rodar('git', ['commit', '-m', titulo, '-m', corpo], raiz)) throw new Error('git commit falhou')
   if (!rodar('git', ['tag', `v${nova}`], raiz)) throw new Error('git tag falhou')
   if (opcoes.push && !(rodar('git', ['push'], raiz) && rodar('git', ['push', 'origin', `v${nova}`], raiz))) {
