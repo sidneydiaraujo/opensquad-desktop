@@ -1,0 +1,74 @@
+/* Mexer num bloco (usabilidade de 0.4.20): o bloco inteiro e pegador (cursor de mao); o texto so vira
+   cursor de digitar quando o bloco ja esta selecionado, porque ai um clique entra na edicao. Editando,
+   sobra uma moldura em volta do campo que continua arrastando. Cantos maiores para redimensionar e
+   bordas com faixa de pegar, abaixo das bolinhas de conexao (z 7). */
+
+.react-flow__node-bloco { cursor: grab; }
+.react-flow__node-bloco.dragging { cursor: grabbing; }
+.react-flow__node-bloco .bloco-leitura { cursor: inherit; }
+.react-flow__node-bloco.selected .bloco-leitura,
+.react-flow__node-bloco.selected .bloco-md { cursor: text; }
+.react-flow__node-bloco .bloco-md a { cursor: pointer; }
+
+/* moldura de arrastar durante a edicao */
+.bloco-campo.bloco-texto {
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  margin: 8px;
+  padding: 4px;
+  cursor: text;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent);
+}
+.bloco-forma-texto .bloco-campo.bloco-texto {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  margin: 2px;
+  padding: 0;
+}
+
+.react-flow__resize-control.handle.alca-bloco {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--fundo, #0b0f14);
+  border-radius: 3px;
+  background: #8ab4ff;
+  z-index: 8;
+  transition: transform 120ms ease;
+}
+.react-flow__resize-control.handle.alca-bloco:hover {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 4px rgb(138 180 255 / 30%);
+}
+
+.react-flow__resize-control.line.borda-bloco {
+  border-color: rgb(138 180 255 / 55%);
+  z-index: 5;
+}
+.react-flow__resize-control.line.borda-bloco.left,
+.react-flow__resize-control.line.borda-bloco.right { width: 8px; border-width: 0; }
+.react-flow__resize-control.line.borda-bloco.top,
+.react-flow__resize-control.line.borda-bloco.bottom { height: 8px; border-width: 0; }
+/* a faixa fica quase toda para fora: por dentro sobra a moldura de arrastar */
+.react-flow__resize-control.line.borda-bloco.left { transform: translate(-75%, 0); }
+.react-flow__resize-control.line.borda-bloco.right { transform: translate(-25%, 0); }
+.react-flow__resize-control.line.borda-bloco.top { transform: translate(0, -75%); }
+.react-flow__resize-control.line.borda-bloco.bottom { transform: translate(0, -25%); }
+.react-flow__resize-control.line.borda-bloco::after {
+  content: '';
+  position: absolute;
+  background: rgb(138 180 255 / 55%);
+}
+.react-flow__resize-control.line.borda-bloco.left::after { top: 0; bottom: 0; right: 2px; }
+.react-flow__resize-control.line.borda-bloco.right::after { top: 0; bottom: 0; left: 2px; }
+.react-flow__resize-control.line.borda-bloco.top::after { left: 0; right: 0; bottom: 2px; }
+.react-flow__resize-control.line.borda-bloco.bottom::after { left: 0; right: 0; top: 2px; }
+.react-flow__resize-control.line.borda-bloco.left::after,
+.react-flow__resize-control.line.borda-bloco.right::after { width: 1px; }
+.react-flow__resize-control.line.borda-bloco.top::after,
+.react-flow__resize-control.line.borda-bloco.bottom::after { height: 1px; }
+.react-flow__resize-control.line.borda-bloco:hover::after { background: #8ab4ff; }
+.react-flow__resize-control.line.borda-bloco.left:hover::after,
+.react-flow__resize-control.line.borda-bloco.right:hover::after { width: 2px; }
+.react-flow__resize-control.line.borda-bloco.top:hover::after,
+.react-flow__resize-control.line.borda-bloco.bottom:hover::after { height: 2px; }

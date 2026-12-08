@@ -141,7 +141,7 @@
 }
 .bloco-centro { display: flex; align-items: center; justify-content: center; text-align: center; }
 textarea.bloco-centro { display: block; text-align: center; }
-.bloco-leitura { cursor: text; }
+.bloco-leitura { cursor: inherit; }
 .bloco-livre .bloco-texto { font-size: inherit; }
 
 .bloco-md {
