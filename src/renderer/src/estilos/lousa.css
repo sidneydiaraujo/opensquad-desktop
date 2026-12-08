@@ -145,7 +145,7 @@
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--linha);
   border-radius: var(--raio);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  box-shadow: var(--sombra-2);
 }
 
 .conta-menu-titulo {
@@ -304,7 +304,7 @@
   background: var(--papel-2);
   border: 1px solid var(--linha-forte);
   border-radius: var(--raio);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+  box-shadow: var(--sombra-2);
 }
 
 .lote-desfazer,

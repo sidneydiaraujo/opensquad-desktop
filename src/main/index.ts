@@ -34,6 +34,8 @@ import { criarJanelaPrincipal } from './window'
 
 /** <userData>\logs: com --user-data-dir (testes) os registros vao junto para a pasta de teste. */
 const pastaDosRegistros = (): string => join(app.getPath('userData'), 'logs')
+/** <userData>\aparencia.json: o tema da tela, para a janela nascer na cor dele (F1b). */
+const arquivoDaAparencia = (): string => join(app.getPath('userData'), 'aparencia.json')
 
 /** Arquivo de registros (T8.6): abertura, fechamento, erros do main e da tela. Fora do smoke. */
 function ligarRegistros(): void {
@@ -61,7 +63,7 @@ function registrarCanais(): void {
     apagarPastaVazia,
     log: (m) => log('info', m),
   }).catch((erro: unknown) => log('warn', 'a limpeza das cópias sem pasta parou', erro))
-  registrarHandlersApp(pastaDosRegistros())
+  registrarHandlersApp(pastaDosRegistros(), arquivoDaAparencia())
   // uma ficha do seletor de pasta serve para adicionar a pasta ou para a pasta livre da conta (D65)
   const fichas = new FichasDePasta(randomUUID)
   const pastasLivres = (): string[] => contexto.perfis.detectados().flatMap((p) => (p.pastaLivre ? [p.pastaLivre] : []))
@@ -147,7 +149,11 @@ async function iniciar(): Promise<void> {
     responder(false),
   )
   registrarCanais()
-  criarJanelaPrincipal({ mostrar: true, lembrarEm: join(app.getPath('userData'), 'janela.json') })
+  criarJanelaPrincipal({
+    mostrar: true,
+    lembrarEm: join(app.getPath('userData'), 'janela.json'),
+    aparenciaEm: arquivoDaAparencia(),
+  })
 }
 
 function focarJanelaExistente(): void {

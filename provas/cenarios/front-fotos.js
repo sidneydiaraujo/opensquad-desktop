@@ -1,8 +1,9 @@
 // estado: demo
 // F0 do front novo (D84): fotografa as telas que a Proposta C redesenha, para comparar antes e depois
 // com docs/discovery/front-novo/proposta-c/referencias/. Fotos (janela inteira; o topo aparece em todas): 1-lousa,
-// 2-lateral, 3-paleta, 4-novo-quadro, 5-leitor, 6-quadro-ampliado. Opcao `escuro`: as mesmas fotos no tema escuro (vale a partir da
-// F1, que cria o tema claro; ate la o app so tem o escuro e a opcao nao muda nada).
+// 2-lateral, 3-paleta, 4-novo-quadro, 5-leitor, 6-quadro-ampliado. Opcao `escuro`: as mesmas fotos no tema escuro,
+// escolhido do jeito oficial (engrenagem > Aparencia > Tema da tela > Escuro; F1b), que tambem prova o canal
+// `app:aparenciaJanela`. Sem a opcao, o app abre no tema claro (padrao).
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -34,10 +35,21 @@
   }
 
   if (prova.dados.opcoes.includes('escuro')) {
-    // a F1 troca isto pelo jeito oficial de escolher o tema (ajustes > aparencia)
-    localStorage.setItem('lousa.tema', 'escuro')
-    document.documentElement.dataset.tema = 'escuro'
-    r.tema = 'escuro'
+    await passo('tema escuro', async () => {
+      // jeito oficial: o radio "Escuro" do "Tema da tela" no painel da engrenagem (trocarTema grava `lousa.tema`)
+      await ate(() => q('[aria-label="Contas e configurações"]'), 40)
+      q('[aria-label="Contas e configurações"]').click()
+      await ate(() => q('.aparencia summary'), 20)
+      q('.aparencia summary').click()
+      await ate(() => q('[aria-label="Tema da tela"] [role="radio"]'), 20)
+      const escuro = [...document.querySelectorAll('[aria-label="Tema da tela"] [role="radio"]')].find((b) => b.textContent === 'Escuro')
+      escuro.click()
+      await espera(400)
+      q('.painel-contas [aria-label="Fechar"]')?.click()
+      await ate(() => !q('.painel-contas'), 12)
+      r.tema = document.documentElement.dataset.tema
+      r.temaGuardado = localStorage.getItem('lousa.tema')
+    })
   }
 
   await ate(() => q('[data-quadro="t1"] .xterm') && q('.arvore-raiz'), 120)
@@ -95,6 +107,6 @@
     await foto('6-quadro-ampliado')
   })
 
-  r.ok = r.erros.length === 0 && r.fotos.length === 6 && r.paleta && r.novoQuadro && r.leitor
+  r.ok = r.erros.length === 0 && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 6 && r.paleta && r.novoQuadro && r.leitor
   return r
 })()

@@ -1,6 +1,7 @@
 import { BrowserWindow, screen } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fundoDaJanela, lerTemaDaJanela } from './janela/aparenciaJanela'
 import { cabeNaTela, estadoDe, lerEstadoJanela, type EstadoJanela } from './janela/estadoJanela'
 import { log } from './log'
 import { ARQUIVO_DA_TELA, paginaDoApp } from './paginaDoApp'
@@ -10,6 +11,8 @@ interface Opcoes {
   mostrar: boolean
   /** Arquivo onde a janela guarda tamanho e posicao (T8.7); ausente no smoke. */
   lembrarEm?: string
+  /** Arquivo com o tema da tela (F1b): a janela nasce na cor de fundo dele; ausente no smoke (claro). */
+  aparenciaEm?: string
   /** Rodada de prova (T15.2): terminais no desenho normal, que deixa o texto no HTML. */
   desenho?: 'dom'
 }
@@ -26,6 +29,19 @@ function estadoSalvo(caminho: string | undefined): EstadoJanela | null {
   const salvo = lerEstadoJanela(texto)
   const telas = screen.getAllDisplays().map((d) => d.workArea)
   return salvo && cabeNaTela(salvo, telas) ? salvo : null
+}
+
+/** Cor de fundo da janela: a do tema guardado (claro se nao ha arquivo), para nao piscar na cor errada. */
+function fundoSalvo(caminho: string | undefined): string {
+  let texto: string | null = null
+  if (caminho) {
+    try {
+      texto = readFileSync(caminho, 'utf8')
+    } catch {
+      // primeira abertura: claro
+    }
+  }
+  return fundoDaJanela(lerTemaDaJanela(texto))
 }
 
 /** Ao fechar, guarda a caixa "normal" (a de antes de maximizar) e se estava maximizada. */
@@ -45,7 +61,7 @@ export function criarJanelaPrincipal(opcoes: Opcoes): BrowserWindow {
     ...(salvo ? { x: salvo.x, y: salvo.y, width: salvo.largura, height: salvo.altura } : { width: 1400, height: 900 }),
     show: false,
     title: 'Mãozinha',
-    backgroundColor: '#111318',
+    backgroundColor: fundoSalvo(opcoes.aparenciaEm),
     autoHideMenuBar: true,
     webPreferences: { ...secureWebPreferences, preload: join(__dirname, '../preload/index.js') },
   })

@@ -40,7 +40,7 @@
   background: var(--papel);
   border: 1px solid var(--linha);
   border-radius: var(--raio-m);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--sombra-2);
 }
 
 .busca-terminal input {

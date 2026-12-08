@@ -44,7 +44,7 @@
 .bloco-sticky {
   background: var(--bloco-cor);
   border-radius: 3px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--sombra-1);
 }
 
 /* Forma (T38.2): o desenho e um SVG do tamanho do no (BlocoForma); o texto fica na area util, por cima. */

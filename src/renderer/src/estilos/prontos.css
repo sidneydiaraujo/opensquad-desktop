@@ -119,7 +119,7 @@
   background: var(--papel);
   border: 1px solid var(--linha-forte);
   border-radius: var(--raio-g);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  box-shadow: var(--sombra-2);
   transform: translateX(-50%);
   animation: fila-abre 160ms ease-out;
 }

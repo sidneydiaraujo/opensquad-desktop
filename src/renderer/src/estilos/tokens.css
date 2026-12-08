@@ -33,7 +33,12 @@
   }
 }
 
-/* React Flow: a lousa, os pontos, o minimapa e os botoes de zoom seguem o tema (valem com ou sem .dark) */
+/*
+ * React Flow: a lousa, os pontos, o minimapa, os botoes de zoom, as arestas, os nos e a selecao seguem o tema.
+ * O React Flow so escreve as variaveis `-default` (e a classe .dark/.light troca elas); estas, sem sufixo,
+ * vencem, entao valem igual nos dois modos e nenhuma cor do modo escuro dele aparece no tema claro.
+ * O pontilhado e o do prototipo: um ponto de 1,1 px de raio a cada 22 px (<Background gap size>).
+ */
 .react-flow {
   --xy-background-color: var(--chao);
   --xy-background-pattern-color: var(--ponto);
@@ -44,4 +49,17 @@
   --xy-controls-button-color: var(--tinta);
   --xy-controls-button-color-hover: var(--tinta);
   --xy-controls-button-border-color: var(--linha);
+  --xy-edge-stroke: var(--tinta-3);
+  --xy-edge-stroke-selected: var(--marca);
+  --xy-edge-label-color: var(--tinta);
+  --xy-edge-label-background-color: var(--papel);
+  --xy-connectionline-stroke: var(--marca);
+  --xy-handle-background-color: var(--marca);
+  --xy-handle-border-color: var(--papel);
+  --xy-node-color: var(--tinta);
+  --xy-node-background-color: var(--papel);
+  --xy-node-border: 1px solid var(--linha-forte);
+  --xy-resize-background-color: var(--marca);
+  --xy-selection-background-color: color-mix(in srgb, var(--marca) 8%, transparent);
+  --xy-selection-border: 1px dotted var(--marca);
 }

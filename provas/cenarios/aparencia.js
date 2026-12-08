@@ -1,6 +1,6 @@
 // estado: demo
 // Fatia 15. Sem opcao (T15.1): a Aparencia da engrenagem muda os terminais abertos na hora, sem
-// reabrir: paleta Lousa -> Abyss (fundo e texto), fonte Consolas, letra 15 e entrelinha maior;
+// reabrir: paleta "Seguir o tema" -> Abyss (fundo e texto), fonte Consolas, letra 15 e entrelinha maior;
 // guarda no localStorage; "Voltar ao padrao" volta tudo; a prova fica no desenho normal.
 // Fotos: a-lousa, b-abyss.
 // Com `webgl` (T15.2): os terminais desenham com WebGL (canvas, sem texto no HTML); derrubado o

@@ -1,13 +1,18 @@
-import { app, clipboard, shell } from 'electron'
+import { app, BrowserWindow, clipboard, shell } from 'electron'
+import { writeFileSync } from 'node:fs'
 import { z } from 'zod'
 import { IPC, type AppInfo } from '../../shared/ipc'
 import { handle } from '../ipc'
+import { EsquemaAparenciaJanela, fundoDaJanela, textoDaAparenciaJanela } from '../janela/aparenciaJanela'
 import { log } from '../log'
 
 const LIMITE_TEXTO = 5_000_000
 
-/** `pastaDosRegistros` = onde o arquivo de registros fica (T8.6). */
-export function registrarHandlersApp(pastaDosRegistros: string): void {
+/**
+ * `pastaDosRegistros` = onde o arquivo de registros fica (T8.6); `arquivoDaAparencia` = onde o tema da
+ * tela fica guardado para a janela nascer na cor certa (F1b, na pasta de dados do app).
+ */
+export function registrarHandlersApp(pastaDosRegistros: string, arquivoDaAparencia: string): void {
   handle(
     IPC.appInfo,
     z.undefined(),
@@ -28,5 +33,14 @@ export function registrarHandlersApp(pastaDosRegistros: string): void {
   handle(IPC.appAbrirRegistros, z.undefined(), async () => {
     const falha = await shell.openPath(pastaDosRegistros)
     if (falha) throw new Error(`Não abriu a pasta de registros: ${falha}`)
+  })
+  // Tema da tela (F1b): a tela so manda o nome; a cor vem daqui. Fica gravado para a proxima abertura.
+  handle(IPC.appAparenciaJanela, EsquemaAparenciaJanela, ({ tema }) => {
+    for (const janela of BrowserWindow.getAllWindows()) janela.setBackgroundColor(fundoDaJanela(tema))
+    try {
+      writeFileSync(arquivoDaAparencia, textoDaAparenciaJanela(tema))
+    } catch (erro) {
+      log('warn', 'não guardou o tema da janela', erro)
+    }
   })
 }

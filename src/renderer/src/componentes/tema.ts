@@ -1,9 +1,16 @@
 // Aparencia do terminal (T15.1): fonte, tamanho, entrelinha e paleta, iguais para todos os
 // quadros deste PC (localStorage, como a letra; preferencia do PC, nao da conta).
 import type { ITheme } from '@xterm/xterm'
+import { CLARO } from '../temas/claro'
+import type { NomeTema, Tema } from '../temas/contrato'
+import { ESCURO } from '../temas/escuro'
+import { paletaDoTerminal } from '../temas/preferencias'
 
 export type NomeFonte = 'Cascadia Code' | 'Cascadia Mono' | 'Consolas'
-export type NomePaleta = 'lousa' | 'abyss'
+/** A escolha em Ajustes: `seguir` (padrao) acompanha o tema da tela; `abyss` fica fixa. */
+export type NomePaleta = 'seguir' | 'abyss'
+/** O que o xterm de fato desenha: o tema da tela ou o Abyss. */
+export type PaletaDoXterm = NomeTema | 'abyss'
 export interface Aparencia {
   fonte: NomeFonte
   tamanho: number
@@ -12,7 +19,7 @@ export interface Aparencia {
 }
 
 export const FONTES: readonly NomeFonte[] = ['Cascadia Code', 'Cascadia Mono', 'Consolas']
-export const PALETAS: readonly NomePaleta[] = ['lousa', 'abyss']
+export const PALETAS: readonly NomePaleta[] = ['seguir', 'abyss']
 export const TAMANHO_MENOR = 9
 export const TAMANHO_MAIOR = 24
 export const ENTRELINHA_MENOR = 1
@@ -22,7 +29,7 @@ export const APARENCIA_PADRAO: Aparencia = {
   fonte: 'Cascadia Code',
   tamanho: 14,
   entrelinha: 1.2,
-  paleta: 'lousa',
+  paleta: 'seguir',
 }
 
 const CHAVE = 'lousa.aparencia'
@@ -47,7 +54,50 @@ const ANSI_ABYSS = {
   brightWhite: '#ffffff',
 } satisfies ITheme
 
-const TEMAS: Record<NomePaleta, ITheme> = {
+// ANSI para fundo claro (F1b): o do Abyss some no branco. Cada cor passa de 3:1 sobre `term-bg` do claro
+// (o `brightBlack` e o mais fraco de proposito: texto "apagado"); o xterm ainda sobe a 4,5:1 com
+// `minimumContrastRatio`. `white` e `brightWhite` ficam cinzas, como no tema claro do VSCode.
+const ANSI_CLARO = {
+  black: '#22242B',
+  red: '#B3261E',
+  green: '#1B7040',
+  yellow: '#8A5A00',
+  blue: '#2D5FD3',
+  magenta: '#8A3FB5',
+  cyan: '#0B7480',
+  white: '#575A66',
+  brightBlack: '#6C6F7C',
+  brightRed: '#C9362B',
+  brightGreen: '#23813F',
+  brightYellow: '#996A00',
+  brightBlue: '#2563EB',
+  brightMagenta: '#9D4FC9',
+  brightCyan: '#0B8794',
+  brightWhite: '#707483',
+} satisfies ITheme
+
+// ANSI para fundo escuro: as do Abyss, com o preto e o cinza claros o bastante para aparecer no cinza do tema.
+const ANSI_ESCURO = {
+  ...ANSI_ABYSS,
+  black: '#3A3C44',
+  brightBlack: '#8C8F9B',
+} satisfies ITheme
+
+/** Fundo, texto e cursor do terminal vem dos tokens `term-*` do tema (a mesma cor da area em volta). */
+function doTema(t: Tema, ansi: ITheme, selecao: string): ITheme {
+  return {
+    ...ansi,
+    background: t['term-bg'],
+    foreground: t['term-tx'],
+    cursor: t['term-tx'],
+    cursorAccent: t['term-bg'],
+    selectionBackground: selecao,
+  }
+}
+
+const TEMAS: Record<PaletaDoXterm, ITheme> = {
+  claro: doTema(CLARO, ANSI_CLARO, 'rgba(13, 131, 142, 0.28)'),
+  escuro: doTema(ESCURO, ANSI_ESCURO, 'rgba(44, 197, 210, 0.32)'),
   // Abyss puro: fundo do editor, texto padrao do terminal escuro, cursor e selecao do editor.
   abyss: {
     ...ANSI_ABYSS,
@@ -57,23 +107,20 @@ const TEMAS: Record<NomePaleta, ITheme> = {
     cursorAccent: '#000c18',
     selectionBackground: '#770811',
   },
-  // Lousa: o mesmo desenho em ardosia e giz. O cinza do Abyss (#333333) some no fundo ardosia.
-  lousa: {
-    ...ANSI_ABYSS,
-    black: '#0b1118',
-    brightBlack: '#5d6b7d',
-    background: '#131c27',
-    foreground: '#dcd8cc',
-    cursor: '#e8c07a',
-    cursorAccent: '#131c27',
-    selectionBackground: '#2c4260',
-  },
+}
+
+/** Qual paleta o terminal usa: a escolhida a mao (Abyss) vence; `seguir` acompanha o tema da tela. */
+export function paletaEfetiva(escolha: NomePaleta, tema: NomeTema): PaletaDoXterm {
+  return escolha === 'abyss' ? 'abyss' : tema
 }
 
 /** Fundo, texto, cursor, selecao e as 16 cores ANSI da paleta. */
-export function temaDoXterm(paleta: NomePaleta): ITheme {
+export function temaDoXterm(paleta: PaletaDoXterm): ITheme {
   return TEMAS[paleta]
 }
+
+/** O xterm sobe sozinho qualquer letra que ficaria abaixo disto sobre o fundo (D87, texto 4,5:1). */
+export const CONTRASTE_MINIMO_DO_TERMINAL = 4.5
 
 /** A Cascadia pode nao estar instalada: a lista sempre termina em Consolas e monospace. */
 export function familiaDaFonte(fonte: NomeFonte): string {
@@ -100,7 +147,8 @@ export function aparenciaDe(texto: string | null): Aparencia {
     fonte: umDe(FONTES, salvo.fonte, p.fonte),
     tamanho: entre(salvo.tamanho, TAMANHO_MENOR, TAMANHO_MAIOR, p.tamanho),
     entrelinha: entre(salvo.entrelinha, ENTRELINHA_MENOR, ENTRELINHA_MAIOR, p.entrelinha),
-    paleta: umDe(PALETAS, salvo.paleta, p.paleta),
+    // a preferencia antiga `lousa` (era o padrao) passa a `seguir`; so `abyss` foi escolha de verdade
+    paleta: paletaDoTerminal(texto, 'claro').modo === 'manual' ? 'abyss' : 'seguir',
   }
 }
 

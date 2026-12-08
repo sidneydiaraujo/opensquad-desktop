@@ -92,6 +92,16 @@
   margin-bottom: 6px;
 }
 
+.aparencia-tema {
+  display: flex;
+  gap: 6px;
+}
+
+.aparencia-tema .aparencia-opcao {
+  flex: none;
+  min-width: 64px;
+}
+
 .aparencia-passo {
   display: flex;
   align-items: center;

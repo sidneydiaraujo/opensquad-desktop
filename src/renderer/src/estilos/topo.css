@@ -125,7 +125,7 @@
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--linha);
   border-radius: var(--raio-g);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--sombra-2);
 }
 
 .balao-conta .cartao {
@@ -147,7 +147,7 @@
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--linha);
   border-radius: var(--raio-g);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--sombra-2);
 }
 
 .painel-contas-topo {

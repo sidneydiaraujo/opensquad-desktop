@@ -15,7 +15,7 @@
   background: var(--papel);
   border: 1px solid var(--linha);
   border-radius: var(--raio-g);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  box-shadow: var(--sombra-2);
 }
 
 .novo-titulo {

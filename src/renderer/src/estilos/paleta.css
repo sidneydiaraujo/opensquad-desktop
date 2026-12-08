@@ -17,7 +17,7 @@
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--linha);
   border-radius: var(--raio-g);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--sombra-2);
 }
 
 .paleta-campo {

@@ -1,5 +1,6 @@
 // Secao "Aparencia do terminal" do painel da engrenagem (T15.1): fonte, tamanho, entrelinha e
-// paleta. Vale na hora para todos os terminais abertos (eles escutam guardarAparencia).
+// paleta. Vale na hora para todos os terminais abertos (eles escutam guardarAparencia). Tambem tem, por
+// enquanto, o tema da tela (claro ou escuro, F1b); a janela de Ajustes (F9) leva isto embora.
 import { useRef, useState } from 'react'
 import '../estilos/aparencia.css'
 import {
@@ -10,6 +11,7 @@ import {
   FONTES,
   guardarAparencia,
   lerAparencia,
+  paletaEfetiva,
   PALETAS,
   TAMANHO_MAIOR,
   TAMANHO_MENOR,
@@ -17,11 +19,15 @@ import {
   type Aparencia as Escolha,
   type NomePaleta,
 } from '../componentes/tema'
+import { temaAtual, trocarTema } from '../temas/aplicar'
+import type { NomeTema } from '../temas/contrato'
 
 const NOME_PALETA: Record<NomePaleta, { rotulo: string; dica: string }> = {
-  lousa: { rotulo: 'Lousa', dica: 'ardósia e giz' },
+  seguir: { rotulo: 'Seguir o tema', dica: 'claro ou escuro, como a tela' },
   abyss: { rotulo: 'Abyss', dica: 'o tema do VSCode' },
 }
+
+const NOME_TEMA: Record<NomeTema, string> = { claro: 'Claro', escuro: 'Escuro' }
 
 const AMOSTRA_ANSI = ['red', 'green', 'yellow', 'blue', 'magenta', 'cyan'] as const
 
@@ -53,8 +59,31 @@ export function Passo({ rotulo, texto, menos, mais }: PropsPasso): React.JSX.Ele
   )
 }
 
-function AmostraPaleta({ paleta }: { paleta: NomePaleta }): React.JSX.Element {
-  const t = temaDoXterm(paleta)
+/** Tema da tela (F1b): troca na hora, o main pinta a janela e o terminal que segue o tema acompanha. */
+function TemaDaTela({ tema, escolher }: { tema: NomeTema; escolher(nome: NomeTema): void }): React.JSX.Element {
+  return (
+    <div className="aparencia-linha">
+      <span className="aparencia-rotulo">Tema da tela</span>
+      <span className="aparencia-tema" role="radiogroup" aria-label="Tema da tela">
+        {(Object.keys(NOME_TEMA) as NomeTema[]).map((nome) => (
+          <button
+            key={nome}
+            type="button"
+            role="radio"
+            aria-checked={tema === nome}
+            className="aparencia-opcao"
+            onClick={() => escolher(nome)}
+          >
+            {NOME_TEMA[nome]}
+          </button>
+        ))}
+      </span>
+    </div>
+  )
+}
+
+function AmostraPaleta({ paleta, tema }: { paleta: NomePaleta; tema: NomeTema }): React.JSX.Element {
+  const t = temaDoXterm(paletaEfetiva(paleta, tema))
   return (
     <span className="aparencia-amostra" style={{ background: t.background, color: t.foreground }}>
       <span>
@@ -71,9 +100,15 @@ function AmostraPaleta({ paleta }: { paleta: NomePaleta }): React.JSX.Element {
 
 function Opcoes({ aparencia, mudar }: { aparencia: Escolha; mudar(parte: Partial<Escolha>): void }): React.JSX.Element {
   const { tamanho, entrelinha } = aparencia
+  const [tema, setTema] = useState(temaAtual)
+  const escolherTema = (nome: NomeTema): void => {
+    trocarTema(nome)
+    setTema(nome)
+  }
   const linha = (n: number): number => Math.round(n * 10) / 10
   return (
     <>
+      <TemaDaTela tema={tema} escolher={escolherTema} />
       <div className="aparencia-fontes" role="radiogroup" aria-label="Fonte">
         {FONTES.map((f) => (
           <button
@@ -111,7 +146,7 @@ function Opcoes({ aparencia, mudar }: { aparencia: Escolha; mudar(parte: Partial
             className="aparencia-opcao aparencia-paleta"
             onClick={() => mudar({ paleta: p })}
           >
-            <AmostraPaleta paleta={p} />
+            <AmostraPaleta paleta={p} tema={tema} />
             <strong>{NOME_PALETA[p].rotulo}</strong>
             <small>{NOME_PALETA[p].dica}</small>
           </button>

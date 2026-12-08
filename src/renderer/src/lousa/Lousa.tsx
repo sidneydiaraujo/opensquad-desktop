@@ -9,7 +9,7 @@ import {
   type Viewport,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react'
 import { nomeNoTime } from '../../../shared/time'
 import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
@@ -40,18 +40,24 @@ import { useLigacoes } from './useLigacoes'
 import { useLinhasDaLousa } from './fluxoLinhas'
 import { useModoLousa, type ModoDaLousa } from './useModoLousa'
 import { useSalvarLayout } from './useSalvarLayout'
+import { modoDeCorDoFluxo, useTema } from '../temas/useTema'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
 const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode }
 const edgeTypes = { time: LinhaTime, conector: ConectorEdge }
 const OPCOES_FIXAS = {
-  colorMode: 'dark',
   minZoom: 0.2,
   maxZoom: 2,
   zoomOnDoubleClick: false,
   deleteKeyCode: null,
   proOptions: { hideAttribution: true },
 } as const
+
+/** As opcoes fixas mais o modo de cor do React Flow, que segue o tema da tela (F1b). */
+function useOpcoesDoFluxo(): typeof OPCOES_FIXAS & { colorMode: 'light' | 'dark' } {
+  const tema = useTema()
+  return useMemo(() => ({ ...OPCOES_FIXAS, colorMode: modoDeCorDoFluxo(tema) }), [tema])
+}
 
 interface Props {
   /** Muda quando algo fora da lousa (nome de conta) mudou: a lousa recarrega. */
@@ -178,6 +184,7 @@ function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<t
 export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.JSX.Element {
   const instancia = useRef<ReactFlowInstance<NoLousa> | null>(null)
   const area = useRef<HTMLDivElement>(null)
+  const opcoes = useOpcoesDoFluxo()
   const ampliacao = useAmpliar(instancia, area)
   const { estado, setEstado, erro, limparErro, aviso, setAviso, falhou, acoes, tirarPasta } = useEstadoLousa(versao, {
     abrirArquivo: aoAbrirArquivo,
@@ -212,7 +219,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
         <ReactFlow
           nodes={nos}
           {...linhas}
-          {...modo.flow}
+          {...modo.flow} {...opcoes}
           edges={arestas}
           onNodesChange={aoMudarTudo}
           // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado"
@@ -224,12 +231,11 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             instancia.current = i
             enquadrarSeSumiu(i, estado)
           }}
-          {...OPCOES_FIXAS}
           defaultViewport={estado.viewport}
           fitView={vistaIntocada(estado.viewport)}
           fitViewOptions={{ maxZoom: 1 }}
         >
-          <Background gap={24} />
+          <Background gap={22} size={2.2} />
           {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
           {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
           <Ferramentas modo={modo} blocos={blocos} />

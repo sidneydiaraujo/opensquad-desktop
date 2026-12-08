@@ -78,7 +78,7 @@
   background: var(--papel);
   border: 1px solid var(--linha);
   border-radius: var(--raio);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+  box-shadow: var(--sombra-2);
 }
 
 .anel-erro {

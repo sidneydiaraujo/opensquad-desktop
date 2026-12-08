@@ -1,6 +1,6 @@
 import { FitAddon } from '@xterm/addon-fit'
 import { Unicode11Addon } from '@xterm/addon-unicode11'
-import { Terminal as XTerm } from '@xterm/xterm'
+import { Terminal as XTerm, type ITheme } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
 import { useEffect, useRef, useState } from 'react'
 import type { AlvoTerminal, AvisoAgente } from '../../../shared/model'
@@ -13,7 +13,16 @@ import { EVENTO_VISTA_PAROU, ligarNitidez, type Nitidez } from './nitidez'
 import { arquivoDeUri, ligarLinks, type AcoesLink } from './links'
 import { ligarSoltar } from './soltar'
 import { ligarTeclas } from './teclas'
-import { aoMudarAparencia, familiaDaFonte, lerAparencia, temaDoXterm, type Aparencia } from './tema'
+import { aoMudarTema, temaAtual } from '../temas/aplicar'
+import {
+  aoMudarAparencia,
+  CONTRASTE_MINIMO_DO_TERMINAL,
+  familiaDaFonte,
+  lerAparencia,
+  paletaEfetiva,
+  temaDoXterm,
+  type Aparencia,
+} from './tema'
 
 interface Props {
   alvo: AlvoTerminal
@@ -48,21 +57,26 @@ function abrirUri(uri: string, acoes: AcoesLink): void {
 /** Linhas que a rolagem guarda (T8.4): uma sessao longa do Claude passa das 1.000 do padrao. */
 const HISTORICO = 10_000
 
+/** As cores do xterm: a paleta escolhida a mao (Abyss) vence; senao segue o tema da tela. */
+const coresDoXterm = (aparencia: Aparencia): ITheme => temaDoXterm(paletaEfetiva(aparencia.paleta, temaAtual()))
+
 /** O fundo do quadro em volta do terminal acompanha a paleta (variavel CSS na raiz). */
-function pintarFundo(aparencia: Aparencia): void {
-  document.documentElement.style.setProperty('--terminal-fundo', temaDoXterm(aparencia.paleta).background ?? '')
+function pintarFundo(cores: ITheme): void {
+  document.documentElement.style.setProperty('--terminal-fundo', cores.background ?? '')
 }
 
 function criarXterm(el: HTMLElement, fonte: number, acoes: () => AcoesLink): { term: XTerm; ajustar: FitAddon } {
   const aparencia = lerAparencia()
-  pintarFundo(aparencia)
+  const cores = coresDoXterm(aparencia)
+  pintarFundo(cores)
   const term = new XTerm({
     cursorBlink: true,
     fontFamily: familiaDaFonte(aparencia.fonte),
     fontSize: fonte,
     lineHeight: aparencia.entrelinha,
     scrollback: HISTORICO,
-    theme: temaDoXterm(aparencia.paleta),
+    theme: cores,
+    minimumContrastRatio: CONTRASTE_MINIMO_DO_TERMINAL,
     // Necessario para term.unicode (API marcada como "proposta" no xterm).
     allowProposedApi: true,
     linkHandler: { activate: (_evento, uri) => abrirUri(uri, acoes()), allowNonHttpProtocols: true },
@@ -92,16 +106,28 @@ function ligarFonte(term: XTerm, chave: string, nitidez: Nitidez): void {
   })
 }
 
-/** Mudou a Aparencia na engrenagem (T15.1): troca na hora, sem reabrir o terminal. */
+/**
+ * Mudou a Aparencia na engrenagem (T15.1) ou o tema da tela (F1b): troca na hora, sem reabrir o
+ * terminal. O tema so mexe nas cores, e so se a paleta nao for a escolhida a mao.
+ */
 function ligarAparencia(term: XTerm, chave: string, nitidez: Nitidez): () => void {
-  return aoMudarAparencia((aparencia) => {
-    pintarFundo(aparencia)
+  const pintar = (aparencia: Aparencia): void => {
+    const cores = coresDoXterm(aparencia)
+    pintarFundo(cores)
+    term.options.theme = cores
+  }
+  const pararAparencia = aoMudarAparencia((aparencia) => {
     term.options.fontFamily = familiaDaFonte(aparencia.fonte)
     term.options.lineHeight = aparencia.entrelinha
-    term.options.theme = temaDoXterm(aparencia.paleta)
+    pintar(aparencia)
     // quadro sem Ctrl+roda guardado segue o tamanho novo; o outro fica como esta
     nitidez.fonte(lerFonte(chave))
   })
+  const pararTema = aoMudarTema(() => pintar(lerAparencia()))
+  return () => {
+    pararAparencia()
+    pararTema()
+  }
 }
 
 /** Reajusta colunas e linhas quando o quadro muda de tamanho (100 ms depois do ultimo ajuste). */

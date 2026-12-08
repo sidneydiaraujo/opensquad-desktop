@@ -40,6 +40,7 @@ import type {
 } from './model'
 import type { ApiBlocos } from './ipcBlocos'
 import type { ApiCompartilhado } from './ipcCompartilhado'
+import type { TemaDaJanela } from './tema'
 
 export const IPC = {
   appInfo: 'app:info',
@@ -51,6 +52,7 @@ export const IPC = {
   appInstalarAtualizacao: 'app:instalarAtualizacao',
   appAtualizacaoMudou: 'app:atualizacaoMudou', // evento main -> tela
   appAbrirRegistros: 'app:abrirRegistros',
+  appAparenciaJanela: 'app:aparenciaJanela', // tela -> main: o tema da tela (F1b); a janela muda de cor e lembra
   perfisListar: 'perfis:listar',
   perfisRenomear: 'perfis:renomear',
   perfisAtualizarConta: 'perfis:atualizarConta',
@@ -159,6 +161,8 @@ export interface LousaApi {
     erroDaTela(mensagem: string): Promise<void>
     /** Abre a pasta dos registros no Explorador do Windows. */
     abrirRegistros(): Promise<void>
+    /** O tema da tela mudou (F1b): o main pinta o fundo da janela e guarda para a proxima abertura. So o nome. */
+    aparenciaJanela(tema: TemaDaJanela): Promise<void>
     /** Versao nova pronta para instalar sozinha quando o PC ficar parado (D69); null = nenhuma. */
     atualizacao(): Promise<{ versao: string } | null>
     /** "Instalar agora": fecha o app e instala; lanca se nao ha versao nova. */
