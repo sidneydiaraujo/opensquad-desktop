@@ -1,7 +1,7 @@
 // Grupo do agente na barra da selecao (F4, T40.3): "Mandar ao agente" abre o popover; com 1 bloco so, "Abrir
 // agente" (T40.4) aparece quando a lousa passa o que fazer.
 import { useEffect, useRef, useState, type JSX } from 'react'
-import { IconeAviao, IconePrompt } from './BarraSelecao.icones'
+import { Icone } from '../../componentes/Icone'
 import { PopoverMandar } from './PopoverMandar'
 
 export function GrupoAgente({ ids, abrirAgente }: { ids: string[]; abrirAgente?: (blocoId: string) => void }): JSX.Element {
@@ -34,11 +34,11 @@ export function GrupoAgente({ ids, abrirAgente }: { ids: string[]; abrirAgente?:
         aria-expanded={aberto}
         onClick={() => setAberto(!aberto)}
       >
-        <IconeAviao />
+        <Icone nome="envia" />
       </button>
       {unico && abrirAgente && (
         <button type="button" className="barra-botao" title="Abrir agente" aria-label="Abrir agente" onClick={() => abrirAgente(unico)}>
-          <IconePrompt />
+          <Icone nome="term" />
         </button>
       )}
       {aberto && <PopoverMandar ids={ids} fechar={fechar} />}

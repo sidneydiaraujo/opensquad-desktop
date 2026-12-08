@@ -2,6 +2,7 @@
 // icones de extensao no canto do VSCode. A versao fica a direita (o smoke procura ali).
 import { useCallback, useRef, useState } from 'react'
 import type { Ligacao, Quadro, Repo } from '../../../shared/model'
+import { Icone } from '../componentes/Icone'
 import '../estilos/topo.css'
 import { proximoAChamar, textoDaPilula } from '../lousa/atencao'
 import { pedirFoco } from '../lousa/foco'
@@ -10,7 +11,6 @@ import { AvisoAtualizacao } from './AvisoAtualizacao'
 import { FilaProntos } from './FilaProntos'
 import { IconeConta } from './IconeConta'
 import { PainelContas } from './PainelContas'
-import { Engrenagem } from './Simbolos'
 import type { Contas } from './useContas'
 
 interface Props {
@@ -65,7 +65,7 @@ export function BarraTopo({ contas, versao, motor, quadros, repos, ligacoes }: P
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setPainel((p) => !p)}
       >
-        <Engrenagem />
+        <Icone nome="ajustes" />
       </button>
       <div className="topo-contas" aria-label="Contas">
         {contas.perfis?.map((p) => (

@@ -10,8 +10,9 @@
  */
 import { NodeToolbar, Position } from '@xyflow/react'
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import { CORES, FORMAS, type Bloco, type Cor } from '../../../../shared/blocos'
+import { CORES, FORMAS, type Bloco, type Cor, type TipoForma } from '../../../../shared/blocos'
 import type { CamposConteudo } from '../../../../shared/blocos/ops'
+import { Icone } from '../../componentes/Icone'
 import '../../estilos/barra-selecao.css'
 import {
   andarMenu,
@@ -26,15 +27,7 @@ import {
   TAMANHOS,
   type ResumoBarra,
 } from './barra'
-import {
-  IconeCerto,
-  IconeDuplicar,
-  IconeForma,
-  IconeFrente,
-  IconeLixeira,
-  IconeSeta,
-  IconeTras,
-} from './BarraSelecao.icones'
+import { caminhoForma } from './formas'
 import { GrupoAgente } from './GrupoAgente'
 import type { AcoesSelecao } from './useSelecaoBlocos'
 
@@ -57,6 +50,15 @@ function Bolinha({ cores, anel = false }: { cores: Cor[]; anel?: boolean }): JSX
   const [a, b] = cores
   const fundo = b ? `conic-gradient(var(--bloco-${a}) 0 50%, var(--bloco-${b}) 0)` : `var(--bloco-${a})`
   return <span className={anel ? 'barra-anel' : 'barra-bolinha'} style={{ background: fundo }} />
+}
+
+/** A forma desenhada com o mesmo caminho do bloco (viewBox 24x16): nao e um icone do conjunto, vem da forma. */
+function IconeForma({ forma, tamanho = 18 }: { forma: TipoForma; tamanho?: number }): JSX.Element {
+  return (
+    <svg width={tamanho} height={(tamanho * 16) / 24} viewBox="0 0 24 16" aria-hidden="true">
+      <path d={caminhoForma(forma, 24, 16, 1)} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" />
+    </svg>
+  )
 }
 
 interface Item {
@@ -137,7 +139,7 @@ function Controle(p: {
         onClick={() => p.abrir(aberto ? null : p.nome)}
       >
         {p.children}
-        <IconeSeta />
+        <Icone nome="desce" tamanho={10} traco={2.5} />
       </button>
       {aberto && p.menu}
     </span>
@@ -261,14 +263,14 @@ function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Element {
     chave: f,
     rotulo: NOME_FONTE[f],
     atual: fonte === f,
-    conteudo: (<><span className={`fonte-${f}`}>{NOME_FONTE[f]}</span>{fonte === f && <IconeCerto />}</>),
+    conteudo: (<><span className={`fonte-${f}`}>{NOME_FONTE[f]}</span>{fonte === f && <Icone nome="check" tamanho={14} />}</>),
     escolher: () => mudar({ fonte: f }),
   }))
   const itensTamanho = TAMANHOS.map((t) => ({
     chave: t,
     rotulo: `Tamanho ${NOME_TAMANHO[t]}`,
     atual: tamanho === t,
-    conteudo: (<><span>{NOME_TAMANHO[t]}</span>{tamanho === t && <IconeCerto />}</>),
+    conteudo: (<><span>{NOME_TAMANHO[t]}</span>{tamanho === t && <Icone nome="check" tamanho={14} />}</>),
     escolher: () => mudar({ tamanho: t }),
   }))
   const comum = { aberto, abrir }
@@ -319,10 +321,10 @@ export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element 
         <GrupoForma {...grupo} />
         <GrupoTexto {...grupo} />
         <Separador largo />
-        <Acao titulo="Duplicar (Ctrl+D)" fazer={acoes.duplicar}><IconeDuplicar /></Acao>
-        <Acao titulo="Trazer para a frente" fazer={acoes.frente}><IconeFrente /></Acao>
-        <Acao titulo="Mandar para trás" fazer={acoes.tras}><IconeTras /></Acao>
-        <Acao titulo="Apagar (Delete)" classe="barra-apagar" fazer={acoes.apagar}><IconeLixeira /></Acao>
+        <Acao titulo="Duplicar (Ctrl+D)" fazer={acoes.duplicar}><Icone nome="copia" /></Acao>
+        <Acao titulo="Trazer para a frente" fazer={acoes.frente}><Icone nome="frente" /></Acao>
+        <Acao titulo="Mandar para trás" fazer={acoes.tras}><Icone nome="tras" /></Acao>
+        <Acao titulo="Apagar (Delete)" classe="barra-apagar" fazer={acoes.apagar}><Icone nome="lixo" /></Acao>
         <Separador />
         <GrupoAgente ids={ids} abrirAgente={acoes.abrirAgente} />
       </div>

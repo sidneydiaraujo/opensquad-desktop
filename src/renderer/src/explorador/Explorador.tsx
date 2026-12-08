@@ -3,8 +3,8 @@
 // mostrar arquivo novo ou apagado.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { PerfilComConta, Quadro, Repo } from '../../../shared/model'
+import { Icone } from '../componentes/Icone'
 import '../estilos/explorador.css'
-import { SimboloArquivo, SimboloPasta } from '../topo/Simbolos'
 import { bolinhasDeEscrita, chavePasta, type Linha } from './arvore'
 import { SecaoCompartilhada } from './SecaoCompartilhada'
 import { useCompartilhado } from './useCompartilhado'
@@ -118,7 +118,11 @@ function LinhaArvore({ linha, selecionada, projeto, extra, aoClicar }: LinhaProp
       onClick={aoClicar}
     >
       <span className={`seta${linha.pasta ? '' : ' seta-vazia'}${linha.aberta ? ' seta-aberta' : ''}`}>›</span>
-      {linha.pasta ? <SimboloPasta aberta={linha.aberta} /> : <SimboloArquivo />}
+      {linha.pasta ? (
+        <Icone nome={linha.aberta ? 'pasta-aberta' : 'pasta'} tamanho={14} className="simbolo-pasta" />
+      ) : (
+        <Icone nome="arquivo" tamanho={14} className="simbolo-arquivo" />
+      )}
       <span className="arvore-nome">{linha.nome}</span>
       {extra}
     </button>

@@ -1,0 +1,8 @@
+/* Icone unico da tela (componentes/Icone.tsx): traco de currentColor, pontas e juncoes redondas. */
+.icone {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

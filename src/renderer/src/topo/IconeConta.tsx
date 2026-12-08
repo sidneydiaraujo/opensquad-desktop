@@ -5,9 +5,9 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { PerfilComConta } from '../../../shared/model'
 import { CartaoConta } from '../componentes/CartaoConta'
+import { Icone } from '../componentes/Icone'
 import { useFecharFora } from '../componentes/useFecharFora'
 import { TIPO_ARRASTE_CONTA } from '../lousa/nos'
-import { SimboloProvedor } from './Simbolos'
 import { BarrasUso, MostradorUso, UsoNoBalao, useUsoConta } from './UsoConta'
 import { useUsoAVista } from './usoAVista'
 import { avisoDeEmail, type Contas } from './useContas'
@@ -66,7 +66,7 @@ export function IconeConta({ perfil, contas, aberto, aoAlternar, aoFechar }: Pro
         onMouseDown={(e) => e.stopPropagation()}
         onClick={aoAlternar}
       >
-        <SimboloProvedor provedor={perfil.provedor} />
+        <Icone nome={perfil.provedor} />
         <span className={`icone-status${perfil.conta.logado ? ' icone-status-on' : ''}`} />
         {uso && !aVista && <BarrasUso vista={uso} />}
       </button>
