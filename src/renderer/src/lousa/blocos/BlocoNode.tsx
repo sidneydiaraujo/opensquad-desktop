@@ -8,9 +8,10 @@ import { useTextoSalvo } from '../useTextoSalvo'
 import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
 import { BolinhasBloco } from './BolinhasBloco'
+import { MINIMO_BLOCO } from './desenhar'
 import { FrameNode } from './FrameNode'
 import { insistirNoFoco } from './focoInsistente'
-import { eraRecemCriado } from './recemCriados'
+import { eraRecemCriado, esquecerRecemCriado } from './recemCriados'
 import { PontaCentro } from './PontaCentro'
 
 interface PropsConteudo<B extends Bloco> {
@@ -21,14 +22,6 @@ interface PropsConteudo<B extends Bloco> {
   altura: number
   /** So o frame usa: titulo entrou ou saiu de edicao (as bolinhas somem enquanto escreve). */
   aoEditar?(editando: boolean): void
-}
-
-/** Menor caixa de cada tipo no redimensionar (04-experiencia 2.4). */
-const MINIMO: Record<Bloco['tipo'], { l: number; a: number }> = {
-  sticky: { l: 80, a: 80 },
-  forma: { l: 80, a: 48 },
-  texto: { l: 120, a: 40 },
-  frame: { l: 240, a: 160 },
 }
 
 /** Classe da fonte do bloco (a gravada ou a padrao do tipo); frame nao tem. */
@@ -53,7 +46,11 @@ function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe:
   const campo = useRef<HTMLTextAreaElement>(null)
   // O sticky que nasce de um conector solto no vazio nasce escondido (o React Flow ainda nao mediu): o autoFocus
   // nao pega e o foco ficava no no de onde se puxou a linha. So esse insiste; copia e colar nao roubam o foco.
-  useEffect(() => (c.editando && eraRecemCriado(c.id) ? insistirNoFoco(() => campo.current, () => document.activeElement) : undefined), [c.editando, c.id])
+  // Saiu da edicao: esquece a marca, senao o desfazer/refazer remonta o bloco vazio e ele rouba o foco de novo.
+  useEffect(() => {
+    if (!c.editando) return esquecerRecemCriado(c.id)
+    return eraRecemCriado(c.id) ? insistirNoFoco(() => campo.current, () => document.activeElement) : undefined
+  }, [c.editando, c.id])
   return c.editando ? (
     <textarea
       ref={campo}
@@ -121,7 +118,7 @@ const CONTEUDO: { [T in Bloco['tipo']]: (p: PropsConteudo<Extract<Bloco, { tipo:
 function BlocoNodeBase({ data, selected, width, height }: NodeProps<BlocoNo>): JSX.Element {
   const { bloco, acoes, recarga } = data
   const Conteudo = CONTEUDO[bloco.tipo] as (p: PropsConteudo<Bloco>) => JSX.Element
-  const min = MINIMO[bloco.tipo]
+  const min = MINIMO_BLOCO[bloco.tipo]
   const [escondidas, setEscondidas] = useState(false)
   return (
     <>

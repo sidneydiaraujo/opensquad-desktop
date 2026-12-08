@@ -1,6 +1,6 @@
 import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import { createElement, useCallback, useEffect, useMemo, useRef, type Dispatch, type JSX, type RefObject, type SetStateAction } from 'react'
-import { novoIdBloco, TAMANHO_NOVO, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
+import { novoIdBloco, TAMANHO_NOVO, type Bloco, type Caixa, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
@@ -36,9 +36,14 @@ interface Opcoes {
 /** Bloco novo no ponto dado (centro da caixa), em cima dos outros. Puro. */
 export function novoBloco(tipo: TipoBlocoNovo, centro: { x: number; y: number }, zAcima: number): Bloco {
   const { largura, altura } = TAMANHO_NOVO[tipo]
+  return novoBlocoNaCaixa(tipo, { x: Math.round(centro.x - largura / 2), y: Math.round(centro.y - altura / 2), largura, altura }, zAcima)
+}
+
+/** Bloco novo na caixa dada (o desenhado com o mouse, 0.4.20). Puro. */
+export function novoBlocoNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, zAcima: number): Bloco {
   const base = {
     id: novoIdBloco(),
-    caixa: { x: Math.round(centro.x - largura / 2), y: Math.round(centro.y - altura / 2), largura, altura },
+    caixa,
     z: zAcima,
     rev: 0,
     origem: { de: 'usuario' as const },
@@ -47,6 +52,38 @@ export function novoBloco(tipo: TipoBlocoNovo, centro: { x: number; y: number },
   if (tipo === 'frame') return { ...base, tipo, titulo: 'Frame', cor: 'cinza' }
   if (tipo === 'forma') return { ...base, tipo, forma: 'retangulo', texto: '', cor: 'azul', borda: 'azul' }
   return { ...base, tipo, texto: '', tamanho: 'm' }
+}
+
+/** Cria o bloco na caixa (desenhado, 0.4.20) e atende o Ctrl+K "Novo sticky / forma / texto / frame" no centro. */
+function useCriarBloco(
+  area: RefObject<HTMLDivElement | null>,
+  instancia: RefObject<ReactFlowInstance<NoLousa> | null>,
+  docRef: RefObject<DocumentoBlocos>,
+  enviar: (ops: Op[]) => Promise<unknown>,
+): (tipo: TipoBlocoNovo, caixa: Caixa) => void {
+  const criarNaCaixa = useCallback(
+    (tipo: TipoBlocoNovo, caixa: Caixa) => {
+      const zs = docRef.current.blocos.map((b) => b.z)
+      // frame nasce abaixo de todos; os outros, em cima
+      const z = tipo === 'frame' ? Math.min(0, ...zs) - 1 : Math.max(-1, ...zs) + 1
+      const bloco = novoBlocoNaCaixa(tipo, caixa, z)
+      // o campo (ou o titulo do frame) ja abre com o cursor piscando
+      marcarRecemCriado(bloco.id)
+      void enviar([{ op: 'criar', bloco }])
+    },
+    [enviar, docRef],
+  )
+  useEffect(
+    () =>
+      aoPedirNovoBloco((tipo) => {
+        const r = area.current?.getBoundingClientRect()
+        const centro = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: 600, y: 400 }
+        const naLousa = instancia.current?.screenToFlowPosition(centro) ?? centro
+        criarNaCaixa(tipo, novoBloco(tipo, naLousa, 0).caixa)
+      }),
+    [area, instancia, criarNaCaixa],
+  )
+  return criarNaCaixa
 }
 
 /** Ids que o usuario acabou de soltar ou de redimensionar. */
@@ -117,6 +154,8 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   menu: JSX.Element | null
   /** Painel de templates (T41.3). */
   templates: { painel: JSX.Element | null }
+  /** Bloco desenhado com o mouse (0.4.20): nasce na caixa, ja escrevendo. */
+  criarNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa): void
   /** Os botoes da barra de ferramentas (0.4.19); Ctrl+Z e Ctrl+Y ja vem pelo useTeclasLousa. */
   desfazer(): void
   refazer(): void
@@ -174,23 +213,8 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
     [enviar, docRef],
   )
 
-  const criarNoCentro = useCallback(
-    (tipo: TipoBlocoNovo) => {
-      const r = area.current?.getBoundingClientRect()
-      const centro = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: 600, y: 400 }
-      const naLousa = instancia.current?.screenToFlowPosition(centro) ?? centro
-      const zs = docRef.current.blocos.map((b) => b.z)
-      // frame nasce abaixo de todos; os outros, em cima
-      const z = tipo === 'frame' ? Math.min(0, ...zs) - 1 : Math.max(-1, ...zs) + 1
-      const bloco = novoBloco(tipo, naLousa, z)
-      if (tipo === 'frame') marcarRecemCriado(bloco.id)
-      void enviar([{ op: 'criar', bloco }])
-    },
-    [area, instancia, enviar, docRef],
-  )
-
-  // Ctrl+K "Novo sticky / Nova forma / Novo texto / Novo frame"
-  useEffect(() => aoPedirNovoBloco(criarNoCentro), [criarNoCentro])
+  // barra (desenhando) e Ctrl+K (no centro)
+  const criarNaCaixa = useCriarBloco(area, instancia, docRef, enviar)
 
   const expandirMudancas = useArrastarFrame(docRef, nosRef)
   const conectores = useConectores({ doc, nos })
@@ -202,7 +226,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: comAbrir(selecao, docRef, abrirAgente) })
   const templates = useTemplates({ instancia, area, nos, inserir: selecao.inserirTemplate, avisar })
   const { gesto, menu } = useGestoEMenu({ instancia, doc, docRef, enviar, avisar, aoMudarArestas: conectores.aoMudarArestas })
-  return { aoMudarNos, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu, templates, lotes, desfazer, refazer }
+  return { aoMudarNos, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu, templates, lotes, desfazer, refazer, criarNaCaixa }
 }
 
 /** Puxar seta de um bloco (T39.3) e o menu do conector (T39.4), juntos no formato que o ReactFlow pede. */

@@ -18,6 +18,7 @@ import { BarraEnvio } from './BarraEnvio'
 import { BarraFerramentas } from './barra/BarraFerramentas'
 import { AvisoLote } from './blocos/AvisoLote'
 import { BlocoNode } from './blocos/BlocoNode'
+import { CamadaDesenho } from './blocos/CamadaDesenho'
 import { ConectorEdge } from './blocos/ConectorEdge'
 import { useBlocos } from './blocos/useBlocos'
 import type { LotesDoAgente } from './blocos/useLotesDoAgente'
@@ -154,12 +155,22 @@ function juntarMudancas(
   }
 }
 
-/** Zoom no canto de baixo e a barra vertical na borda esquerda (0.4.19). */
+/** Zoom no canto de baixo, a barra vertical na borda esquerda (0.4.19) e a camada de desenhar bloco (0.4.20). */
 function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<typeof useBlocos> }): React.JSX.Element {
+  const { armar } = modo
+  const desarmar = useCallback(() => armar(null), [armar])
   return (
     <>
       <Controls showInteractive={false} />
-      <BarraFerramentas modo={modo.modo} aoMudarModo={modo.definir} aoDesfazer={blocos.desfazer} aoRefazer={blocos.refazer} />
+      <BarraFerramentas
+        modo={modo.modo}
+        aoMudarModo={modo.definir}
+        armada={modo.armada}
+        aoArmar={armar}
+        aoDesfazer={blocos.desfazer}
+        aoRefazer={blocos.refazer}
+      />
+      {modo.armada && <CamadaDesenho tipo={modo.armada} aoCriar={blocos.criarNaCaixa} aoSair={desarmar} />}
     </>
   )
 }

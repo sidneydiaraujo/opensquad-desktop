@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import type { TipoBlocoNovo } from './foco'
 import { outroModo, propsDoModo, type ModoLousa, type PropsModo } from './modoLousa'
 import { useTeclasLousa } from './useTeclasLousa'
 
@@ -10,6 +11,10 @@ export interface ModoDaLousa {
   classe: string
   /** Os dois botoes do modo na barra de ferramentas (0.4.19). */
   definir(modo: ModoLousa): void
+  /** Ferramenta de criar armada (0.4.20): o proximo aperto na lousa desenha esse bloco. */
+  armada: TipoBlocoNovo | null
+  /** Clicar de novo no botao aceso desarma; Esc e criar o bloco tambem. */
+  armar(tipo: TipoBlocoNovo | null): void
 }
 
 /**
@@ -18,7 +23,14 @@ export interface ModoDaLousa {
  */
 export function useModoLousa(): ModoDaLousa {
   const [modo, setModo] = useState<ModoLousa>('mover')
+  const [armada, setArmada] = useState<TipoBlocoNovo | null>(null)
   const alternar = useCallback(() => setModo(outroModo), [])
   useTeclasLousa({ alternarModo: alternar })
-  return { modo, flow: propsDoModo(modo), classe: `modo-${modo}`, definir: setModo }
+  const definir = useCallback((m: ModoLousa) => {
+    setArmada(null)
+    setModo(m)
+  }, [])
+  const armar = useCallback((t: TipoBlocoNovo | null) => setArmada((atual) => (t === atual ? null : t)), [])
+  const classe = armada ? `modo-${modo} desenhando` : `modo-${modo}`
+  return { modo, flow: propsDoModo(modo), classe, definir, armada, armar }
 }

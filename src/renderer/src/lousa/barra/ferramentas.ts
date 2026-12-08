@@ -18,10 +18,10 @@ export const GRUPOS: readonly (readonly Ferramenta[])[] = [
     { id: 'mover', titulo: 'Mão: arrastar no vazio move a vista (V)' },
   ],
   [
-    { id: 'sticky', titulo: 'Sticky' },
-    { id: 'texto', titulo: 'Texto' },
-    { id: 'forma', titulo: 'Forma' },
-    { id: 'frame', titulo: 'Frame' },
+    { id: 'sticky', titulo: 'Sticky: clique ou arraste na lousa' },
+    { id: 'texto', titulo: 'Texto: clique onde vai escrever' },
+    { id: 'forma', titulo: 'Forma: arraste na lousa para o tamanho' },
+    { id: 'frame', titulo: 'Frame: arraste na lousa para o tamanho' },
   ],
   [{ id: 'templates', titulo: 'Templates' }],
   [
@@ -30,10 +30,14 @@ export const GRUPOS: readonly (readonly Ferramenta[])[] = [
   ],
 ]
 
-/** So o botao do modo atual fica aceso: criar um bloco nao "prende" a ferramenta. */
-export const ferramentaAtiva = (id: IdFerramenta, modo: ModoLousa): boolean => id === modo
+/**
+ * Aceso: a ferramenta de criar armada (0.4.20) ou, sem ela, o modo atual. Armar e um tiro so: depois de
+ * desenhar o bloco a ferramenta volta ao modo.
+ */
+export const ferramentaAtiva = (id: IdFerramenta, modo: ModoLousa, armada: TipoBlocoNovo | null = null): boolean =>
+  armada ? id === armada : id === modo
 
 const CRIAR: ReadonlySet<string> = new Set<TipoBlocoNovo>(['sticky', 'texto', 'forma', 'frame'])
 
-/** O botao cria um bloco no centro da vista (o mesmo do Ctrl+K "Novo sticky"). */
+/** O botao arma a ferramenta de desenhar o bloco (0.4.20); o Ctrl+K "Novo sticky" segue criando no centro. */
 export const criaBloco = (id: IdFerramenta): id is TipoBlocoNovo => CRIAR.has(id)

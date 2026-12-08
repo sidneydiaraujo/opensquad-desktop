@@ -19,6 +19,12 @@ describe('barra de ferramentas', () => {
     expect(ferramentaAtiva('selecionar', 'selecionar')).toBe(true)
     expect(ferramentaAtiva('sticky', 'selecionar')).toBe(false)
   })
+  it('ferramenta de criar armada: so ela fica acesa, o modo apaga', () => {
+    expect(ferramentaAtiva('forma', 'mover', 'forma')).toBe(true)
+    expect(ferramentaAtiva('mover', 'mover', 'forma')).toBe(false)
+    expect(ferramentaAtiva('texto', 'mover', 'forma')).toBe(false)
+    expect(ferramentaAtiva('mover', 'mover', null)).toBe(true)
+  })
   it('os quatro do meio criam bloco; os outros nao', () => {
     expect(todas.filter((f) => criaBloco(f.id)).map((f) => f.id)).toEqual(['sticky', 'texto', 'forma', 'frame'])
   })

@@ -1,0 +1,37 @@
+/* Criar bloco desenhando (0.4.20): a camada cobre a lousa acima dos nos e abaixo dos paineis (barra, zoom,
+   minimapa, z-index 5), para a barra continuar clicavel e trocar de ferramenta. */
+.camada-desenho {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.camada-desenho-previa {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 2px dashed var(--destaque);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--destaque) 10%, transparent);
+}
+.camada-desenho-previa.previa-sticky { background: color-mix(in srgb, var(--bloco-amarelo) 35%, transparent); border-color: var(--bloco-amarelo); }
+.camada-desenho-previa.previa-forma { background: color-mix(in srgb, var(--bloco-azul) 30%, transparent); border-color: var(--bloco-azul); }
+.camada-desenho-previa.previa-frame { border-radius: 20px; background: color-mix(in srgb, var(--painel) 50%, transparent); }
+
+.camada-desenho-dica {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--texto);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pilula);
+  transform: translateX(-50%);
+}
