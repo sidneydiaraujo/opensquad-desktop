@@ -97,6 +97,7 @@ Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Cl
 | A18 | Renomear "lousa" para "mãozinha" no código e nas pastas | ⏸ guardado em 30/10 (D54: só o nome do app mudou) |
 | R3.13+ | Hibernação sem clique: ao abrir o programa, os agentes dormindo acordam sozinhos na mesma conversa; com o programa aberto, talvez acordar ao pôr o quadro em foco (hoje: clique em "Acordar", e quem dorme segue dormindo ao reabrir o app) | ⏸ guardado pelo Sidney em 08/11: deixar como está e avisar se incomodar |
 | Fatia 43 | Posição do texto (grade 3×3) e mini caixa para escolher a forma antes de desenhar | ⏸ pedida e guardada pelo Sidney em 08/12; plano em `docs/plano/fatia-43-acabamento-blocos.md` |
+| Contas grátis | Gemini (Antigravity), OpenCode/OpenRouter, quadro de site e selo grátis/pago | ⏸ estudo de 08/12 em `docs/discovery/contas-gratuitas/viabilidade.md`; espera o Sidney escolher |
 | Fatia 32 | Recado no meio do trabalho | ⏸ guardada; plano em `docs/plano/fatia-28-a-32-time.md` (D39) |
 | ideias V1 | Do `docs/FUNCIONALIDADES.md` | ⏸ fora do pedido atual |
 
