@@ -1,0 +1,71 @@
+/* Cabecalho do quadro: ampliar, colar print (T16.1), juntar e modelo/esforco do agente (T19.2). */
+.botao-ampliar {
+  padding: 0 2px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--apagado);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.botao-ampliar:hover {
+  color: var(--texto);
+}
+
+/* 📎 Colar print (T16.1) e o aviso de 3 s quando nao ha print copiado */
+.botao-print-caixa {
+  position: relative;
+}
+
+.aviso-print {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 4px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--texto);
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-m);
+}
+
+/* Juntar a copia separada (T11.2, D19) */
+.botao-juntar {
+  padding: 1px 8px;
+  font-size: 11px;
+}
+
+/* Modelo e esforco do agente (T19.2): "Opus 5.5 ▾" e "alto ▾" no cabecalho */
+.quadro-modelo {
+  flex: none;
+  max-width: 110px;
+  padding: 1px 6px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 11px;
+  color: var(--texto);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+}
+
+.quadro-modelo:hover {
+  background: color-mix(in srgb, var(--texto) 6%, transparent);
+}
+
+/* antes do primeiro painel do agente: o guardado no quadro, ainda nao confirmado */
+.quadro-modelo-guardado {
+  color: var(--apagado);
+}
+
+.quadro-modelo-alerta {
+  color: var(--ambar);
+  border-color: var(--ambar);
+}
