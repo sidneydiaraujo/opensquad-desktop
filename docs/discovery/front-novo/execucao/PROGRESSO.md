@@ -10,7 +10,7 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
 | Fatia | Estado | Commit | Observação |
 |---|---|---|---|
-| F0 Fundação | feita | (este) | D84–D89, `front-fotos`, `CORRESPONDENCIA.md`, fotos do antes em `antes/` |
+| F0 Fundação | feita | 98632bb | D84–D89, `front-fotos`, `CORRESPONDENCIA.md`, fotos do antes em `antes/` |
 | F1 Temas por contrato | a fazer | | pode virar F1a/F1b |
 | F2 Cor de destaque | a fazer | | |
 | F3 Ícones próprios | a fazer | | |
