@@ -55,6 +55,29 @@ describe('alcanceDoQuadro', () => {
     expect(lerBlocos(d, 'a1', 1)).toContain('b_x · sticky amarelo · rev 0 · de outro agente ·')
   })
 
+  it('a corrente inteira entra: card ligado ao quadro traz os cards ligados a ele, e os ligados a esses', () => {
+    const d = doc(
+      [sticky('b_a', 'A', [0, 0]), sticky('b_b', 'B', [300, 0]), sticky('b_c', 'C', [600, 0]), sticky('b_solto', 'Solto', [900, 0])],
+      [aoQuadro('c_1', 'b_a', 'a1'), entre('c_2', 'b_a', 'b_b'), entre('c_3', 'b_c', 'b_b')],
+    )
+    expect([...alcanceDoQuadro(d, 'a1')].sort()).toEqual(['b_a', 'b_b', 'b_c'])
+    expect(lerBlocos(d, 'a1', 1)).toContain('um assunto só')
+  })
+
+  it('a corrente passa por um frame e pelo que esta dentro dele; ciclo nao trava', () => {
+    const d = doc(
+      [sticky('b_a', 'A', [-400, 0]), frame('b_f', 'F', [0, 0]), sticky('b_dentro', 'D', [50, 50]), sticky('b_depois', 'E', [2000, 0])],
+      [aoQuadro('c_1', 'b_a', 'a1'), entre('c_2', 'b_a', 'b_f'), entre('c_3', 'b_dentro', 'b_depois'), entre('c_4', 'b_depois', 'b_a')],
+    )
+    expect([...alcanceDoQuadro(d, 'a1')].sort()).toEqual(['b_a', 'b_dentro', 'b_depois', 'b_f'])
+  })
+
+  it('conector entre blocos feito por agente nao estende a corrente', () => {
+    const doOutro = { ...entre('c_2', 'b_a', 'b_alheio'), origem: doAgente('a2') }
+    const d = doc([sticky('b_a', 'A', [0, 0]), sticky('b_alheio', 'X', [300, 0])], [aoQuadro('c_1', 'b_a', 'a1'), doOutro])
+    expect([...alcanceDoQuadro(d, 'a1')]).toEqual(['b_a'])
+  })
+
   it('conector que aponta para bloco inexistente nao quebra', () => {
     const d = doc([], [aoQuadro('c_1', 'b_sumiu', 'a1')])
     expect(alcanceDoQuadro(d, 'a1').size).toBe(0)
@@ -91,10 +114,10 @@ describe('lerBlocos', () => {
     expect(t).toContain('\\"x\\"')
   })
 
-  it('conector bloco-bloco so aparece com as duas pontas no alcance', () => {
+  it('conector bloco-bloco so aparece com as duas pontas no alcance (o de agente nao puxa a outra ponta)', () => {
     const d = doc(
       [sticky('b_a', 'A', [0, 0]), sticky('b_b', 'B', [300, 0]), sticky('b_x', 'X', [600, 0])],
-      [aoQuadro('c_1', 'b_a', 'a1'), aoQuadro('c_2', 'b_b', 'a1'), { ...entre('c_ab', 'b_a', 'b_b'), rotulo: 'depois' }, entre('c_ax', 'b_a', 'b_x')],
+      [aoQuadro('c_1', 'b_a', 'a1'), aoQuadro('c_2', 'b_b', 'a1'), { ...entre('c_ab', 'b_a', 'b_b'), rotulo: 'depois' }, { ...entre('c_ax', 'b_a', 'b_x'), origem: doAgente('a2') }],
     )
     const t = lerBlocos(d, 'a1', 1)
     expect(t).toContain('- c_ab: b_a → b_b · rótulo "depois"')

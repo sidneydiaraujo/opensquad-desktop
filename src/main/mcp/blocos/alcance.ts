@@ -21,25 +21,41 @@ function outraPonta(c: Conector, quadroId: string): string | undefined {
   return undefined
 }
 
+/** Vizinhos de cada bloco pelos conectores bloco-bloco que o usuario desenhou (nos dois sentidos). */
+function vizinhosDoUsuario(conectores: readonly Conector[]): Map<string, string[]> {
+  const viz = new Map<string, string[]>()
+  const ligar = (a: string, b: string): void => void viz.set(a, [...(viz.get(a) ?? []), b])
+  for (const c of conectores) {
+    if (c.origem.de !== 'usuario' || c.de.tipo !== 'bloco' || c.para.tipo !== 'bloco') continue
+    ligar(c.de.id, c.para.id)
+    ligar(c.para.id, c.de.id)
+  }
+  return viz
+}
+
 /**
- * Ids dos blocos que o quadro enxerga: ligados a ele pelo usuario, o que esta nos frames ligados e o que ele criou.
- * Conector de agente (o "criou" do quadro ao frame) nao conta: so o usuario amplia o alcance (D81).
+ * Ids dos blocos que o quadro enxerga: ligados a ele pelo usuario, o que esta nos frames ligados, o que ele criou e,
+ * desde a 0.4.20, a corrente inteira: cards ligados entre si sao um assunto so, entao ligar um deles ao quadro traz
+ * os outros. Conector de agente (o "criou" do quadro ao frame) nao conta: so o usuario amplia o alcance (D81).
  */
 export function alcanceDoQuadro(doc: DocumentoBlocos, quadroId: string): Set<string> {
   const porId = new Map(doc.blocos.map((b) => [b.id, b]))
-  const raiz = new Set<string>()
+  const fila: string[] = []
   for (const c of doc.conectores) {
     if (c.origem.de !== 'usuario') continue
     const id = outraPonta(c, quadroId)
-    if (id !== undefined) raiz.add(id)
+    if (id !== undefined) fila.push(id)
   }
-  for (const b of doc.blocos) if (ehDoQuadro(b, quadroId)) raiz.add(b.id)
+  for (const b of doc.blocos) if (ehDoQuadro(b, quadroId)) fila.push(b.id)
+  const vizinhos = vizinhosDoUsuario(doc.conectores)
   const alcance = new Set<string>()
-  for (const id of raiz) {
+  while (fila.length > 0) {
+    const id = fila.pop() as string
     const b = porId.get(id)
-    if (!b) continue
+    if (!b || alcance.has(id)) continue
     alcance.add(id)
-    if (b.tipo === 'frame') for (const dentro of dentroDoFrame(b, doc.blocos)) alcance.add(dentro)
+    fila.push(...(vizinhos.get(id) ?? []))
+    if (b.tipo === 'frame') fila.push(...dentroDoFrame(b, doc.blocos))
   }
   return alcance
 }
@@ -84,7 +100,9 @@ function linhaDoConector(c: Conector): string {
   return `- ${c.id}: ${c.de.id} ${seta} ${c.para.id}${rotulo}`
 }
 
-const CABECALHO = `[Mãozinha] Blocos ligados a você na lousa. ${AVISO_CONTEUDO} Coordenadas absolutas da lousa.`
+const CABECALHO =
+  `[Mãozinha] Blocos ligados a você na lousa. ${AVISO_CONTEUDO} Coordenadas absolutas da lousa. ` +
+  'Blocos ligados por conectores são um assunto só (ou partes que se completam): leia-os juntos, seguindo as setas.'
 
 const VAZIO = [
   '[Mãozinha] Nada ligado a você na lousa.',
