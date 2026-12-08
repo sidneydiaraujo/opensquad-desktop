@@ -5,13 +5,13 @@
   z-index: 7;
   width: 12px;
   height: 12px;
-  background: var(--cartao);
-  border: 2px solid var(--borda-forte);
+  background: var(--papel-2);
+  border: 2px solid var(--linha-forte);
   transition: border-color 0.15s, background 0.15s;
 }
 
 .react-flow__node:hover .bolinha-time.react-flow__handle {
-  border-color: var(--apagado);
+  border-color: var(--tinta-2);
 }
 
 .bolinha-saida.react-flow__handle {
@@ -20,8 +20,8 @@
 
 .bolinha-saida.react-flow__handle:hover,
 .bolinha-time.react-flow__handle.connectingto.valid {
-  background: var(--destaque);
-  border-color: var(--destaque);
+  background: var(--marca);
+  border-color: var(--marca);
 }
 
 .bolinha-time.react-flow__handle.connectingto:not(.valid) {
@@ -44,11 +44,11 @@
 
 /* depois das cores: mesma pasta e pausada mandam */
 .linha-time-mesma-pasta .react-flow__edge-path {
-  stroke: var(--ambar);
+  stroke: var(--esp);
 }
 
 .linha-time-pausada .react-flow__edge-path {
-  stroke: var(--apagado-2);
+  stroke: var(--tinta-3);
   stroke-dasharray: 6 4;
 }
 
@@ -56,13 +56,13 @@
   position: absolute;
   padding: 1px 7px;
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   white-space: nowrap;
   pointer-events: all;
   cursor: pointer;
-  background: var(--painel);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pilula);
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
 }
 
 .menu-linha-marca {
@@ -73,7 +73,7 @@
 .menu-linha-divisa {
   margin: 4px 0;
   border: 0;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--linha);
 }
 
 .menu-linha-remover:hover {
@@ -87,17 +87,17 @@
   overflow: hidden;
   font: inherit;
   font-size: 11px;
-  color: var(--texto);
+  color: var(--tinta);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
-  background: var(--cartao);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pilula);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
 }
 
 .papel-vazio {
-  color: var(--apagado-2);
+  color: var(--tinta-3);
   border-style: dashed;
 }
 
@@ -106,25 +106,25 @@
   padding: 1px 8px;
   font: inherit;
   font-size: 11px;
-  color: var(--texto);
-  background: var(--quadro);
-  border: 1px solid var(--destaque);
-  border-radius: var(--raio-pilula);
+  color: var(--tinta);
+  background: var(--term-bg);
+  border: 1px solid var(--marca);
+  border-radius: var(--r-pilula);
   outline: none;
 }
 
 /* Repasse (T30.1): "passou" acende em verde; perguntar e o freio chamam o clique. */
 .rotulo-linha-time.repasse-repassou {
-  color: var(--texto);
+  color: var(--tinta);
   border-color: var(--ok-borda);
   animation: repasse-acende 1.2s ease-out 2;
 }
 
 .rotulo-linha-time.repasse-perguntar,
 .rotulo-linha-time.repasse-limite {
-  color: var(--texto-no-ambar);
-  background: var(--ambar);
-  border-color: var(--ambar);
+  color: var(--esp-tx);
+  background: var(--esp);
+  border-color: var(--esp);
   font-weight: 600;
 }
 
@@ -155,6 +155,6 @@
 }
 
 .rotulo-linha-time.rotulo-excluir:hover {
-  color: var(--texto);
+  color: var(--marca-tx);
   background: var(--perigo);
 }

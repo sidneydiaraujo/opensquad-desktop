@@ -16,7 +16,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -24,12 +24,12 @@
 }
 
 .aba-lateral:hover {
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 .aba-lateral-ativa {
-  color: var(--texto);
-  border-bottom-color: var(--destaque);
+  color: var(--tinta);
+  border-bottom-color: var(--marca);
 }
 
 .historico-lista {
@@ -48,14 +48,14 @@
   padding: 7px 14px;
   font: inherit;
   text-align: left;
-  color: var(--texto);
+  color: var(--tinta);
   background: transparent;
   border: 0;
   cursor: pointer;
 }
 
 .historico-item:hover:not(:disabled) {
-  background: var(--cartao);
+  background: var(--papel-2);
 }
 
 .historico-item:disabled {
@@ -87,12 +87,12 @@
 .historico-tipo {
   font-size: 10px;
   font-weight: 400;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .historico-detalhe {
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -103,7 +103,7 @@
   font: inherit;
   font-size: 16px;
   line-height: 1;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: none;
   border: none;
   border-radius: var(--raio-p);
@@ -113,8 +113,8 @@
 }
 
 .lateral-recolher:hover {
-  color: var(--texto);
-  background: var(--cartao);
+  color: var(--tinta);
+  background: var(--papel-2);
 }
 
 .lateral-recolhida {
@@ -125,8 +125,8 @@
   gap: 6px;
   width: 32px;
   padding-top: 10px;
-  background: var(--painel);
-  border-right: 1px solid var(--borda);
+  background: var(--papel);
+  border-right: 1px solid var(--linha);
 }
 
 .lateral-abrir,
@@ -135,7 +135,7 @@
   width: 24px;
   height: 24px;
   line-height: 1;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: none;
   border: none;
   border-radius: var(--raio-p);
@@ -148,6 +148,6 @@
 
 .lateral-abrir:hover,
 .lateral-atalho:hover {
-  color: var(--texto);
-  background: var(--cartao);
+  color: var(--tinta);
+  background: var(--papel-2);
 }

@@ -1,10 +1,10 @@
 /* Estados do quadro (Fatia 8): aviso do agente, brilho, selos, terminal encerrado e hibernado. */
 /* Esperando voce (D36): borda ambar parada e um halo suave, sem piscar. */
 .quadro-chamando {
-  border-color: var(--ambar);
+  border-color: var(--esp);
   box-shadow:
-    0 0 0 1px var(--ambar),
-    0 0 18px 4px color-mix(in srgb, var(--ambar) 28%, transparent);
+    0 0 0 1px var(--esp),
+    0 0 18px 4px color-mix(in srgb, var(--esp) 28%, transparent);
 }
 
 /*
@@ -21,7 +21,7 @@
 /* a faixa de cima continua na cor da conta: ela diz quem paga (D14) */
 .quadro-trabalhando {
   position: relative;
-  border-color: var(--brilho-borda);
+  border-color: var(--trab-borda);
   border-top-color: var(--cor);
 }
 
@@ -31,7 +31,7 @@
   inset: 0;
   padding: 2px;
   border-radius: inherit;
-  background: conic-gradient(from var(--giro), transparent 0 70%, var(--brilho) 85%, transparent 100%);
+  background: conic-gradient(from var(--giro), transparent 0 70%, var(--trab) 85%, transparent 100%);
   mask:
     linear-gradient(black 0 0) content-box exclude,
     linear-gradient(black 0 0);
@@ -60,12 +60,12 @@
   font-size: 11px;
   white-space: nowrap;
   border: 1px solid;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--r-pilula);
 }
 
 .selo-trabalhando {
-  color: var(--brilho);
-  border-color: var(--brilho-borda);
+  color: var(--trab);
+  border-color: var(--trab-borda);
 }
 
 .selo-trabalhando::before {
@@ -85,9 +85,9 @@
 
 .selo-esperando {
   font-weight: 600;
-  color: var(--texto-no-ambar);
-  background: var(--ambar);
-  border-color: var(--ambar);
+  color: var(--esp-tx);
+  background: var(--esp);
+  border-color: var(--esp);
 }
 
 .selo-terminou {
@@ -112,10 +112,10 @@
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: var(--texto-no-ambar);
-  background: var(--ambar);
+  color: var(--esp-tx);
+  background: var(--esp);
   border: 0;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--r-pilula);
   cursor: pointer;
 }
 
@@ -126,9 +126,9 @@
 /* so trabalhando: giz azulado, sem pedir clique */
 .topo-chamadas-calmo {
   font-weight: 500;
-  color: var(--brilho);
-  background: color-mix(in srgb, var(--brilho) 10%, var(--painel));
-  border: 1px solid var(--brilho-borda);
+  color: var(--trab);
+  background: color-mix(in srgb, var(--trab) 10%, var(--papel));
+  border: 1px solid var(--trab-borda);
   cursor: default;
 }
 
@@ -144,9 +144,9 @@
   gap: 12px;
   padding: 10px;
   font-size: 13px;
-  color: var(--texto);
-  background: color-mix(in srgb, var(--painel) 94%, transparent);
-  border-top: 1px solid var(--borda);
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--papel) 94%, transparent);
+  border-top: 1px solid var(--linha);
 }
 
 .quadro-encerrado .botao-principal {
@@ -164,14 +164,14 @@
   height: 100%;
   padding: 16px 24px;
   font-size: 13px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   text-align: center;
-  background: var(--terminal-fundo, var(--fundo));
+  background: var(--terminal-fundo, var(--chao));
 }
 
 .quadro-dormindo strong {
   font-size: 16px;
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 .quadro-dormindo-icone {

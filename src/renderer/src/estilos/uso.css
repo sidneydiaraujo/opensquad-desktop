@@ -13,18 +13,18 @@
   display: block;
   height: 2px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--texto) 12%, transparent);
+  background: color-mix(in srgb, var(--tinta) 12%, transparent);
   border-radius: 1px;
 }
 
 .uso-cheio {
   display: block;
   height: 100%;
-  background: var(--brilho);
+  background: var(--trab);
 }
 
 .uso-alerta {
-  background: var(--ambar);
+  background: var(--esp);
 }
 
 .uso-perigo {
@@ -32,7 +32,7 @@
 }
 
 .uso-velho .uso-cheio {
-  background: var(--apagado);
+  background: var(--tinta-2);
 }
 
 /*
@@ -47,7 +47,7 @@
   font: inherit;
   font-size: 11px;
   line-height: 1.25;
-  color: var(--apagado);
+  color: var(--tinta-2);
   text-align: left;
   background: transparent;
   border: 0;
@@ -56,7 +56,7 @@
 }
 
 .uso-mostrador:hover {
-  background: var(--cartao);
+  background: var(--papel-2);
 }
 
 .uso-linha {
@@ -69,12 +69,12 @@
 .uso-numero {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--texto);
+  color: var(--tinta);
   text-align: right;
 }
 
 .uso-numero-alerta {
-  color: var(--ambar);
+  color: var(--esp);
 }
 
 .uso-numero-perigo {
@@ -87,7 +87,7 @@
 }
 
 .uso-mostrador.uso-velho .uso-numero {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .uso-balao {
@@ -99,5 +99,5 @@
 }
 
 .uso-balao.uso-velho {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }

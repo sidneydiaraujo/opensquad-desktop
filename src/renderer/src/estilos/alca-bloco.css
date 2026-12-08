@@ -30,7 +30,7 @@
 .react-flow__resize-control.handle.alca-bloco {
   width: 11px;
   height: 11px;
-  border: 2px solid var(--fundo, #0b0f14);
+  border: 2px solid var(--chao, #0b0f14);
   border-radius: 3px;
   background: #8ab4ff;
   z-index: 8;

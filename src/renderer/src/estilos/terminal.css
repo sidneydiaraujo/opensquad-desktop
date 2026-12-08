@@ -2,7 +2,7 @@
   width: 100%;
   height: 100%;
   /* o fundo da paleta da Aparencia (T15.1), posto pelo Terminal.tsx */
-  background: var(--terminal-fundo, var(--quadro));
+  background: var(--terminal-fundo, var(--term-bg));
 }
 
 /* A margem fica no .xterm, nao no recipiente: o FitAddon mede o recipiente inteiro e so desconta
@@ -17,7 +17,7 @@
 
 /* Arquivo arrastado por cima (T16.2): borda tracejada, sem animacao */
 .terminal.soltando {
-  outline: 2px dashed var(--apagado);
+  outline: 2px dashed var(--tinta-2);
   outline-offset: -4px;
 }
 
@@ -37,8 +37,8 @@
   gap: 6px;
   align-items: center;
   padding: 4px 6px;
-  background: var(--painel);
-  border: 1px solid var(--borda);
+  background: var(--papel);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
@@ -47,7 +47,7 @@
   width: 180px;
   font: inherit;
   font-size: 12px;
-  color: var(--texto);
+  color: var(--tinta);
   background: transparent;
   border: 0;
   outline: none;
@@ -56,6 +56,6 @@
 .busca-contagem {
   min-width: 52px;
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   text-align: right;
 }

@@ -7,12 +7,12 @@
   gap: 9px;
   min-height: 31px;
   padding: 4px 9px 4px 11px;
-  font-family: var(--cabecalho-fonte);
+  font-family: var(--f-titulo);
   font-size: 13px;
   color: var(--cabecalho-texto);
   /* um toque da cor da conta no alto, sumindo para o cartao */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cor) 16%, var(--cartao)), var(--cartao));
-  border-bottom: 1px solid color-mix(in srgb, var(--cor) 30%, var(--borda));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cor) 16%, var(--papel-2)), var(--papel-2));
+  border-bottom: 1px solid color-mix(in srgb, var(--cor) 30%, var(--linha));
   box-sizing: border-box;
 }
 
@@ -25,7 +25,7 @@
 
 /* R2.10: agente na pasta do usuario */
 .cabecalho-quadro .quadro-pasta-ampla {
-  color: var(--ambar);
+  color: var(--esp);
   cursor: help;
 }
 
@@ -41,16 +41,16 @@
   padding: 1px 9px;
   font-size: 12px;
   color: var(--cabecalho-texto);
-  border-color: var(--borda-forte);
+  border-color: var(--linha-forte);
 }
 
 .cabecalho-quadro .papel-vazio {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .cabecalho-quadro .quadro-modelo-alerta {
-  color: var(--ambar);
-  border-color: var(--ambar);
+  color: var(--esp);
+  border-color: var(--esp);
 }
 
 .cabecalho-quadro .quadro-conta {
@@ -97,7 +97,7 @@
 }
 
 .cabecalho-quadro .botao-acao-ampliar:hover {
-  color: var(--principal-texto);
+  color: var(--marca-tx);
   background: var(--acao-ampliar);
 }
 
@@ -113,7 +113,7 @@
   margin: 0 8px 6px;
   font-size: 12px;
   line-height: 1.4;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .ao-lado-texto {
@@ -135,7 +135,7 @@
 }
 
 .cabecalho-quadro .botao-acao-fechar:hover {
-  color: var(--principal-texto);
+  color: var(--marca-tx);
   background: var(--acao-fechar);
 }
 
@@ -164,9 +164,9 @@
   padding: 10px;
   font-size: 12px;
   font-weight: normal;
-  color: var(--texto);
-  background: var(--painel);
-  border: 1px solid var(--borda);
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
   box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
 }
@@ -188,9 +188,9 @@
   flex: none;
   padding: 1px 8px;
   font-size: 12px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
-  border: 1px dashed var(--borda-forte);
+  border: 1px dashed var(--linha-forte);
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -199,13 +199,13 @@
 .cabecalho-quadro .quadro-kanban:hover,
 .cabecalho-quadro .quadro-celular:hover {
   color: var(--cabecalho-texto);
-  border-color: var(--destaque);
+  border-color: var(--marca);
 }
 
 .cabecalho-quadro .quadro-kanban-ligado,
 .cabecalho-quadro .quadro-celular-ligado {
-  color: var(--destaque);
+  color: var(--marca);
   border-style: solid;
-  border-color: color-mix(in srgb, var(--destaque) 60%, transparent);
-  background: color-mix(in srgb, var(--destaque) 12%, transparent);
+  border-color: color-mix(in srgb, var(--marca) 60%, transparent);
+  background: color-mix(in srgb, var(--marca) 12%, transparent);
 }

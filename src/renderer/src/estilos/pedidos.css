@@ -22,7 +22,7 @@
 }
 
 .pedido-tarefa {
-  color: var(--apagado);
+  color: var(--tinta-2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

@@ -20,7 +20,7 @@ function Peca({ b }: { b: BlocoModelo }): JSX.Element {
     // texto solto: duas linhas de "escrita"
     const meio = y + h / 2
     return (
-      <g style={{ stroke: 'var(--apagado)' }} strokeLinecap="round">
+      <g style={{ stroke: 'var(--tinta-2)' }} strokeLinecap="round">
         <line x1={x} y1={meio - h / 6} x2={x + w * 0.9} y2={meio - h / 6} />
         <line x1={x} y1={meio + h / 6} x2={x + w * 0.6} y2={meio + h / 6} />
       </g>
@@ -50,7 +50,7 @@ export function Miniatura({ template }: { template: Template }): JSX.Element {
     <svg className="miniatura" width={L} height={A} viewBox={`0 0 ${L} ${A}`} aria-hidden="true">
       <g transform={`translate(${dx} ${dy}) scale(${escala})`} strokeWidth={traco}>
         {frames.map((b) => <Peca key={b.chave} b={b} />)}
-        <g style={{ stroke: 'var(--apagado)' }} strokeWidth={traco * 1.2}>
+        <g style={{ stroke: 'var(--tinta-2)' }} strokeWidth={traco * 1.2}>
           {template.ligacoes.map((l) => {
             const de = centro.get(l.de)!
             const para = centro.get(l.para)!

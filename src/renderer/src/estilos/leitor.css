@@ -6,8 +6,8 @@
   flex-direction: column;
   min-width: 320px;
   max-width: 60vw;
-  background: var(--fundo);
-  border-right: 1px solid var(--borda);
+  background: var(--chao);
+  border-right: 1px solid var(--linha);
 }
 
 .leitor-topo {
@@ -16,8 +16,8 @@
   align-items: center;
   gap: 6px;
   padding: 8px 10px 8px 14px;
-  background: var(--painel);
-  border-bottom: 1px solid var(--borda);
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
 }
 
 .leitor-topo .botao-pequeno {
@@ -43,15 +43,15 @@
   font-size: 11px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .leitor-atualizado {
   padding: 1px 8px;
   font-size: 11px;
-  color: var(--texto-no-ambar);
-  background: var(--ambar);
-  border-radius: var(--raio-pilula);
+  color: var(--esp-tx);
+  background: var(--esp);
+  border-radius: var(--r-pilula);
 }
 
 .leitor-erro {
@@ -65,7 +65,7 @@
 
 .leitor-vazio {
   margin: 24px 16px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .leitor-alca {
@@ -79,7 +79,7 @@
 }
 
 .leitor-alca:hover {
-  background: color-mix(in srgb, var(--destaque) 50%, transparent);
+  background: color-mix(in srgb, var(--marca) 50%, transparent);
 }
 
 /* Codigo com numero de linha. */
@@ -100,14 +100,14 @@
 .leitor-numeros {
   position: sticky;
   left: 0;
-  color: var(--apagado-2);
+  color: var(--tinta-3);
   text-align: right;
-  background: var(--fundo);
+  background: var(--chao);
   user-select: none;
 }
 
 .leitor-texto {
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 /* Markdown formatado. */
@@ -116,7 +116,7 @@
   padding: 8px 22px 32px;
   font-size: 14px;
   line-height: 1.6;
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 .leitor-md h1,
@@ -130,13 +130,13 @@
 .leitor-md h1 {
   padding-bottom: 0.3em;
   font-size: 1.6em;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
 }
 
 .leitor-md h2 {
   padding-bottom: 0.25em;
   font-size: 1.3em;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
 }
 
 .leitor-md h3 {
@@ -144,22 +144,22 @@
 }
 
 .leitor-md a {
-  color: var(--destaque);
+  color: var(--marca);
 }
 
 .leitor-md code {
   padding: 1px 5px;
   font-family: 'Cascadia Mono', Consolas, monospace;
   font-size: 0.9em;
-  background: var(--cartao);
+  background: var(--papel-2);
   border-radius: var(--raio-p);
 }
 
 .leitor-md pre {
   overflow: auto;
   padding: 10px 12px;
-  background: var(--painel);
-  border: 1px solid var(--borda);
+  background: var(--papel);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
 }
 
@@ -171,8 +171,8 @@
 .leitor-md blockquote {
   margin: 0;
   padding: 2px 14px;
-  color: var(--apagado);
-  border-left: 3px solid var(--borda);
+  color: var(--tinta-2);
+  border-left: 3px solid var(--linha);
 }
 
 .leitor-md table {
@@ -184,16 +184,16 @@
 .leitor-md th,
 .leitor-md td {
   padding: 5px 10px;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
 }
 
 .leitor-md th {
-  background: var(--painel);
+  background: var(--papel);
 }
 
 .leitor-md hr {
   border: 0;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--linha);
 }
 
 .leitor-md li.md-tarefa {
@@ -202,10 +202,10 @@
 }
 
 .leitor-md li.md-feita {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .md-imagem {
   font-style: italic;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }

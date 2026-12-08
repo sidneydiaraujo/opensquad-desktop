@@ -2,7 +2,7 @@
 .aparencia {
   padding: 8px 12px 10px;
   font-size: 12px;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--linha);
 }
 
 .aparencia summary {
@@ -34,20 +34,20 @@
   flex: 1;
   padding: 6px 4px;
   font-size: 12px;
-  color: var(--texto);
+  color: var(--tinta);
   background: transparent;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
   cursor: pointer;
 }
 
 .aparencia-opcao:hover {
-  border-color: var(--apagado);
+  border-color: var(--tinta-2);
 }
 
 .aparencia-opcao[aria-checked='true'] {
-  border-color: var(--texto);
-  background: var(--cartao);
+  border-color: var(--tinta);
+  background: var(--papel-2);
 }
 
 .aparencia-paleta {
@@ -61,7 +61,7 @@
 }
 
 .aparencia-paleta small {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .aparencia-amostra {

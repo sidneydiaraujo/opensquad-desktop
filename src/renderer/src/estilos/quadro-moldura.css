@@ -31,7 +31,7 @@
 .quadro-capa span {
   max-width: 100%;
   font-size: 30px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -40,5 +40,5 @@
 .quadro-capa .quadro-capa-estado {
   padding: 4px 18px;
   border: 2px solid;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--r-pilula);
 }

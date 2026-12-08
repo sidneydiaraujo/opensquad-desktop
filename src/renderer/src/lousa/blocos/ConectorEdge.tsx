@@ -30,7 +30,7 @@ function ConectorEdgeBase({ id, data, sourceX, sourceY, targetX, targetY, select
     stroke: corDoConector(conector, contexto),
     strokeWidth: selected ? 3 : 2,
     strokeDasharray: conector.traco === 'tracejado' ? '6 5' : undefined,
-    filter: selected ? 'drop-shadow(0 0 3px var(--destaque))' : undefined,
+    filter: selected ? 'drop-shadow(0 0 3px var(--marca))' : undefined,
   }
   return (
     <>

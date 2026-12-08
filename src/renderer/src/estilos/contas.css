@@ -5,7 +5,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .barra-lista {
@@ -23,9 +23,9 @@
   align-items: flex-start;
   gap: 6px;
   padding: 12px 12px 12px 14px;
-  background: var(--cartao);
-  border: 1px solid var(--borda);
-  border-left: 4px solid var(--cor, var(--borda));
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--cor, var(--linha));
   border-radius: var(--raio);
 }
 
@@ -50,9 +50,9 @@
   font: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: var(--texto);
-  background: var(--fundo);
-  border: 1px solid var(--cor, var(--borda));
+  color: var(--tinta);
+  background: var(--chao);
+  border: 1px solid var(--cor, var(--linha));
   border-radius: var(--raio-p);
   padding: 2px 6px;
 }
@@ -66,15 +66,15 @@
 .etiqueta {
   font-size: 11px;
   padding: 1px 8px;
-  border-radius: var(--raio-pilula);
-  background: var(--fundo);
-  border: 1px solid var(--borda);
-  color: var(--apagado);
+  border-radius: var(--r-pilula);
+  background: var(--chao);
+  border: 1px solid var(--linha);
+  color: var(--tinta-2);
 }
 
 .etiqueta-provedor {
-  color: var(--cor, var(--apagado));
-  border-color: var(--cor, var(--borda));
+  color: var(--cor, var(--tinta-2));
+  border-color: var(--cor, var(--linha));
 }
 
 .erro {
@@ -86,23 +86,23 @@
 .apagado {
   margin: 0;
   font-size: 13px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .botao-pequeno {
   margin-top: 2px;
   font: inherit;
   font-size: 12px;
-  color: var(--texto);
+  color: var(--tinta);
   background: transparent;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
   padding: 3px 10px;
   cursor: pointer;
 }
 
 .botao-pequeno:hover:not(:disabled) {
-  border-color: var(--apagado);
+  border-color: var(--tinta-2);
 }
 
 .botao-pequeno:disabled {
@@ -122,7 +122,7 @@
 }
 
 .botao-entrar {
-  border-color: var(--cor, var(--borda));
+  border-color: var(--cor, var(--linha));
 }
 
 .janela-fundo {
@@ -141,9 +141,9 @@
   gap: 10px;
   width: min(900px, 90vw);
   padding: 16px 18px;
-  background: var(--painel);
-  border: 1px solid var(--borda);
-  border-top: 4px solid var(--cor, var(--borda));
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--cor, var(--linha));
   border-radius: var(--raio-g);
 }
 
@@ -157,8 +157,8 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--principal-texto);
-  background: var(--principal);
+  color: var(--marca-tx);
+  background: var(--marca);
   border: 0;
   border-radius: var(--raio);
   padding: 9px 12px;
@@ -166,7 +166,7 @@
 }
 
 .botao-principal:hover:not(:disabled) {
-  background: var(--principal-hover);
+  background: var(--marca-hover);
 }
 
 .botao-principal:disabled {
@@ -188,7 +188,7 @@
 .aviso-conta {
   margin: 4px 0 0;
   font-size: 12px;
-  color: var(--ambar);
+  color: var(--esp);
 }
 
 .cartao[draggable='true'] {
@@ -198,7 +198,7 @@
 .barra-dica {
   margin: 0 12px 8px;
   font-size: 12px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .pasta-confirma {
@@ -223,7 +223,7 @@
 
 .git-conta summary {
   cursor: pointer;
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 .git-campo {
@@ -234,9 +234,9 @@
 
 .git-campo input {
   font: inherit;
-  color: var(--texto);
-  background: var(--fundo);
-  border: 1px solid var(--borda);
+  color: var(--tinta);
+  background: var(--chao);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-p);
   padding: 3px 6px;
 }
@@ -255,7 +255,7 @@
 /* Repositorio compartilhado (D68) */
 .botao-link {
   font: inherit;
-  color: var(--destaque);
+  color: var(--marca);
   background: none;
   border: none;
   padding: 0;
@@ -264,7 +264,7 @@
 }
 
 .aviso-suave {
-  color: var(--ambar);
+  color: var(--esp);
 }
 
 .repo-compartilhado .git-dica {

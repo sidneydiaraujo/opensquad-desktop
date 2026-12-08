@@ -12,8 +12,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  background: var(--painel);
-  border: 1px solid var(--borda);
+  background: var(--papel);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-g);
   box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
 }
@@ -28,7 +28,7 @@
 .novo-rotulo {
   margin: 0;
   font-size: 12px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .novo-opcoes {
@@ -42,12 +42,12 @@
   color: var(--cor);
   background: transparent;
   border: 1px solid var(--cor);
-  border-radius: var(--raio-pilula);
+  border-radius: var(--r-pilula);
   cursor: pointer;
 }
 
 .chip-escolha[aria-checked='true'] {
-  color: var(--fundo);
+  color: var(--marca-tx);
   background: var(--cor);
   font-weight: 600;
 }
@@ -65,10 +65,10 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 6px 10px;
-  color: var(--texto);
+  color: var(--tinta);
   text-align: left;
-  background: var(--cartao);
-  border: 1px solid var(--borda);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
   cursor: pointer;
 }
@@ -76,15 +76,15 @@
 .pasta-escolha span {
   max-width: 100%;
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .pasta-escolha[aria-checked='true'] {
-  border-color: var(--destaque);
-  box-shadow: inset 3px 0 0 var(--destaque);
+  border-color: var(--marca);
+  box-shadow: inset 3px 0 0 var(--marca);
 }
 
 .novo-botoes {
@@ -120,7 +120,7 @@
 .novo-copia small {
   display: block;
   margin-top: 2px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   font-size: 11px;
 }
 
@@ -130,9 +130,9 @@
   padding: 6px 8px;
   font-size: 12px;
   line-height: 1.35;
-  color: var(--ambar);
-  background: color-mix(in srgb, var(--ambar) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ambar) 45%, transparent);
+  color: var(--esp);
+  background: color-mix(in srgb, var(--esp) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--esp) 45%, transparent);
   border-radius: 6px;
 }
 

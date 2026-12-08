@@ -28,9 +28,9 @@
 .lousa-aviso {
   top: 12px;
   padding: 8px 14px;
-  color: var(--texto);
-  background: var(--cartao);
-  border: 1px solid var(--borda-forte);
+  color: var(--tinta);
+  background: var(--papel-2);
+  border: 1px solid var(--linha-forte);
   border-radius: var(--raio);
 }
 
@@ -40,7 +40,7 @@
   z-index: 0;
   pointer-events: none;
   top: 45%;
-  color: var(--apagado);
+  color: var(--tinta-2);
   font-size: 15px;
 }
 
@@ -49,7 +49,7 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background: var(--terminal-fundo, var(--quadro));
+  background: var(--terminal-fundo, var(--term-bg));
   /* borda mais marcada (D47): o terminal se destaca da lousa */
   border: 2px solid var(--cor);
   border-top: 4px solid var(--cor);
@@ -66,7 +66,7 @@
   gap: 8px;
   flex: none;
   padding: 4px 8px;
-  background: var(--cartao);
+  background: var(--papel-2);
   cursor: grab;
   font-size: 12px;
 }
@@ -83,7 +83,7 @@
   color: var(--cor);
   background: transparent;
   border: 1px solid var(--cor);
-  border-radius: var(--raio-pilula);
+  border-radius: var(--r-pilula);
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -94,14 +94,14 @@
   font: inherit;
   font-size: 16px;
   line-height: 1;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
   border: 0;
   cursor: pointer;
 }
 
 .botao-fechar:hover {
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 .quadro-corpo {
@@ -119,7 +119,7 @@
   min-width: 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--texto);
+  color: var(--tinta);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -143,7 +143,7 @@
   font-size: 13px;
   background: var(--vidro);
   backdrop-filter: var(--vidro-filtro);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
   box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
 }
@@ -151,7 +151,7 @@
 .conta-menu-titulo {
   margin: 2px 6px 4px;
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -162,7 +162,7 @@
   gap: 8px;
   padding: 6px 8px;
   font: inherit;
-  color: var(--texto);
+  color: var(--tinta);
   text-align: left;
   background: transparent;
   border: 0;
@@ -178,12 +178,12 @@
 
 .conta-menu-item small {
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .conta-menu-item:hover,
 .conta-menu-item[aria-current='true'] {
-  background: var(--cartao);
+  background: var(--papel-2);
 }
 
 .conta-menu-confirma {
@@ -235,9 +235,9 @@
   position: absolute;
   font: inherit;
   line-height: 1;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: var(--vidro);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   cursor: pointer;
 }
 
@@ -264,7 +264,7 @@
 
 .minimapa-recolher:hover,
 .minimapa-bolinha:hover {
-  color: var(--texto);
+  color: var(--tinta);
   opacity: 1;
 }
 
@@ -300,9 +300,9 @@
   gap: 10px;
   padding: 6px 8px 6px 14px;
   font-size: 13px;
-  color: var(--texto);
-  background: var(--cartao);
-  border: 1px solid var(--borda-forte);
+  color: var(--tinta);
+  background: var(--papel-2);
+  border: 1px solid var(--linha-forte);
   border-radius: var(--raio);
   box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
 }
@@ -310,10 +310,10 @@
 .lote-desfazer,
 .lote-fechar {
   font: inherit;
-  color: var(--texto);
+  color: var(--tinta);
   cursor: pointer;
   background: transparent;
-  border: 1px solid var(--borda-forte);
+  border: 1px solid var(--linha-forte);
   border-radius: var(--raio);
   padding: 2px 10px;
 }
@@ -325,5 +325,5 @@
 
 .lote-desfazer:hover,
 .lote-fechar:hover {
-  background: var(--borda-forte);
+  background: var(--linha-forte);
 }

@@ -8,7 +8,7 @@
   gap: 4px;
   height: 40px;
   padding: 0 10px;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
 }
 
 /*
@@ -33,7 +33,7 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--raio-m);
@@ -47,9 +47,9 @@
 
 .topo-engrenagem:hover,
 .topo-engrenagem[aria-expanded='true'] {
-  color: var(--texto);
-  background: var(--cartao);
-  border-color: var(--borda);
+  color: var(--tinta);
+  background: var(--papel-2);
+  border-color: var(--linha);
 }
 
 .icone-conta:hover,
@@ -64,9 +64,9 @@
   bottom: 2px;
   width: 7px;
   height: 7px;
-  background: var(--apagado-2);
+  background: var(--tinta-3);
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--painel);
+  box-shadow: 0 0 0 2px var(--papel);
 }
 
 .icone-status-on {
@@ -79,7 +79,7 @@
   gap: 4px;
   margin-left: 4px;
   padding-left: 8px;
-  border-left: 1px solid var(--borda);
+  border-left: 1px solid var(--linha);
 }
 
 .topo-marca {
@@ -87,13 +87,13 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .topo-versao {
   margin-left: 12px;
   font-size: 12px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .botao-fechar {
@@ -103,7 +103,7 @@
   font: inherit;
   font-size: 18px;
   line-height: 1;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
   border: 0;
   border-radius: var(--raio-m);
@@ -111,8 +111,8 @@
 }
 
 .botao-fechar:hover {
-  color: var(--texto);
-  background: var(--cartao);
+  color: var(--tinta);
+  background: var(--papel-2);
 }
 
 /* Balao com o cartao da conta, abaixo do icone. */
@@ -123,7 +123,7 @@
   padding: 6px;
   background: var(--vidro);
   backdrop-filter: var(--vidro-filtro);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-g);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -145,7 +145,7 @@
   max-height: calc(100% - 56px);
   background: var(--vidro);
   backdrop-filter: var(--vidro-filtro);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-g);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -164,7 +164,7 @@
   gap: 8px;
   padding: 10px 12px;
   font-size: 11px;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--linha);
 }
 
 .painel-contas-rodape .erro {
@@ -175,16 +175,16 @@
   padding: 10px;
   font: inherit;
   font-size: 13px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
-  border: 1px dashed var(--borda);
+  border: 1px dashed var(--linha);
   border-radius: var(--raio);
   cursor: pointer;
 }
 
 .botao-nova-conta:hover {
-  color: var(--texto);
-  border-color: var(--apagado);
+  color: var(--tinta);
+  border-color: var(--tinta-2);
 }
 
 .nova-conta {
@@ -192,8 +192,8 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  background: var(--cartao);
-  border: 1px solid var(--borda);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
 }
 
@@ -215,22 +215,22 @@
   gap: 2px;
   padding: 10px;
   font: inherit;
-  color: var(--texto);
+  color: var(--tinta);
   text-align: left;
-  background: var(--fundo);
-  border: 1px solid var(--borda);
+  background: var(--chao);
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
   cursor: pointer;
 }
 
 .nova-conta-provedor small {
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .nova-conta-provedor[aria-checked='true'] {
-  border-color: var(--destaque);
-  box-shadow: inset 0 0 0 1px var(--destaque);
+  border-color: var(--marca);
+  box-shadow: inset 0 0 0 1px var(--marca);
 }
 
 .nova-conta-campo {
@@ -238,16 +238,16 @@
   flex-direction: column;
   gap: 4px;
   font-size: 12px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .nova-conta-campo input {
   padding: 6px 8px;
   font: inherit;
   font-size: 14px;
-  color: var(--texto);
-  background: var(--fundo);
-  border: 1px solid var(--borda);
+  color: var(--tinta);
+  background: var(--chao);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
 }
 

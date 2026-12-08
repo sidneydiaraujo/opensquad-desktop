@@ -35,7 +35,7 @@ export const COR_HEX: Record<Cor, string> = {
   giz: '#e6e1d3',
 }
 
-/** Cor do --brilho (tokens.css): a linha de contexto, que liga um bloco a um terminal. */
+/** Cor do --trab (tokens.css): a linha de contexto, que liga um bloco a um terminal. */
 export const COR_CONTEXTO = '#9cc4f0'
 
 /** Acima dos blocos (z de -2000 a -1001) e abaixo dos quadros (z 0). */

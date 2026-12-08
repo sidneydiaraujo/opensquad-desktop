@@ -4,14 +4,14 @@
   font: inherit;
   font-size: 15px;
   line-height: 1;
-  color: var(--apagado);
+  color: var(--tinta-2);
   background: transparent;
   border: 0;
   cursor: pointer;
 }
 
 .botao-ampliar:hover {
-  color: var(--texto);
+  color: var(--tinta);
 }
 
 /* 📎 Colar print (T16.1) e o aviso de 3 s quando nao ha print copiado */
@@ -27,9 +27,9 @@
   padding: 4px 8px;
   font-size: 11px;
   white-space: nowrap;
-  color: var(--texto);
-  background: var(--painel);
-  border: 1px solid var(--borda);
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha);
   border-radius: var(--raio-m);
 }
 
@@ -47,25 +47,25 @@
   overflow: hidden;
   font: inherit;
   font-size: 11px;
-  color: var(--texto);
+  color: var(--tinta);
   white-space: nowrap;
   text-overflow: ellipsis;
   background: transparent;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pilula);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
   cursor: pointer;
 }
 
 .quadro-modelo:hover {
-  background: color-mix(in srgb, var(--texto) 6%, transparent);
+  background: color-mix(in srgb, var(--tinta) 6%, transparent);
 }
 
 /* antes do primeiro painel do agente: o guardado no quadro, ainda nao confirmado */
 .quadro-modelo-guardado {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .quadro-modelo-alerta {
-  color: var(--ambar);
-  border-color: var(--ambar);
+  color: var(--esp);
+  border-color: var(--esp);
 }

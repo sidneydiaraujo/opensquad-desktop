@@ -15,7 +15,7 @@
 }
 
 .juntar-arquivos button:hover {
-  background: color-mix(in srgb, var(--texto) 7%, transparent);
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
 }
 
 .juntar-arquivos button span:first-child {
@@ -56,7 +56,7 @@
   padding: 6px 0;
   overflow: auto;
   border-radius: var(--raio-m);
-  background: var(--quadro);
+  background: var(--term-bg);
   font-family: Consolas, monospace;
   font-size: 12px;
   line-height: 1.45;
@@ -85,13 +85,13 @@
 }
 
 .diff-igual {
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .diff-trecho {
   margin: 4px 0;
   padding-left: 22px;
-  color: var(--destaque);
+  color: var(--marca);
 }
 
 /* Juntar o time (T31.1): o resultado ja traz o proprio sinal (✓) em cada linha */

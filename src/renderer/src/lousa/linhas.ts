@@ -49,8 +49,8 @@ export function colegaLivre(d: DadosLinha | undefined, estadoDoColega: AvisoAgen
 
 /** Cor da linha (e da seta): pausada fica apagada; mesma pasta, ambar; senao a do time. */
 export function corDaLinha(d: DadosLinha): string {
-  if (d.ligacao.pausada) return 'var(--apagado-2)'
-  return d.mesmaPasta ? 'var(--ambar)' : `var(--time-${d.cor})`
+  if (d.ligacao.pausada) return 'var(--tinta-3)'
+  return d.mesmaPasta ? 'var(--esp)' : `var(--time-${d.cor})`
 }
 
 function classeDaLinha(d: DadosLinha): string {

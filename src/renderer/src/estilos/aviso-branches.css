@@ -12,9 +12,9 @@
   max-width: min(720px, calc(100% - 32px));
   padding: 8px 12px;
   font-size: 13px;
-  color: var(--texto);
-  background: var(--painel);
-  border: 1px solid var(--borda-forte);
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
   border-radius: 8px;
   box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
 }

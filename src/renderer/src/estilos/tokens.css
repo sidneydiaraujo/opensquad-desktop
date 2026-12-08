@@ -1,86 +1,47 @@
 /*
- * Cores e raios da Lousa (T21.1, D36 · Ardosia e giz): fundo azul-ardosia, texto cor de giz,
- * ambar para "esperando voce" e brilho azulado para o agente trabalhando. Os outros CSS so
- * usam var(--...); cor solta fora daqui o grep da T21.1 acusa.
+ * O que NAO muda com o tema (F1a, D84/D86): fontes, raios, movimento, fundo fosco e o bloco do React Flow.
+ * Toda cor e sombra por tema vem de temas/claro.ts e temas/escuro.ts (contrato em temas/contrato.ts) e e
+ * escrita em <html> por temas/aplicar.ts como --chao, --papel, --tinta, --marca etc. Os outros CSS so usam
+ * var(--...); cor solta fora de temas/ nao entra.
  */
 :root {
-  color-scheme: dark;
+  --f-titulo: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  --f-corpo: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
 
-  /* base */
-  --fundo: #0e151d;
-  --painel: #121b25; /* barra de cima, lateral, menus */
-  --cartao: #182231;
-  --borda: #24334a;
-  --borda-forte: #2b3d56;
-  --texto: #dcd8cc; /* giz */
-  --apagado: #93a0b2;
-  --apagado-2: #5d6b7d; /* ainda mais quieto: numeros de linha, conta sem login */
-  --pasta: #c9a96a;
-
-  /* lousa e quadros */
-  --lousa: #0f1720;
-  --lousa-pontos: #223042;
-  --quadro: #131c27; /* igual ao fundo da paleta `lousa` do terminal (Fatia 15) */
-
-  /* estados */
-  --brilho: #9cc4f0; /* agente trabalhando: giz azulado */
-  --brilho-borda: color-mix(in srgb, var(--brilho) 40%, var(--quadro));
-  --destaque: #9cc4f0; /* selecao, foco, link */
-  --ambar: #f0b44c; /* esperando voce, alerta */
-  --texto-no-ambar: #1a1306;
-  --perigo: #ff8a7a;
-  --perigo-fundo: color-mix(in srgb, var(--perigo) 10%, var(--fundo));
-  --perigo-borda: color-mix(in srgb, var(--perigo) 40%, var(--fundo));
-  --ok: #7ee2a8;
-  --ok-borda: color-mix(in srgb, var(--ok) 40%, var(--fundo));
-
-  /* botao principal em giz, nao azul */
-  --principal: #dcd8cc;
-  --principal-hover: #f2efe6;
-  --principal-texto: #131c27;
-
-  /* diferenca de arquivo (juntar copia) */
-  --diff-mais: #aff5b4;
-  --diff-mais-fundo: color-mix(in srgb, #2ea043 18%, transparent);
-  --diff-menos: #ffc1bc;
-  --diff-menos-fundo: color-mix(in srgb, #f85149 18%, transparent);
-
-  /* times de agentes (T28.2, D39): uma cor por time, longe do ambar de "mesma pasta" */
-  --time-1: #7fd1c7;
-  --time-2: #c7a2f0;
-  --time-3: #f0a07a;
-  --time-4: #a8d672;
-  --time-5: #8fb4ff;
-
-  /* fundo fosco: so a barra de cima e os menus, nunca os quadros (T21.2) */
-  --vidro: color-mix(in srgb, var(--painel) 82%, transparent);
-  --vidro-filtro: blur(12px) saturate(1.2);
-  /* sombra do que flutua sobre a lousa: barra da selecao e os menus dela (T38.5) */
-  --sombra-flutuante: 0 6px 20px rgb(0 0 0 / 35%);
-
-  /* cabecalho do quadro (D47): letra mais viva e botoes com fundo na cor da acao */
-  --cabecalho-texto: #f6f3ea;
-  --cabecalho-fonte: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
-  --acao-ampliar: #6fb8ff;
-  --acao-fechar: #ff6b5e;
-
-  /* raios */
+  /* raios do prototipo: objeto (quadro, ilha), peca interna e pilula */
+  --r-objeto: 20px;
+  --r-interno: 12px;
+  --r-pilula: 999px;
+  /* raios menores que o app ja usa */
   --raio-p: 4px;
   --raio-m: 6px;
   --raio: 8px;
   --raio-g: 10px;
-  --raio-pilula: 999px;
+
+  /* movimento: sem animacao para quem pediu menos movimento */
+  --t: 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* fundo fosco: so a barra de cima e os menus, nunca os quadros (T21.2) */
+  --vidro: color-mix(in srgb, var(--papel) 82%, transparent);
+  --vidro-filtro: blur(12px) saturate(1.2);
 }
 
-/* React Flow no modo escuro: a lousa, os pontos, o minimapa e os botoes de zoom */
-.react-flow.dark {
-  --xy-background-color: var(--lousa);
-  --xy-background-pattern-color: var(--lousa-pontos);
-  --xy-minimap-background-color: var(--painel);
-  --xy-minimap-mask-background-color: color-mix(in srgb, var(--fundo) 60%, transparent);
-  --xy-controls-button-background-color: var(--painel);
-  --xy-controls-button-background-color-hover: var(--cartao);
-  --xy-controls-button-color: var(--texto);
-  --xy-controls-button-color-hover: var(--texto);
-  --xy-controls-button-border-color: var(--borda);
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t: 0s;
+  }
+}
+
+/* React Flow: a lousa, os pontos, o minimapa e os botoes de zoom seguem o tema (valem com ou sem .dark) */
+.react-flow {
+  --xy-background-color: var(--chao);
+  --xy-background-pattern-color: var(--ponto);
+  --xy-minimap-background-color: var(--papel);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--chao) 60%, transparent);
+  --xy-controls-button-background-color: var(--papel);
+  --xy-controls-button-background-color-hover: var(--papel-2);
+  --xy-controls-button-color: var(--tinta);
+  --xy-controls-button-color-hover: var(--tinta);
+  --xy-controls-button-border-color: var(--linha);
 }

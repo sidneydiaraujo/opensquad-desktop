@@ -21,16 +21,16 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 12%, var(--painel));
+  background: color-mix(in srgb, var(--ok) 12%, var(--papel));
   border: 1px solid color-mix(in srgb, var(--ok) 55%, transparent);
-  border-radius: var(--raio-pilula);
+  border-radius: var(--r-pilula);
   cursor: pointer;
   animation: prontos-pulso 2.4s ease-out infinite;
 }
 
 .topo-prontos:hover,
 .topo-prontos[aria-expanded='true'] {
-  background: color-mix(in srgb, var(--ok) 22%, var(--painel));
+  background: color-mix(in srgb, var(--ok) 22%, var(--papel));
 }
 
 @keyframes prontos-pulso {
@@ -116,8 +116,8 @@
   min-width: 300px;
   max-width: 460px;
   padding: 6px;
-  background: var(--painel);
-  border: 1px solid var(--borda-forte);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
   border-radius: var(--raio-g);
   box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
   transform: translateX(-50%);
@@ -134,7 +134,7 @@
 .fila-prontos-titulo {
   padding: 4px 8px 6px;
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 .fila-prontos ul {
@@ -151,7 +151,7 @@
   padding: 7px 8px;
   font: inherit;
   font-size: 12px;
-  color: var(--texto);
+  color: var(--tinta);
   text-align: left;
   background: transparent;
   border: 0;
@@ -161,7 +161,7 @@
 
 .pronto-linha:hover,
 .pronto-linha:focus-visible {
-  background: color-mix(in srgb, var(--ok) 12%, var(--cartao));
+  background: color-mix(in srgb, var(--ok) 12%, var(--papel-2));
 }
 
 .pronto-nome {
@@ -172,10 +172,10 @@
 .pronto-time {
   padding: 1px 7px;
   font-size: 11px;
-  color: var(--apagado);
-  background: var(--cartao);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pilula);
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
 }
 
 .pronto-time {
@@ -187,7 +187,7 @@
   margin-left: auto;
   padding-left: 12px;
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
 }
 
 /* Animacoes reduzidas no Windows: a mãozinha segue chamando (pequena e lenta, A26); o pulso sai. */

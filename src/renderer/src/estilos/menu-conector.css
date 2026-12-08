@@ -14,7 +14,7 @@
 
 .menu-conector-nome {
   font-size: 11px;
-  color: var(--apagado);
+  color: var(--tinta-2);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -29,22 +29,22 @@
   padding: 3px 10px;
   font: inherit;
   font-size: 12px;
-  color: var(--texto);
+  color: var(--tinta);
   background: transparent;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pilula);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
   cursor: pointer;
   transition: background 0.15s;
 }
 
 .menu-conector-opcao:hover {
-  background: var(--cartao);
+  background: var(--papel-2);
 }
 
 .menu-conector-opcao.atual {
-  color: var(--fundo);
-  background: var(--destaque);
-  border-color: var(--destaque);
+  color: var(--marca-tx);
+  background: var(--marca);
+  border-color: var(--marca);
 }
 
 .menu-conector-cor {
@@ -69,16 +69,16 @@
 }
 
 .menu-conector-cor.atual {
-  box-shadow: 0 0 0 2px var(--destaque);
+  box-shadow: 0 0 0 2px var(--marca);
 }
 
 .menu-conector-campo {
   margin: 2px 4px;
   padding: 6px 8px;
   font: inherit;
-  color: var(--texto);
-  background: var(--fundo);
-  border: 1px solid var(--destaque);
+  color: var(--tinta);
+  background: var(--chao);
+  border: 1px solid var(--marca);
   border-radius: var(--raio-m);
   outline: none;
 }

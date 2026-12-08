@@ -5,7 +5,7 @@
 .react-flow__resize-control.handle.alca-quadro {
   width: 14px;
   height: 14px;
-  border: 2px solid var(--fundo, #0b0f14);
+  border: 2px solid var(--chao, #0b0f14);
   border-radius: 4px;
   background: var(--cor-alca);
   opacity: 0;
