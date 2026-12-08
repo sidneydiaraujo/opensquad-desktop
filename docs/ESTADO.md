@@ -25,9 +25,10 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Próxima tarefa: o Sidney instalar a 0.4.20 e passar o aceite (156 a 161).** A 0.4.19 ele já instalou (07/12).
-Push da 0.4.18, 0.4.19 e 0.4.20 feito em 08/12, com o ok dele. Depois do aceite, a próxima fatia é a 43
-(posição do texto e escolha da forma), guardada até ele mandar.
+**Próxima tarefa: front novo (Proposta C) com as contas grátis, um pedido por vez no main.** Plano:
+`docs/discovery/front-novo/execucao/PLANO-EXECUCAO.md`; onde parou e o próximo pedido:
+`execucao/PROGRESSO.md`; passo a passo de cada pedido: `execucao/roteiro-da-vez.md`. A Fatia 43 entrou como
+F18b. A 0.4.20 já está instalada; o aceite dela (156 a 161) segue com o Sidney. Push da 0.4.18 a 0.4.20 feito em 08/12.
 As 7 fontes do plano foram aprovadas por ele em 06/12. Plano de execução, time de cada fatia e portas:
 `docs/plano/lousa-planejamento.md`.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
