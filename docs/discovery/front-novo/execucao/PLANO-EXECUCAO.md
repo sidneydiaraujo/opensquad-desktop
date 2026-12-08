@@ -263,7 +263,8 @@ mandando só o id do quadro. Nenhuma lê `auth.json` de ninguém nem escreve em 
   as duas como `bloqueada: falta o teste à mão` **sem** pôr `STATUS: BLOQUEIO` e segue para a F19.
 - Com o arquivo: `Provedor` ganha o valor novo (`src/shared/model.ts`, zod de `estado/esquema.ts` e de
   `handlers/perfis.ts`), comando em `terminais/comandos.ts`, variáveis da pasta em `perfis/ambiente.ts` (as que o
-  teste à mão provou; OpenCode = `XDG_CONFIG_HOME` e `XDG_DATA_HOME` apontando para a pasta da conta), detectar
+  teste à mão provou; OpenCode = as **quatro** `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` e
+  `XDG_STATE_HOME`, cada uma numa subpasta da pasta da conta: com só duas, o histórico vaza para a pasta padrão), detectar
   instalado como o `codex` em `detectar.ts`, login dentro do terminal. Os extras que só o Claude tem (anel,
   estado, compactar, hibernar, colegas, MCP) ficam desligados com aviso, como no Codex.
 - Se o teste à mão disser que o `agy` não troca de pasta: só a conta padrão do Antigravity, e a janela de nova
@@ -271,7 +272,9 @@ mandando só o id do quadro. Nenhuma lê `auth.json` de ninguém nem escreve em 
 - Teste do `montarAmbiente()` para cada provedor novo (só as variáveis da lista, nunca `HOME`, nunca chave).
 - **Prova:** `git-conta`, `fantasmas` e um cenário novo `provedor-novo` com um executável falso (como as provas
   de Codex fazem), sem conta real.
-- Registra a **D92** (duas variáveis XDG por conta no OpenCode, por que isso não enfraquece o isolamento).
+- Resultado do teste (08/12/2026): OpenCode isola e roda sem login; `agy` não instalado, então a CG-C fica
+  `bloqueada: agy não instalado` e só a CG-B roda.
+- Registra a **D92** (quatro variáveis XDG por conta no OpenCode, por que isso não enfraquece o isolamento).
 
 ## 5. Ondas e paralelismo
 

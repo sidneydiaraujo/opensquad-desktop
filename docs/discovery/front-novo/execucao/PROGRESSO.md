@@ -38,8 +38,8 @@ A primeira linha manda no script: `STATUS: CONTINUAR`, `STATUS: FIM` ou `STATUS:
 | CG-A Selo GRÁTIS / PAGO | a fazer | | |
 | CG-D1 Quadro de site (main) | a fazer | | revisão de segurança obrigatória |
 | CG-D2 Quadro de site (tela) | a fazer | | |
-| CG-B Provedor OpenCode | a fazer | | só com `contas-gratuitas/teste-a-mao.md` |
-| CG-C Provedor Antigravity | a fazer | | só com `contas-gratuitas/teste-a-mao.md` |
+| CG-B Provedor OpenCode | a fazer | | teste à mão feito: 4 variáveis XDG, roda sem login |
+| CG-C Provedor Antigravity | bloqueada | | `agy` não instalado (teste à mão de 08/12); não trava a execução |
 | F19 Conferência final e roteiro de aceite | a fazer | | |
 
 Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
