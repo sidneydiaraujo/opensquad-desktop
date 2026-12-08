@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PedidoColega } from './ferramentas'
+import { AINDA_ABRINDO } from './blocos/ferramentas'
 import { ESPERA_COLEGAS_MS } from '../time/espera'
 import { ESPERA_RESPOSTA_MS } from '../time/pedidos'
 import { PRAZO_CHAMADA_MS, ServidorMcp } from './servidor'
 
 let servidor: ServidorMcp | null = null
+const abrindo = async () => ({ texto: AINDA_ABRINDO, erro: true })
+const SEM_LOUSA = { ler: abrindo, criarBlocos: abrindo, atualizarBlocos: abrindo }
 afterEach(() => servidor?.parar())
 
 /** Liga o servidor de verdade (127.0.0.1) e devolve a url e o cabecalho do quadro q1. */
@@ -12,6 +15,7 @@ async function ligar(chamadas: Array<{ quadroId: string; colegas: PedidoColega[]
   servidor = new ServidorMcp({
     versao: '0.4.6',
     ferramentas: (quadroId) => ({
+      ...SEM_LOUSA,
       criar: async (colegas) => {
         chamadas.push({ quadroId, colegas })
         return { texto: 'O usuário aceitou' }
@@ -42,7 +46,7 @@ describe('ServidorMcp por HTTP (A19)', () => {
     const lista = (await (await postar(url, { jsonrpc: '2.0', id: 2, method: 'tools/list' }, headers)).json()) as {
       result: { tools: Array<{ name: string }> }
     }
-    expect(lista.result.tools.map((t) => t.name)).toEqual(['criar_colegas', 'esperar_colegas'])
+    expect(lista.result.tools.map((t) => t.name)).toEqual(['criar_colegas', 'esperar_colegas', 'ler_blocos', 'criar_blocos', 'atualizar_blocos'])
 
     const colegas = [{ papel: 'Testador', tarefa: 'testar o login' }]
     const chamada = await postar(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'criar_colegas', arguments: { colegas } } }, headers)
@@ -81,6 +85,7 @@ describe('ServidorMcp quando algo da errado (R4.24)', () => {
     servidor = new ServidorMcp({
       versao: '0.4.6',
       ferramentas: () => ({
+        ...SEM_LOUSA,
         criar: async () => {
           throw new Error('O git não criou a cópia')
         },

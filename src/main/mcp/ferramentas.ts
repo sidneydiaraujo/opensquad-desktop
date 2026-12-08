@@ -2,13 +2,15 @@
 // Claude le de cada uma e a regra que vai junto da do kanban. Puro.
 import { z } from 'zod'
 import type { ColegaPedido } from '../../shared/model'
+import { ATUALIZAR_BLOCOS, CRIAR_BLOCOS, LER } from './blocos/definicoes'
+import type { FerramentasBlocos } from './blocos/ferramentas'
 
 export const NOME_SERVIDOR = 'maozinha'
 export const CRIAR = 'criar_colegas'
 export const ESPERAR = 'esperar_colegas'
 /** Como o Claude chama cada uma (vai no `permissions.allow` do settings do agente). */
 export const noClaude = (ferramenta: string): string => `mcp__${NOME_SERVIDOR}__${ferramenta}`
-export const FERRAMENTAS_NO_CLAUDE = [noClaude(CRIAR), noClaude(ESPERAR)]
+export const FERRAMENTAS_NO_CLAUDE = [CRIAR, ESPERAR, LER, CRIAR_BLOCOS, ATUALIZAR_BLOCOS].map(noClaude)
 /** Colegas por pedido: um agente nao abre terminais em cascata. */
 export const LIMITE_COLEGAS = 4
 
@@ -19,8 +21,8 @@ export interface RespostaFerramenta {
   erro?: boolean
 }
 
-/** O que cada ferramenta faz para o quadro que chamou (quem cria e quem espera fica fora). */
-export interface Ferramentas {
+/** O que cada ferramenta faz para o quadro que chamou (quem cria e quem espera fica fora); as da lousa na F6. */
+export interface Ferramentas extends FerramentasBlocos {
   criar(colegas: PedidoColega[], paralelo: boolean): Promise<RespostaFerramenta>
   esperar(): Promise<RespostaFerramenta>
 }

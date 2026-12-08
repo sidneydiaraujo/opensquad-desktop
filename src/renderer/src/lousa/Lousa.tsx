@@ -9,20 +9,24 @@ import {
   type Viewport,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { nomeNoTime } from '../../../shared/time'
 import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
 import '../estilos/novo.css'
 import { BarraEnvio } from './BarraEnvio'
 import { BarraFerramentas } from './barra/BarraFerramentas'
+import { AvisoLote } from './blocos/AvisoLote'
 import { BlocoNode } from './blocos/BlocoNode'
 import { ConectorEdge } from './blocos/ConectorEdge'
 import { useBlocos } from './blocos/useBlocos'
+import type { LotesDoAgente } from './blocos/useLotesDoAgente'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
 import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './nos'
 import { NovoQuadro } from './NovoQuadro'
 import { juntarComAtuais } from './juntarNos'
+import { dadosDaTela } from './linhas'
 import { Minimapa } from './Minimapa'
 import { LinhaTime } from './LinhaTime'
 import { QuadroNode } from './QuadroNode'
@@ -102,10 +106,28 @@ function useMontarNos(estado: EstadoTela | null, quadros: AcoesLousa, setNos: Di
   }, [estado, quadros, setNos])
 }
 
-function Avisos(p: { erro: string | null; aviso: string | null; aoFecharErro(): void }): React.JSX.Element {
-  const { erro, aviso } = p
+/** Nome do agente para o aviso de lote (T42.5); quadro ja fechado vira "Um agente". */
+function useNomeDoAgente(estado: EstadoTela | null): (quadroId: string) => string {
+  return useCallback(
+    (id: string) => (estado?.quadros.some((q) => q.id === id) ? nomeNoTime(dadosDaTela(estado), id) : 'Um agente'),
+    [estado],
+  )
+}
+
+interface PropsAvisos {
+  erro: string | null
+  aviso: string | null
+  aoFecharErro(): void
+  lotes: LotesDoAgente
+  estado: EstadoTela | null
+}
+
+function Avisos(p: PropsAvisos): React.JSX.Element {
+  const { erro, aviso, lotes } = p
+  const nome = useNomeDoAgente(p.estado)
   return (
     <>
+      <AvisoLote avisos={lotes.avisos} nome={nome} aoDesfazer={lotes.desfazer} aoFechar={lotes.fechar} />
       {erro && (
         <p className="lousa-erro" role="alert" title="Clique para fechar" onClick={p.aoFecharErro}>
           {erro}
@@ -173,7 +195,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
       onDragOver={novo.aoArrastarPorCima}
       onDrop={novo.aoSoltar}
     >
-      <Avisos erro={erro} aoFecharErro={limparErro} aviso={aviso} />
+      <Avisos erro={erro} aoFecharErro={limparErro} aviso={aviso} lotes={blocos.lotes} estado={estado} />
       <BarraEnvio quadroIds={selecionados} />
       {estado && (
         <ReactFlow

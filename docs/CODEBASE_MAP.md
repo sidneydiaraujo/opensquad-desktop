@@ -107,6 +107,8 @@ com agente parado e claude.exe vivo), `pedidos.ts` (pedido do agente espera o cl
 `mcp/ferramentas.ts` (`criar_colegas` até `LIMITE_COLEGAS = 4`, `esperar_colegas`, `REGRA_COLEGAS`),
 `mcp/protocolo.ts` (JSON-RPC; só `POST /mcp`, Host 127.0.0.1, sem Origin, `Bearer` de 64 hex por quadro),
 `mcp/servidor.ts` (porta aleatória, corpo até 64 KB, chamada até 6 min).
+`mcp/blocos/` (F6, D81: `ler_blocos`, `criar_blocos`, `atualizar_blocos`; `alcance.ts` diz o que o quadro enxerga,
+`criar.ts`/`atualizar.ts` planejam as ops, `ferramentas.ts` aplica pela porta da lousa e recusa o que ampliaria o alcance).
 
 ### main: demais
 `estado/` (armazém JSON atômico, corrompido vira `.corrompido-<ms>`, migração v1→v2), `arquivos/` (lateral
@@ -199,6 +201,7 @@ sequenceDiagram
 - **Comando do agente / flag nova do Claude:** `src/main/terminais/alvo.ts` e `comandos.ts` + `shared/contratoClaude.ts`.
 - **Estado do agente:** `src/main/agentes/estadoPorGancho.ts` e `ponte.ts`; ouvintes em `ordemDoEstado.ts`.
 - **Ferramenta MCP:** `src/main/mcp/ferramentas.ts` (+ `protocolo.ts`), lógica em `src/main/time/`.
+- **Ferramenta da lousa para o agente:** `src/main/mcp/blocos/` (esquemas em `definicoes.ts`); aviso na tela em `useLotesDoAgente`.
 - **Tela de um quadro:** `src/renderer/src/lousa/QuadroNode.tsx` e as janelas em `lousa/`; terminal em `componentes/Terminal.tsx`.
 - **Blocos da lousa:** tipo/op novo em `src/shared/blocos.ts` + `shared/blocos/ops.ts` (puro, com teste) e o zod em
   `src/main/blocos/esquema.ts`; tela em `src/renderer/src/lousa/blocos/`; prova `blocos` (opção `nota`).

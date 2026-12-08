@@ -49,7 +49,7 @@ export interface Recusa {
 
 type Chave = keyof CamposConteudo
 /** Que campos de conteudo cada tipo de bloco tem. */
-const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
+export const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
   sticky: ['texto', 'cor', 'fonte'],
   forma: ['texto', 'cor', 'forma', 'borda', 'fonte'],
   texto: ['texto', 'tamanho', 'fonte'],

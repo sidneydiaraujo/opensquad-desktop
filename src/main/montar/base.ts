@@ -27,6 +27,7 @@ import { ServicoTerminais } from '../terminais/servico'
 import { spawnReal } from '../terminais/spawnReal'
 import { enviarParaJanelas } from './janelas'
 import { Tomada } from './tomada'
+import type { AcessoBlocos } from '../mcp/blocos/ferramentas'
 
 export type AoEstado = (terminalId: string, aviso: AvisoAgente) => void
 
@@ -44,6 +45,8 @@ export interface Base {
   estadoDoAgente: Tomada<{ aoEstado: AoEstado }>
   /** Quem limpa os blocos quando um quadro sai do estado (T39.1), ligado depois de registrar os blocos. */
   tirouQuadro: Tomada<{ aoTirarQuadro(): void }>
+  /** A lousa para as ferramentas do agente (T42.4), ligada quando o arquivo dos blocos termina de ler. */
+  portaBlocos: Tomada<AcessoBlocos>
   esperar(ms: number): Promise<void>
   /** O claude.exe ainda roda no terminal do quadro? Ele nao avisa quando sai (D39). */
   temClaude(quadroId: string): Promise<boolean>
@@ -95,6 +98,7 @@ export function montarBase(): Base {
   const ciclo = new CicloDosQuadros((nome, id, erro) => log('warn', `${nome} não esqueceu o quadro ${id}`, erro))
   const estadoDoAgente = new Tomada<{ aoEstado: AoEstado }>('o estado do agente')
   const tirouQuadro = new Tomada<{ aoTirarQuadro(): void }>('a limpeza das linhas dos blocos')
+  const portaBlocos = new Tomada<AcessoBlocos>('a lousa para os agentes')
   // sem a tomada ligada (ainda montando) nada a limpar: o carregar dos blocos limpa de qualquer jeito
   const aoTirarQuadro = (): void => (tirouQuadro.ligada ? tirouQuadro.usar().aoTirarQuadro() : undefined)
   const armazem = criarArmazem(join(app.getPath('userData'), 'estado.json'))
@@ -126,5 +130,5 @@ export function montarBase(): Base {
   const vigia = new VigiaArquivos(observarReal, (repoId, caminhos) =>
     enviarParaJanelas(IPC.arquivosMudou, { repoId, caminhos }),
   )
-  return { armazem, perfis, repos, quadros, terminais, arquivos, vigia, ciclo, estadoDoAgente, tirouQuadro, esperar, temClaude: temClaudeEm(terminais) }
+  return { armazem, perfis, repos, quadros, terminais, arquivos, vigia, ciclo, estadoDoAgente, tirouQuadro, portaBlocos, esperar, temClaude: temClaudeEm(terminais) }
 }

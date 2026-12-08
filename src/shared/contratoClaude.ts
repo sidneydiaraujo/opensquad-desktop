@@ -4,7 +4,7 @@
 // se tudo passar, troque `VERSAO_CONFERIDA`. Item que mudou: corrija aqui e no codigo que o usa.
 
 /** Ultima versao do claude.exe em que a prova `contrato-claude` passou inteira. */
-export const VERSAO_CONFERIDA = '2.1.330'
+export const VERSAO_CONFERIDA = '2.1.337'
 
 /** Nome do processo filho do PowerShell do quadro (terminais/filhos.ts, perfis/conta.ts). T29.1, 21/10. */
 export const PROCESSO_CLAUDE = 'claude.exe'
@@ -70,6 +70,13 @@ export const SEM_ACELERACAO_DA_RODA = { wheelScrollAccelerationEnabled: false } 
 /** Opcoes da linha de comando que a Lousa usa (`claude --help`). */
 export const OPCOES_DA_LINHA = ['--settings', '--resume', '--session-id', '--model', '--effort', '--mcp-config', '--add-dir', '--remote-control'] as const
 
+/**
+ * O servidor MCP do Mãozinha pelo --mcp-config (A19; blocos na F6, D81): no `/mcp` do Claude ele aparece com
+ * este nome e "connected", com estas ferramentas (as mesmas de src/main/mcp/ferramentas.ts, que o teste confere).
+ */
+export const SERVIDOR_MCP = 'maozinha'
+export const FERRAMENTAS_MCP = ['criar_colegas', 'esperar_colegas', 'ler_blocos', 'criar_blocos', 'atualizar_blocos'] as const
+
 export interface ItemDoContrato {
   item: string
   provadoEm: string
@@ -95,6 +102,11 @@ export const CONTRATO_CLAUDE: readonly ItemDoContrato[] = [
     item: '--remote-control <nome>: conecta sozinho (sem a pergunta do /remote-control), aparece no app do Claude, vai junto com --resume e e arquivada ao sair',
     provadoEm: '2.1.332 (27/11, D71)',
     prova: 'manual (provas/apoio/celular-claude.mjs <pasta> abrir, com DEPURAR=<log>: state=connected)',
+  },
+  {
+    item: `/mcp mostra "${SERVIDOR_MCP}" conectado, com ${FERRAMENTAS_MCP.join(', ')}`,
+    provadoEm: '2.1.337 (06/12, F6)',
+    prova: 'digita /mcp, ve o servidor conectado e o total de ferramentas ("✔ maozinha 5 tools")',
   },
   { item: 'Ctrl+S guarda e limpa a caixa', provadoEm: '2.1.317 (03/11)', prova: 'rascunho some da caixa com Ctrl+S' },
   { item: `pausa de ${PAUSA_ENTER_MS} ms antes do Enter (senao vira colagem)`, provadoEm: '2.1.30x (D21)', prova: 'manual (precisa mandar mensagem)' },

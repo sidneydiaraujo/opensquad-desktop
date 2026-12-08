@@ -6,8 +6,9 @@
 // - o t1 (mesma conta) ve um processo claude.exe rodando;
 // - "/compact" digitado sem Enter mostra "Free up context" no menu; os Backspaces apagam;
 // - Ctrl+S tira o rascunho da caixa; uma colagem de 12 000 letras vira o resumo "[Pasted text…]" e o Ctrl+S a tira;
+// - /mcp (comando da tela, sem mensagem) mostra "✔ maozinha 5 tools" (F6, T42.6);
 // - depois de sair do Claude, o `claude --help` no t1 lista as opcoes que a Lousa usa.
-// Fotos: 1-aberto, 2-menu, 3-guardado, 3b-colado, 4-ajuda.
+// Fotos: 1-aberto, 2-menu, 3-guardado, 3b-colado, 3c-mcp, 3d-depois-do-esc, 4-ajuda.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -70,6 +71,37 @@
   await window.lousa.terminais.escrever('a1', '\x13')
   r.ctrlSTirouColagem = await ate(() => !/Pasted text #\d+/i.test(texto('a1')), 20)
 
+  // F6 (T42.6): o servidor do Mãozinha no /mcp (SERVIDOR_MCP em src/shared/contratoClaude.ts)
+  await window.lousa.terminais.escrever('a1', '/mcp')
+  await espera(400)
+  await window.lousa.terminais.escrever('a1', '\r')
+  const plano = () => texto('a1').replace(/\s+/g, ' ')
+  // 2.1.337: a lista mostra "✓ <nome>  N tools" e corta em "↓ N more"; desce ate o maozinha aparecer
+  r.mcpAbriu = await ate(() => /MCP servers/i.test(plano()), 40)
+  const linhaMcp = () => plano().match(/(✓|✔|✘|✗|⚠)\s*maozinha\s+(\d+ tools?|connected|failed|needs [a-z-]+)/i)
+  for (let i = 0; i < 40 && r.mcpAbriu && !linhaMcp(); i++) {
+    // uma seta por vez, esperando o redesenho (com 150 ms entre elas o Claude perdeu a maioria)
+    const antes = plano()
+    await window.lousa.terminais.escrever('a1', '\x1b[B')
+    await ate(() => plano() !== antes, 12)
+    await espera(200)
+  }
+  const m = linhaMcp()
+  r.mcpTela = m ? m[0] : (plano().match(/MCP servers.{0,300}/i) ?? [''])[0]
+  r.mcpFerramentas = m ? Number((m[2].match(/^(\d+) tool/) ?? [])[1] ?? 0) : 0
+  // as 5 de FERRAMENTAS_MCP em src/shared/contratoClaude.ts
+  r.mcpMaozinha = !!m && /✓|✔/.test(m[1]) && r.mcpFerramentas === 5
+  await prova.foto('3c-mcp')
+  // Esc so informa: no 2.1.337 um ESC solto pelo terminal nao fechou a lista (o Claude espera o resto da
+  // sequencia); o Ctrl+C de sair fecha. Nao e contrato da Lousa, que nunca abre o /mcp.
+  for (let i = 0; i < 3 && /MCP servers \d+ servers/i.test(plano()); i++) {
+    await window.lousa.terminais.escrever('a1', '\x1b')
+    await ate(() => !/MCP servers \d+ servers/i.test(plano()), 8)
+  }
+  r.mcpFechou = !/MCP servers \d+ servers/i.test(plano())
+  if (!r.mcpFechou) r.mcpTelaAoFechar = plano().slice(-400)
+  await prova.foto('3d-depois-do-esc')
+
   // sai do Claude sem mandar nada
   await window.lousa.terminais.escrever('a1', '\x03')
   await espera(500)
@@ -104,6 +136,7 @@
     r.ctrlSGuardou &&
     r.resumoDaColagem &&
     r.ctrlSTirouColagem &&
+    r.mcpMaozinha &&
     r.opcoes === OPCOES.length
   return r
 })()

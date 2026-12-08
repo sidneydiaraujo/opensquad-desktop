@@ -8,6 +8,7 @@ import type { ColegaPedido } from '../../shared/model'
 import { nomeNoTime, type DadosTime } from '../../shared/time'
 import { adiarReal } from '../agentes/disco'
 import { log } from '../log'
+import { ferramentasPelaPorta } from '../mcp/blocos/ferramentas'
 import { ServidorMcp } from '../mcp/servidor'
 import { ApresentadorTime, FilaMensagens, REVISAR_MS, type TipoMensagem } from '../time/apresentar'
 import { criarColega, posicaoDoColega, type DepsColega } from '../time/colega'
@@ -138,6 +139,8 @@ function montarPedidos(
   const mcp = new ServidorMcp({
     versao: app.getVersion(),
     ferramentas: (id) => ({
+      // ler, criar e atualizar blocos (T42.4): pela porta, que so liga quando a lousa terminou de ler
+      ...ferramentasPelaPorta(b.portaBlocos, id),
       criar: (colegas, paralelo) => pedidos.pedir(id, colegas, paralelo),
       // pedido ainda na tela: diz isso, nao "nenhum colega" (A27)
       esperar: () => (pedidos.temAberto(id) ? Promise.resolve({ texto: TEXTO_PEDIDO_NA_TELA }) : d.espera.esperar(id)),

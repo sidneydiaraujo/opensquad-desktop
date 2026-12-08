@@ -3,11 +3,13 @@ import { documentoVazio, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import type { RespostaAplicar } from '../../../../shared/ipcBlocos'
 import { mensagemDe } from '../../componentes/erro'
+import { lotesDoAgente, type LoteAgente } from './lotes'
 import { mesclarOps } from './nosDeBlocos'
 
 /** A copia do documento na tela e o jeito de mandar operacoes ao main (saiu do useBlocos na T38.3).
- * `enviar` devolve a resposta do main (ou null: so leitura ou erro, ja avisado). */
-export function useDocumento(avisar: (texto: string) => void): {
+ * `enviar` devolve a resposta do main (ou null: so leitura ou erro, ja avisado). `aoLotes`: o que um agente
+ * desenhou chegou (T42.5). */
+export function useDocumento(avisar: (texto: string) => void, aoLotes?: (l: LoteAgente[]) => void): {
   doc: DocumentoBlocos
   recargas: ReadonlyMap<string, number>
   docRef: RefObject<DocumentoBlocos>
@@ -17,8 +19,10 @@ export function useDocumento(avisar: (texto: string) => void): {
   const [recargas, setRecargas] = useState<ReadonlyMap<string, number>>(new Map())
   const docRef = useRef(doc)
   const soLeitura = useRef(false)
+  const lotes = useRef(aoLotes)
   useEffect(() => {
     docRef.current = doc
+    lotes.current = aoLotes
   })
   const falhar = useCallback((e: unknown) => avisar(mensagemDe(e)), [avisar])
 
@@ -52,6 +56,8 @@ export function useDocumento(avisar: (texto: string) => void): {
     const parar = window.lousa.blocos.aoMudar((ops) => {
       if (carregado) setDoc((d) => mesclarOps(d, ops))
       else antes.push(ops)
+      const doAgente = lotesDoAgente(ops)
+      if (doAgente.length > 0) lotes.current?.(doAgente)
     })
     window.lousa.blocos
       .listar()

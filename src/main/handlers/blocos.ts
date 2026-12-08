@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import type { DocumentoBlocos } from '../../shared/blocos'
 import type { Op } from '../../shared/blocos/ops'
 import { MAIOR_PEDIDO } from '../../shared/blocos/contexto'
 import { IPC } from '../../shared/ipc'
-import { IPC_BLOCOS_ENVIAR } from '../../shared/ipcBlocos'
+import { IPC_BLOCOS_ENVIAR, type RespostaAplicar } from '../../shared/ipcBlocos'
 import type { Nota, Quadro } from '../../shared/model'
 import { discoReal } from '../blocos/arquivo'
 import { ligarBlocoAoAgente } from '../blocos/abrir'
@@ -27,6 +28,8 @@ export function registrarHandlersBlocos(
   temPendencia(): boolean
   limparQuadros(): void
   ligarBloco(blocoId: string, quadro: Quadro): Promise<string | null>
+  /** Resolve quando o arquivo terminou de ler: o que as ferramentas do agente usam (T42.4). */
+  acesso: Promise<{ doc(): DocumentoBlocos; aplicar(ops: Op[]): RespostaAplicar }>
 } {
   const servico = criarServicoBlocos({
     disco: discoReal(caminho),
@@ -65,5 +68,6 @@ export function registrarHandlersBlocos(
     const deps = { doc: () => servico.listar().doc, aplicar: servico.aplicar, provedor: envio.provedor, enfileirar: envio.enfileirar }
     return ligarBlocoAoAgente(deps, blocoId, quadro)
   }
-  return { despejar: () => servico.despejar(), temPendencia: () => servico.temPendencia(), limparQuadros, ligarBloco }
+  const acesso = carga.then(() => ({ doc: () => servico.listar().doc, aplicar: (ops: Op[]) => servico.aplicar(ops) }))
+  return { despejar: () => servico.despejar(), temPendencia: () => servico.temPendencia(), limparQuadros, ligarBloco, acesso }
 }
