@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mãozinha · Proposta C</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-tema="claro" data-cena="time">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="luva-g" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE2E7"/>
+    </linearGradient>
+    <!-- Mão aberta, 5 dedos: polegar, indicador, médio, anelar, mínimo; palma e punho -->
+    <g id="forma-aberta">
+      <rect x="-4.75" y="-15" width="9.5" height="17" rx="4.75" transform="translate(19.5 43) rotate(-58)"/>
+      <rect x="-4.5" y="-21" width="9" height="23" rx="4.5" transform="translate(24.5 32) rotate(-14)"/>
+      <rect x="-4.5" y="-23" width="9" height="25" rx="4.5" transform="translate(32 30) rotate(-2)"/>
+      <rect x="-4.5" y="-20" width="9" height="22" rx="4.5" transform="translate(39.5 31.5) rotate(11)"/>
+      <rect x="-4" y="-15" width="8" height="17" rx="4" transform="translate(45.5 36.5) rotate(27)"/>
+      <rect x="17.5" y="28.5" width="31" height="24.5" rx="11.5"/>
+      <rect x="20" y="49" width="26" height="11.5" rx="4"/>
+    </g>
+    <!-- Mão fechada: quatro nós dos dedos, o corpo do punho e o punho da luva -->
+    <g id="forma-fechada">
+      <circle cx="22" cy="29" r="5.6"/><circle cx="29.2" cy="27" r="5.6"/><circle cx="36.4" cy="27" r="5.6"/><circle cx="43.4" cy="29.2" r="5.6"/>
+      <rect x="16" y="28" width="33.5" height="23.5" rx="10"/>
+      <rect x="20" y="49" width="26" height="11.5" rx="4"/>
+    </g>
+    <rect id="forma-polegar" x="13.5" y="35.5" width="21" height="9" rx="4.5" transform="rotate(-8 24 40)"/>
+  </defs>
+  <symbol id="luva-aberta" viewBox="0 0 64 64">
+    <use href="#forma-aberta" fill="none" stroke="#16171A" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#forma-aberta" fill="var(--luva-fill,url(#luva-g))"/>
+    <g fill="none" stroke="#16171A" stroke-width="1.7" stroke-linecap="round" opacity=".5">
+      <path d="M20.5 52.6h25"/>
+    </g>
+  </symbol>
+  <symbol id="luva-fechada" viewBox="0 0 64 64">
+    <use href="#forma-fechada" fill="none" stroke="#16171A" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#forma-fechada" fill="var(--luva-fill,url(#luva-g))"/>
+    <g fill="none" stroke="#16171A" stroke-width="1.7" stroke-linecap="round" opacity=".5">
+      <path d="M25.6 31v5.5M32.8 29.8v6.5M40 31v5.5"/><path d="M20.5 52.6h25"/>
+    </g>
+    <use href="#forma-polegar" fill="var(--luva-fill,url(#luva-g))" stroke="#16171A" stroke-width="2.5"/>
+  </symbol>
+  <!-- Ícones de mercado (desenho no padrão Lucide, traço 1,75) -->
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.12 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.12a.5.5 0 0 1-.95.06z"/></symbol>
+  <symbol id="i-mover" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v6h6"/></symbol>
+  <symbol id="i-texto" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+  <symbol id="i-formas" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><rect x="11" y="11" width="10" height="10" rx="2"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><path d="M22 6H2M22 18H2M6 2v20M18 2v20"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+  <symbol id="i-desfaz" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-ramo" viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+  <symbol id="i-sobe" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-gira" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></symbol>
+  <symbol id="i-pergunta" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-kanban" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/></symbol>
+  <symbol id="i-cel" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-juntar" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></symbol>
+  <symbol id="i-mao" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+  <symbol id="i-tpl" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></symbol>
+  <symbol id="i-refaz" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+  <symbol id="i-ajustar" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M14.1 6.3 9.9 4.2a2 2 0 0 0-1.8 0L3.6 6.5A1 1 0 0 0 3 7.4v12.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V5.3a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0z"/><path d="M15 6v15M9 3v15"/></symbol>
+  <symbol id="i-grade" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-arquivo" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-baixa" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12l4 4 4-4"/></symbol>
+  <symbol id="i-recolhe" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M16 15l-3-3 3-3"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-pessoas" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-desce" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cima" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-copia" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-paleta" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.96 6.01 17.46 2 12 2z"/></symbol>
+  <symbol id="i-envia" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
+  <symbol id="i-robo" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></symbol>
+  <symbol id="i-mais-h" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-curva" viewBox="0 0 24 24"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></symbol>
+  <symbol id="i-entrar" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-reinicia" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-teclado" viewBox="0 0 24 24"><path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-marcador" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+  <symbol id="i-cotovelo" viewBox="0 0 24 24"><path d="M4 19h8V5h8"/></symbol>
+  <symbol id="i-reta" viewBox="0 0 24 24"><path d="M5 19 19 5"/></symbol>
+</svg>
+
+<div class="lousa">
+<!-- ================= Cena 1: o time trabalhando ================= -->
+<div class="cena cena-time">
+  <svg class="cx"><path class="time-l" d="M470 290 C 515 290, 515 290, 560 290"/><path d="M290 448 C 290 520, 330 560, 360 586"/></svg>
+  <button class="rotulo-linha" style="left:236px;top:500px"><x-i n="envia"></x-i>Repasse: revisar o PR</button>
+
+  <div class="quadro" id="q-lider" style="left:90px;top:120px" data-sob-classe="ampliado:ampliado">
+    <div class="aba"><span class="mono">P</span>Pessoal <span class="prov">Claude</span></div>
+    <div class="obj">
+      <header class="qh"><div class="nome"><b>Claude 51</b><small style="overflow:hidden"><span class="papel" data-sob-oculta="papel">Líder do time<x-i n="lapis"></x-i></span><span class="papel-edit oculto" data-sob="papel">Líder do time</span>&nbsp;<x-i n="pasta"></x-i>lousa-ia<span class="time" title="3 colegas"><i style="background:#2D5FD3">A</i><i style="background:#9A5300">B</i><i style="background:#1C7347">Q</i></span></small></div>
+        <div class="acoes"><button class="bt-ic" aria-label="Kanban do quadro" title="Kanban"><x-i n="kanban"></x-i></button><button class="bt-ic" aria-label="Abrir no celular" title="Abrir no celular" data-abre="celular"><x-i n="cel"></x-i></button><button class="bt-ic" aria-label="Print do terminal" title="Print"><x-i n="print"></x-i></button><button class="bt-ic" aria-label="Ampliar" title="Ampliar" data-abre="ampliado"><x-i n="max"></x-i></button><button class="bt-ic fechar" aria-label="Fechar (segure)" title="Segure para fechar"><x-i n="x"></x-i><svg class="prog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/></svg></button></div></header>
+      <div class="faixa s-trab"><span class="est"><x-i n="gira" c="gira"></x-i>Trabalhando</span><span class="det">criando 3 colegas</span>
+        <span class="pil">Opus <span class="esforco"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+        <span class="anel" title="62% do contexto usado"><svg viewBox="0 0 24 24"><circle class="fu" cx="12" cy="12" r="10"/><circle class="va" cx="12" cy="12" r="10" stroke-dasharray="39 63"/></svg><span>62</span></span></div>
+      <div class="term"><span class="a">›</span> Monte o time do front novo
+<span class="d">• Lendo docs/discovery/front-novo/BRIEF.md</span>
+<b>• Criando 3 colegas na conta Pessoal</b>
+  <span class="o">✓</span> Designer A   <span class="d">Sonnet, alto</span>
+  <span class="o">✓</span> Designer B   <span class="d">Sonnet, alto</span>
+  <span class="o">✓</span> Arquiteto    <span class="d">Opus, Empresa</span>
+<span class="d">• Esperando os colegas <mark data-sob-classe="buscaterm:on">terminarem</mark></span><div class="busca-term oculto" data-sob="buscaterm"><span class="campo-b">terminarem</span><small>1 de 3</small><button class="bt-ic" aria-label="Anterior"><x-i n="cima"></x-i></button><button class="bt-ic" aria-label="Próximo"><x-i n="desce"></x-i></button><button class="bt-ic" aria-label="Fechar busca"><x-i n="x"></x-i></button></div></div>
+      <footer class="envio"><button class="chip">Continue</button><button class="chip">Rode os testes</button><div class="escrever"><span>Escrever para Claude 51</span><button class="bt-ic" aria-label="Enviar"><x-i n="sobe"></x-i></button></div></footer>
+    </div>
+    <div class="dica-fechar oculto" data-sob="fechar">Segure para fechar · solte para cancelar</div>
+  </div>
+
+  <div class="quadro esp" style="left:560px;top:120px" data-sob-classe="varios:sel">
+    <div class="aba"><span class="mono">P</span>Pessoal <span class="prov">Claude</span></div>
+    <div class="obj">
+      <header class="qh"><div class="nome"><b>Designer B</b><small><span class="papel">Proposta Ateliê<x-i n="lapis"></x-i></span>&nbsp;<x-i n="ramo"></x-i>ramo designer-b</small></div>
+        <div class="acoes"><button class="bt-ic" aria-label="Kanban do quadro" title="Kanban"><x-i n="kanban"></x-i></button><button class="bt-ic" aria-label="Juntar o ramo" title="Juntar o ramo" data-abre="juntar"><x-i n="juntar"></x-i></button><button class="bt-ic" aria-label="Print do terminal" title="Print"><x-i n="print"></x-i></button><button class="bt-ic" aria-label="Ampliar" title="Ampliar"><x-i n="max"></x-i></button><button class="bt-ic fechar" aria-label="Fechar (segure)" title="Segure para fechar"><x-i n="x"></x-i><svg class="prog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/></svg></button></div></header>
+      <div class="faixa s-esp"><span class="est"><x-i n="pergunta"></x-i>Esperando você</span><span class="det">pergunta se pode sobrescrever</span>
+        <span class="pil">Sonnet <span class="esforco"><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+        <span class="anel" title="38% do contexto usado"><svg viewBox="0 0 24 24"><circle class="fu" cx="12" cy="12" r="10"/><circle class="va" cx="12" cy="12" r="10" stroke-dasharray="24 63"/></svg><span>38</span></span></div>
+      <div class="term"><span class="a">●</span> Write <span class="d">proposta-b/index.html</span>
+<span class="perg"><b>Posso sobrescrever o arquivo?</b>
+  <span class="d">O arquivo já existe e tem 1.180 linhas.</span>
+
+<span class="a">❯ 1. Sim</span>
+  2. Sim, e não perguntar de novo
+  3. Não, explicar o que fazer
+<span class="d">Esperando há 2 min</span></span><span class="so-dorme d">A pergunta volta quando você acordar o terminal.</span></div>
+      <footer class="envio"><button class="chip">1. Sim</button><button class="chip">3. Não</button><div class="escrever"><span>Escrever para Designer B</span><button class="bt-ic" aria-label="Enviar"><x-i n="sobe"></x-i></button></div></footer>
+    </div>
+  </div>
+
+  <div class="quadro" style="left:1030px;top:120px" data-sob-classe="varios:sel">
+    <div class="aba"><span class="mono e">E</span>Empresa <span class="prov">Claude</span></div>
+    <div class="obj">
+      <header class="qh"><div class="nome"><b>Arquiteto</b><small><span class="papel">Viabilidade do front<x-i n="lapis"></x-i></span>&nbsp;<x-i n="pasta"></x-i>lousa-ia</small></div>
+        <div class="acoes"><button class="bt-ic" aria-label="Kanban do quadro" title="Kanban"><x-i n="kanban"></x-i></button><button class="bt-ic" aria-label="Abrir no celular" title="Abrir no celular"><x-i n="cel"></x-i></button><button class="bt-ic" aria-label="Print do terminal" title="Print"><x-i n="print"></x-i></button><button class="bt-ic" aria-label="Ampliar" title="Ampliar"><x-i n="max"></x-i></button><button class="bt-ic fechar" aria-label="Fechar (segure)" title="Segure para fechar"><x-i n="x"></x-i><svg class="prog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/></svg></button></div></header>
+      <div class="faixa s-ok"><span class="est"><x-i n="ok"></x-i>Pronto</span><span class="det">relatório em viabilidade.md</span>
+        <span class="pil">Opus <span class="esforco"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+        <span class="anel" title="83% do contexto usado"><svg viewBox="0 0 24 24"><circle class="fu" cx="12" cy="12" r="10"/><circle class="va" cx="12" cy="12" r="10" stroke-dasharray="52 63" style="stroke:var(--esp)"/></svg><span>83</span></span></div>
+      <div class="term"><span class="o">✓</span> Viabilidade concluída
+  <span class="d">WebGL: 12 de 16 contextos com 12 quadros</span>
+  <span class="d">CSS 3D: nenhum contexto extra</span>
+  Recomendo motion 12 (sem nativo)
+
+<span class="o">✓</span> Relatório em viabilidade.md
+<span class="w">!</span> 1 risco: blur em 12 quadros custa 9 ms</div>
+      <footer class="envio"><button class="chip">Continue</button><button class="chip">Faça o commit</button><div class="escrever"><span>Escrever para Arquiteto</span><button class="bt-ic" aria-label="Enviar"><x-i n="sobe"></x-i></button></div></footer>
+    </div>
+    <button class="ao-lado" aria-label="Abrir outro quadro nesta pasta" data-abre="aolado" data-sob-classe="aolado:visivel"><x-i n="mais"></x-i></button>
+    <div class="menu oculto" data-sob="aolado" style="right:-12px;top:calc(50% + 22px)"><div class="t">Abrir outro quadro nesta pasta</div>
+      <button><x-i n="robo"></x-i><span>Agente avulso<small>Mesma conta, mesma pasta</small></span></button>
+      <button><x-i n="term"></x-i><span>Terminal PowerShell<small>Sem IA, só o terminal</small></span></button></div>
+  </div>
+
+  <div class="quadro" style="left:360px;top:560px;width:330px">
+    <div class="aba"><span class="mono">P</span>Pessoal <span class="prov">Codex</span></div>
+    <div class="obj">
+      <header class="qh"><div class="nome"><b>Revisor</b><small><span class="papel">Revisão do PR<x-i n="lapis"></x-i></span>&nbsp;<x-i n="pasta"></x-i>lousa-ia</small></div>
+        <div class="acoes"><button class="bt-ic fechar" aria-label="Fechar (segure)" title="Segure para fechar"><x-i n="x"></x-i><svg class="prog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/></svg></button></div></header>
+      <div class="faixa s-dorme"><span class="est"><x-i n="lua"></x-i>Dormindo</span><span class="det">há 40 min · acorda quando você escrever</span></div>
+      <div class="capa"><div class="borrado">› Revise o PR 214
+• Lendo 12 arquivos alterados
+✓ 3 comentários escritos
+• Esperando o repasse</div>
+        <div class="meio"><span class="luva parada" data-forma="fechada" style="--s:34px"></span><button class="bt">Acordar</button></div></div>
+    </div>
+  </div>
+
+  <div class="nota" style="left:820px;top:580px">Quando todos os terminais dormem, a luvinha do logo fecha a mão.</div>
+  <div class="veu-amp oculto" data-sob="ampliado" data-abre="ampliado"></div>
+</div>
+
+<!-- ================= Cena 2: plano com blocos ================= -->
+<div class="cena cena-plano">
+  <svg class="cx">
+    <path class="kan" d="M470 300 C 495 300, 495 260, 520 260"/>
+    <path class="con" d="M640 600 C 690 600, 700 600, 740 600"/>
+    <path class="con trac" d="M860 600 C 900 600, 900 600, 930 600"/>
+    <path class="con" data-sob-classe="conector:sel" d="M800 640 C 800 690, 700 700, 650 730"/>
+  </svg>
+  <span class="rotulo-linha" style="left:468px;top:268px"><x-i n="arquivo"></x-i>KANBAN.md</span>
+
+  <div class="quadro" style="left:90px;top:120px">
+    <div class="aba"><span class="mono">P</span>Pessoal <span class="prov">Claude</span></div>
+    <div class="obj">
+      <header class="qh"><div class="nome"><b>Claude 51</b><small><span class="papel">Líder do time<x-i n="lapis"></x-i></span>&nbsp;<x-i n="pasta"></x-i>lousa-ia</small></div>
+        <div class="acoes"><button class="bt-ic" aria-label="Kanban do quadro" title="Kanban"><x-i n="kanban"></x-i></button><button class="bt-ic" aria-label="Ampliar" title="Ampliar"><x-i n="max"></x-i></button><button class="bt-ic fechar" aria-label="Fechar (segure)"><x-i n="x"></x-i><svg class="prog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/></svg></button></div></header>
+      <div class="faixa s-trab"><span class="est"><x-i n="gira" c="gira"></x-i>Trabalhando</span><span class="det">lendo os blocos que você mandou</span>
+        <span class="pil">Opus <span class="esforco"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+        <span class="anel"><svg viewBox="0 0 24 24"><circle class="fu" cx="12" cy="12" r="10"/><circle class="va" cx="12" cy="12" r="10" stroke-dasharray="44 63"/></svg><span>70</span></span></div>
+      <div class="term"><span class="a">›</span> <span class="d">[3 blocos do frame Arquitetura proposta]</span>
+  O que falta nesta arquitetura?
+<b>• Lendo 3 blocos e 2 ligações</b>
+  Main fala com Preload, Preload com Tela.
+  Falta: onde mora o estado das contas.
+<span class="o">✓</span> Movi "Revisar contrato IPC" para Fazendo</div>
+      <footer class="envio"><button class="chip">Continue</button><div class="escrever"><span>Escrever para Claude 51</span><button class="bt-ic" aria-label="Enviar"><x-i n="sobe"></x-i></button></div></footer>
+    </div>
+  </div>
+
+  <div class="frame" style="left:520px;top:120px;width:420px;height:280px"><div class="ft"><x-i n="kanban"></x-i>Tarefas · Claude 51</div>
+    <div class="kanban">
+      <div class="kcol"><h4>A fazer <small>2</small></h4><div class="kcard">Estado das contas<small><i style="background:#2D5FD3"></i>Designer A</small></div><div class="kcard">Testes do preload</div></div>
+      <div class="kcol"><h4>Fazendo <small>1</small></h4><div class="kcard">Revisar contrato IPC<small><i style="background:#1C7347"></i>Arquiteto</small></div></div>
+      <div class="kcol"><h4>Feito <small>2</small></h4><div class="kcard">Viabilidade</div><div class="kcard">Paleta de cores</div></div>
+    </div></div>
+
+  <div class="frame do-agente sel" style="left:520px;top:490px;width:520px;height:310px"><div class="ft"><x-i n="frame"></x-i>Arquitetura proposta</div>
+    <span class="criado"><x-i n="robo"></x-i>criado pelo Arquiteto</span>
+    <div class="blk forma sel" style="left:40px;top:70px;width:120px;height:80px;--c:var(--b-azul);--ct:var(--bt-azul)">Main<span class="alca" style="left:-5px;top:-5px"></span><span class="alca" style="right:-5px;top:-5px"></span><span class="alca" style="left:-5px;bottom:-5px"></span><span class="alca" style="right:-5px;bottom:-5px"></span></div>
+    <div class="blk forma" style="left:220px;top:70px;width:120px;height:80px;--c:var(--b-roxo);--ct:var(--bt-roxo)">Preload</div>
+    <div class="blk forma circ" style="left:410px;top:70px;width:90px;height:90px;--c:var(--b-verde);--ct:var(--bt-verde)">Tela</div>
+    <div class="blk sticky" style="left:60px;top:200px;width:150px;--c:var(--b-amarelo)">Nunca passar o env inteiro</div>
+    <div class="blk texto" style="left:260px;top:226px">Uma conta por quadro</div>
+  </div>
+
+  <div class="blk sticky sel" style="left:1080px;top:520px;width:150px;--c:var(--b-rosa)">Onde mora o estado das contas?
+    <span class="bolinha" style="left:50%;top:-6px"></span><span class="bolinha quente" style="right:-6px;top:50%"></span><span class="bolinha" style="left:50%;bottom:-6px"></span><span class="bolinha" style="left:-6px;top:50%"></span></div>
+  <div class="blk sticky fantasma" style="left:1260px;top:520px;width:150px;--c:var(--b-rosa)"></div>
+  <div class="dica-bloco" style="left:1196px;top:478px">Clique: cria um igual ao lado, já ligado</div>
+
+  <div class="desenho" style="left:990px;top:130px;width:180px;height:110px"><span>180 × 110</span></div>
+  <span class="cursor-mira" style="left:1170px;top:240px"></span>
+
+  <div class="barra-sel" style="left:560px;top:398px">
+    <span class="amostra" style="--c:var(--b-azul)" title="Cor"></span>
+    <button class="bt-ic" aria-label="Forma" title="Forma"><x-i n="formas"></x-i></button>
+    <button class="bt-ic" aria-label="Texto" title="Texto"><x-i n="texto"></x-i></button>
+    <span class="sep"></span>
+    <button class="bt-tx on" data-abre="mandar"><x-i n="envia"></x-i>Mandar para…</button>
+    <button class="bt-tx" disabled title="Só com 1 bloco selecionado"><x-i n="robo"></x-i>Abrir agente</button>
+    <span class="sep"></span>
+    <button class="bt-ic" aria-label="Copiar"><x-i n="copia"></x-i></button>
+    <button class="bt-ic" aria-label="Apagar"><x-i n="lixo"></x-i></button>
+    <button class="bt-ic" aria-label="Mais"><x-i n="mais-h"></x-i></button>
+  </div>
+
+  <div class="pop-mandar" style="left:1430px;top:110px" data-sob-oculta="conector">
+    <h3>Mandar 3 blocos para</h3>
+    <div class="destinos">
+      <button class="on"><span class="mono">P</span>Claude 51<small>Líder</small></button>
+      <button><span class="mono e">E</span>Arquiteto<small>pronto</small></button>
+      <button><span class="mono">P</span>Designer B<small>esperando</small></button>
+      <button><x-i n="mais"></x-i>Novo agente<small>nesta pasta</small></button>
+    </div>
+    <div class="lin"><span>Pergunta</span></div>
+    <div class="entrada foco">O que falta nesta arquitetura?</div>
+    <div class="sugestoes"><button>Revise isto</button><button>Transforme em tarefas</button><button>Desenhe o fluxo</button></div>
+    <p class="conta-qtd">Vai como texto + <b>3 blocos</b> e <b>2 ligações</b></p>
+    <button class="bt pri" style="width:100%"><x-i n="envia"></x-i>Mandar</button>
+  </div>
+
+  <div class="menu-con oculto" data-sob="conector" style="left:690px;top:690px">
+    <div class="lin"><span>Tipo</span><div class="seg"><button class="on" aria-label="Curva"><x-i n="curva"></x-i></button><button aria-label="Cotovelo"><x-i n="cotovelo"></x-i></button><button aria-label="Reta"><x-i n="reta"></x-i></button></div></div>
+    <div class="lin"><span>Traço</span><div class="seg"><button class="on">Cheio</button><button>Tracejado</button></div></div>
+    <div class="lin"><span>Ponta</span><div class="seg"><button>Nenhuma</button><button class="on">Seta</button><button>Dupla</button></div></div>
+    <div class="lin"><span>Cor</span><div class="cores10"><i style="background:var(--b-amarelo);--t:var(--bt-amarelo)"></i><i style="background:var(--b-laranja);--t:var(--bt-laranja)"></i><i style="background:var(--b-vermelho);--t:var(--bt-vermelho)"></i><i style="background:var(--b-rosa);--t:var(--bt-rosa)"></i><i style="background:var(--b-roxo);--t:var(--bt-roxo)"></i><i style="background:var(--b-azul);--t:var(--bt-azul)"></i><i style="background:var(--b-ciano);--t:var(--bt-ciano)"></i><i style="background:var(--b-verde);--t:var(--bt-verde)"></i><i class="on" style="background:var(--b-cinza);--t:var(--bt-cinza)"></i><i style="background:var(--b-branco);--t:var(--bt-branco)"></i></div></div>
+    <div class="lin"><span>Rótulo</span><div class="entrada">depende de</div></div>
+  </div>
+
+  <div class="toast" data-sob-oculta="conector"><x-i n="robo"></x-i>Arquiteto criou 7 blocos<button class="bt">Desfazer</button><button class="bt-ic" aria-label="Fechar"><x-i n="x"></x-i></button></div>
+</div>
+
+<!-- ================= Cena 3: lousa vazia ================= -->
+<div class="cena cena-vazia">
+  <div class="vazio"><div>
+    <span class="luva" style="--s:84px"></span>
+    <h1>Por onde começamos?</h1>
+    <p>Escolha um modelo ou abra um quadro. Cada quadro já nasce na conta certa.</p>
+    <div class="modelos">
+      <button class="modelo"><svg viewBox="0 0 120 70"><rect x="8" y="12" width="48" height="46" rx="6"/><rect x="64" y="12" width="48" height="46" rx="6" class="e"/></svg><b>Duas contas lado a lado</b><small>Pessoal e Empresa no mesmo repositório</small></button>
+      <button class="modelo"><svg viewBox="0 0 120 70"><rect x="8" y="20" width="40" height="34" rx="6"/><rect x="72" y="6" width="40" height="24" rx="5"/><rect x="72" y="40" width="40" height="24" rx="5"/><path d="M48 37 L72 18 M48 37 L72 52"/></svg><b>Líder e colegas</b><small>Um quadro chama os outros</small></button>
+      <button class="modelo"><svg viewBox="0 0 120 70"><rect x="8" y="10" width="34" height="50" rx="6"/><rect x="52" y="10" width="60" height="50" rx="4" class="f"/></svg><b>Planejamento</b><small>Quadro com kanban e blocos</small></button>
+      <button class="modelo"><svg viewBox="0 0 120 70"><rect x="8" y="12" width="48" height="46" rx="6"/><rect x="64" y="12" width="48" height="46" rx="6" class="c"/></svg><b>Revisão com duas IAs</b><small>Claude escreve, Codex revisa</small></button>
+    </div>
+    <div class="acts"><button class="bt pri" data-abre="novo"><x-i n="mais"></x-i>Novo quadro</button><button class="bt" data-abre="gaveta=historico"><x-i n="hist"></x-i>Retomar sessão recente</button></div>
+    <p class="dica-sm">Ou dê dois cliques em qualquer lugar da lousa.</p>
+  </div></div>
+</div>
+</div><!-- /lousa -->
+
+<!-- ================= Moldura: topo, lateral, embaixo ================= -->
+<div class="ilha marca"><span class="luva" style="--s:30px"></span><span class="nome">Mãozinha</span><span class="repo"><x-i n="pasta"></x-i>lousa-ia</span></div>
+
+<button class="ilha resumo" id="resumo" data-abre="ilha" aria-label="Ver o que cada quadro está fazendo">
+  <span id="resumo-est" style="display:flex"><span class="r" style="color:var(--trab)"><x-i n="gira" c="gira"></x-i>1 trabalhando</span><span class="r" style="color:var(--esp)"><x-i n="pergunta"></x-i>1 esperando</span><span class="r" style="color:var(--ok)"><x-i n="ok"></x-i>1 pronto</span></span>
+  <span class="sep-v"></span>
+  <span class="uso" title="Pessoal · Claude: 62% da cota de 5 h"><span class="mono">P</span><span class="barra-cota"><i style="width:62%"></i></span>62%</span>
+  <span class="uso" title="Empresa · Claude: 84% da cota de 5 h"><span class="mono e">E</span><span class="barra-cota alta"><i style="width:84%"></i></span>84%</span>
+  <span class="uso" title="Pessoal · Codex: 12% da cota"><span class="mono">P</span><span class="barra-cota"><i style="width:12%"></i></span>12%</span>
+</button>
+
+<div class="ilha direita">
+  <button class="busca" data-abre="paleta"><x-i n="busca"></x-i>Buscar ou comandar<kbd>Ctrl K</kbd></button>
+  <button class="bt-ic rel" aria-label="Prontos para ver" title="Prontos para ver" data-abre="prontos"><x-i n="caixa"></x-i><span class="badge">2</span></button>
+  <button class="bt-ic rel" aria-label="Atualização disponível" title="Versão 0.4.21 disponível" data-abre="atualizacao"><x-i n="baixa"></x-i><span class="ponto-novo"></span></button>
+  <button class="bt-ic" aria-label="Configurações" title="Configurações" data-abre="ajustes"><x-i n="ajustes"></x-i></button>
+</div>
+
+<div class="ilha estojo" aria-label="Painéis">
+  <button class="bt-ic" data-abre="gaveta=quadros" aria-label="Quadros e pastas" title="Quadros e pastas"><x-i n="grade"></x-i></button>
+  <button class="bt-ic" data-abre="gaveta=historico" aria-label="Histórico" title="Histórico de sessões"><x-i n="hist"></x-i></button>
+  <button class="bt-ic" data-abre="gaveta=arquivos" aria-label="Arquivos" title="Arquivos do repositório"><x-i n="arquivo"></x-i></button>
+</div>
+
+<div class="ilha ferramentas" id="ferramentas" aria-label="Ferramentas">
+  <button class="bt-ic on" data-f="sel" aria-label="Selecionar (V)" title="Selecionar · V"><x-i n="seta"></x-i></button>
+  <button class="bt-ic" data-f="mao" aria-label="Mão (V)" title="Mão · V ou segure espaço"><x-i n="mao"></x-i></button>
+  <span class="sep"></span>
+  <button class="bt-ic" aria-label="Terminal" title="Terminal · duplo clique na lousa" data-abre="novo"><x-i n="term"></x-i></button>
+  <button class="bt-ic" aria-label="Sticky" title="Sticky"><x-i n="nota"></x-i></button>
+  <button class="bt-ic" aria-label="Texto" title="Texto"><x-i n="texto"></x-i></button>
+  <button class="bt-ic" aria-label="Forma" title="Forma"><x-i n="formas"></x-i></button>
+  <button class="bt-ic" aria-label="Frame" title="Frame"><x-i n="frame"></x-i></button>
+  <button class="bt-ic" aria-label="Templates" title="Templates" data-abre="templates"><x-i n="tpl"></x-i></button>
+  <span class="sep"></span>
+  <button class="bt-ic" aria-label="Desfazer" title="Desfazer · Ctrl Z"><x-i n="desfaz"></x-i></button>
+  <button class="bt-ic" aria-label="Refazer" title="Refazer · Ctrl Shift Z" disabled><x-i n="refaz"></x-i></button>
+</div>
+
+<div class="ilha zoom"><button class="bt-ic" aria-label="Diminuir"><x-i n="menos"></x-i></button><span>74%</span><button class="bt-ic" aria-label="Aumentar"><x-i n="mais"></x-i></button><button class="bt-ic" aria-label="Ajustar à tela" title="Ver tudo"><x-i n="ajustar"></x-i></button></div>
+
+<div class="minimapa" id="minimapa" data-sob-oculta="ampliado varios aolado">
+  <header><span><x-i n="mapa"></x-i>Mapa</span><button class="bt-ic" id="bt-min" aria-label="Recolher o mapa"><x-i n="desce"></x-i></button></header>
+  <div class="vistas"><button class="on">Time</button><button>Plano</button><button aria-label="Salvar vista">+</button></div>
+  <svg viewBox="0 0 236 120"><rect x="0" y="0" width="236" height="120" fill="var(--papel-2)"/>
+    <g fill="var(--linha-forte)"><rect x="18" y="22" width="54" height="40" rx="4"/><rect x="104" y="22" width="54" height="40" rx="4" fill="var(--esp)" opacity=".55"/><rect x="190" y="22" width="40" height="40" rx="4"/><rect x="72" y="78" width="46" height="30" rx="4"/><rect x="160" y="80" width="30" height="22" rx="2" fill="var(--nota)"/></g>
+    <rect x="10" y="14" width="190" height="98" rx="5" fill="none" stroke="var(--marca)" stroke-width="1.5"/></svg>
+</div>
+
+<div class="ilha demo" aria-label="Controles do protótipo">
+  <span>Cena</span><div class="seg" id="seg-cena"><button class="on" data-v="time">Time</button><button data-v="plano">Plano</button><button data-v="vazia">Vazia</button></div>
+  <div class="seg" id="seg-estado"><button class="on" data-v="ativos">Ativos</button><button data-v="dormindo">Todos dormindo</button></div>
+  <select id="sel-sob" aria-label="Mostrar estado">
+    <option value="">Mostrar…</option>
+    <optgroup label="Topo"><option>ilha</option><option>prontos</option><option>atualizacao</option><option>avisos</option><option>paleta</option></optgroup>
+    <optgroup label="Lateral"><option>gaveta=quadros</option><option>gaveta=historico</option><option>gaveta=arquivos</option><option>leitor</option></optgroup>
+    <optgroup label="Quadro"><option>buscaterm</option><option>aolado</option><option>varios</option><option>ampliado</option><option>fechar</option><option>papel</option><option>celular</option><option>juntar</option></optgroup>
+    <optgroup label="Plano"><option>conector</option><option>templates</option></optgroup>
+    <optgroup label="Criar"><option>novo</option><option value="novo&amp;pastaampla">novo + pasta ampla</option><option>colegas</option><option>conta</option></optgroup>
+    <optgroup label="Configurações"><option>ajustes</option><option>ajustes=contas</option><option>ajustes=terminal</option><option>ajustes=agentes</option><option>ajustes=atalhos</option><option>ajustes=atualizacao</option></optgroup>
+    <optgroup label="Abertura"><option>carregando</option></optgroup>
+  </select>
+  <button class="bt" id="bt-marca">Ver a luvinha de perto</button>
+</div>
+
+<!-- ================= Sobreposições (mostradas pelo hash) ================= -->
+<div class="ilha-aberta oculto" data-sob="ilha">
+  <div class="col"><h3 style="color:var(--esp)"><x-i n="pergunta"></x-i>Esperando você</h3>
+    <div class="item"><span class="mono">P</span><span><b>Designer B</b><small>Posso sobrescrever o arquivo?</small></span><button class="bt pri">Responder</button></div></div>
+  <div class="col"><h3 style="color:var(--trab)"><x-i n="gira"></x-i>Trabalhando</h3>
+    <div class="item"><span class="mono">P</span><span><b>Claude 51</b><small>criando 3 colegas · 4 min</small></span></div></div>
+  <div class="col"><h3 style="color:var(--ok)"><x-i n="ok"></x-i>Prontos</h3>
+    <div class="item"><span class="mono e">E</span><span><b>Arquiteto</b><small>relatório em viabilidade.md</small></span><button class="bt">Ver</button></div>
+    <div class="item" style="color:var(--dorme)"><span class="mono">P</span><span><b>Revisor</b><small>dormindo há 40 min</small></span></div></div>
+  <div class="col"><h3><x-i n="pessoas"></x-i>Uso das contas</h3>
+    <div class="cota-linha"><div><span>Pessoal · Claude</span><b>62%</b></div><span class="barra-cota"><i style="width:62%"></i></span><small class="dica-sm">volta em 2 h 10</small></div>
+    <div class="cota-linha"><div><span>Empresa · Claude</span><b style="color:var(--esp)">84%</b></div><span class="barra-cota alta"><i style="width:84%"></i></span><small class="dica-sm">volta em 48 min</small></div>
+    <div class="cota-linha"><div><span>Pessoal · Codex</span><b>12%</b></div><span class="barra-cota"><i style="width:12%"></i></span></div></div>
+</div>
+
+<div class="pop oculto" data-sob="prontos" style="right:96px;top:62px"><h3>Prontos para ver</h3>
+  <div class="item"><span class="mono e">E</span><span><b>Arquiteto</b><small>relatório em viabilidade.md</small></span><button class="bt">Ir</button></div>
+  <div class="item"><span class="mono">P</span><span><b>Designer A</b><small>proposta-a/index.html</small></span><button class="bt">Ir</button></div></div>
+
+<div class="pop oculto" data-sob="atualizacao" style="right:56px;top:62px"><h3>Versão 0.4.21 pronta</h3>
+  <p>Baixada em segundo plano. Os terminais voltam onde pararam depois de reiniciar.</p>
+  <p class="dica-sm">Novo: posição do texto no bloco, escolher a forma antes de desenhar.</p>
+  <div style="display:flex;gap:6px;justify-content:flex-end"><button class="bt">Depois</button><button class="bt pri"><x-i n="reinicia"></x-i>Reiniciar e atualizar</button></div></div>
+
+<div class="avisos oculto" data-sob="avisos">
+  <div class="aviso"><span class="ic"><x-i n="pergunta"></x-i></span><div><b>Designer B pergunta</b><p>Posso sobrescrever o arquivo?</p><div class="acts"><button class="bt pri">1. Sim</button><button class="bt">Ver quadro</button></div></div></div>
+  <div class="aviso"><span class="ic"><x-i n="alerta"></x-i></span><div><b>Conta Empresa perto do limite</b><p>84% da cota de 5 h. Volta em 48 min.</p></div></div>
+  <div class="aviso"><span class="ic marca"><x-i n="ok"></x-i></span><div><b>Arquiteto terminou</b><p>Relatório em viabilidade.md</p><div class="acts"><button class="bt">Abrir o arquivo</button></div></div></div>
+</div>
+
+<aside class="gaveta oculto" data-sob="gaveta=quadros"><header><b>Quadros e pastas</b><button class="bt-ic" aria-label="Recolher" data-fecha><x-i n="recolhe"></x-i></button></header>
+  <div class="g-campo"><x-i n="busca"></x-i>Buscar quadro, pasta ou conta</div>
+  <div class="g-corpo">
+    <div class="g-sec">Por conta</div>
+    <div class="g-item on"><span class="bola" style="background:var(--trab)"></span>Claude 51<small>P · Claude</small></div>
+    <div class="g-item"><span class="bola" style="background:var(--esp)"></span>Designer B<small>P · Claude</small></div>
+    <div class="g-item"><span class="bola" style="background:var(--ok)"></span>Arquiteto<small>E · Claude</small></div>
+    <div class="g-item"><span class="bola" style="background:var(--dorme)"></span>Revisor<small>P · Codex</small></div>
+    <div class="g-sec">Por repositório</div>
+    <div class="g-item"><x-i n="pasta"></x-i>lousa-ia<small>4 quadros</small></div>
+    <div class="g-item"><x-i n="ramo"></x-i>lousa-ia · designer-b<small>1 ramo</small></div>
+    <div class="g-sec">Repositório compartilhado</div>
+    <div class="g-compart">Trazer um repositório da rede para uma conta
+      <div class="g-campo"><x-i n="link"></x-i>https://github.com/…/lousa-ia.git</div>
+      <span class="dica-sm">Cópia em D:\repos\lousa-ia · a conta usa o git dela</span></div>
+    <div class="g-sec">Pastas recentes</div>
+    <div class="g-item"><x-i n="pasta"></x-i>claude-pessoal</div>
+    <div class="g-item"><x-i n="pasta"></x-i>pessoal\site</div>
+  </div></aside>
+
+<aside class="gaveta oculto" data-sob="gaveta=historico"><header><b>Histórico de sessões</b><button class="bt-ic" aria-label="Recolher" data-fecha><x-i n="recolhe"></x-i></button></header>
+  <div class="g-campo"><x-i n="busca"></x-i>Buscar nas conversas</div>
+  <div class="g-corpo">
+    <div class="g-sec">Hoje</div>
+    <div class="g-item"><span class="mono" style="width:18px;height:18px;font-size:10px">P</span><span>Monte o time do front novo<br><small style="margin:0">Claude 51 · 14:02</small></span><button class="bt" style="margin-left:auto">Retomar</button></div>
+    <div class="g-item"><span class="mono e" style="width:18px;height:18px;font-size:10px">E</span><span>Viabilidade do front<br><small style="margin:0">Arquiteto · 13:40</small></span><button class="bt" style="margin-left:auto">Retomar</button></div>
+    <div class="g-sec">Ontem</div>
+    <div class="g-item"><span class="mono" style="width:18px;height:18px;font-size:10px">P</span><span>Revise o PR 214<br><small style="margin:0">Revisor · Codex</small></span><button class="bt" style="margin-left:auto">Retomar</button></div>
+    <div class="g-item"><span class="mono" style="width:18px;height:18px;font-size:10px">P</span><span>Fatia 42: blocos do agente<br><small style="margin:0">Claude 48</small></span><button class="bt" style="margin-left:auto">Retomar</button></div>
+  </div></aside>
+
+<aside class="gaveta oculto" data-sob="gaveta=arquivos"><header><b>Arquivos</b><button class="bt-ic" aria-label="Recolher" data-fecha><x-i n="recolhe"></x-i></button></header>
+  <div class="g-campo"><x-i n="busca"></x-i>Buscar arquivo em lousa-ia</div>
+  <div class="g-corpo g-arvore">
+    <div class="g-item"><x-i n="desce"></x-i>docs</div>
+    <div class="g-item" style="--n:1"><x-i n="desce"></x-i>discovery</div>
+    <div class="g-item" style="--n:2"><x-i n="desce"></x-i>front-novo<span class="escreve" title="Designer B está escrevendo aqui" style="--c:#9A5300"></span></div>
+    <div class="g-item" style="--n:3"><x-i n="arquivo"></x-i>BRIEF.md</div>
+    <div class="g-item on" style="--n:3"><x-i n="arquivo"></x-i>viabilidade.md<small>novo</small></div>
+    <div class="g-item" style="--n:1"><x-i n="dir"></x-i>plano</div>
+    <div class="g-item"><x-i n="dir"></x-i>src</div>
+    <div class="g-item"><x-i n="dir"></x-i>provas</div>
+    <div class="g-item"><x-i n="arquivo"></x-i>CLAUDE.md</div>
+    <div class="g-item"><x-i n="arquivo"></x-i>package.json</div>
+  </div></aside>
+
+<section class="leitor oculto" data-sob="leitor"><header><x-i n="arquivo"></x-i><b>viabilidade.md</b><button class="bt-ic" aria-label="Mandar para um quadro" title="Mandar para um quadro"><x-i n="envia"></x-i></button><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <article><h1>Viabilidade do front novo</h1>
+    <p>Com 12 quadros abertos, o WebGL usa 12 dos 16 contextos do Chromium. CSS 3D não abre contexto novo.</p>
+    <h2>Recomendação</h2>
+    <p>Ficar no CSS e usar <code>motion</code> 12 para as transições. Nada nativo.</p>
+    <h2>Riscos</h2>
+    <p>Desfoque atrás de 12 quadros custa 9 ms por quadro. Desligar o desfoque quando passar de 8.</p></article>
+  <span class="alca" aria-hidden="true"></span></section>
+
+<div class="varios-barra oculto" data-sob="varios">2 quadros selecionados<div class="escrever"><span>Escrever para os 2</span><button class="bt-ic" aria-label="Enviar"><x-i n="sobe"></x-i></button></div><button class="bt-ic" aria-label="Cancelar seleção" data-fecha><x-i n="x"></x-i></button></div>
+
+<div class="veu oculto" data-sob="paleta"><div class="janela paleta" role="dialog" aria-label="Buscar ou comandar">
+  <div class="entrada"><x-i n="busca"></x-i>abrir|</div>
+  <div class="lista">
+    <div class="grupo">Comandos</div>
+    <div class="lin on"><x-i n="term"></x-i>Abrir quadro novo<small>duplo clique</small></div>
+    <div class="lin"><x-i n="pessoas"></x-i>Pedir colegas para o quadro selecionado</div>
+    <div class="lin"><x-i n="hist"></x-i>Abrir histórico de sessões</div>
+    <div class="lin"><x-i n="ajustes"></x-i>Abrir configurações<small>Ctrl ,</small></div>
+    <div class="grupo">Quadros</div>
+    <div class="lin"><span class="mono" style="width:18px;height:18px;font-size:10px">P</span>Claude 51<small>trabalhando</small></div>
+    <div class="lin"><span class="mono e" style="width:18px;height:18px;font-size:10px">E</span>Arquiteto<small>pronto</small></div>
+    <div class="grupo">Arquivos</div>
+    <div class="lin"><x-i n="arquivo"></x-i>docs/discovery/front-novo/viabilidade.md</div>
+  </div></div></div>
+
+<div class="veu oculto" data-sob="novo"><div class="janela" role="dialog" aria-label="Novo quadro"><header><h2>Novo quadro</h2><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <div class="passo feito"><span class="n"><x-i n="check"></x-i></span><div><b>Conta</b><div class="opcoes"><button class="opcao on"><span><span class="mono" style="display:inline-grid;width:18px;height:18px;font-size:10px">P</span> Pessoal</span><small>Claude · mesma do VSCode</small></button><button class="opcao"><span><span class="mono e" style="display:inline-grid;width:18px;height:18px;font-size:10px">E</span> Empresa</span><small>Claude · 84% da cota</small></button><button class="opcao"><span><span class="mono" style="display:inline-grid;width:18px;height:18px;font-size:10px">P</span> Pessoal</span><small>Codex</small></button></div></div></div>
+  <div class="passo on"><span class="n">2</span><div><b>Pasta</b><div class="entrada foco" data-sob-oculta="pastaampla"><x-i n="pasta"></x-i>C:\Users\sidne\pessoal\lousa-ia</div><div class="entrada foco oculto" data-sob="pastaampla"><x-i n="pasta"></x-i>C:\Users\sidne</div><div class="chips-pasta"><button class="chip-p">✦ Livre<small>rascunho da conta</small></button><button class="chip-p">claude-pessoal</button><button class="chip-p">pessoal\site</button></div><p class="aviso-pasta oculto" data-sob="pastaampla"><x-i n="alerta"></x-i>É a sua pasta de usuário: o agente vai enxergar as pastas das outras contas. Dá para abrir assim mesmo.</p></div></div>
+  <div class="passo"><span class="n">3</span><div><b>Tipo</b><div class="opcoes"><button class="opcao on"><b style="margin:0">Agente</b><small>Claude Code nesta conta</small></button><button class="opcao"><b style="margin:0">Terminal</b><small>PowerShell, sem IA</small></button><button class="opcao"><b style="margin:0">Em um ramo</b><small>cópia isolada do repositório</small></button></div></div></div>
+  <footer><span class="dica-sm">Enter abre · Esc cancela</span><button class="bt" data-fecha>Cancelar</button><button class="bt pri">Abrir quadro</button></footer></div></div>
+
+<div class="veu oculto" data-sob="juntar"><div class="janela" style="width:640px" role="dialog" aria-label="Juntar o ramo"><header><x-i n="juntar"></x-i><h2>Juntar designer-b em main</h2><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <p class="dica-sm" style="margin:0 0 10px">3 arquivos mudaram · nenhum conflito</p>
+  <div class="diff"><div class="cab">proposta-b/index.html</div><div class="menos">-  &lt;div class="fita"&gt;</div><div class="mais">+  &lt;div class="aba"&gt;&lt;span class="mono"&gt;P&lt;/span&gt;</div><div>   &lt;header class="qh"&gt;</div><div class="cab">proposta-b/estilo.css</div><div class="mais">+ .faixa{display:flex;gap:8px}</div></div>
+  <footer><span class="dica-sm">O ramo fica guardado até você apagar</span><button class="bt" data-fecha>Cancelar</button><button class="bt pri"><x-i n="juntar"></x-i>Juntar</button></footer></div></div>
+
+<div class="veu oculto" data-sob="celular"><div class="janela" style="width:520px" role="dialog" aria-label="Abrir no celular"><header><x-i n="cel"></x-i><h2>Abrir Claude 51 no celular</h2><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <div style="display:flex;gap:18px;align-items:center"><svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM8 1h1v2H8zm2 0h2v1h-2zm-1 3h2v2H9zm3 1h1v3h-1zM8 8h3v1H8zm4 1h2v1h-2zm3-1h2v2h-2zm3 0h3v1h-3zM9 10h2v2H9zm4 1h3v1h-3zm5 0h2v3h-2zM8 13h1v3H8zm3 0h2v2h-2zm3 1h2v1h-2zm-4 3h3v1h-3zm4 0h1v4h-1zm2 1h3v1h-3zm-1 2h4v1h-4zM8 19h2v2H8z"/></svg>
+    <div><p style="margin:0 0 8px">Leia com a câmera. O celular precisa estar na mesma rede Wi-Fi deste PC.</p><p class="dica-sm" style="margin:0 0 8px">Só este quadro fica visível. O link vale até você fechar a janela.</p><div class="entrada"><x-i n="link"></x-i>http://192.168.0.12:7788/q/51</div></div></div>
+  <footer><button class="bt"><x-i n="copia"></x-i>Copiar link</button><button class="bt pri" data-fecha>Pronto</button></footer></div></div>
+
+<div class="veu oculto" data-sob="colegas"><div class="janela" role="dialog" aria-label="Pedir colegas"><header><x-i n="pessoas"></x-i><h2>Claude 51 quer criar 3 colegas</h2><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <p class="dica-sm" style="margin:0 0 12px">Cada colega vira um quadro ligado ao líder. Você vê todos trabalhando.</p>
+  <div class="cfg-lin" style="border:0;padding:6px 0"><span><b>Quantos</b></span><div class="seg"><button>1</button><button>2</button><button class="on">3</button><button>4</button></div></div>
+  <div class="cfg-lin"><span><b>Conta</b></span><div class="seg"><button class="on">Mesma do líder</button><button>Empresa</button><button>Codex</button></div></div>
+  <div class="cfg-lin"><span><b>Modelo</b></span><div class="seg"><button>Opus</button><button class="on">Sonnet</button><button>Haiku</button></div></div>
+  <div class="cfg-lin"><span><b>Esforço</b></span><div class="seg"><button>Baixo</button><button>Médio</button><button class="on">Alto</button><button>Máximo</button></div></div>
+  <footer><span class="dica-sm">Sempre perguntar antes de criar colegas</span><button class="bt" data-fecha>Agora não</button><button class="bt pri">Criar 3 quadros</button></footer></div></div>
+
+<div class="veu oculto" data-sob="conta"><div class="janela" role="dialog" aria-label="Nova conta"><header><h2>Nova conta</h2><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <div class="passo on"><span class="n">1</span><div><b>Qual IA</b><div class="opcoes" style="grid-template-columns:1fr 1fr"><button class="opcao on"><b style="margin:0">Claude Code</b><small>Assinatura Pro ou Max</small></button><button class="opcao"><b style="margin:0">Codex</b><small>Assinatura ChatGPT</small></button></div></div></div>
+  <div class="passo"><span class="n">2</span><div><b>Nome</b><div class="entrada">Empresa</div><p class="dica-sm" style="margin:6px 0 0">A letra E vira o selo dos quadros desta conta.</p></div></div>
+  <div class="passo"><span class="n">3</span><div><b>Pasta da conta</b><div class="previa">C:\Users\sidne\.claude-empresa</div><p class="dica-sm" style="margin:6px 0 0">A Mãozinha só cria a pasta vazia. O login você faz no primeiro quadro.</p></div></div>
+  <footer><button class="bt" data-fecha>Cancelar</button><button class="bt pri">Criar conta</button></footer></div></div>
+
+<div class="veu oculto" data-sob="templates"><div class="janela tpl" role="dialog" aria-label="Templates"><header><x-i n="tpl"></x-i><h2>Templates</h2><button class="bt-ic" aria-label="Fechar" data-fecha><x-i n="x"></x-i></button></header>
+  <div class="chips"><button class="on">Todos</button><button>Planejar</button><button>Desenhar</button><button>Revisar</button><button>Times</button></div>
+  <div class="grade-tpl">
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="var(--papel)" stroke="var(--linha-forte)"><rect x="10" y="12" width="40" height="62" rx="4"/><rect x="60" y="12" width="40" height="62" rx="4"/><rect x="110" y="12" width="40" height="62" rx="4"/></g></svg>Kanban<small>A fazer, fazendo, feito</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="none" stroke="var(--tinta-3)" stroke-width="1.5"><rect x="12" y="30" width="34" height="24" rx="4"/><rect x="64" y="30" width="34" height="24" rx="4"/><rect x="116" y="30" width="34" height="24" rx="4"/><path d="M46 42h18M98 42h18"/></g></svg>Fluxo<small>passos ligados</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="var(--b-amarelo)"><rect x="14" y="14" width="30" height="26" rx="2"/><rect x="50" y="14" width="30" height="26" rx="2"/><rect x="86" y="14" width="30" height="26" rx="2"/><rect x="32" y="46" width="30" height="26" rx="2"/><rect x="68" y="46" width="30" height="26" rx="2"/></g></svg>Brainstorm<small>stickies soltos</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="none" stroke="var(--tinta-3)" stroke-width="1.5"><path d="M80 10v66M14 43h132"/></g><g fill="var(--b-verde)"><rect x="96" y="16" width="20" height="16" rx="2"/></g><g fill="var(--b-vermelho)"><rect x="30" y="52" width="20" height="16" rx="2"/></g></svg>Prioridade<small>esforço × impacto</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="var(--papel)" stroke="var(--linha-forte)"><rect x="12" y="16" width="64" height="54" rx="6"/><rect x="84" y="16" width="64" height="54" rx="6"/></g></svg>Duas contas<small>Pessoal e Empresa</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="var(--papel)" stroke="var(--linha-forte)"><rect x="12" y="26" width="46" height="36" rx="5"/><rect x="98" y="8" width="50" height="28" rx="5"/><rect x="98" y="50" width="50" height="28" rx="5"/></g><path d="M58 44L98 22M58 44l40 20" fill="none" stroke="var(--marca)" stroke-width="1.5"/></svg>Líder e colegas<small>um time ligado</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="none" stroke="var(--tinta-3)" stroke-width="1.5"><rect x="12" y="12" width="136" height="62" rx="5" stroke-dasharray="4 3"/></g><g fill="var(--b-azul)"><rect x="24" y="26" width="34" height="20" rx="3"/><rect x="66" y="26" width="34" height="20" rx="3"/><rect x="108" y="26" width="28" height="20" rx="3"/></g></svg>Arquitetura<small>caixas e camadas</small></div>
+    <div class="mini"><svg viewBox="0 0 160 86"><g fill="var(--papel)" stroke="var(--linha-forte)"><rect x="12" y="12" width="64" height="62" rx="6"/></g><g fill="none" stroke="var(--tinta-3)" stroke-width="1.5"><path d="M92 20h54M92 34h40M92 48h54M92 62h30"/></g></svg>Revisão<small>quadro e checklist</small></div>
+  </div></div></div>
+
+<div class="abertura oculto" data-sob="carregando"><div><span class="luva" style="--s:96px"></span><b>Abrindo a Mãozinha</b><small>Voltando 4 quadros onde pararam</small><span class="prog"><i></i></span></div></div>
+
+<!-- ====== CONFIGURAÇÕES ====== -->
+<div class="veu oculto" data-sob="ajustes">
+ <div class="janela config" role="dialog" aria-label="Ajustes">
+  <nav class="cfg-nav">
+   <h2>Ajustes</h2>
+   <input class="entrada" placeholder="Buscar nos ajustes">
+   <button class="on" data-ir="cfg-aparencia"><x-i n="paleta"></x-i>Aparência</button>
+   <button data-ir="cfg-contas"><x-i n="pessoas"></x-i>Contas</button>
+   <button data-ir="cfg-terminal"><x-i n="term"></x-i>Terminal</button>
+   <button data-ir="cfg-agentes"><x-i n="robo"></x-i>Agentes e times</button>
+   <button data-ir="cfg-atalhos"><x-i n="teclado"></x-i>Atalhos</button>
+   <button data-ir="cfg-atualizacao"><x-i n="baixa"></x-i>Atualização</button>
+   <div class="rodape">Mãozinha 0.4.20</div>
+  </nav>
+  <div class="cfg-corpo">
+   <button class="bt-ic fechar-cfg" data-fecha aria-label="Fechar ajustes"><x-i n="x"></x-i></button>
+
+   <section class="cfg-sec" id="cfg-aparencia">
+    <h3>Aparência</h3>
+    <p>Vale para a lousa inteira. Muda na hora, sem reiniciar.</p>
+    <div class="cfg-lin"><span><b>Tema</b><small>Claro é o padrão</small></span>
+     <div class="seg" id="seg-tema"><button data-v="claro" class="on">Claro</button><button data-v="escuro">Escuro</button></div></div>
+    <div class="cfg-lin"><span><b>Cor de destaque</b><small>Botões, seleção e a luvinha</small></span>
+     <div style="display:flex;align-items:center;gap:12px"><div class="cores" id="cores"></div><span class="cores-nome" id="cor-nome">Turquesa</span></div></div>
+    <div class="cfg-lin"><span><b>Movimento</b><small>A luvinha e as transições</small></span>
+     <div class="seg" id="seg-mov"><button data-v="completo" class="on">Completo</button><button data-v="elevacao">Só elevação</button><button data-v="nenhum">Nenhum</button></div></div>
+    <div class="cfg-lin"><span><b>Luvinha gira</b><small>Fecha sozinha quando todos dormem</small></span>
+     <label class="lin-chave"><span class="chave on"></span>Ligada</label></div>
+   </section>
+
+   <section class="cfg-sec" id="cfg-contas">
+    <h3>Contas</h3>
+    <p>Cada quadro nasce numa conta. Uma não enxerga a pasta da outra.</p>
+    <div class="cartao-conta">
+     <span class="mono">P</span>
+     <div><b>Pessoal · Claude</b> <span class="selo">Mesma do VSCode</span><div class="meta">Plano Max · 62% da janela de 5 h</div></div>
+     <button class="bt">Editar</button>
+     <div class="det-conta"><div><span>Pasta</span>~/.claude-pessoal</div><div><span>Uso</span>62% · volta às 17h40</div><div><span>Git da conta</span>sidney (pessoal)</div><div><span>Quadros abertos</span>3</div></div>
+    </div>
+    <div class="cartao-conta">
+     <span class="mono e">E</span>
+     <div><b>Empresa · Claude</b><div class="meta">Plano Pro · 84% da janela de 5 h</div></div>
+     <button class="bt">Editar</button>
+     <div class="det-conta"><div><span>Pasta</span>~/.claude-empresa</div><div><span>Uso</span>84% · volta às 16h10</div><div><span>Git da conta</span>Usa o do repositório</div><div><span>Quadros abertos</span>1</div></div>
+    </div>
+    <div class="cartao-conta">
+     <span class="mono">P</span>
+     <div><b>Pessoal · Codex</b><div class="meta">ChatGPT Plus · 12% da semana</div></div>
+     <button class="bt">Editar</button>
+     <div class="det-conta"><div><span>Pasta</span>~/.codex</div><div><span>Uso</span>12% · volta segunda</div><div><span>Git da conta</span>Usa o do repositório</div><div><span>Quadros abertos</span>0</div></div>
+    </div>
+    <button class="bt" data-abre="conta"><x-i n="mais"></x-i>Nova conta</button>
+    <div class="cfg-lin" style="margin-top:14px"><span><b>Repositórios compartilhados</b><small>Duas contas no mesmo repo</small></span>
+     <label class="lin-chave"><span class="chave on"></span>Avisar quando duas mexem no mesmo arquivo</label></div>
+    <div class="cfg-lin"><span><b>Uso na barra de cima</b><small>Quais contas aparecem</small></span>
+     <div class="seg"><button class="on">Todas</button><button>Só as com quadro aberto</button><button>Nenhuma</button></div></div>
+   </section>
+
+   <section class="cfg-sec" id="cfg-terminal">
+    <h3>Terminal</h3>
+    <p>Como o texto aparece dentro de cada quadro.</p>
+    <div class="cfg-lin"><span><b>Fonte</b></span><div class="seg"><button class="on">JetBrains Mono</button><button>Cascadia Code</button><button>Consolas</button></div></div>
+    <div class="cfg-lin"><span><b>Tamanho e entrelinha</b></span><div style="display:flex;gap:10px"><span class="numero">13 px</span><span class="numero">1,45</span></div></div>
+    <div class="cfg-lin"><span><b>Cores</b><small>Seguem o tema</small></span>
+     <div class="term-previa">&gt; claude
+<span style="color:var(--marca)">●</span> Lendo src/main/pty.ts
+  <span style="color:var(--ok)">✓</span> 3 testes passaram</div></div>
+    <div class="cfg-lin"><span><b>Copiar ao selecionar</b></span><label class="lin-chave"><span class="chave on"></span>Ligado</label></div>
+    <div class="cfg-lin"><span><b>Colagem longa</b><small>Acima de 200 linhas</small></span><div class="seg"><button class="on">Perguntar</button><button>Colar direto</button><button>Virar arquivo</button></div></div>
+   </section>
+
+   <section class="cfg-sec" id="cfg-agentes">
+    <h3>Agentes e times</h3>
+    <p>O anel de contexto e o pedido de colegas.</p>
+    <div class="cfg-lin"><span><b>Mostrar o anel</b><small>Quanto da memória da conversa já foi usado</small></span><label class="lin-chave"><span class="chave on"></span>Ligado</label></div>
+    <div class="cfg-lin"><span><b>Limiares</b><small>Em % do contexto</small></span>
+     <div class="limiares"><label>Aparece com<span class="numero">40%</span></label><label>Âmbar com<span class="numero">70%</span></label><label>Vermelho com<span class="numero">85%</span></label><label>Compacta com<span class="numero">92%</span></label></div></div>
+    <div class="cfg-lin"><span><b>Compactar sozinho</b><small>Ao fim da tarefa, se passou do âmbar</small></span><label class="lin-chave"><span class="chave"></span>Desligado</label></div>
+    <div class="cfg-lin"><span><b>Mostrar o que sobra</b><small>Em vez do usado</small></span><label class="lin-chave"><span class="chave"></span>Desligado</label></div>
+    <div class="cfg-lin"><span><b>Pedido de colegas</b><small>Quando um agente quer abrir quadros</small></span><div class="seg"><button class="on">Perguntar</button><button>Abrir em quadros</button><button>Mesmo terminal</button></div></div>
+   </section>
+
+   <section class="cfg-sec" id="cfg-atalhos">
+    <h3>Atalhos</h3>
+    <table class="tab-atalhos">
+     <tr><td>Buscar e comandos</td><td><kbd>Ctrl</kbd> <kbd>K</kbd></td></tr>
+     <tr><td>Buscar no terminal</td><td><kbd>Ctrl</kbd> <kbd>F</kbd></td></tr>
+     <tr><td>Novo quadro</td><td><kbd>Ctrl</kbd> <kbd>T</kbd></td></tr>
+     <tr><td>Selecionar / Mão</td><td><kbd>V</kbd> / <kbd>Espaço</kbd></td></tr>
+     <tr><td>Ampliar o quadro</td><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td></tr>
+     <tr><td>Próximo quadro esperando</td><td><kbd>Ctrl</kbd> <kbd>J</kbd></td></tr>
+     <tr><td>Ajustar à tela</td><td><kbd>Shift</kbd> <kbd>1</kbd></td></tr>
+     <tr><td>Ajustes</td><td><kbd>Ctrl</kbd> <kbd>,</kbd></td></tr>
+    </table>
+   </section>
+
+   <section class="cfg-sec" id="cfg-atualizacao">
+    <h3>Atualização</h3>
+    <p>Você está na 0.4.20. A 0.4.21 já está pronta para instalar.</p>
+    <div style="display:flex;gap:10px"><button class="bt" data-abre="atualizacao">Ver o que muda</button><button class="bt">Procurar agora</button></div>
+   </section>
+  </div>
+ </div>
+</div>
+
+<section class="folha-marca" id="folha-marca">
+  <h1>A luvinha</h1>
+  <p class="sub">Luva branca de cinco dedos, com volume de verdade: palma em placa e dedos roliços, desenhados em 3D e redesenhados em vetor a cada quadro, por isso não serrilha ao girar. Contorno preto fino, luz fixa e sombra no chão. Fecha a mão quando todos dormem.</p>
+  <div class="palco">
+    <div class="cartao"><h2>Aberta, girando</h2><p>Algum terminal acordado. Descansa em três quartos, dá uma volta a cada 7 segundos (sobe um pouco ao girar) e para.</p>
+      <div class="tiles"><div class="tile"><span class="luva" style="--s:92px"></span></div><div class="tile esc"><span class="luva" style="--s:92px"></span></div></div></div>
+    <div class="cartao"><h2>Fechada</h2><p>Todos os terminais dormindo. Não gira; só respira devagar.</p>
+      <div class="tiles"><div class="tile"><span class="luva respira" data-forma="fechada" style="--s:92px"></span></div><div class="tile esc"><span class="luva respira" data-forma="fechada" style="--s:92px"></span></div></div></div>
+    <div class="cartao"><h2>Tamanhos</h2><p>Ícone do app, barra do topo, aba do Windows. Em 24 px ou menos os dedos abrem mais e engrossam, e em 16 px ela não gira.</p>
+      <div class="escala">
+        <figure><span class="luva parada" style="--s:64px"></span><figcaption>64 px</figcaption></figure>
+        <figure><span class="luva parada" style="--s:32px"></span><figcaption>32 px</figcaption></figure>
+        <figure><span class="luva parada" style="--s:24px"></span><figcaption>24 px</figcaption></figure>
+        <figure><span class="luva parada" style="--s:16px"></span><figcaption>16 px</figcaption></figure>
+        <figure><span class="luva parada" data-forma="fechada" style="--s:32px"></span><figcaption>fechada</figcaption></figure>
+      </div></div>
+    <div class="cartao"><h2>A volta, quadro a quadro</h2><p>Os mesmos 360° parados a cada 45°, para ver o volume de lado e as costas da mão.</p>
+      <div class="escala volta"><figure><span class="luva" data-angulo="0" style="--s:64px"></span><figcaption>0°</figcaption></figure><figure><span class="luva" data-angulo="45" style="--s:64px"></span><figcaption>45°</figcaption></figure><figure><span class="luva" data-angulo="90" style="--s:64px"></span><figcaption>90°</figcaption></figure><figure><span class="luva" data-angulo="135" style="--s:64px"></span><figcaption>135°</figcaption></figure><figure><span class="luva" data-angulo="180" style="--s:64px"></span><figcaption>180°</figcaption></figure><figure><span class="luva" data-angulo="225" style="--s:64px"></span><figcaption>225°</figcaption></figure><figure><span class="luva" data-angulo="270" style="--s:64px"></span><figcaption>270°</figcaption></figure><figure><span class="luva" data-angulo="315" style="--s:64px"></span><figcaption>315°</figcaption></figure></div></div>
+  </div>
+</section>
+
+<script src="luva3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

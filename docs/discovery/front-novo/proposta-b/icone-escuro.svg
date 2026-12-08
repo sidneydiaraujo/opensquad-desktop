@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Mãozinha">
+  <!-- Proposta B (Ateliê): versão escura (para fundo escuro). Selo de papel com a mão em azul-caneta. -->
+  <rect x="12" y="12" width="232" height="232" rx="60" fill="#F3F2EC"/>
+  <rect x="30" y="30" width="196" height="196" rx="44" fill="none" stroke="#2B44C8" stroke-width="5"
+        stroke-dasharray="1 13" stroke-linecap="round" opacity=".5"/>
+  <g fill="#2B44C8">
+    <path d="M102 194V104a38 38 0 0 1 76 0v90z"/>
+    <path d="M104 174 L70 126" stroke="#2B44C8" stroke-width="32" stroke-linecap="round"/>
+    <rect x="96" y="200" width="88" height="22" rx="8"/>
+  </g>
+  <g fill="none" stroke="#F3F2EC" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M122 114l20 18-20 18"/>
+    <path d="M150 158h18"/>
+  </g>
+</svg>
