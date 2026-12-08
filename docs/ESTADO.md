@@ -26,7 +26,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   atual. Aceite: 156 a 161.
 
 **Próxima tarefa: o Sidney instalar a 0.4.20 e passar o aceite (156 a 161).** A 0.4.19 ele já instalou (07/12).
-Push da 0.4.18, da 0.4.19 e da 0.4.20 (commits e tags) espera o ok dele.
+Push da 0.4.18, 0.4.19 e 0.4.20 feito em 08/12, com o ok dele. Depois do aceite, a próxima fatia é a 43
+(posição do texto e escolha da forma), guardada até ele mandar.
 As 7 fontes do plano foram aprovadas por ele em 06/12. Plano de execução, time de cada fatia e portas:
 `docs/plano/lousa-planejamento.md`.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
@@ -95,6 +96,7 @@ Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Cl
 | T1.4b, Fatia 9 | Ler o login do Codex/ChatGPT | ⏸ espera o Sidney começar a usar o ChatGPT |
 | A18 | Renomear "lousa" para "mãozinha" no código e nas pastas | ⏸ guardado em 30/10 (D54: só o nome do app mudou) |
 | R3.13+ | Hibernação sem clique: ao abrir o programa, os agentes dormindo acordam sozinhos na mesma conversa; com o programa aberto, talvez acordar ao pôr o quadro em foco (hoje: clique em "Acordar", e quem dorme segue dormindo ao reabrir o app) | ⏸ guardado pelo Sidney em 08/11: deixar como está e avisar se incomodar |
+| Fatia 43 | Posição do texto (grade 3×3) e mini caixa para escolher a forma antes de desenhar | ⏸ pedida e guardada pelo Sidney em 08/12; plano em `docs/plano/fatia-43-acabamento-blocos.md` |
 | Fatia 32 | Recado no meio do trabalho | ⏸ guardada; plano em `docs/plano/fatia-28-a-32-time.md` (D39) |
 | ideias V1 | Do `docs/FUNCIONALIDADES.md` | ⏸ fora do pedido atual |
 
