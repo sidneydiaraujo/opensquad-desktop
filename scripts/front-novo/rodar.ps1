@@ -22,7 +22,9 @@ function Parar-Com([string]$msg) { Write-Host "PAROU: $msg" -ForegroundColor Yel
 $env:CLAUDE_CONFIG_DIR = Join-Path $HOME '.claude-pessoal'
 $env:CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = '35'
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { Parar-Com 'o comando claude não está no PATH.' }
+$claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
+if (-not $claude) { $claude = Join-Path $HOME '.local\bin\claude.exe' }
+if (-not (Test-Path $claude)) { Parar-Com "não achei o claude (nem no PATH nem em $claude)." }
 
 # O plano precisa estar commitado e o src limpo, senão a branch nasce suja.
 $naoCommitado = git status --porcelain -- docs/discovery/front-novo scripts/front-novo
@@ -56,7 +58,7 @@ for ($onda = 1; $onda -le $MaxOndas; $onda++) {
     '--allowedTools', $ferramentas, '--disallowedTools', 'mcp__maozinha',
     '-n', "front-novo onda $onda")
   if ($MaxBudgetUsd -gt 0) { $opcoes += @('--max-budget-usd', "$MaxBudgetUsd") }
-  & claude @opcoes | Tee-Object -FilePath $log
+  & $claude @opcoes | Tee-Object -FilePath $log
   Write-Host "Onda $onda saiu com código $LASTEXITCODE."
 
   if ((Get-FileHash $progresso).Hash -eq $antes) {
