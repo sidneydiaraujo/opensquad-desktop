@@ -1,14 +1,10 @@
-STATUS: CONTINUAR
-
 # Progresso do front novo (Proposta C)
 
-Este arquivo é a memória entre as ondas. Cada onda começa lendo ele e termina reescrevendo ele.
-A primeira linha manda no script: `STATUS: CONTINUAR`, `STATUS: FIM` ou `STATUS: BLOQUEIO`.
+Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
+atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próxima onda:** 1
-- **Fatias da próxima onda:** F0
-- **Ondas seguidas sem progresso:** 0
-- **Branch:** `front/novo` (sem push)
+- **Próximo pedido:** 1 (F0 Fundação)
+- **Branch:** `main`, commits locais (sem push)
 
 ## Fatias
 
@@ -39,7 +35,7 @@ A primeira linha manda no script: `STATUS: CONTINUAR`, `STATUS: FIM` ou `STATUS:
 | CG-D1 Quadro de site (main) | a fazer | | revisão de segurança obrigatória |
 | CG-D2 Quadro de site (tela) | a fazer | | |
 | CG-B Provedor OpenCode | a fazer | | teste à mão feito: 4 variáveis XDG, roda sem login |
-| CG-C Provedor Antigravity | bloqueada | | `agy` não instalado (teste à mão de 08/12); não trava a execução |
+| CG-C Provedor Antigravity | bloqueada | | `agy` não instalado (teste à mão de 08/12); não trava a fila |
 | F19 Conferência final e roteiro de aceite | a fazer | | |
 
 Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
@@ -52,7 +48,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 
 (Comando, saída e o que foi tentado. O mesmo erro duas vezes na mesma fatia vira bloqueio.)
 
-## Histórico das ondas
+## Histórico dos pedidos
 
-| Onda | Data | Fatias | Resultado |
+| Pedido | Data | Fatias | Resultado |
 |---|---|---|---|

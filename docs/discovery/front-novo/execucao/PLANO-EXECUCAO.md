@@ -4,11 +4,11 @@ Escrito em 08/12/2026. A referência visual é o protótipo `docs/discovery/fron
 pelo Sidney, com as fotos de cada estado em `proposta-c/referencias/*.png` (1440×900, sem animação). A foto
 vale mais que a descrição: na dúvida, abra a foto.
 
-Quem executa: o script `scripts/front-novo/rodar.ps1`, num terminal fora do Mãozinha. Ele roda **ondas**.
-Cada onda é uma sessão nova do Claude Code: o Opus (esforço médio) planeja, distribui e confere; os
-subagentes Sonnet (esforço alto) escrevem o código. Quando a onda acaba, o estado fica em `PROGRESSO.md`, e a
-onda seguinte começa do zero lendo esse arquivo. É assim que a execução "compacta e retoma" sem perder o fio:
-nada importante fica só na memória de uma sessão.
+Como executa (simplificado a pedido do Sidney em 08/12/2026; o script de ondas automáticas saiu): **uma
+vez por pedido.** O Sidney diz "segue a próxima fatia"; o Opus (esforço médio) faz as fatias do "Próximo
+pedido" do `PROGRESSO.md` com subagentes Sonnet (esforço alto), confere, comita e para. O Sidney confere e pede
+a próxima. O passo a passo de cada vez está em `execucao/roteiro-da-vez.md`; o estado fica no `PROGRESSO.md`,
+então qualquer sessão nova continua de onde parou.
 
 ---
 
@@ -29,7 +29,7 @@ O que já existe e não pode se perder: o menu das 8 fontes na barra da seleçã
 aceite 151). Hoje ele abre pelo controle "Fonte"; no desenho novo ele abre pelo "T", sempre com as 8 fontes,
 cada nome escrito na própria fonte.
 
-## 2. Regras para todas as ondas
+## 2. Regras para todas as fatias
 
 1. **Fidelidade:** a foto do protótipo é a especificação (modo FIDELIDADE da skill `ux-ui-designer`). Os
    tokens trocam o *valor* das cores, nunca a *forma*. Quando o app tem um dado que o protótipo não tem (ou o
@@ -50,7 +50,7 @@ cada nome escrito na própria fonte.
    no escuro). As cores de estado são fixas: trabalhando, esperando e pronto.
 7. **Contraste é teste** (D86): todo par de texto do contrato ≥ 4,5:1; contorno de forma e anel ≥ 3:1; cores
    de bloco com ΔE2000 ≥ 10 entre si (as duas exceções medidas estão na `MATRIZ.md` §3.1).
-8. **Git:** só na branch `front/novo`. Um commit por fatia, em inglês (`feat:`, `fix:`, `refactor:`,
+8. **Git:** no `main`, com cada fatia deixando o app funcionando. Um commit por fatia, em inglês (`feat:`, `fix:`, `refactor:`,
    `test:`, `docs:`), com o rodapé `Co-Authored-By` que a sessão mandar. **Nunca** push, merge, tag,
    `soltar-versao` nem `dist`.
 9. **Sem dependência nova.** Se uma fatia provar que precisa de uma, ela para em BLOQUEIO e pergunta.
@@ -64,9 +64,8 @@ Um subagente Sonnet recebe uma fatia e não pode passar de ~35% da janela dele. 
 - olha no máximo 4 fotos de referência.
 
 Se a fatia não couber, o Opus a divide (F9a, F9b...) e escreve a divisão em `PROGRESSO.md` **antes** de
-mandar. O Opus da onda também se limita a 35%: ele não lê código grande (manda um Sonnet ler e resumir), e o
-script liga `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=35` como rede de segurança: se a sessão passar disso, ela
-compacta sozinha e segue, com o `PROGRESSO.md` como memória.
+mandar. O Opus também se poupa: não lê código grande (manda um Sonnet ler e resumir). Se a conversa pesar, ele
+fecha a fatia em andamento, salva o `PROGRESSO.md` e avisa; o próximo pedido continua dali.
 
 ## 4. As fatias
 
@@ -74,7 +73,7 @@ Formato de cada cartão: **Referência** (fotos em `proposta-c/referencias/`), *
 **Não toca**, **Pronto quando**, **Prova** (cenário da janela). Arquivos marcados com "novo" não existem hoje.
 
 ### F0 · Fundação (Opus, sem subagente)
-- Cria a branch `front/novo` (o script já faz isso), registra as decisões D84 a D89 em `docs/DECISOES.md`
+- Registra as decisões D84 a D89 em `docs/DECISOES.md`
   (texto na seção 7) e escreve o cenário `provas/cenarios/front-fotos.js` (estado `demo`), que fotografa:
   lousa inteira, um quadro de perto, o topo, a lateral, a paleta (Ctrl+K), o "Novo quadro" e o leitor. Opção
   `escuro`: mesmas fotos no tema escuro (só passa a valer depois da F1).
@@ -220,7 +219,7 @@ Formato de cada cartão: **Referência** (fotos em `proposta-c/referencias/`), *
 - Pede ao subagente `security-reviewer` uma revisão do diff de `src/main`, `src/preload` e `src/shared`
   (canais novos de IPC) e ao `test-coverage-auditor` as lacunas de teste das funções puras novas.
 - Escreve os itens novos no `docs/aceite/roteiro.md` (o roteiro que o Sidney segue no fim), uma linha no
-  diário do mês e o `docs/ESTADO.md`. Põe `STATUS: FIM` no `PROGRESSO.md`.
+  diário do mês e o `docs/ESTADO.md`. Marca o fim no `PROGRESSO.md`.
 
 ## 4b. Contas grátis (CG), pedido do Sidney em 08/12/2026
 
@@ -259,8 +258,8 @@ mandando só o id do quadro. Nenhuma lê `auth.json` de ninguém nem escreve em 
 
 ### CG-B · Provedor OpenCode e CG-C · Provedor Antigravity (`agy`)
 - **Só rodam se existir `docs/discovery/contas-gratuitas/teste-a-mao.md`** com o resultado do teste à mão do
-  Sidney (onde cada CLI guarda o login e se aceita trocar a pasta por variável). Sem esse arquivo, a onda marca
-  as duas como `bloqueada: falta o teste à mão` **sem** pôr `STATUS: BLOQUEIO` e segue para a F19.
+  Sidney (onde cada CLI guarda o login e se aceita trocar a pasta por variável). Sem esse arquivo, as duas ficam
+  `bloqueada: falta o teste à mão` e a fila segue para a F19.
 - Com o arquivo: `Provedor` ganha o valor novo (`src/shared/model.ts`, zod de `estado/esquema.ts` e de
   `handlers/perfis.ts`), comando em `terminais/comandos.ts`, variáveis da pasta em `perfis/ambiente.ts` (as que o
   teste à mão provou; OpenCode = as **quatro** `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` e
@@ -276,15 +275,15 @@ mandando só o id do quadro. Nenhuma lê `auth.json` de ninguém nem escreve em 
   `bloqueada: agy não instalado` e só a CG-B roda.
 - Registra a **D92** (quatro variáveis XDG por conta no OpenCode, por que isso não enfraquece o isolamento).
 
-## 5. Ondas e paralelismo
+## 5. Ordem dos pedidos e paralelismo
 
-Duas fatias só rodam juntas se as listas de arquivos não se cruzam. Na dúvida, o Opus põe na onda seguinte.
-Os subagentes da mesma onda escrevem na mesma pasta (sem worktree), por isso **nenhum deles roda o
+Duas fatias só rodam juntas se as listas de arquivos não se cruzam. Na dúvida, o Opus põe no pedido seguinte.
+Os subagentes do mesmo pedido escrevem na mesma pasta (sem worktree), por isso **nenhum deles roda o
 `npm run check` inteiro nem faz commit**: cada um roda só o teste do que escreveu (`npx vitest run <arquivo>`)
 e devolve a lista de arquivos tocados. Quando todos terminam, o Opus roda o check, as provas e faz **um commit
 por fatia** com `git add <arquivos daquela fatia>`.
 
-| Onda | Fatias (∥ = em paralelo) | Por que nesta ordem |
+| Pedido | Fatias (∥ = em paralelo) | Por que nesta ordem |
 |---|---|---|
 | 1 | F0 | Tudo depende das fotos do "antes" e das decisões |
 | 2 | F1 ∥ F3 ∥ F4 | Base: cor, ícone e quadro dividido, em arquivos diferentes |
@@ -296,16 +295,15 @@ por fatia** com `git add <arquivos daquela fatia>`.
 | 8 | F16 ∥ F17 | Avisos e luvinha |
 | 9 | F18a ∥ F18b | Fatia 43 por último: a barra da seleção já está no desenho novo |
 | 10 | CG-A ∥ CG-D1 | Selo depois das janelas novas (F14); o main do quadro de site não cruza com o selo |
-| 11 | CG-D2 | A tela do quadro de site sobre o main da onda 10 |
-| 12 | CG-B ∥ CG-C | Só com o `teste-a-mao.md`; sem ele, as duas ficam `bloqueada` e a onda segue para a F19 |
+| 11 | CG-D2 | A tela do quadro de site sobre o main do pedido 10 |
+| 12 | CG-B | OpenCode (teste à mão feito); a CG-C segue bloqueada (`agy` não instalado) |
 | 13 | F19 | Conferência e roteiro (inclui os itens de aceite das CG) |
 
-Treze ondas, de 1 a 3 subagentes em cada. Se uma onda acabar com sobra (fatias pequenas), o Opus pode puxar a
-próxima fatia da fila na mesma onda, desde que continue abaixo dos 35%.
+Treze pedidos, de 1 a 3 subagentes em cada. O Sidney confere entre um e outro.
 
-## 6. Mecânica de uma onda
+## 6. Mecânica de um pedido
 
-1. O script abre `claude -p` com o roteiro `execucao/onda.md` (Opus, esforço médio).
+1. O Sidney pede "segue a próxima fatia"; o Opus segue `execucao/roteiro-da-vez.md`.
 2. O Opus lê este plano, o `PROGRESSO.md` e o cartão das fatias da vez. Carrega o `gestor-de-times-ia` (para
    orquestrar) e o `dev-product-builder` (para o padrão do repositório).
 3. Para cada fatia, um Sonnet leitor ou o próprio Opus localiza o código; o Opus escreve o **brief**: objetivo,
@@ -314,11 +312,11 @@ próxima fatia da fila na mesma onda, desde que continue abaixo dos 35%.
 4. Manda os subagentes juntos (ferramenta Agent, `model: "sonnet"`, `effort: "high"`), um por fatia.
 5. Confere cada devolução: lê o diff, roda `npm run check`, roda as provas do cartão e **abre as fotos** (a do
    app e a da referência) antes de aceitar. Divergência visual → manda o mesmo Sonnet corrigir (até 2 vezes).
-6. Um commit por fatia. Atualiza o `PROGRESSO.md` (fatia feita, desvios, próxima onda) e sai.
+6. Um commit por fatia. Atualiza o `PROGRESSO.md` (fatia feita, desvios, próximo pedido), mostra as fotos ao
+   Sidney e para.
 
-**Parada:** o `PROGRESSO.md` começa com `STATUS: CONTINUAR`, `FIM` ou `BLOQUEIO`. O script para em `FIM`, em
-`BLOQUEIO`, quando uma onda termina sem mudar o `PROGRESSO.md` duas vezes seguidas, ou depois de 20 ondas.
-O mesmo erro duas vezes na mesma fatia vira `BLOQUEIO` com o comando e a saída (regra do CLAUDE.md).
+O mesmo erro duas vezes na mesma fatia vira bloqueio com o comando e a saída, e o Opus pergunta (regra do
+CLAUDE.md).
 
 ## 7. Decisões que a F0 registra (D84 a D89; as CG registram D90 a D92)
 
@@ -329,21 +327,18 @@ O mesmo erro duas vezes na mesma fatia vira `BLOQUEIO` com o comando e a saída 
 | D86 | **Contraste é teste:** texto ≥ 4,5:1, contorno ≥ 3:1, cores de bloco ΔE2000 ≥ 10; xterm com `minimumContrastRatio: 4.5` | Tema bonito que ninguém lê é regressão silenciosa |
 | D87 | **Cor de destaque** turquesa, com mais 5 à escolha (azul, roxo, rosa, verde, grafite); estados com cor fixa | Destaque é gosto; estado é informação |
 | D88 | **CSP fica como está** (`worker-src 'none'`); a luvinha é SVG redesenhado por quadro, sem canvas e sem WebGL | Não abrir a segurança por enfeite |
-| D89 | **Execução em ondas:** Opus médio planeja e confere, Sonnet alto escreve, branch `front/novo`, commits locais por fatia, sem push; o Sidney testa no fim | Pedido do Sidney em 08/12/2026 |
+| D89 | **Execução por pedido:** Opus médio planeja e confere, Sonnet alto escreve, um commit local por fatia no `main`, sem push; o Sidney confere cada pedido e pede o próximo. A execução automática em ondas foi descartada (frágil no Windows e difícil de acompanhar) | Pedido do Sidney em 08/12/2026 |
 
 ## 8. Riscos (e o que o plano faz com cada um)
 
 - **Provas que dependem de nome de classe.** Quem renomeia conserta o cenário no mesmo commit e roda a prova.
 - **A 0.4.20 já está instalada e há melhorias em andamento que vão no mesmo pacote** (resposta do Sidney,
-  08/12/2026). Não se espera aceite antes. As melhorias que forem para o `main` durante a execução entram na
-  `front/novo` por merge no fim (o Opus não faz; fica para o Sidney). **Mesma pasta:** o script troca a pasta
-  inteira para a branch `front/novo`; outra sessão que edite `src/` ao mesmo tempo nesta pasta escreve dentro
-  da branch do front. Melhoria paralela roda em outra cópia (worktree) ou depois das ondas.
-- **`claude -p` não tem ninguém para responder.** Toda ferramenta fora da lista permitida é negada; o Opus
-  trata a negação como BLOQUEIO, e não tenta outro caminho.
+  08/12/2026). Não se espera aceite antes. Tudo vai no `main`, então as melhorias e o front se juntam
+  naturalmente. Cuidado: duas sessões mexendo em `src/` **ao mesmo tempo** se atropelam; o pedido do front
+  começa com `git status` limpo e para se achar mudança de outra sessão.
+- **Soltar versão no meio.** Cada fatia deixa o app funcionando, mas com o visual pela metade. Não solte
+  versão entre a F1 e a F19 sem querer o visual misto.
 - **Foto não é olho humano.** A comparação por foto pega estrutura, cor e alinhamento; animação, sensação do
   arrastar e desempenho real ficam para o aceite do Sidney.
 - **Quadro de site é a parte mais arriscada** (Electron mostrando site de fora). Por isso a revisão de
-  segurança é obrigatória na própria onda, e o login do Google provavelmente não passa (o Gemini pode ficar de fora).
-- **Custo.** Treze ondas com Opus e até 3 Sonnet cada são uma execução longa. O script aceita
-  `-MaxBudgetUsd` por onda como trava.
+  segurança é obrigatória no próprio pedido, e o login do Google provavelmente não passa (o Gemini pode ficar de fora).
