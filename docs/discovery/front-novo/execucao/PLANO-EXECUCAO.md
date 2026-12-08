@@ -92,6 +92,9 @@ Formato de cada cartão: **Referência** (fotos em `proposta-c/referencias/`), *
 - **Não toca:** a forma de nenhum componente; os outros CSS, salvo trocar cor solta por `var(--…)`.
 - **Pronto quando:** o app abre no claro com o pontilhado do protótipo; o escuro troca na hora; o teste de
   contraste cobre todos os pares; a preferência antiga continua valendo.
+- **Decidido (08/12):** o xterm segue o tema da tela por padrão (a paleta escolhida à mão em Ajustes vence);
+  os tokens passam a ter os nomes do protótipo (`--chao`, `--papel`, `--tinta`…), com tabela de renome e
+  todos os usos trocados na mesma fatia.
 - **Prova:** `aparencia`, `front-fotos` e `front-fotos escuro`. Divida em F1a (contrato, tokens e
   testes) e F1b (janela, xterm e React Flow) se passar do tamanho.
 

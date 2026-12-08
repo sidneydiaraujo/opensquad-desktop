@@ -40,6 +40,11 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
 Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 
+## Decisões do Sidney durante a execução
+
+- 08/12: o terminal segue o tema da tela por padrão; a paleta escolhida à mão em Ajustes continua valendo (F1).
+- 08/12: os tokens adotam os nomes do protótipo (`--chao`, `--papel`, `--tinta`…) (F1).
+
 ## Desvios da referência
 
 (Onde o app ficou diferente da foto em `proposta-c/referencias/` e por quê. Uma linha por desvio, com a fatia.)

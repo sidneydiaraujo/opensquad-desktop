@@ -83,6 +83,6 @@ acento fixo. O protótipo é claro por padrão, com escuro e 6 cores de destaque
 
 1. **Zoom:** `<Controls />` usa o CSS padrão do React Flow; não achei regra própria dele. O pontilhado está resolvido (`tokens.css` linha 78, `--xy-background-pattern-color`).
 2. **Quadro ampliado:** sem componente nem classe próprios; só move o viewport (`useAmpliar.ts`). O `.veu-amp` do protótipo exige decidir se ampliar vira camada nova ou continua só zoom.
-3. **Xterm no tema claro:** a paleta do terminal é escolha do usuário. O protótipo mostra terminal claro por padrão; falta decidir se o terminal segue o tema da interface (afeta `componentes/tema.ts` e a prova `desenho`).
-4. Os nomes de tokens do protótipo (`--chao`, `--papel`, `--tinta`) diferem dos do app (`--fundo`, `--cartao`, `--texto`); definir o renome antes de mexer em `tokens.css`.
+3. **Xterm no tema claro:** a paleta do terminal é escolha do usuário. O protótipo mostra terminal claro por padrão; falta decidir se o terminal segue o tema da interface (afeta `componentes/tema.ts` e a prova `desenho`). **Decidido (Sidney, 08/12):** segue o tema da tela por padrão; a escolha manual da paleta do terminal em Ajustes continua valendo por cima.
+4. Os nomes de tokens do protótipo (`--chao`, `--papel`, `--tinta`) diferem dos do app (`--fundo`, `--cartao`, `--texto`); definir o renome antes de mexer em `tokens.css`. **Decidido (Sidney, 08/12):** o app adota os nomes do protótipo; a F1 faz a tabela de renome (antigo → novo) e troca todos os usos de uma vez.
 5. Vistas: hook `lousa/useVistasSalvas.ts` e puro `lousa/vistas.ts` (confirmados); a UI de abas no minimapa não existe hoje.
