@@ -20,15 +20,12 @@ const VOLTA = 2 * Math.PI * RAIO;
 interface PropsDesenho {
   numero: number;
   nivel: NivelContexto;
-  /** % da volta que e parte fixa (A36), por cima do comeco do cheio, mais escuro. */
-  fixo?: number;
 }
 
 /** O anel com o numero no meio. Tambem e a previa na engrenagem (T18.2). */
 export function DesenhoAnel({
   numero,
   nivel,
-  fixo = 0,
 }: PropsDesenho): React.JSX.Element {
   return (
     <svg
@@ -45,16 +42,6 @@ export function DesenhoAnel({
         strokeDasharray={`${(numero / 100) * VOLTA} ${VOLTA}`}
         transform="rotate(-90 12 12)"
       />
-      {fixo > 0 && (
-        <circle
-          className="anel-fixo"
-          cx="12"
-          cy="12"
-          r={RAIO}
-          strokeDasharray={`${(fixo / 100) * VOLTA} ${VOLTA}`}
-          transform="rotate(-90 12 12)"
-        />
-      )}
       <text x="12" y="12" dominantBaseline="central" textAnchor="middle">
         {numero}
       </text>
@@ -119,7 +106,7 @@ const vistaDoPainel = (
   c: PainelAgente["contexto"],
   pref: PrefContexto,
 ): VistaContexto =>
-  c ? vistaDoContexto(c.usado, pref, c.tamanho, c.fixo) : { visivel: false };
+  c ? vistaDoContexto(c.usado, pref, c.tamanho) : { visivel: false };
 
 /**
  * Anel de contexto no cabecalho do agente (T18.1, D24). Sem dado ainda, nao aparece. O clique
@@ -154,11 +141,7 @@ export function AnelContexto({
         title={`${vista.texto}\n${pode ? "Clique para compactar a conversa" : "Para compactar, espere o agente parar"}`}
         onClick={() => pode && setPerguntando((p) => !p)}
       >
-        <DesenhoAnel
-          numero={vista.numero}
-          nivel={vista.nivel}
-          fixo={vista.fixo}
-        />
+        <DesenhoAnel numero={vista.numero} nivel={vista.nivel} />
       </button>
       {perguntando && (
         <PerguntaCompactar

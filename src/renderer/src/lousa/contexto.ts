@@ -31,7 +31,6 @@ export const PREF_CONTEXTO_PADRAO: PrefContexto = {
 
 export type NivelContexto = "ok" | "alerta" | "perigo";
 
-/** `fixo`: % da volta que o /compact nao tira (A36), desenhado mais escuro; 0 = sem trecho. */
 export type VistaContexto =
   | { visivel: false }
   | {
@@ -39,7 +38,6 @@ export type VistaContexto =
       numero: number;
       texto: string;
       nivel: NivelContexto;
-      fixo: number;
     };
 
 /** 124000 -> "124 mil"; 1000000 -> "1 milhão"; 1500000 -> "1,5 milhão". */
@@ -52,34 +50,20 @@ export function tokensPorExtenso(n: number): string {
   return String(Math.round(n));
 }
 
-/** " (X de Y · Z fixos depois de compactar)"; vazio sem o tamanho da janela. */
-function detalhesDe(numero: number, tamanho?: number, fixo?: number): string {
+/** " (X de Y)"; vazio sem o tamanho da janela. So o contexto atual (07/12: o trecho fixo do A36 saiu). */
+function detalhesDe(numero: number, tamanho?: number): string {
   if (!tamanho) return "";
-  const partes = [
-    `${tokensPorExtenso((numero / 100) * tamanho)} de ${tokensPorExtenso(tamanho)}`,
-  ];
-  if (fixo && fixo > 0)
-    partes.push(`${tokensPorExtenso(fixo)} fixos depois de compactar`);
-  return ` (${partes.join(" · ")})`;
-}
-
-/** A parte fixa em % da volta, nunca maior que o usado; 0 sem dado. */
-function fixoEmPct(pct: number, tamanho?: number, fixo?: number): number {
-  if (!tamanho || !fixo || fixo <= 0) return 0;
-  return Math.min(pct, Math.round((fixo / tamanho) * 100));
+  return ` (${tokensPorExtenso((numero / 100) * tamanho)} de ${tokensPorExtenso(tamanho)})`;
 }
 
 /**
  * O que o anel mostra. `usado` em % (0-100); null = sem dado ainda (agente recem-aberto, antes
  * da 1a mensagem): nao aparece. O numero e inteiro, para a tela so mudar a cada ponto (D17).
- * `fixo` (tokens, A36): o que a conversa ocupa logo depois de abrir ou compactar; vira o trecho
- * escuro (so com o usado no meio) e entra no texto.
  */
 export function vistaDoContexto(
   usado: number | null,
   pref: PrefContexto,
   tamanho?: number,
-  fixo?: number,
 ): VistaContexto {
   if (usado === null || pref.mostrar === "nunca") return { visivel: false };
   const pct = Math.round(Math.min(100, Math.max(0, usado)));
@@ -89,13 +73,11 @@ export function vistaDoContexto(
     pct >= pref.perigo ? "perigo" : pct >= pref.alerta ? "alerta" : "ok";
   const numero = pref.mostrarRestante ? 100 - pct : pct;
   const parte = pref.mostrarRestante ? "livre" : "usado";
-  const fixoPct = pref.mostrarRestante ? 0 : fixoEmPct(pct, tamanho, fixo);
   return {
     visivel: true,
     numero,
     nivel,
-    fixo: fixoPct,
-    texto: `${numero}% do contexto ${parte}${detalhesDe(numero, tamanho, fixo)}`,
+    texto: `${numero}% do contexto ${parte}${detalhesDe(numero, tamanho)}`,
   };
 }
 

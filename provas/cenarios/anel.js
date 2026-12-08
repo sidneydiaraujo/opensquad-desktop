@@ -7,8 +7,8 @@
 // - na engrenagem, "Sempre": o anel aparece com 30, 75 (ambar) e 95 (vermelho), na hora;
 // - trabalhando: o anel fica cinza, o clique nao abre nada e o main recusa o compactar;
 // - parado: o clique pergunta "Compactar a conversa agora?" (o cenario cancela).
-// - A36: com a parte fixa, um trecho mais escuro (43 de 58) e o balao diz quantos mil sao fixos.
-// Fotos: 1-30, 2-75, 3-95, 3b-fixo, 4-trabalhando, 5-pergunta.
+// - 07/12: so o contexto atual: com 58% nao ha trecho fixo e o balao diz so o usado.
+// Fotos: 1-30, 2-75, 3-95, 3b-atual, 4-trabalhando, 5-pergunta.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -68,18 +68,14 @@
   await painel(95)
   r.com95 = { numero: anel()?.textContent, nivel: anel()?.dataset.nivel }
   await prova.foto('3-95')
-  // A36: "compactei e ja estou em 52%": a parte fixa (o que o /compact nao tira) vem mais escura
-  await painel(58, { usado: 58, tamanho: 160000, tokens: 93000, fixo: 68635 })
-  const fixo = q('[data-quadro="a1"] .anel-fixo')
-  const cheio = q('[data-quadro="a1"] .anel-cheio')
-  const arco = (c) => Number(c?.getAttribute('stroke-dasharray')?.split(' ')[0] ?? 0)
-  r.comFixo = {
+  // 07/12: um contexto so, o atual (o trecho fixo do A36 saiu)
+  await painel(58, { usado: 58, tamanho: 160000, tokens: 93000 })
+  r.atual = {
     numero: anel()?.textContent,
     balao: anel()?.getAttribute('aria-label'),
-    proporcao: Math.round((arco(fixo) / arco(cheio)) * 100),
-    maisEscuro: fixo ? getComputedStyle(fixo).stroke !== getComputedStyle(cheio).stroke : false,
+    semFixo: !q('[data-quadro="a1"] .anel-fixo'),
   }
-  await prova.foto('3b-fixo')
+  await prova.foto('3b-atual')
 
   await estado('trabalhando')
   r.cinzaTrabalhando = anel()?.getAttribute('aria-disabled') === 'true' && anel()?.classList.contains('anel-esperar')
@@ -119,10 +115,9 @@
     r.com75.cinza === false &&
     r.com95.numero === '95' &&
     r.com95.nivel === 'perigo' &&
-    r.comFixo.numero === '58' &&
-    r.comFixo.balao === '58% do contexto usado (93 mil de 160 mil · 69 mil fixos depois de compactar)' &&
-    r.comFixo.proporcao === 74 &&
-    r.comFixo.maisEscuro &&
+    r.atual.numero === '58' &&
+    r.atual.balao === '58% do contexto usado (93 mil de 160 mil)' &&
+    r.atual.semFixo &&
     r.cinzaTrabalhando &&
     r.cliqueNaoAbre &&
     r.mainRecusou &&
