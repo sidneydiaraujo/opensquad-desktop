@@ -4,6 +4,9 @@
 // 2-lateral, 3-paleta, 4-novo-quadro, 5-leitor, 6-quadro-ampliado. Opcao `escuro`: as mesmas fotos no tema escuro,
 // escolhido do jeito oficial (engrenagem > Aparencia > Tema da tela > Escuro; F1b), que tambem prova o canal
 // `app:aparenciaJanela`. Sem a opcao, o app abre no tema claro (padrao).
+// Opcao `roxo` (F2): troca a cor de destaque para roxo e confere que so a marca mudou (as quatro cores de estado
+// ficam iguais); combina com `escuro`. Ainda nao ha botao de destaque na tela (F9): a prova grava `lousa.destaque`
+// e dispara o evento `storage`, que `aplicarTemaSalvo` escuta, e o app pinta pelo mesmo caminho de `trocarDestaque`.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -49,6 +52,27 @@
       await ate(() => !q('.painel-contas'), 12)
       r.tema = document.documentElement.dataset.tema
       r.temaGuardado = localStorage.getItem('lousa.tema')
+    })
+  }
+
+  if (prova.dados.opcoes.includes('roxo')) {
+    await passo('destaque roxo', async () => {
+      const raiz = document.documentElement
+      const lerVar = (nome) => getComputedStyle(raiz).getPropertyValue(nome).trim().toUpperCase()
+      const estados = () => ['--trab', '--esp', '--ok', '--perigo'].map(lerVar).join('|')
+      const antes = estados()
+      r.marcaAntes = lerVar('--marca')
+      localStorage.setItem('lousa.destaque', 'roxo')
+      window.dispatchEvent(new StorageEvent('storage', { key: 'lousa.destaque', newValue: 'roxo' }))
+      await espera(300)
+      const escuro = raiz.dataset.tema === 'escuro'
+      r.destaque = raiz.dataset.destaque
+      r.destaqueGuardado = localStorage.getItem('lousa.destaque')
+      r.marca = lerVar('--marca')
+      r.marcaEsperada = escuro ? '#A08FFF' : '#6A4FF0'
+      r.marcaTx = lerVar('--marca-tx')
+      r.marcaTxEsperada = escuro ? '#0D1416' : '#FFFFFF'
+      r.estadosIguais = estados() === antes
     })
   }
 
@@ -107,6 +131,7 @@
     await foto('6-quadro-ampliado')
   })
 
-  r.ok = r.erros.length === 0 && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 6 && r.paleta && r.novoQuadro && r.leitor
+  const roxoOk = !prova.dados.opcoes.includes('roxo') || (r.destaque === 'roxo' && r.destaqueGuardado === 'roxo' && r.marca === r.marcaEsperada && r.marcaTx === r.marcaTxEsperada && r.estadosIguais === true)
+  r.ok = r.erros.length === 0 && roxoOk && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 6 && r.paleta && r.novoQuadro && r.leitor
   return r
 })()

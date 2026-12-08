@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { Guardar } from '../preferencia'
-import { CHAVE_TEMA, gravarTemaSalvo, lerTemaSalvo, paletaDoTerminal, temaDe } from './preferencias'
+import {
+  CHAVE_DESTAQUE,
+  CHAVE_TEMA,
+  destaqueDe,
+  gravarDestaqueSalvo,
+  gravarTemaSalvo,
+  lerDestaqueSalvo,
+  lerTemaSalvo,
+  paletaDoTerminal,
+  temaDe,
+} from './preferencias'
 
 function armazemDeTeste(inicial: Record<string, string> = {}): Guardar & { dados: Record<string, string> } {
   const dados = { ...inicial }
@@ -83,5 +93,48 @@ describe('paletaDoTerminal', () => {
     for (const ruim of ['', '{', 'abyss', 'null', '[]', '"abyss"', '42', '{"paleta":']) {
       expect(paletaDoTerminal(ruim, 'claro'), ruim).toEqual({ modo: 'tema', tema: 'claro' })
     }
+  })
+})
+
+describe('destaqueDe, lerDestaqueSalvo e gravarDestaqueSalvo', () => {
+  it('turquesa e o padrao; so o nome exato de um dos seis vale', () => {
+    expect(destaqueDe(null)).toBe('turquesa')
+    expect(destaqueDe(undefined)).toBe('turquesa')
+    expect(destaqueDe('')).toBe('turquesa')
+    for (const nome of ['turquesa', 'azul', 'roxo', 'rosa', 'verde', 'grafite'] as const) expect(destaqueDe(nome)).toBe(nome)
+    for (const ruim of ['Roxo', 'coral', 'purple', '{"cor":"roxo"}', ' roxo']) expect(destaqueDe(ruim), ruim).toBe('turquesa')
+  })
+
+  it('le e grava na chave lousa.destaque; valor invalido gravado vale turquesa', () => {
+    const a = armazemDeTeste()
+    expect(CHAVE_DESTAQUE).toBe('lousa.destaque')
+    expect(lerDestaqueSalvo(a)).toBe('turquesa')
+    gravarDestaqueSalvo('roxo', a)
+    expect(a.dados[CHAVE_DESTAQUE]).toBe('roxo')
+    expect(lerDestaqueSalvo(a)).toBe('roxo')
+    a.dados[CHAVE_DESTAQUE] = 'lixo'
+    expect(lerDestaqueSalvo(a)).toBe('turquesa')
+  })
+
+  it('nao mexe na chave do tema', () => {
+    const a = armazemDeTeste()
+    gravarDestaqueSalvo('azul', a)
+    expect(a.dados[CHAVE_TEMA]).toBeUndefined()
+    expect(lerTemaSalvo(a)).toBe('claro')
+  })
+
+  it('sem armazenamento ou com armazenamento que quebra, vale o turquesa e nada lanca', () => {
+    expect(lerDestaqueSalvo(null)).toBe('turquesa')
+    expect(() => gravarDestaqueSalvo('roxo', null)).not.toThrow()
+    const quebrado: Guardar = {
+      getItem: () => {
+        throw new Error('negado')
+      },
+      setItem: () => {
+        throw new Error('negado')
+      },
+    }
+    expect(lerDestaqueSalvo(quebrado)).toBe('turquesa')
+    expect(() => gravarDestaqueSalvo('roxo', quebrado)).not.toThrow()
   })
 })

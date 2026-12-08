@@ -3,6 +3,7 @@
 // localStorage vai por `Guardar` (preferencia.ts) e cai no padrao se o navegador nao deixar.
 import { armazemPadrao, type Guardar } from '../preferencia'
 import type { NomeTema } from './contrato'
+import { DESTAQUE_PADRAO, destaqueValido, type NomeDestaque } from './destaque'
 
 export const CHAVE_TEMA = 'lousa.tema'
 export const TEMA_PADRAO: NomeTema = 'claro'
@@ -23,6 +24,29 @@ export function lerTemaSalvo(armazem: Guardar | null = armazemPadrao()): NomeTem
 export function gravarTemaSalvo(nome: NomeTema, armazem: Guardar | null = armazemPadrao()): void {
   try {
     armazem?.setItem(CHAVE_TEMA, nome)
+  } catch {
+    // sem armazenamento: vale so ate fechar o app
+  }
+}
+
+export const CHAVE_DESTAQUE = 'lousa.destaque'
+
+/** Nome de destaque que existe vale ele; qualquer outra coisa (nada gravado, lixo, JSON) vale turquesa. */
+export function destaqueDe(texto: string | null | undefined): NomeDestaque {
+  return destaqueValido(texto) ?? DESTAQUE_PADRAO
+}
+
+export function lerDestaqueSalvo(armazem: Guardar | null = armazemPadrao()): NomeDestaque {
+  try {
+    return destaqueDe(armazem?.getItem(CHAVE_DESTAQUE))
+  } catch {
+    return DESTAQUE_PADRAO
+  }
+}
+
+export function gravarDestaqueSalvo(nome: NomeDestaque, armazem: Guardar | null = armazemPadrao()): void {
+  try {
+    armazem?.setItem(CHAVE_DESTAQUE, nome)
   } catch {
     // sem armazenamento: vale so ate fechar o app
   }
