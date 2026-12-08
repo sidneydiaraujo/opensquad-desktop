@@ -11,7 +11,8 @@ import quality from './eslint-rules/index.cjs'
 const NODE_NA_TELA = ['electron', 'node-pty', 'fs', 'path', 'os', 'child_process', 'crypto']
 
 export default defineConfig([
-  globalIgnores(['node_modules/**', 'out/**', 'dist/**', 'release/**', 'coverage/**', 'provas/pasta-demo/**', 'provas/saida/**']),
+  // docs/**: protótipos em HTML/JS do discovery (ex.: front-novo/proposta-c), referência visual, não código do app
+  globalIgnores(['docs/**', 'node_modules/**', 'out/**', 'dist/**', 'release/**', 'coverage/**', 'provas/pasta-demo/**', 'provas/saida/**']),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -3,14 +3,14 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 1 (F0 Fundação)
+- **Próximo pedido:** 2 (F1 ∥ F3 ∥ F4)
 - **Branch:** `main`, commits locais (sem push)
 
 ## Fatias
 
 | Fatia | Estado | Commit | Observação |
 |---|---|---|---|
-| F0 Fundação | a fazer | | |
+| F0 Fundação | feita | (este) | D84–D89, `front-fotos`, `CORRESPONDENCIA.md`, fotos do antes em `antes/` |
 | F1 Temas por contrato | a fazer | | pode virar F1a/F1b |
 | F2 Cor de destaque | a fazer | | |
 | F3 Ícones próprios | a fazer | | |
@@ -52,3 +52,4 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 
 | Pedido | Data | Fatias | Resultado |
 |---|---|---|---|
+| 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
