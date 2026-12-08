@@ -3,7 +3,7 @@ import { documentoVazio, type Bloco } from '../../../../shared/blocos'
 import { aplicarOps } from '../../../../shared/blocos/ops'
 import { mesclarComTela, mesclarOps, montarNosDeBlocos, type AcoesBloco } from './nosDeBlocos'
 
-const acoes: AcoesBloco = { salvarTexto: () => undefined }
+const acoes: AcoesBloco = { salvarTexto: () => undefined, clonar: () => undefined }
 const sticky = (id: string, z: number, x = 0): Bloco => ({
   id, tipo: 'sticky', caixa: { x, y: 0, largura: 100, altura: 80 }, z, rev: 0, origem: { de: 'usuario' }, texto: id, cor: 'amarelo',
 })

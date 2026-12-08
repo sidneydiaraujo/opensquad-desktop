@@ -9,7 +9,7 @@ const sticky = (id: string, x: number): Bloco => ({
   id, tipo: 'sticky', caixa: { x, y: 0, largura: 100, altura: 80 }, z: 0, rev: 0, origem: { de: 'usuario' }, texto: '', cor: 'amarelo',
 })
 const doc = { ...documentoVazio(), blocos: [sticky('a', 0), sticky('b', 200)] }
-const nosDe = (): NoLousa[] => montarNosDeBlocos(doc, { salvarTexto: () => undefined })
+const nosDe = (): NoLousa[] => montarNosDeBlocos(doc, { salvarTexto: () => undefined, clonar: () => undefined })
 
 describe('moverDoQueMudou', () => {
   it('so manda quem terminou de arrastar e mudou de lugar', () => {

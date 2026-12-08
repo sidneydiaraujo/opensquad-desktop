@@ -134,7 +134,7 @@ function BlocoNodeBase({ data, selected, dragging, width, height }: NodeProps<Bl
     <>
       <NodeResizer minWidth={min.l} minHeight={min.a} isVisible={selected} handleClassName="alca-bloco" lineClassName="borda-bloco" />
       <PontaCentro />
-      <BolinhasBloco escondidas={escondidas} />
+      <BolinhasBloco escondidas={escondidas} aoClicar={(lado) => acoes.clonar(bloco.id, lado)} />
       {/* recarga: o campo recomeca do texto novo quando outra mao trocou o bloco */}
       <Conteudo
         key={recarga}

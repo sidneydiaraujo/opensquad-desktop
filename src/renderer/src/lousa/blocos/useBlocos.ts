@@ -20,6 +20,7 @@ import type { ArestaConector } from './arestasConectores'
 import { useConectores } from './useConectores'
 import { useTemplates } from '../templates/useTemplates'
 import { useGestoConector } from './useGestoConector'
+import { opsCloneLigado } from './novoConector'
 import { useMenuConector } from './useMenuConector'
 import type { FluxoConector } from '../fluxoLinhas'
 
@@ -180,6 +181,13 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
         if (!bloco) return
         const campos = bloco.tipo === 'frame' ? { titulo: texto } : { texto }
         void enviar([{ op: 'atualizar', id: blocoId, revBase: bloco.rev, campos }], { chave: 'texto:' + blocoId })
+      },
+      clonar: (blocoId, lado) => {
+        const ids = { bloco: novoIdBloco(), conector: novoIdBloco() }
+        const ops = opsCloneLigado(docRef.current, blocoId, lado, ids)
+        if (ops.length === 0) return
+        marcarRecemCriado(ids.bloco)
+        void enviar(ops)
       },
     }),
     [enviar, docRef],

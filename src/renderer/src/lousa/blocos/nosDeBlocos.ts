@@ -3,10 +3,13 @@ import type { Node } from '@xyflow/react'
 import type { Bloco, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps, type Op } from '../../../../shared/blocos/ops'
 import { ordemDosFrames } from './frames'
+import type { Lado } from './novoConector'
 
 export interface AcoesBloco {
   /** Texto novo (ou titulo do frame); a tela manda `atualizar` com o `rev` que ela conhece. */
   salvarTexto(blocoId: string, texto: string): void
+  /** Clique numa bolinha (0.4.20): um bloco igual nasce desse lado, vazio e ja ligado. */
+  clonar(blocoId: string, lado: Lado): void
 }
 
 export interface DadoBloco extends Record<string, unknown> {

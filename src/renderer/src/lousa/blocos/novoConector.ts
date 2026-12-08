@@ -38,3 +38,61 @@ export function opsStickyLigado(doc: DocumentoBlocos, de: Ponta, ponto: Posicao,
     { op: 'ligar', conector: conectorPadrao(ids.conector, de, { tipo: 'bloco', id: ids.bloco }) },
   ]
 }
+
+export type Lado = 'cima' | 'baixo' | 'esquerda' | 'direita'
+
+/** Vao entre o bloco e o clone que nasce ao lado (clique na bolinha, 0.4.20). */
+export const VAO_CLONE = 60
+const TENTATIVAS_CLONE = 10
+
+type Caixa = Bloco['caixa']
+
+function cruzam(a: Caixa, b: Caixa): boolean {
+  return a.x < b.x + b.largura && b.x < a.x + a.largura && a.y < b.y + b.altura && b.y < a.y + a.altura
+}
+
+/** Lado da bolinha pelo id do handle (`conector-direita`); id estranho vale direita. */
+export function ladoDoHandle(handleId: string | null | undefined): Lado {
+  const lado = handleId?.replace('conector-', '')
+  return lado === 'cima' || lado === 'baixo' || lado === 'esquerda' ? lado : 'direita'
+}
+
+/**
+ * Onde o clone nasce: o mesmo tamanho, um bloco e um vao para o lado da bolinha. Se cair em cima de outro
+ * bloco (frame nao conta: e moldura), anda mais um passo, ate 10 vezes.
+ */
+export function caixaDoClone(doc: DocumentoBlocos, origem: Bloco, lado: Lado): Caixa {
+  const { largura, altura } = origem.caixa
+  const passoX = lado === 'direita' ? largura + VAO_CLONE : lado === 'esquerda' ? -(largura + VAO_CLONE) : 0
+  const passoY = lado === 'baixo' ? altura + VAO_CLONE : lado === 'cima' ? -(altura + VAO_CLONE) : 0
+  const outros = doc.blocos.filter((b) => b.tipo !== 'frame' && b.id !== origem.id).map((b) => b.caixa)
+  let caixa = { ...origem.caixa, x: origem.caixa.x + passoX, y: origem.caixa.y + passoY }
+  for (let i = 1; i < TENTATIVAS_CLONE && outros.some((o) => cruzam(caixa, o)); i++) {
+    caixa = { ...caixa, x: caixa.x + passoX, y: caixa.y + passoY }
+  }
+  return caixa
+}
+
+/**
+ * Clique na bolinha: um bloco igual (tipo, cor, forma, fonte, tamanho), vazio para escrever, ao lado e ja
+ * ligado. Frame nao clona (vazio). Vai num `enviar` so: um Ctrl+Z desfaz os dois.
+ */
+export function opsCloneLigado(doc: DocumentoBlocos, deId: string, lado: Lado, ids: { bloco: string; conector: string }): Op[] {
+  const origem = doc.blocos.find((b) => b.id === deId)
+  if (!origem || origem.tipo === 'frame') return []
+  const zAcima = doc.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
+  const clone: Bloco = {
+    ...origem,
+    id: ids.bloco,
+    texto: '',
+    caixa: caixaDoClone(doc, origem, lado),
+    z: zAcima,
+    rev: 0,
+    origem: { de: 'usuario' },
+  }
+  const de: Ponta = { tipo: 'bloco', id: deId }
+  return [
+    { op: 'criar', bloco: clone },
+    { op: 'ligar', conector: conectorPadrao(ids.conector, de, { tipo: 'bloco', id: ids.bloco }) },
+  ]
+}

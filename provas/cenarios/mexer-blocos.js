@@ -4,7 +4,8 @@
 // 2. editando, arrastar pela moldura em volta do campo move o bloco;
 // 3. bloco nao selecionado: apertar no texto e arrastar move, sem entrar na edicao;
 // 4. selecionado: cursor de mao no bloco e de texto no texto; cantos de 11px; puxar o canto aumenta o bloco.
-// Fotos: 1-editando, 4-alcas.
+// 5. clicar na bolinha da direita cria um sticky igual ao lado, vazio, em edicao e ligado (um Ctrl+Z desfaz os dois).
+// Fotos: 1-editando, 4-alcas, 5-clone.
 ;(async () => {
   const { espera } = prova
   const r = { erros: [] }
@@ -130,12 +131,33 @@
     r.cresceu = { l: depois.largura - antes.largura, a: depois.altura - antes.altura }
   })
 
+  await passo('5 clone pela bolinha', async () => {
+    if (!no().classList.contains('selected')) await clique(centro(no().querySelector('.bloco-leitura')))
+    const antes = await lousa.blocos.listar()
+    const bolinha = no().querySelector('.bolinha-bloco.react-flow__handle-right')
+    await clique(centro(bolinha))
+    const novo = async () => (await lousa.blocos.listar()).doc.blocos.find((b) => !antes.doc.blocos.some((a) => a.id === b.id))
+    await ate(async () => !!(await novo()), 20)
+    const clone = await novo()
+    const origem = (await lousa.blocos.listar()).doc.blocos.find((b) => b.id === 'b_mexer')
+    const depois = await lousa.blocos.listar()
+    r.clone = clone && { tipo: clone.tipo, cor: clone.cor, texto: clone.texto, dx: clone.caixa.x - origem.caixa.x, dy: clone.caixa.y - origem.caixa.y,
+      mesmoTamanho: clone.caixa.largura === origem.caixa.largura && clone.caixa.altura === origem.caixa.altura }
+    r.cloneLigado = depois.doc.conectores.length - antes.doc.conectores.length
+    const noClone = clone && q(`.react-flow__node-bloco[data-id="${clone.id}"]`)
+    r.cloneEditando = await ate(() => !!noClone?.querySelector('textarea'), 15)
+    r.focoNoClone = !!noClone && noClone.contains(document.activeElement)
+    await prova.foto('5-clone')
+  })
+
   const perto = (v, alvo) => Math.abs(v - alvo) <= 4
   r.ok =
     r.erros.length === 0 && r.selecionouNoPrimeiro && r.primeiroNaoEdita && r.segundoEdita &&
     r.moldura >= 4 && perto(r.molduraMoveu.dx, 60 / k) && perto(r.molduraMoveu.dy, 40 / k) &&
     r.desmarcou && perto(r.textoMoveu.dx, -50 / k) && perto(r.textoMoveu.dy, 30 / k) && r.naoEditouAoArrastar &&
     r.cursorBloco === 'grab' && r.cursorTexto === 'text' && r.canto >= 10 && r.bordas === 4 &&
-    r.cresceu.l > 20 && r.cresceu.a > 15
+    r.cresceu.l > 20 && r.cresceu.a > 15 &&
+    !!r.clone && r.clone.tipo === 'sticky' && r.clone.cor === 'amarelo' && r.clone.texto === '' && r.clone.dx > 0 && r.clone.dy === 0 &&
+    r.clone.mesmoTamanho && r.cloneLigado === 1 && r.cloneEditando && r.focoNoClone
   return r
 })()
