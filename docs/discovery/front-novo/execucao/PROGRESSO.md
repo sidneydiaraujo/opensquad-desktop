@@ -3,18 +3,18 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 2 (F1 ∥ F3 ∥ F4)
-- **Branch:** `main`, commits locais (sem push)
+- **Próximo pedido:** 3 (F2 ∥ F5)
+- **Branch:** `main`, commits locais (sem push). O pedido 2 foi feito na cópia `lousa/claude-53`: juntar no main.
 
 ## Fatias
 
 | Fatia | Estado | Commit | Observação |
 |---|---|---|---|
 | F0 Fundação | feita | 98632bb | D84–D89, `front-fotos`, `CORRESPONDENCIA.md`, fotos do antes em `antes/` |
-| F1 Temas por contrato | a fazer | | pode virar F1a/F1b |
+| F1 Temas por contrato | feita | 15c6368, 179c211 | F1a tokens e contrato; F1b janela, xterm, React Flow, cor solta → token |
 | F2 Cor de destaque | a fazer | | |
-| F3 Ícones próprios | a fazer | | |
-| F4 Dividir o quadro | a fazer | | |
+| F3 Ícones próprios | feita | 40a96b9 | 64 ícones em `componentes/icones.ts` (Lucide ISC + 5 à mão) |
+| F4 Dividir o quadro | feita | 00e4656 | `quadro.css` em 4 arquivos; `CabecalhoQuadro.tsx` |
 | F5 Quadro no desenho da B | a fazer | | |
 | F6 Estados do quadro | a fazer | | |
 | F7 Ilha no topo | a fazer | | |
@@ -49,7 +49,19 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 
 (Onde o app ficou diferente da foto em `proposta-c/referencias/` e por quê. Uma linha por desvio, com a fatia.)
 
+- F1: `--marca` claro #0E8F9B → #0D838E (branco sobre ele 3,87 → 4,51); `--marca-hover` claro #0B737D.
+- F1: `--tinta-3` claro #7A7D88 → #666972 e escuro #85827B → #9C9A94 (passam 4,5:1); no escuro fica quase igual a `--tinta-2`.
+- F1: `--marca` como texto só passa 4,5:1 sobre `--papel`; bordas translúcidas e `--ponto` ficam fora dos pares de contraste.
+- F1: paleta ANSI do terminal claro é nossa (cada cor ≥ 4,28:1, `brightBlack` 5,0:1); o protótipo não dá valores.
+- F1: ficaram fixas (decidir na F18a/F15): `--bloco-*` pastéis em `blocos.css`, cores dos conectores (`arestasConectores.ts`), `Minimapa.tsx`, `corNoMapa.ts`, fallback em `QuadroNode.tsx`, fundo de modal (`contas.css`, `paleta.css`).
+- F3: claude, codex, pasta-aberta, frente e trás desenhados à mão no traço Lucide; a engrenagem do topo virou o ícone "ajustes" (sliders), como no protótipo; tamanhos de 14 e 10 px dos lugares antigos mantidos.
+
 ## Bloqueios
+
+- Provas que já falhavam antes do pedido 2: `hibernar` (terminou/dormiu false) e `selecao` (faixas 0), as duas
+  rodadas no código anterior com a mesma falha; `aparencia` espera letra 14px e vê 11px porque a nitidez por
+  zoom (A14, 27/10) muda o tamanho (deduzido pelo código, não rodado no anterior; cores e o resto passam).
+- Primeira abertura com tema escuro salvo só na tela (sem `aparencia.json`): a janela pisca clara uma vez.
 
 (Comando, saída e o que foi tentado. O mesmo erro duas vezes na mesma fatia vira bloqueio.)
 
@@ -58,3 +70,4 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | Pedido | Data | Fatias | Resultado |
 |---|---|---|---|
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
+| 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
