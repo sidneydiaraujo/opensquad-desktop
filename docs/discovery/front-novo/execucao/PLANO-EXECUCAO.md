@@ -334,8 +334,11 @@ O mesmo erro duas vezes na mesma fatia vira `BLOQUEIO` com o comando e a saída 
 ## 8. Riscos (e o que o plano faz com cada um)
 
 - **Provas que dependem de nome de classe.** Quem renomeia conserta o cenário no mesmo commit e roda a prova.
-- **Fatia 43 e o aceite da 0.4.20 ainda abertos no `main`.** Se o aceite achar defeito, a correção vai para o
-  `main` e a branch `front/novo` precisa de um rebase depois (o Opus não faz; fica para o Sidney decidir).
+- **A 0.4.20 já está instalada e há melhorias em andamento que vão no mesmo pacote** (resposta do Sidney,
+  08/12/2026). Não se espera aceite antes. As melhorias que forem para o `main` durante a execução entram na
+  `front/novo` por merge no fim (o Opus não faz; fica para o Sidney). **Mesma pasta:** o script troca a pasta
+  inteira para a branch `front/novo`; outra sessão que edite `src/` ao mesmo tempo nesta pasta escreve dentro
+  da branch do front. Melhoria paralela roda em outra cópia (worktree) ou depois das ondas.
 - **`claude -p` não tem ninguém para responder.** Toda ferramenta fora da lista permitida é negada; o Opus
   trata a negação como BLOQUEIO, e não tenta outro caminho.
 - **Foto não é olho humano.** A comparação por foto pega estrutura, cor e alinhamento; animação, sensação do
