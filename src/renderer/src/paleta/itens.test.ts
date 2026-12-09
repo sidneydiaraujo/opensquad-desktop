@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Quadro, Repo } from '../../../shared/model'
-import { itemDeArquivo, itensDeAcao, itensDeMensagem, itensDeVista, itensLocais } from './itens'
+import { agruparItens, itemDeArquivo, itensDeAcao, itensDeMensagem, itensDeVista, itensLocais, type ItemPaleta } from './itens'
 
 const caixa = { x: 0, y: 0, largura: 1, altura: 1 }
 const repos: Repo[] = [
@@ -85,5 +85,29 @@ describe('itensDeVista', () => {
   it('"apagar" so quando a consulta casa', () => {
     expect(itensDeVista(vistas, 'apagar rev').map((i) => i.titulo)).toContain('Apagar vista: Revisão')
     expect(itensDeVista(vistas, '').some((i) => i.titulo.startsWith('Apagar'))).toBe(false)
+  })
+})
+
+describe('agruparItens', () => {
+  const quadro: ItemPaleta = { tipo: 'quadro', chave: 'q:1', titulo: 'a', detalhe: '', quadroId: '1' }
+  const pasta: ItemPaleta = { tipo: 'pasta', chave: 'p:1', titulo: 'b', detalhe: '', repoId: '1' }
+  const arquivo: ItemPaleta = { tipo: 'arquivo', chave: 'a:1', titulo: 'c', detalhe: '', repoId: '1', relativo: 'c' }
+  const acao: ItemPaleta = { tipo: 'lateral', chave: 'acao:lateral', titulo: 'd', detalhe: '' }
+  const mensagem: ItemPaleta = { tipo: 'mensagem', chave: 'm:x', titulo: 'e', detalhe: '', texto: 'x' }
+
+  it('grupos na ordem do primeiro item de cada um, mantendo a ordem de dentro', () => {
+    const grupos = agruparItens([quadro, arquivo, acao, pasta, mensagem])
+    expect(grupos.map((g) => g.grupo)).toEqual(['Quadros', 'Arquivos', 'Comandos'])
+    expect(grupos.map((g) => g.itens.map((i) => i.chave))).toEqual([['q:1', 'p:1'], ['a:1'], ['acao:lateral', 'm:x']])
+  })
+
+  it('o melhor resultado continua primeiro (o Enter vai nele)', () => {
+    expect(agruparItens([acao, quadro, mensagem]).flatMap((g) => g.itens)[0]).toBe(acao)
+    expect(agruparItens([quadro, acao])[0]?.grupo).toBe('Quadros')
+  })
+
+  it('grupo vazio nao aparece', () => {
+    expect(agruparItens([arquivo]).map((g) => g.grupo)).toEqual(['Arquivos'])
+    expect(agruparItens([])).toEqual([])
   })
 })

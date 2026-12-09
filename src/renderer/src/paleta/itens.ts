@@ -122,3 +122,28 @@ export function itensDeVista(vistas: Pick<VistaSalva, 'id' | 'nome'>[], consulta
       : [{ tipo: 'vista', chave: 'vg', titulo: `Guardar vista atual como "${nome}"`, detalhe: 'Câmera e lugar de cada quadro', pedido: { tipo: 'guardar', nome } }]
   return [...achados.slice(0, 8), ...guardar]
 }
+
+export type GrupoPaleta = 'Comandos' | 'Quadros' | 'Arquivos'
+
+/** Em que grupo o item aparece: quadros e pastas em "Quadros", arquivos em "Arquivos", o resto em "Comandos". */
+export function grupoDoItem(item: ItemPaleta): GrupoPaleta {
+  if (item.tipo === 'quadro' || item.tipo === 'pasta') return 'Quadros'
+  if (item.tipo === 'arquivo') return 'Arquivos'
+  return 'Comandos'
+}
+
+/**
+ * Junta os itens por grupo, sem mudar a ordem dentro de cada um. Os grupos vem na ordem do primeiro item de cada
+ * um na lista de entrada: o melhor resultado continua sendo o primeiro (o Enter vai nele, como antes da F12).
+ * A lista devolvida e a ordem das setas; grupo vazio nao aparece.
+ */
+export function agruparItens(itens: ItemPaleta[]): { grupo: GrupoPaleta; itens: ItemPaleta[] }[] {
+  const grupos: { grupo: GrupoPaleta; itens: ItemPaleta[] }[] = []
+  for (const item of itens) {
+    const grupo = grupoDoItem(item)
+    const achado = grupos.find((g) => g.grupo === grupo)
+    if (achado) achado.itens.push(item)
+    else grupos.push({ grupo, itens: [item] })
+  }
+  return grupos
+}
