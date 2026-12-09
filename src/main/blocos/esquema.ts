@@ -6,11 +6,12 @@ import { LIMITES_BLOCOS, documentoVazio, type Bloco, type Conector, type Documen
 import type { Op } from '../../shared/blocos/ops'
 import { semControles } from '../../shared/digitar'
 
-const { coordenada, ladoMinimo, letras } = LIMITES_BLOCOS
+const { coordenada, ladoMinimo, letras, escala } = LIMITES_BLOCOS
 
 const texto = (max: number) => z.string().transform(semControles).pipe(z.string().max(max))
 const coord = z.number().finite().min(-coordenada).max(coordenada)
 const lado = z.number().finite().min(ladoMinimo).max(coordenada)
+const Escala = z.number().finite().min(escala.min).max(escala.max)
 
 export const SchemaCaixa = z.object({ x: coord, y: coord, largura: lado, altura: lado })
 const Id = z.string().min(1).max(64)
@@ -30,7 +31,7 @@ const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0
 export const SchemaBloco = z.discriminatedUnion('tipo', [
   z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, fonte: Fonte.optional() }),
   z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, fonte: Fonte.optional() }),
-  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, fonte: Fonte.optional() }),
+  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, fonte: Fonte.optional(), escala: Escala.optional() }),
   z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor }),
 ])
 
@@ -58,6 +59,7 @@ const Campos = z.object({
   tamanho: Tamanho.optional(),
   titulo: texto(letras.frame).optional(),
   fonte: Fonte.optional(),
+  escala: Escala.optional(),
 })
 
 /** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */

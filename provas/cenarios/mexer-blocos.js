@@ -5,7 +5,9 @@
 // 3. bloco nao selecionado: apertar no texto e arrastar move, sem entrar na edicao;
 // 4. selecionado: cursor de mao no bloco e de texto no texto; cantos de 11px; puxar o canto aumenta o bloco.
 // 5. clicar na bolinha da direita cria um sticky igual ao lado, vazio, em edicao e ligado (um Ctrl+Z desfaz os dois).
-// Fotos: 1-editando, 4-alcas, 5-clone.
+// 6. caixa de texto (09/12): puxar o canto aumenta a letra junto e mantem a proporcao; um Ctrl+Z desfaz caixa e letra;
+//    puxar a borda da direita so alarga, a letra fica.
+// Fotos: 1-editando, 4-alcas, 5-clone, 6-letra-grande.
 ;(async () => {
   const { espera } = prova
   const r = { erros: [] }
@@ -150,6 +152,43 @@
     await prova.foto('5-clone')
   })
 
+  await passo('6 letra da caixa de texto', async () => {
+    const posT = naLousa({ x: pane.left + pane.width * 0.3, y: pane.top + pane.height * 0.8 })
+    await lousa.blocos.aplicar([
+      { op: 'criar', bloco: { id: 'b_letra', tipo: 'texto', texto: 'Todas', tamanho: 'titulo', z: 60, rev: 0, origem: { de: 'usuario' },
+        caixa: { x: posT.x, y: posT.y, largura: 280, altura: 80 } } },
+    ])
+    const noT = () => q('.react-flow__node-bloco[data-id="b_letra"]')
+    const docT = async () => (await lousa.blocos.listar()).doc.blocos.find((b) => b.id === 'b_letra')
+    const letra = () => parseFloat(getComputedStyle(noT().querySelector('.bloco-livre')).fontSize)
+    await ate(() => !!noT(), 30)
+    // o clone do passo 5 ainda esta escrevendo: sai dele antes de escolher a caixa de texto
+    await prova.eventos([{ type: 'keyDown', keyCode: 'Escape' }, { type: 'keyUp', keyCode: 'Escape' }])
+    await clique(vazio())
+    for (let i = 0; i < 3 && !noT().classList.contains('selected'); i++) await clique(centro(noT().querySelector('.bloco-md')))
+    r.letraSelecionada = noT().classList.contains('selected')
+    r.letraAntes = letra()
+    await arrastar(centro(noT().querySelector('.react-flow__resize-control.handle.bottom.right')), 140, 10)
+    await ate(async () => ((await docT()).escala ?? 1) > 1, 20)
+    const d = await docT()
+    r.letraCanto = { escala: d.escala, largura: d.caixa.largura, altura: d.caixa.altura, letra: letra() }
+    await prova.foto('6-letra-grande')
+    await prova.eventos([
+      { type: 'keyDown', keyCode: 'z', modifiers: ['control'] },
+      { type: 'keyUp', keyCode: 'z', modifiers: ['control'] },
+    ])
+    await ate(async () => ((await docT()).escala ?? 1) === 1, 20)
+    const v = await docT()
+    r.desfez = { escala: v.escala ?? 1, largura: v.caixa.largura, letra: letra() }
+    for (let i = 0; i < 3 && !noT().classList.contains('selected'); i++) await clique(centro(noT().querySelector('.bloco-md')))
+    // longe do meio da borda: la fica a bolinha que clona
+    const linha = noT().querySelector('.react-flow__resize-control.line.right').getBoundingClientRect()
+    await arrastar({ x: Math.round(linha.left + linha.width / 2), y: Math.round(linha.top + linha.height * 0.2) }, 120, 0)
+    await espera(300)
+    const l = await docT()
+    r.borda = { escala: l.escala ?? 1, largura: l.caixa.largura, altura: l.caixa.altura, letra: letra() }
+  })
+
   const perto = (v, alvo) => Math.abs(v - alvo) <= 4
   r.ok =
     r.erros.length === 0 && r.selecionouNoPrimeiro && r.primeiroNaoEdita && r.segundoEdita &&
@@ -158,6 +197,11 @@
     r.cursorBloco === 'grab' && r.cursorTexto === 'text' && r.canto >= 10 && r.bordas === 4 &&
     r.cresceu.l > 20 && r.cresceu.a > 15 &&
     !!r.clone && r.clone.tipo === 'sticky' && r.clone.cor === 'amarelo' && r.clone.texto === '' && r.clone.dx > 0 && r.clone.dy === 0 &&
-    r.clone.mesmoTamanho && r.cloneLigado === 1 && r.cloneEditando && r.focoNoClone
+    r.clone.mesmoTamanho && r.cloneLigado === 1 && r.cloneEditando && r.focoNoClone &&
+    // canto: escala = largura nova / 280, altura na mesma proporcao, letra 28 * escala
+    !!r.letraCanto && r.letraCanto.escala > 1.3 && Math.abs(r.letraCanto.escala - r.letraCanto.largura / 280) < 0.01 &&
+    Math.abs(r.letraCanto.altura / r.letraCanto.largura - 80 / 280) < 0.02 && Math.abs(r.letraCanto.letra - 28 * r.letraCanto.escala) < 0.6 &&
+    r.letraAntes === 28 && r.desfez.escala === 1 && r.desfez.largura === 280 && r.desfez.letra === 28 &&
+    r.borda.escala === 1 && r.borda.largura > 300 && r.borda.altura === 80 && r.borda.letra === 28
   return r
 })()

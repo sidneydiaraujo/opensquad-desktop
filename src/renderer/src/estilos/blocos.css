@@ -55,10 +55,11 @@
 .bloco-livre {
   --bloco-tinta: var(--tinta);
 }
-.tamanho-p { font-size: 12px; }
-.tamanho-m { font-size: 15px; }
-.tamanho-g { font-size: 20px; }
-.tamanho-titulo { font-size: 28px; font-weight: 700; }
+/* --escala: o canto da caixa de texto aumenta a letra junto (escalaTexto.ts); 1 quando nao foi puxada */
+.tamanho-p { font-size: calc(12px * var(--escala, 1)); }
+.tamanho-m { font-size: calc(15px * var(--escala, 1)); }
+.tamanho-g { font-size: calc(20px * var(--escala, 1)); }
+.tamanho-titulo { font-size: calc(28px * var(--escala, 1)); font-weight: 700; }
 
 /* Frame (T39.6): moldura que deixa o miolo passar o clique; o titulo fica fora da caixa, em cima a esquerda. */
 .bloco-frame {
@@ -104,10 +105,10 @@
 .bloco-livre {
   --bloco-tinta: var(--tinta);
 }
-.tamanho-p { font-size: 12px; }
-.tamanho-m { font-size: 15px; }
-.tamanho-g { font-size: 20px; }
-.tamanho-titulo { font-size: 28px; font-weight: 700; }
+.tamanho-p { font-size: calc(12px * var(--escala, 1)); }
+.tamanho-m { font-size: calc(15px * var(--escala, 1)); }
+.tamanho-g { font-size: calc(20px * var(--escala, 1)); }
+.tamanho-titulo { font-size: calc(28px * var(--escala, 1)); font-weight: 700; }
 
 .bloco-frame {
   align-items: flex-start;

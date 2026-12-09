@@ -32,7 +32,8 @@ interface BlocoBase {
 // `fonte` ausente = padrao do tipo (FONTE_PADRAO): o blocos.json da F1 continua valido sem migracao
 export type BlocoSticky = BlocoBase & { tipo: 'sticky'; texto: string; cor: Cor; fonte?: Fonte }
 export type BlocoForma = BlocoBase & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; fonte?: Fonte }
-export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto; fonte?: Fonte }
+// `escala` ausente = 1: o canto da caixa de texto aumenta a letra junto (09/12); a lateral so muda a largura
+export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto; fonte?: Fonte; escala?: number }
 export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor }
 export type Bloco = BlocoSticky | BlocoForma | BlocoTexto | BlocoFrame
 export type TipoBloco = Bloco['tipo']
@@ -82,6 +83,8 @@ export const LIMITES_BLOCOS = {
   coordenada: 1_000_000,
   ladoMinimo: 8,
   letras: { sticky: 1000, forma: 2000, texto: 20000, frame: 120, rotulo: 200 },
+  /** Quanto a letra de uma caixa de texto encolhe ou cresce pelo canto (1 = o tamanho escolhido na barra). */
+  escala: { min: 0.5, max: 12 },
 } as const
 
 const LETRAS_ID = 'abcdefghijklmnopqrstuvwxyz'

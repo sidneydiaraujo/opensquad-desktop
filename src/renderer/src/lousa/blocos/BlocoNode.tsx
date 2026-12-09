@@ -1,10 +1,11 @@
-import { NodeResizer, type NodeProps } from '@xyflow/react'
-import { memo, useEffect, useMemo, useRef, useState, type JSX } from 'react'
+import type { NodeProps } from '@xyflow/react'
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react'
 import { fonteDoBloco, type Bloco } from '../../../../shared/blocos'
 import '../../estilos/blocos.css'
 import '../../estilos/alca-bloco.css'
 import '../../estilos/fontes.css'
 import { renderizarMarkdown } from '../../leitor/markdown'
+import { AlcasBloco } from './AlcasBloco'
 import { useTextoSalvo } from '../useTextoSalvo'
 import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
@@ -12,6 +13,7 @@ import { BolinhasBloco } from './BolinhasBloco'
 import { useCliqueEdita, useEdicaoSegueONo, type EstadoNo } from './cliqueEdita'
 import { MINIMO_BLOCO } from './desenhar'
 import { FrameNode } from './FrameNode'
+import { escalaDoBloco, escalaPeloCanto } from './escalaTexto'
 import { insistirNoFoco } from './focoInsistente'
 import { eraRecemCriado, esquecerRecemCriado } from './recemCriados'
 import { PontaCentro } from './PontaCentro'
@@ -23,6 +25,8 @@ interface PropsConteudo<B extends Bloco> {
   arrastando: boolean
   largura: number
   altura: number
+  /** So a caixa de texto usa: esta sendo puxada pelo canto (a letra acompanha a largura ao vivo). */
+  noCanto?: boolean
   /** So o frame usa: titulo entrou ou saiu de edicao (as bolinhas somem enquanto escreve). */
   aoEditar?(editando: boolean): void
 }
@@ -92,12 +96,14 @@ function Forma({ bloco, acoes, largura, altura, selecionado, arrastando }: Props
   )
 }
 
-function Texto({ bloco, acoes, selecionado, arrastando }: PropsConteudo<Extract<Bloco, { tipo: 'texto' }>>): JSX.Element {
+function Texto({ bloco, acoes, selecionado, arrastando, largura, noCanto }: PropsConteudo<Extract<Bloco, { tipo: 'texto' }>>): JSX.Element {
   const c = useCampo(bloco, acoes, bloco.texto)
+  // puxando pelo canto, a letra segue a largura ao vivo; solto, vale a escala gravada (o eco traz a nova)
+  const escala = noCanto ? escalaPeloCanto(escalaDoBloco(bloco), bloco.caixa.largura, largura) : escalaDoBloco(bloco)
   const clique = useCliqueEdita(selecionado, () => c.setEditando(true))
   const html = useMemo(() => (c.editando ? '' : renderizarMarkdown(c.atual)), [c.editando, c.atual])
   return (
-    <div className={`bloco bloco-livre tamanho-${bloco.tamanho}${classeFonte(bloco)}`}>
+    <div className={`bloco bloco-livre tamanho-${bloco.tamanho}${classeFonte(bloco)}`} style={{ '--escala': escala } as CSSProperties}>
       {c.editando ? (
         <Campo c={c} classe="bloco-texto" placeholder="Escreva em markdown" no={{ selecionado, arrastando }} />
       ) : (
@@ -124,15 +130,24 @@ const CONTEUDO: { [T in Bloco['tipo']]: (p: PropsConteudo<Extract<Bloco, { tipo:
   frame: FrameNode,
 }
 
+/** A previa da letra pelo canto dura do inicio do arraste ate o documento trazer a caixa (ou a escala) nova. */
+function useNoCanto(bloco: Bloco): { ligado: boolean; ligar(): void } {
+  const [ligado, setLigado] = useState(false)
+  const escala = escalaDoBloco(bloco)
+  useEffect(() => setLigado(false), [bloco.caixa.largura, escala])
+  return useMemo(() => ({ ligado, ligar: () => setLigado(true) }), [ligado])
+}
+
 /** Bloco do espaco de planejamento (F1, T37.4): o bloco inteiro arrasta; editando, so o campo nao (a moldura sim). */
 function BlocoNodeBase({ data, selected, dragging, width, height }: NodeProps<BlocoNo>): JSX.Element {
   const { bloco, acoes, recarga } = data
   const Conteudo = CONTEUDO[bloco.tipo] as (p: PropsConteudo<Bloco>) => JSX.Element
   const min = MINIMO_BLOCO[bloco.tipo]
   const [escondidas, setEscondidas] = useState(false)
+  const noCanto = useNoCanto(bloco)
   return (
     <>
-      <NodeResizer minWidth={min.l} minHeight={min.a} isVisible={selected} handleClassName="alca-bloco" lineClassName="borda-bloco" />
+      <AlcasBloco id={bloco.id} visivel={!!selected} min={min} escalaPeloCanto={bloco.tipo === 'texto' ? { aoPuxarCanto: noCanto.ligar } : undefined} />
       <PontaCentro />
       <BolinhasBloco escondidas={escondidas} aoClicar={(lado) => acoes.clonar(bloco.id, lado)} />
       {/* recarga: o campo recomeca do texto novo quando outra mao trocou o bloco */}
@@ -143,6 +158,7 @@ function BlocoNodeBase({ data, selected, dragging, width, height }: NodeProps<Bl
         selecionado={!!selected}
         arrastando={!!dragging}
         aoEditar={setEscondidas}
+        noCanto={noCanto.ligado}
         largura={width ?? bloco.caixa.largura}
         altura={height ?? bloco.caixa.altura}
       />

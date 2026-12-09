@@ -21,6 +21,7 @@ export interface CamposConteudo {
   tamanho?: TamanhoTexto
   titulo?: string
   fonte?: Fonte
+  escala?: number
 }
 
 /** Campos da linha que a barra muda (T39.1). `rotulo: ''` apaga o rotulo. */
@@ -52,7 +53,7 @@ type Chave = keyof CamposConteudo
 export const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
   sticky: ['texto', 'cor', 'fonte'],
   forma: ['texto', 'cor', 'forma', 'borda', 'fonte'],
-  texto: ['texto', 'tamanho', 'fonte'],
+  texto: ['texto', 'tamanho', 'fonte', 'escala'],
   frame: ['titulo', 'cor'],
 }
 
@@ -80,8 +81,8 @@ function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: Ca
   const registro = atual as unknown as Record<string, unknown>
   for (const chave of CAMPOS_DO_TIPO[atual.tipo]) {
     const valor = campos[chave]
-    // fonte ausente vale a padrao do tipo: a inversa leva o valor explicito (um `undefined` seria ignorado)
-    const antes = chave === 'fonte' ? fonteDoBloco(atual) : registro[chave]
+    // fonte e escala ausentes valem a padrao: a inversa leva o valor explicito (um `undefined` seria ignorado)
+    const antes = chave === 'fonte' ? fonteDoBloco(atual) : chave === 'escala' ? (registro.escala ?? 1) : registro[chave]
     if (valor === undefined || antes === valor) continue
     velho[chave] = antes
     novo[chave] = valor

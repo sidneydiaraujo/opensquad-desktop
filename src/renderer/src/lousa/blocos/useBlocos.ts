@@ -7,6 +7,7 @@ import { caixaDoNo } from '../nos'
 import type { NoLousa } from '../nos'
 import { propsDaBarra } from './barra'
 import { BarraSelecao } from './BarraSelecao'
+import { consumirCantos, opsDeEscala } from './escalaTexto'
 import { useFontesProntas } from './fontesProntas'
 import { mesclarComTela, montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
 import { useArrastarFrame } from './useArrastarFrame'
@@ -214,9 +215,14 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
       // durante o arraste a tela pode renderizar menos vezes do que o React Flow muda: vale o ultimo que ele disse
       lembrarPendentes(pendentes.current, mudancas)
       const terminou = idsQueTerminaram(mudancas)
-      const op = moverDoQueMudou(mudancas, sobrePendentes(nosRef.current, pendentes.current, terminou), docRef.current)
+      const agora = sobrePendentes(nosRef.current, pendentes.current, terminou)
+      const op = moverDoQueMudou(mudancas, agora, docRef.current)
       for (const id of terminou) pendentes.current.delete(id)
-      if (op) void enviar([op])
+      // caixa de texto solta pelo canto: a letra vai na mesma chamada (um Ctrl+Z desfaz os dois)
+      const cantos = consumirCantos(terminou)
+      const larguras = new Map(agora.filter((n) => cantos.has(n.id)).map((n) => [n.id, caixaDoNo(n).largura]))
+      const ops = [...(op ? [op] : []), ...opsDeEscala(cantos, larguras, docRef.current)]
+      if (ops.length > 0) void enviar(ops)
     },
     [enviar, docRef],
   )
