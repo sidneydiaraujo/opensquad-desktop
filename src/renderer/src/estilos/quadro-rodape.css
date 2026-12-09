@@ -1,0 +1,123 @@
+/*
+ * Rodape do agente (F5b, foto inicio.png; prototipo `.envio`, `.chip`, `.escrever`): as respostas rapidas em pilula
+ * a esquerda e o campo "Escrever para <titulo>" com o botao redondo de enviar a direita.
+ */
+.rodape-quadro {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 0 12px 12px;
+  font-family: var(--f-corpo);
+  cursor: default;
+}
+
+/* o terminal ja tem margem embaixo; com o rodape, ele encosta no rodape com o mesmo respiro do prototipo */
+.quadro-cartao .quadro-corpo:has(+ .rodape-quadro) {
+  margin-bottom: 10px;
+}
+
+.rodape-pilula {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 132px;
+  height: 28px;
+  padding: 0 11px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tinta-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-pilula);
+  box-shadow: inset 0 0 0 1px var(--linha-forte);
+  transition:
+    color var(--t),
+    box-shadow var(--t);
+}
+
+.rodape-pilula:hover {
+  color: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--tinta-2);
+}
+
+.rodape-escrever {
+  display: flex;
+  flex: 1 1 150px;
+  align-items: center;
+  min-width: 150px;
+  height: 30px;
+  padding: 0 3px 0 12px;
+  background: var(--papel-2);
+  border-radius: var(--r-pilula);
+  transition: box-shadow var(--t);
+}
+
+.rodape-escrever:focus-within {
+  box-shadow: inset 0 0 0 1px var(--marca);
+}
+
+.rodape-escrever textarea {
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--tinta);
+  white-space: nowrap;
+  resize: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.rodape-escrever textarea::placeholder {
+  color: var(--tinta-3);
+  opacity: 1;
+}
+
+.rodape-enviar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--marca-tx);
+  cursor: pointer;
+  background: var(--marca);
+  border: 0;
+  border-radius: 50%;
+  transition: background var(--t);
+}
+
+.rodape-enviar:hover:not(:disabled) {
+  background: var(--marca-hover);
+}
+
+.rodape-enviar:disabled {
+  cursor: default;
+}
+
+.rodape-enviar:focus-visible,
+.rodape-pilula:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rodape-pilula,
+  .rodape-escrever,
+  .rodape-enviar {
+    transition: none;
+  }
+}

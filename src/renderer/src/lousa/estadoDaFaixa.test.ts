@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barrasDoEsforco, dadosDaFaixa, partesDaFaixa } from './estadoDaFaixa'
+import { barrasDoEsforco, dadosDaFaixa, FAIXA_DORMINDO, partesDaFaixa } from './estadoDaFaixa'
 
 describe('dadosDaFaixa', () => {
   it('trabalhando, esperando e pronto: palavra, icone e classe de estado', () => {
@@ -54,7 +54,18 @@ describe('partesDaFaixa', () => {
     })
   })
 
-  it('encerrado ou hibernado: sem faixa', () => {
+  it('dormindo: "Dormindo" no lugar do estado (a pergunta some ate acordar), com modelo e anel', () => {
+    const esperando = { estado: 'esperando' as const, motivo: 'permissao' as const }
+    expect(partesDaFaixa({ ...claude, tipo: 'agente', dormindo: true, aviso: esperando })).toEqual({ dados: FAIXA_DORMINDO, modelo: true, anel: true })
+    expect(FAIXA_DORMINDO).toMatchObject({ tom: 'dorme', icone: 'lua', detalhe: 'acorda quando você escrever' })
+    expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, dormindo: true, aviso: undefined })).toMatchObject({ modelo: false, anel: true })
+    // acordou: o aviso guardado volta a aparecer
+    expect(partesDaFaixa({ ...claude, tipo: 'agente', dormindo: false, aviso: esperando })?.dados?.palavra).toBe('Esperando você')
+    // encerrado vence dormindo
+    expect(partesDaFaixa({ ...claude, encerrado: true, tipo: 'agente', dormindo: true, aviso: undefined })).toBeNull()
+  })
+
+  it('encerrado: sem faixa', () => {
     expect(partesDaFaixa({ tipo: 'agente', provedor: 'claude', encerrado: true, aviso: { estado: 'trabalhando' } })).toBeNull()
     expect(partesDaFaixa({ tipo: 'terminal', provedor: 'claude', encerrado: true, aviso: { estado: 'trabalhando' } })).toBeNull()
   })

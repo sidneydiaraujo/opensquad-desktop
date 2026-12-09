@@ -52,3 +52,20 @@ export function MensagensProntas({ texto, aoEscolher }: Props): React.JSX.Elemen
     </>
   )
 }
+
+/**
+ * As mensagens prontas como pilulas no rodape do agente (F5b): as mesmas da barra de varios quadros, com a mesma
+ * funcao (o clique poe o texto no campo; quem escreve ainda pode mudar antes de enviar). Guardar e apagar ficam
+ * no ★ da barra e no Ctrl+K.
+ */
+export function PilulasProntas({ mensagens, aoEscolher }: { mensagens: string[]; aoEscolher(texto: string): void }): React.JSX.Element {
+  return (
+    <>
+      {mensagens.map((m) => (
+        <button key={m} className="rodape-pilula" title={m} onClick={() => aoEscolher(m)}>
+          {m}
+        </button>
+      ))}
+    </>
+  )
+}

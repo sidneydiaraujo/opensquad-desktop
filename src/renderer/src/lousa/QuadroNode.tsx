@@ -16,9 +16,10 @@ import { CabecalhoQuadro } from './CabecalhoQuadro'
 import { ContaDoQuadro } from './ContaDoQuadro'
 import { FaixaEstado } from './FaixaEstado'
 import { PontaCentro } from './blocos/PontaCentro'
-import { CapaDormindo, useDormindo } from './Dormindo'
+import { CapaDormindo, useDormindo, type Sono } from './Dormindo'
 import { JanelaJuntar } from './JanelaJuntar'
 import type { AcoesLousa, QuadroNo } from './nos'
+import { RodapeQuadro } from './RodapeQuadro'
 import { atencao, useAtencao, useMapaAtencao } from './useAtencao'
 
 /**
@@ -46,21 +47,21 @@ interface PropsCorpo {
   quadro: Quadro
   repo: Repo
   acoes: AcoesLousa
-  /** O cabecalho so mostra o 📎 com o terminal aberto (T16.1). */
+  /** Hibernado (R3.13): sem terminal ate acordar; acordar remonta e o main abre de novo. */
+  sono: Sono
+  /** O cabecalho so mostra o 📎 e o rodape so aparece com o terminal aberto (T16.1, F5b). */
   aoEncerrado(encerrado: boolean): void
 }
 
-function CorpoQuadro({ quadro, repo, acoes, aoEncerrado }: PropsCorpo): React.JSX.Element {
+function CorpoQuadro({ quadro, repo, acoes, sono, aoEncerrado }: PropsCorpo): React.JSX.Element {
   const [geracao, setGeracao] = useState(0)
   const [saida, setSaida] = useState<{ chave: string; codigo: number } | null>(null)
-  // trocar a conta tambem remonta: a saida de um terminal antigo nao vale para o novo
-  const chave = `${quadro.perfilId}:${geracao}`
+  // trocar a conta ou acordar tambem remonta: a saida de um terminal antigo nao vale para o novo
+  const chave = `${quadro.perfilId}:${geracao}:${sono.despertares}`
   const encerrado = saida?.chave === chave
   // so o zoom (nao a posicao): arrastar a lousa nao redesenha o quadro
   const zoom = useStore((s) => s.transform[2])
-  // hibernado (R3.13): sem terminal ate acordar; acordar remonta e o main abre de novo
-  const sono = useDormindo(quadro)
-  useEffect(() => aoEncerrado(encerrado || sono.dormindo), [encerrado, sono.dormindo, aoEncerrado])
+  useEffect(() => aoEncerrado(encerrado), [encerrado, aoEncerrado])
   // o main fechou o agente para ele voltar com o modelo novo, na mesma conversa (D49)
   useEffect(
     () =>
@@ -79,13 +80,9 @@ function CorpoQuadro({ quadro, repo, acoes, aoEncerrado }: PropsCorpo): React.JS
     abrir: (relativo: string) => acoes.abrirArquivo(repo.id, relativo),
   }
   if (sono.dormindo) {
-    const acordar = (): void => {
-      sono.acordar()
-      setGeracao((g) => g + 1)
-    }
     return (
       <div className="quadro-corpo">
-        <CapaDormindo aoAcordar={acordar} />
+        <CapaDormindo aoAcordar={sono.acordar} />
       </div>
     )
   }
@@ -148,7 +145,8 @@ function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
 }
 
 /**
- * Quadro solto na lousa (D13, D14, F5a): o cartao (moldura, cabecalho, faixa de estado e terminal) com a aba
+ * Quadro solto na lousa (D13, D14, F5a, F5b): o cartao (moldura, cabecalho, faixa de estado, terminal e, no
+ * agente, o rodape de respostas e escrever) com a aba
  * da conta saindo por cima, que diz quem paga. Trocar a conta remonta o terminal, que retoma a conversa.
  */
 export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
@@ -156,6 +154,9 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
   const { classe, chamando } = useClasseQuadro(quadro.id)
   const [juntando, setJuntando] = useState(false)
   const [encerrado, setEncerrado] = useState(false)
+  const sono = useDormindo(quadro)
+  // o cabecalho esconde os extras do agente com o terminal fechado, encerrado ou hibernado
+  const semTerminal = encerrado || sono.dormindo
   return (
     <>
       <AlcaDoQuadro cor={perfil?.cor} />
@@ -179,11 +180,12 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
             projeto={data.projeto}
             rotulo={rotulo}
             acoes={acoes}
-            encerrado={encerrado}
+            encerrado={semTerminal}
             aoJuntar={() => setJuntando(true)}
           />
-          <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} />
-          <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} aoEncerrado={setEncerrado} />
+          <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} />
+          <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} sono={sono} aoEncerrado={setEncerrado} />
+          <RodapeQuadro quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} aoAcordar={sono.acordar} />
           {juntando && (
             <JanelaJuntar
               repo={repo}

@@ -3,7 +3,7 @@
 import type { AvisoAgente, Esforco, Provedor, TipoQuadro } from '../../../shared/model'
 import type { NomeIcone } from '../componentes/icones'
 
-export type TomDaFaixa = 'trab' | 'esp' | 'ok' | 'erro'
+export type TomDaFaixa = 'trab' | 'esp' | 'ok' | 'erro' | 'dorme'
 
 export interface DadosFaixa {
   tom: TomDaFaixa
@@ -13,6 +13,15 @@ export interface DadosFaixa {
   classeSelo: string
   /** A frase do aviso (ou, sem ela, o motivo da espera); vazio quando nao ha o que dizer. */
   detalhe: string
+}
+
+/** Hibernado (R3.13, F5b): tom neutro, lua; a pergunta pendente (se houver) some ate acordar. */
+export const FAIXA_DORMINDO: DadosFaixa = {
+  tom: 'dorme',
+  palavra: 'Dormindo',
+  icone: 'lua',
+  classeSelo: 'selo-dormindo',
+  detalhe: 'acorda quando você escrever',
 }
 
 const MOTIVO_DA_ESPERA = { permissao: 'pedindo permissão', pergunta: 'pergunta para você', login: 'entrar de novo' }
@@ -40,8 +49,10 @@ export function dadosDaFaixa(aviso: AvisoAgente | undefined): DadosFaixa | null 
 interface EntradaFaixa {
   tipo: TipoQuadro
   provedor: Provedor | undefined
-  /** Terminal encerrado ou agente hibernado: sem faixa (decisao da MATRIZ). */
+  /** Terminal encerrado: sem faixa (decisao da MATRIZ). */
   encerrado: boolean
+  /** Agente hibernado: a faixa diz "Dormindo" no lugar do estado do aviso (F5b). */
+  dormindo?: boolean
   aviso: AvisoAgente | undefined
 }
 
@@ -57,13 +68,15 @@ export interface PartesDaFaixa {
 /**
  * O que a faixa mostra; null = sem faixa. Agente aberto: sempre (neutra, so modelo e anel, enquanto nao ha
  * estado; um agente que nao e Claude, sem estado, nao tem nada a mostrar). Terminal comum: so se um agente
- * rodando nele ja avisou o estado (o selo de antes); sem aviso, nada.
+ * rodando nele ja avisou o estado (o selo de antes); sem aviso, nada. Agente dormindo: "Dormindo" no lugar do
+ * estado (a pergunta pendente volta ao acordar, porque o aviso guardado nao muda), com modelo e anel.
  */
-export function partesDaFaixa({ tipo, provedor, encerrado, aviso }: EntradaFaixa): PartesDaFaixa | null {
+export function partesDaFaixa({ tipo, provedor, encerrado, dormindo, aviso }: EntradaFaixa): PartesDaFaixa | null {
   if (encerrado) return null
-  const dados = dadosDaFaixa(aviso)
   const agente = tipo === 'agente'
   const modelo = agente && provedor === 'claude'
+  if (dormindo && agente) return { dados: FAIXA_DORMINDO, modelo, anel: true }
+  const dados = dadosDaFaixa(aviso)
   if (!dados && !modelo) return null
   return { dados, modelo, anel: agente }
 }

@@ -138,3 +138,66 @@
   font-weight: 700;
   fill: var(--tinta-2);
 }
+
+/*
+ * Fechar segurando (F5b, foto fechar.png; prototipo `.bt-ic.fechar`, `.prog`, `.dica-fechar`): o anel vermelho
+ * enche em 0,7 s enquanto o botao esta apertado; soltar antes cancela. A dica escura aparece embaixo do x.
+ * Seletores mais fortes que os de cabecalho.css, que vem depois.
+ */
+.quadro-cartao .qh-acoes .botao-acao.botao-acao-fechar {
+  position: relative;
+}
+
+.fechar-anel {
+  position: absolute;
+  inset: 2px;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+
+.fechar-anel circle {
+  fill: none;
+  stroke: var(--perigo);
+  stroke-width: 2.2;
+  stroke-dasharray: 66;
+  stroke-dashoffset: 66;
+}
+
+.fechar-segurando .fechar-anel {
+  opacity: 1;
+}
+
+.fechar-segurando .fechar-anel circle {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s linear;
+}
+
+.quadro-cartao .qh-acoes .botao-acao.botao-acao-fechar.fechar-segurando {
+  color: var(--perigo);
+}
+
+.fechar-dica {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 4px);
+  right: -6px;
+  padding: 5px 9px;
+  font-family: var(--f-corpo);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--papel);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--tinta);
+  border-radius: var(--raio);
+}
+
+/* sem animacao: o anel aparece cheio enquanto segura, e o tempo conta igual */
+@media (prefers-reduced-motion: reduce) {
+  .fechar-segurando .fechar-anel circle {
+    transition: none;
+  }
+}

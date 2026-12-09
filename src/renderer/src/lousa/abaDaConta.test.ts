@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { abaDaConta } from './abaDaConta'
 
 describe('abaDaConta', () => {
-  it('conta Claude: letra do nome, provedor ao lado, padrao cheia', () => {
-    expect(abaDaConta({ nome: 'Principal', provedor: 'claude', ehPadrao: true })).toEqual({
+  it('conta Claude: letra do nome, provedor ao lado; do bolso cheia, do trabalho vazada', () => {
+    expect(abaDaConta({ nome: 'Principal', provedor: 'claude' })).toEqual({
       letra: 'P',
       nome: 'Principal',
       provedor: 'Claude',
       cheia: true,
     })
-    expect(abaDaConta({ nome: 'Empresa', provedor: 'claude', ehPadrao: false })).toEqual({
+    expect(abaDaConta({ nome: 'Empresa', provedor: 'claude' })).toEqual({
       letra: 'E',
       nome: 'Empresa',
       provedor: 'Claude',
@@ -17,13 +17,25 @@ describe('abaDaConta', () => {
     })
   })
 
+  it('criterio da bolinha (foto inicio.png): cheia = paga do bolso de quem usa; vazada = o nome diz trabalho', () => {
+    // a demo: "Pessoal" (~/.claude-pessoal, nao padrao) sai cheia, como o P da foto
+    expect(abaDaConta({ nome: 'Pessoal', provedor: 'claude' }).cheia).toBe(true)
+    expect(abaDaConta({ nome: 'Codex Pessoal', provedor: 'codex' }).cheia).toBe(true)
+    for (const nome of ['Empresa', 'Trabalho', 'Work', 'Cliente Acme', 'Codex Empresa', 'conta-job']) {
+      expect(abaDaConta({ nome, provedor: 'claude' }).cheia, nome).toBe(false)
+    }
+    // so a palavra inteira: "Corporal" e "Jobim" nao sao conta do trabalho
+    expect(abaDaConta({ nome: 'Corporal', provedor: 'claude' }).cheia).toBe(true)
+    expect(abaDaConta({ nome: 'Jobim', provedor: 'claude' }).cheia).toBe(true)
+  })
+
   it('conta Codex: tira o "Codex" do nome (ele ja aparece como provedor)', () => {
-    expect(abaDaConta({ nome: 'Codex Pessoal', provedor: 'codex', ehPadrao: false })).toMatchObject({ nome: 'Pessoal', letra: 'P', provedor: 'Codex' })
-    expect(abaDaConta({ nome: 'Codex', provedor: 'codex', ehPadrao: true })).toMatchObject({ nome: 'Principal', letra: 'P', provedor: 'Codex' })
+    expect(abaDaConta({ nome: 'Codex Pessoal', provedor: 'codex' })).toMatchObject({ nome: 'Pessoal', letra: 'P', provedor: 'Codex' })
+    expect(abaDaConta({ nome: 'Codex', provedor: 'codex' })).toMatchObject({ nome: 'Principal', letra: 'P', provedor: 'Codex' })
   })
 
   it('nome que so comeca parecido com o provedor nao e cortado', () => {
-    expect(abaDaConta({ nome: 'Codexis', provedor: 'codex', ehPadrao: false }).nome).toBe('Codexis')
+    expect(abaDaConta({ nome: 'Codexis', provedor: 'codex' }).nome).toBe('Codexis')
   })
 
   it('conta nao encontrada', () => {
