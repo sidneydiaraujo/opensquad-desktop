@@ -162,6 +162,8 @@
   await passo('7 alfinete fixa e solta (F8c)', async () => {
     const noX = () => Math.round(caixa('.react-flow__node')?.left ?? NaN)
     const antes = noX()
+    const zoomX = () => Math.round(caixa('.react-flow__controls')?.left ?? NaN)
+    const zoomAntes = zoomX()
     gaveta('arquivos').querySelector('.gaveta-alfinete').click()
     await espera(500)
     r.fixa = {
@@ -169,6 +171,7 @@
       guardou: localStorage.getItem('lousa.gavetaFixa'),
       lousaDepois: Math.round(caixa('.area-lousa').left),
       quadroNoLugar: Math.abs(noX() - antes) <= 2,
+      zoomNoLugar: Math.abs(zoomX() - zoomAntes) <= 2,
     }
     q('.react-flow__pane').click()
     await espera(300)
@@ -195,7 +198,7 @@
     r.buscaFiltrou && r.buscaSemAchado && r.buscaLimpou &&
     r.leitorAbriu && r.leitorLegivel && r.leitorSobreALousa &&
     r.ctrlKRecolheu && r.ctrlKReabriu &&
-    r.fixa?.marca === 'sim' && r.fixa.guardou === 'sim' && r.fixa.lousaDepois >= 350 && r.fixa.quadroNoLugar && r.fixa.cliqueNaLousaNaoFecha &&
+    r.fixa?.marca === 'sim' && r.fixa.guardou === 'sim' && r.fixa.lousaDepois >= 350 && r.fixa.quadroNoLugar && r.fixa.zoomNoLugar && r.fixa.cliqueNaLousaNaoFecha &&
     r.solta?.marca === 'nao' && r.solta.lousaInteira && r.solta.quadroNoLugar && r.solta.cliqueNaLousaFecha
   return r
 })()
