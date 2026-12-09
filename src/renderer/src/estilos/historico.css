@@ -42,7 +42,8 @@
   text-overflow: ellipsis;
 }
 
-.gaveta-recolher {
+.gaveta-recolher,
+.gaveta-alfinete {
   flex: none;
   width: 32px;
   height: 32px;
@@ -56,12 +57,34 @@
   cursor: pointer;
 }
 
-.gaveta-recolher:hover {
+.gaveta-recolher:hover,
+.gaveta-alfinete:hover,
+.gaveta-alfinete[aria-pressed='true'] {
   color: var(--tinta);
   background: var(--papel-2);
 }
 
+/* alfinete ligado (fixa): na cor da marca, e o desenho vira "enfiado" (inclinado) */
+.gaveta-alfinete[aria-pressed='true'] {
+  color: var(--marca);
+}
+
+.gaveta-alfinete .icone {
+  transition: transform var(--t);
+}
+
+.gaveta-alfinete[aria-pressed='true'] .icone {
+  transform: rotate(-30deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gaveta-alfinete .icone {
+    transition: none;
+  }
+}
+
 .gaveta-recolher:focus-visible,
+.gaveta-alfinete:focus-visible,
 .gaveta-busca:focus-within {
   outline: 2px solid var(--marca);
   outline-offset: 1px;

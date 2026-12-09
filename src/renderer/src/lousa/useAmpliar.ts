@@ -1,26 +1,20 @@
-// Ampliar um quadro (T8.4, F6a): duplo clique no cabecalho (ou o botao) enquadra o quadro na area da foto
-// ampliado.png (a barra vertical a vista, o topo em cima, o zoom embaixo) e a lousa em volta fica atras de um veu;
-// de novo no mesmo quadro, ou um clique no veu, volta para a vista de antes. Posicao e tamanho dos quadros nao mudam.
+// Ampliar um quadro (T8.4, F6a, F8c): duplo clique no cabecalho (ou o botao) faz o quadro CRESCER por cima de um
+// veu, ate a area da foto ampliado.png; a camera nao se mexe e a letra fica em 100% (o cartao e desenhado em
+// estilo inline, ver cartaoAmpliado.ts e QuadroNode). De novo no mesmo quadro, ou um clique no veu, volta.
+// Posicao e tamanho salvos dos quadros nao mudam. So o `irPara` e o `mostrar` de um quadro fora da tela movem a camera.
 import { getViewportForBounds, type ReactFlowInstance, type Viewport } from '@xyflow/react'
 import { createContext, useCallback, useMemo, useRef, useState, type RefObject } from 'react'
-import type { NoLousa } from './nos'
+import { quadroNaTela } from './cartaoAmpliado'
+import { caixaDoNo, type NoLousa } from './nos'
 
 const DURACAO_MS = 300
 
 /** "Reduzir movimento" ligado no Windows (e nas provas): a camera vai direto, sem animar. */
 const duracao = (): number => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : DURACAO_MS)
-/** Folga em volta do quadro (fracao da tela) e os limites de zoom da lousa. */
-const FOLGA = 0.03
+/** Os limites de zoom da lousa. */
 const ZOOM_MENOR = 0.2
-const ZOOM_MAIOR = 2
 /** "Ir ao quadro" (Ctrl+K, notificacao): mais folga e sem passar de 100%. */
 const IR = { folga: 0.2, zoomMaior: 1 }
-/** Distancia do quadro ampliado ate a borda da lousa, em px de tela (prototipo `.quadro.ampliado`). */
-const MARGEM = { esquerda: 96, topo: 74, direita: 96, baixo: 70 }
-/** Com uma gaveta da lateral aberta (F8a, left 64 + 292 de largura), o quadro ampliado comeca depois dela. */
-const ESQUERDA_COM_GAVETA = 64 + 292 + 32
-/** Abaixo disto a margem comeria o quadro: amplia na lousa inteira, com a folga de antes. */
-const TELA_MINIMA = { largura: 640, altura: 420 }
 
 /** Quadro ampliado agora: o QuadroNode dele sobe acima do veu (quadro-moldura.css). */
 export const QuadroAmpliado = createContext<string | null>(null)
@@ -40,66 +34,73 @@ function enquadrar(
   void flow.setViewport(vista, { duration: duracao() })
 }
 
-/** Ampliar: o quadro cabe inteiro na area entre as margens, centrado nela (o tamanho salvo nao muda). */
-function enquadrarAmpliado(flow: ReactFlowInstance<NoLousa>, tela: DOMRect, quadroId: string): void {
-  if (tela.width < TELA_MINIMA.largura || tela.height < TELA_MINIMA.altura) {
-    enquadrar(flow, tela, quadroId, { folga: FOLGA, zoomMaior: ZOOM_MAIOR })
-    return
-  }
-  const gavetaAberta = (document.documentElement.dataset.gaveta ?? 'nenhuma') !== 'nenhuma'
-  const esquerda = gavetaAberta ? ESQUERDA_COM_GAVETA : MARGEM.esquerda
-  const largura = tela.width - esquerda - MARGEM.direita
-  const altura = tela.height - MARGEM.topo - MARGEM.baixo
-  const vista = getViewportForBounds(flow.getNodesBounds([quadroId]), largura, altura, ZOOM_MENOR, ZOOM_MAIOR, 0)
-  void flow.setViewport({ x: vista.x + esquerda, y: vista.y + MARGEM.topo, zoom: vista.zoom }, { duration: duracao() })
+/** Quadro fora da tela: a camera o enquadra antes de ampliar (so isso o `mostrar` garante). Devolve se moveu. */
+function levarSeFora(flow: ReactFlowInstance<NoLousa>, caixa: DOMRect, quadroId: string): boolean {
+  const no = flow.getNode(quadroId)
+  const tela = { largura: caixa.width, altura: caixa.height }
+  if (!no || quadroNaTela(caixaDoNo(no), flow.getViewport(), tela)) return false
+  enquadrar(flow, caixa, quadroId, IR)
+  return true
 }
 
 export interface Ampliacao {
   ampliar(quadroId: string): void
-  /** Enquadra o quadro sem zoom acima de 100% (Ctrl+K, notificacao); nao volta no segundo pedido. */
+  /** Enquadra o quadro com a camera, sem zoom acima de 100% (Ctrl+K, notificacao); nao volta no segundo pedido. */
   irPara(quadroId: string): void
-  /** Amplia o quadro e fica ampliado (historico da lateral, D48): o segundo pedido nao volta. */
+  /** Amplia o quadro e fica ampliado (historico da lateral, D48): o segundo pedido nao volta; fora da tela, leva a camera antes. */
   mostrar(quadroId: string): void
-  /** O usuario mexeu na vista: o proximo ⤢ amplia de novo, em vez de voltar a uma vista antiga (D38). */
+  /** O usuario mexeu na vista: o proximo ⤢ amplia de novo, em vez de voltar (D38). */
   esquecer(): void
-  /** Clique no veu: volta para a vista de antes de ampliar. */
+  /** Clique no veu: o quadro volta ao lugar e ao tamanho de antes (e a camera, se foi levada a ele). */
   voltar(): void
   /** Id do quadro ampliado (com o veu na lousa), ou null. */
   ampliado: string | null
+}
+
+/** Vista de antes de ampliar; `moveu`: a camera foi levada ao quadro (estava fora da tela) e a volta a desfaz. */
+interface EstadoAmpliado {
+  id: string
+  vista: Viewport
+  moveu: boolean
 }
 
 export function useAmpliar(
   instancia: RefObject<ReactFlowInstance<NoLousa> | null>,
   area: RefObject<HTMLDivElement | null>,
 ): Ampliacao {
-  const ampliado = useRef<{ id: string; vista: Viewport } | null>(null)
+  const ampliado = useRef<EstadoAmpliado | null>(null)
   // espelho do ref para a tela desenhar o veu; o ref continua a fonte (os callbacks ficam estaveis)
   const [idAmpliado, setIdAmpliado] = useState<string | null>(null)
-  const marcar = useCallback((valor: { id: string; vista: Viewport } | null) => {
+  const marcar = useCallback((valor: EstadoAmpliado | null) => {
     ampliado.current = valor
     setIdAmpliado(valor?.id ?? null)
   }, [])
   const voltar = useCallback(() => {
     const atual = ampliado.current
     marcar(null)
-    if (atual) void instancia.current?.setViewport(atual.vista, { duration: duracao() })
+    // a camera so volta se foi levada ao quadro; ampliar normal nao mexeu nela
+    if (atual?.moveu) void instancia.current?.setViewport(atual.vista, { duration: duracao() })
   }, [instancia, marcar])
-  const ampliar = useCallback(
-    (quadroId: string) => {
+  /** Amplia (ou, com `alternar`, volta se ja e este). A camera so anda se o quadro estiver fora da tela. */
+  const abrir = useCallback(
+    (quadroId: string, alternar: boolean) => {
       const flow = instancia.current
-      const tela = area.current?.getBoundingClientRect()
-      if (!flow || !tela || !flow.getNode(quadroId)) return
+      const caixa = area.current?.getBoundingClientRect()
+      if (!flow || !caixa || !flow.getNode(quadroId)) return
       const atual = ampliado.current
       if (atual?.id === quadroId) {
-        voltar()
+        if (alternar) voltar()
         return
       }
       // de um quadro ampliado para outro: a volta continua sendo a vista de antes do primeiro
-      marcar({ id: quadroId, vista: atual?.vista ?? flow.getViewport() })
-      enquadrarAmpliado(flow, tela, quadroId)
+      const antes = atual ?? { vista: flow.getViewport(), moveu: false }
+      const fora = levarSeFora(flow, caixa, quadroId)
+      marcar({ id: quadroId, vista: antes.vista, moveu: antes.moveu || fora })
     },
     [instancia, area, marcar, voltar],
   )
+  const ampliar = useCallback((quadroId: string) => abrir(quadroId, true), [abrir])
+  const mostrar = useCallback((quadroId: string) => abrir(quadroId, false), [abrir])
   const irPara = useCallback(
     (quadroId: string) => {
       const flow = instancia.current
@@ -109,16 +110,6 @@ export function useAmpliar(
       enquadrar(flow, tela, quadroId, IR)
     },
     [instancia, area, marcar],
-  )
-  const mostrar = useCallback(
-    (quadroId: string) => {
-      const flow = instancia.current
-      const tela = area.current?.getBoundingClientRect()
-      if (!flow || !tela || !flow.getNode(quadroId)) return
-      if (ampliado.current?.id === quadroId) enquadrarAmpliado(flow, tela, quadroId)
-      else ampliar(quadroId)
-    },
-    [instancia, area, ampliar],
   )
   const esquecer = useCallback(() => {
     if (ampliado.current) marcar(null)

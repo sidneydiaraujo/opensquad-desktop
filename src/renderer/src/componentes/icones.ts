@@ -125,6 +125,14 @@ export const ICONES = {
   ],
   baixa: [{ t: 'circle', cx: 12, cy: 12, r: 10 }, { t: 'path', d: 'M12 8v8M8 12l4 4 4-4' }],
   recolhe: [{ t: 'rect', x: 3, y: 3, width: 18, height: 18, rx: 2 }, { t: 'path', d: 'M9 3v18M16 15l-3-3 3-3' }],
+  /** Alfinete (fixar a gaveta). Mesmo desenho do pin do Lucide. */
+  alfinete: [
+    { t: 'path', d: 'M12 17v5' },
+    {
+      t: 'path',
+      d: 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z',
+    },
+  ],
   lapis: [
     { t: 'path', d: 'M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z' },
     { t: 'path', d: 'm15 5 4 4' },

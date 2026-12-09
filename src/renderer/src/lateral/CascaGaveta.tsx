@@ -4,7 +4,8 @@
 import { useId, type JSX, type ReactNode } from 'react'
 import { Icone } from '../componentes/Icone'
 import '../estilos/historico.css'
-import type { Gaveta } from './gaveta'
+import { fixarGaveta, type Gaveta } from './gaveta'
+import { useGavetaFixa } from './useGavetaFixa'
 
 interface Props {
   nome: Gaveta
@@ -24,11 +25,22 @@ interface Props {
 
 export function CascaGaveta({ nome, classe, titulo, rotulo, oculto, aoRecolher, busca, acoes, children }: Props): JSX.Element {
   const idBusca = useId()
+  const fixa = useGavetaFixa()
   return (
     <aside className={`gaveta gaveta-${nome}${classe ? ` ${classe}` : ''}`} aria-label={rotulo} hidden={oculto} data-gaveta={nome}>
       <header className="gaveta-topo">
         <b className="gaveta-titulo">{titulo}</b>
         {acoes}
+        <button
+          type="button"
+          className="gaveta-alfinete"
+          title={fixa ? 'Soltar' : 'Fixar aberta'}
+          aria-label={fixa ? 'Soltar' : 'Fixar aberta'}
+          aria-pressed={fixa}
+          onClick={() => fixarGaveta(!fixa)}
+        >
+          <Icone nome="alfinete" tamanho={17} />
+        </button>
         <button type="button" className="gaveta-recolher" title="Recolher a gaveta" aria-label="Recolher a gaveta" onClick={aoRecolher}>
           <Icone nome="recolhe" tamanho={18} />
         </button>

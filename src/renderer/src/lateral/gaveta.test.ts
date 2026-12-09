@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { alternarEntre, criarGavetas, ehGaveta, GAVETA_PADRAO, GAVETAS, gravarGaveta, lerGaveta } from './gaveta'
+import {
+  alternarEntre,
+  criarGavetas,
+  ehGaveta,
+  GAVETA_PADRAO,
+  GAVETAS,
+  gavetaAoIniciar,
+  gavetaAposCliqueNaLousa,
+  gravarFixa,
+  gravarGaveta,
+  lerFixa,
+  lerGaveta,
+  marcaFixa,
+} from './gaveta'
 import { gravarRecolhida } from './recolher'
 
 function memoria(): Pick<Storage, 'getItem' | 'setItem'> {
@@ -62,7 +75,7 @@ describe('gaveta da lateral (F8a)', () => {
     const g = criarGavetas(a)
     const vistas: (string | null)[] = []
     const parar = g.aoMudar((x) => vistas.push(x))
-    g.abrir('arquivos') // ja estava
+    g.abrir(null) // ja estava fechada (solta: o app abre sem gaveta)
     g.alternar('historico')
     g.alternar('historico')
     g.recolherOuMostrar() // fechada: reabre a ultima (o historico)
@@ -81,5 +94,66 @@ describe('gaveta da lateral (F8a)', () => {
     expect(g.atual()).toBeNull()
     g.recolherOuMostrar()
     expect(g.atual()).toBe(GAVETA_PADRAO)
+  })
+
+  it('ao iniciar: fixa volta a gravada; solta abre sem gaveta nenhuma', () => {
+    expect(gavetaAoIniciar(true, 'historico')).toBe('historico')
+    expect(gavetaAoIniciar(true, null)).toBeNull()
+    expect(gavetaAoIniciar(false, 'historico')).toBeNull()
+    expect(gavetaAoIniciar(false, null)).toBeNull()
+  })
+
+  it('clique numa area vazia da lousa fecha a solta e nao mexe na fixa', () => {
+    expect(gavetaAposCliqueNaLousa(false, 'arquivos')).toBeNull()
+    expect(gavetaAposCliqueNaLousa(true, 'arquivos')).toBe('arquivos')
+    expect(gavetaAposCliqueNaLousa(false, null)).toBeNull()
+  })
+
+  it('a fixa e gravada por PC, vale para a lateral e sobrevive a trocar de gaveta', () => {
+    const a = memoria()
+    expect(lerFixa(a)).toBe(false)
+    gravarFixa(true, a)
+    expect(lerFixa(a)).toBe(true)
+    expect(lerFixa(null)).toBe(false)
+    const g = criarGavetas(a)
+    expect(g.fixa()).toBe(true)
+    g.abrir('historico')
+    g.abrir('quadros')
+    expect(g.fixa()).toBe(true)
+    // reabrir o app: a mesma gaveta
+    expect(criarGavetas(a).atual()).toBe('quadros')
+  })
+
+  it('solta, o app reabre sem gaveta mesmo que ela estivesse aberta; o clique na lousa a fecha', () => {
+    const a = memoria()
+    const g = criarGavetas(a)
+    g.abrir('historico')
+    expect(criarGavetas(a).atual()).toBeNull()
+    g.cliqueNaLousa()
+    expect(g.atual()).toBeNull()
+    g.abrir('arquivos')
+    g.fixar(true)
+    g.cliqueNaLousa()
+    expect(g.atual()).toBe('arquivos')
+    g.fixar(false)
+    g.cliqueNaLousa()
+    expect(g.atual()).toBeNull()
+  })
+
+  it('fixar so avisa quando muda, e o Ctrl+K ainda reabre a ultima', () => {
+    const g = criarGavetas(memoria())
+    const vistas: boolean[] = []
+    g.aoMudarFixa((f) => vistas.push(f))
+    g.fixar(false)
+    g.fixar(true)
+    g.fixar(true)
+    g.fixar(false)
+    expect(vistas).toEqual([true, false])
+  })
+
+  it('a marca do html so liga com a fixa e uma gaveta aberta', () => {
+    expect(marcaFixa(true, 'quadros')).toBe('sim')
+    expect(marcaFixa(true, null)).toBe('nao')
+    expect(marcaFixa(false, 'quadros')).toBe('nao')
   })
 })

@@ -25,6 +25,7 @@ import { ConectorEdge } from './blocos/ConectorEdge'
 import { useBlocos } from './blocos/useBlocos'
 import type { LotesDoAgente } from './blocos/useLotesDoAgente'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
+import { cliqueNaLousa } from '../lateral/gaveta'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
 import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './nos'
 import { NovoQuadro } from './NovoQuadro'
@@ -42,6 +43,8 @@ import { useLigacoes } from './useLigacoes'
 import { useLinhasDaLousa } from './fluxoLinhas'
 import { useModoLousa, type ModoDaLousa } from './useModoLousa'
 import { useSalvarLayout } from './useSalvarLayout'
+import { useCompensarEsquerda } from './useCompensarEsquerda'
+import { vistaSemEsconder } from './vistaLivre'
 import { modoDeCorDoFluxo, useTema } from '../temas/useTema'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
@@ -78,6 +81,25 @@ function enquadrarSeSumiu(i: ReactFlowInstance<NoLousa>, estado: EstadoTela): vo
   if (estado.quadros.length > 0 && !algumQuadroVisivel(estado.quadros, estado.viewport)) {
     window.setTimeout(() => void i.fitView({ maxZoom: 1, duration: 300 }), 50)
   }
+}
+
+/**
+ * Ao abrir: se um quadro visivel comeca embaixo do topo ou da barra vertical (que flutuam sobre a lousa), a vista anda
+ * o minimo para ele sair de baixo (F8c). A vista nova e gravada pelo caminho de sempre.
+ */
+function destravarDoTopo(
+  i: ReactFlowInstance<NoLousa>,
+  tela: HTMLElement | null,
+  estado: EstadoTela,
+  gravar: (viewport: Viewport) => void,
+): void {
+  if (!tela) return
+  const atual = i.getViewport()
+  const caixas = estado.quadros.map((q) => q.caixa)
+  const nova = vistaSemEsconder(atual, caixas, { largura: tela.clientWidth, altura: tela.clientHeight })
+  if (nova === atual) return
+  void i.setViewport(nova)
+  gravar(nova)
 }
 
 /**
@@ -253,6 +275,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   const { aoMudar, aoMoverVista } = useSalvarLayout({ nos, aoMudarNos, viewportInicial: estado?.viewport, aoFalhar: falhou })
   const aoMudarTudo = juntarMudancas(blocos, aoMudar)
   const aoApertarMeio = usePanoMeio(instancia, aoMoverVista, ampliacao.esquecer)
+  useCompensarEsquerda(instancia, area, aoMoverVista)
   usePedidos(ampliacao, novo.abrirNoCentro, setAviso)
   const selecionados = useAlvos(nos)
   useMontarNos(estado, acoes, setNos)
@@ -285,11 +308,14 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado" e o veu
             onMoveStart={(evento) => evento && ampliacao.esquecer()}
             onMoveEnd={(_, viewport) => aoMoverVista(viewport)}
+            // clique no vazio da lousa fecha a gaveta solta; a fixa fica (F8c)
+            onPaneClick={cliqueNaLousa}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             onInit={(i) => {
               instancia.current = i
               enquadrarSeSumiu(i, estado)
+              destravarDoTopo(i, area.current, estado, aoMoverVista)
             }}
             defaultViewport={estado.viewport}
             fitView={vistaIntocada(estado.viewport)}

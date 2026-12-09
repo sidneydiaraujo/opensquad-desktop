@@ -161,6 +161,24 @@
 
 .react-flow__node:has(> .quadro-cartao[data-ampliado]) {
   z-index: 2000 !important;
+  /* o no fica no lugar (posicao e tamanho salvos); quem aparece e recebe o mouse e so o cartao, que cresce
+     (estilo inline do QuadroNode, cartaoAmpliado.ts). Clicar onde o no estava cai no veu e volta. */
+  pointer-events: none;
+}
+
+/* sem os quadradinhos de redimensionar, as bolinhas do time e a ponta do conector, que ficariam no lugar antigo */
+.react-flow__node:has(> .quadro-cartao[data-ampliado]) > :not(.quadro-cartao) {
+  visibility: hidden;
+}
+
+.quadro-cartao[data-ampliado] {
+  z-index: 1;
+  pointer-events: auto;
+}
+
+/* o "+" de abrir ao lado (F6b) sai do cartao: no ampliado ele ficaria solto na borda */
+.quadro-cartao[data-ampliado] .botao-ao-lado {
+  display: none;
 }
 
 /*

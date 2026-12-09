@@ -22,6 +22,7 @@ import { JanelaJuntar } from './JanelaJuntar'
 import type { AcoesLousa, QuadroNo } from './nos'
 import { RodapeQuadro } from './RodapeQuadro'
 import { QuadroAmpliado } from './useAmpliar'
+import { useEstiloAmpliado } from './useEstiloAmpliado'
 import { atencao, useAtencao, useMapaAtencao } from './useAtencao'
 
 /**
@@ -51,11 +52,13 @@ interface PropsCorpo {
   acoes: AcoesLousa
   /** Hibernado (R3.13): sem terminal ate acordar; acordar remonta e o main abre de novo. */
   sono: Sono
+  /** Ampliado (F8c): o cartao ja desfaz o zoom da lousa, entao o terminal desenha como a 100%. */
+  ampliado: boolean
   /** O cabecalho so mostra o 📎 e o rodape so aparece com o terminal aberto (T16.1, F5b). */
   aoEncerrado(encerrado: boolean): void
 }
 
-function CorpoQuadro({ quadro, repo, acoes, sono, aoEncerrado }: PropsCorpo): React.JSX.Element {
+function CorpoQuadro({ quadro, repo, acoes, sono, ampliado, aoEncerrado }: PropsCorpo): React.JSX.Element {
   const [geracao, setGeracao] = useState(0)
   const [saida, setSaida] = useState<{ chave: string; codigo: number } | null>(null)
   // trocar a conta ou acordar tambem remonta: a saida de um terminal antigo nao vale para o novo
@@ -96,7 +99,7 @@ function CorpoQuadro({ quadro, repo, acoes, sono, aoEncerrado }: PropsCorpo): Re
         aoSair={(codigo) => setSaida({ chave, codigo })}
         aoAviso={(aviso) => atencao.aplicar(quadro.id, aviso)}
         arquivos={arquivos}
-        zoom={zoom}
+        zoom={ampliado ? 1 : zoom}
         capa={<CapaQuadro quadro={quadro} repo={repo} />}
       />
       {encerrado && (
@@ -151,11 +154,13 @@ function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
  * agente, o rodape de respostas e escrever) com a aba
  * da conta saindo por cima, que diz quem paga. Trocar a conta remonta o terminal, que retoma a conversa.
  */
-export function QuadroNode({ data, selected }: NodeProps<QuadroNo>): React.JSX.Element {
+export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsoluteY }: NodeProps<QuadroNo>): React.JSX.Element {
   const { quadro, perfil, repo, rotulo, contas, acoes } = data
   const { classe, chamando } = useClasseQuadro(quadro.id)
   // ampliado (F6a): o no sobe acima do veu da lousa (quadro-moldura.css)
   const ampliado = useContext(QuadroAmpliado) === quadro.id
+  // o cartao cresce sobre o veu sem mexer na camera nem no tamanho salvo; arrastar fica travado (nodrag)
+  const estiloAmpliado = useEstiloAmpliado(ampliado, { x: positionAbsoluteX, y: positionAbsoluteY })
   const [juntando, setJuntando] = useState(false)
   const [encerrado, setEncerrado] = useState(false)
   const sono = useDormindo(quadro)
@@ -165,10 +170,10 @@ export function QuadroNode({ data, selected }: NodeProps<QuadroNo>): React.JSX.E
     <>
       <AlcaDoQuadro cor={perfil?.cor} />
       <div
-        className={classe}
+        className={ampliado ? `${classe} nodrag` : classe}
         data-quadro={quadro.id}
         data-ampliado={ampliado || undefined}
-        style={{ '--cor': perfil?.cor ?? '#555' } as React.CSSProperties}
+        style={{ '--cor': perfil?.cor ?? '#555', ...estiloAmpliado } as React.CSSProperties}
         onMouseDownCapture={() => chamando && atencao.marcarVisto(quadro.id)}
       >
         <ContaDoQuadro
@@ -195,7 +200,7 @@ export function QuadroNode({ data, selected }: NodeProps<QuadroNo>): React.JSX.E
             aoJuntar={() => setJuntando(true)}
           />
           <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} />
-          <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} sono={sono} aoEncerrado={setEncerrado} />
+          <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} sono={sono} ampliado={ampliado} aoEncerrado={setEncerrado} />
           <RodapeQuadro quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} aoAcordar={sono.acordar} />
           {juntando && (
             <JanelaJuntar

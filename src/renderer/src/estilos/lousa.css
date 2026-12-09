@@ -4,6 +4,20 @@
   height: 100%;
 }
 
+/*
+ * Gaveta fixa (F8c, alfinete): a lousa (pontos, quadros, minimapa, zoom) comeca depois da gaveta, como o editor do
+ * VS Code depois da lateral. 356 = left 64 + 292 de largura da gaveta (historico.css). <html data-gaveta-fixa> e
+ * marcado por lateral/gaveta.ts so com a fixa ligada e uma gaveta aberta. A barra vertical continua em left 14:
+ * o painel dela sai do fluxo da lousa (fixed escapa do overflow do React Flow) e fica onde sempre esteve.
+ */
+html[data-gaveta-fixa='sim'] .area-lousa {
+  margin-left: 356px;
+}
+
+html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.barra-ferramentas {
+  position: fixed;
+}
+
 .lousa-erro,
 .lousa-aviso,
 .lousa-vazia {
