@@ -28,34 +28,85 @@
   height: 100%;
 }
 
+/*
+ * Busca no terminal (F6b, foto buscaterm.png, prototipo `.busca-term`): uma caixinha --papel de 32 px no canto de cima
+ * a direita, com o campo (e um tracinho de divisao), o contador "1 de 3", as setas e o x em icone.
+ */
 .busca-terminal {
   position: absolute;
-  top: 6px;
-  right: 14px;
+  top: 8px;
+  right: 20px;
   z-index: 3;
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
-  padding: 4px 6px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  font-size: 12.5px;
+  color: var(--tinta);
+  white-space: nowrap;
   background: var(--papel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-m);
+  border-radius: 10px;
   box-shadow: var(--sombra-2);
 }
 
 .busca-terminal input {
-  width: 180px;
+  width: 130px;
+  padding: 0 6px 0 0;
   font: inherit;
-  font-size: 12px;
   color: var(--tinta);
   background: transparent;
   border: 0;
+  border-right: 1px solid var(--linha);
+  border-radius: 0;
   outline: none;
 }
 
+.busca-terminal input::placeholder {
+  color: var(--tinta-3);
+}
+
 .busca-contagem {
-  min-width: 52px;
-  font-size: 11px;
+  min-width: 38px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  color: var(--tinta-3);
+  text-align: center;
+}
+
+.busca-terminal .busca-botao {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   color: var(--tinta-2);
-  text-align: right;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  transition:
+    background var(--t),
+    color var(--t);
+}
+
+.busca-terminal .busca-botao:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+/* O achado: contorno na cor da marca sobre as celulas (decoracao do xterm, BuscaTerminal.tsx) */
+.terminal .xterm-decoration.busca-achado {
+  box-sizing: border-box;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px var(--marca);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busca-terminal .busca-botao {
+    transition: none;
+  }
 }

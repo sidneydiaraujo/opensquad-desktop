@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MAXIMO_LETRAS_PAPEL } from '../../../shared/time'
+import { Icone } from '../componentes/Icone'
 
 interface Props {
   papel: string | undefined
@@ -9,6 +10,8 @@ interface Props {
 /**
  * Papel do agente (T29.1): "Construtor", "Revisor"... Clique escreve; Enter guarda, Esc desiste.
  * Os colegas do time chamam o agente por esse nome, e ele assina os cards do KANBAN.md (D52).
+ * Foto papel.png (F6b): edita no lugar, num campo de contorno fino na cor da marca, com o cursor no fim; o lapis
+ * aparece so quando o mouse passa no papel (cabecalho.css).
  */
 export function PapelDoQuadro({ papel, aoSalvar }: Props): React.JSX.Element {
   const [escrevendo, setEscrevendo] = useState<string | null>(null)
@@ -20,6 +23,7 @@ export function PapelDoQuadro({ papel, aoSalvar }: Props): React.JSX.Element {
         onClick={() => setEscrevendo(papel ?? '')}
       >
         {papel ?? '+ papel'}
+        <Icone nome="lapis" tamanho={12} />
       </button>
     )
   }
@@ -33,6 +37,8 @@ export function PapelDoQuadro({ papel, aoSalvar }: Props): React.JSX.Element {
       className="papel-quadro-campo nodrag"
       aria-label="Papel do agente"
       autoFocus
+      size={Math.max(escrevendo.length, 8)}
+      onFocus={(e) => e.currentTarget.setSelectionRange(escrevendo.length, escrevendo.length)}
       maxLength={MAXIMO_LETRAS_PAPEL}
       placeholder="Revisor, QA…"
       value={escrevendo}

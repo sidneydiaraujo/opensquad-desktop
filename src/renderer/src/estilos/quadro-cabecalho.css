@@ -201,3 +201,93 @@
     transition: none;
   }
 }
+
+/*
+ * O "+" de abrir ao lado (F6b, foto aolado.png, prototipo `.ao-lado`): um circulo --papel de 30 px FORA do cartao, na
+ * borda direita, a meia altura (no terminal). Fica no DOM dentro do cabecalho, mas e posto contra o .quadro-cartao
+ * (nem o cabecalho nem o .quadro-obj sao posicionados, entao o corte do .quadro-obj nao o alcanca). Aparece quando o
+ * mouse esta no quadro, com o teclado nele, ou com o menu aberto. Seletores fortes: ganham das regras de .qh-acoes.
+ */
+.quadro-cartao .qh-acoes .botao-ao-lado {
+  position: absolute;
+  top: 50%;
+  right: -17px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  color: var(--tinta-2);
+  background: var(--papel);
+  border-radius: 50%;
+  box-shadow: var(--sombra-2);
+  opacity: 0;
+  transition:
+    opacity var(--t),
+    color var(--t);
+}
+
+.quadro-cartao:hover .qh-acoes .botao-ao-lado,
+.quadro-cartao .qh-acoes .botao-ao-lado:focus-visible,
+.quadro-cartao .qh-acoes .botao-ao-lado.botao-ao-lado-aberto {
+  opacity: 1;
+}
+
+.quadro-cartao .qh-acoes .botao-ao-lado:hover:not(:disabled),
+.quadro-cartao .qh-acoes .botao-ao-lado.botao-ao-lado-aberto {
+  color: var(--tinta);
+  background: var(--papel);
+}
+
+/* O menu (portal no body; a caixa base e a .conta-menu): titulo pequeno, itens com icone, nome e subtitulo */
+.conta-menu.menu-ao-lado {
+  gap: 0;
+  padding: 6px;
+  font-size: 12.5px;
+  background: var(--papel);
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 14px;
+}
+
+.menu-ao-lado .conta-menu-titulo {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--tinta-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.menu-ao-lado .conta-menu-item {
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+
+.menu-ao-lado .conta-menu-item .icone {
+  flex: none;
+  color: var(--tinta-2);
+}
+
+.ao-lado-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.35;
+}
+
+.menu-ao-lado .ao-lado-texto strong {
+  font-weight: 400;
+}
+
+.menu-ao-lado .conta-menu-item small {
+  font-size: 11.5px;
+  color: var(--tinta-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quadro-cartao .qh-acoes .botao-ao-lado {
+    transition: none;
+  }
+}

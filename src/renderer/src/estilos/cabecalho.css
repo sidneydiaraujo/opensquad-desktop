@@ -102,6 +102,49 @@
   color: var(--tinta-3);
 }
 
+/* o lapis (prototipo `.papel .i`): so aparece com o mouse no papel, mas o espaco fica reservado para nada pular */
+.qh-sub .papel-quadro .icone {
+  margin: 0 0 0 4px;
+  opacity: 0;
+  transition: opacity var(--t);
+}
+
+.qh-sub .papel-quadro:hover .icone,
+.qh-sub .papel-quadro:focus-visible .icone {
+  opacity: 0.7;
+}
+
+/*
+ * Editar o papel no lugar (F6b, foto papel.png, prototipo `.papel-edit`): campo --papel de 22 px com contorno fino
+ * na cor da marca e o cursor do campo. A faixa do papel corta o que passa dela (`overflow: hidden`), entao, so
+ * durante a edicao, ela deixa o contorno aparecer; a margem negativa devolve os 6 px de altura para o cabecalho nao pular.
+ */
+.qh-sub:has(.papel-quadro-campo) {
+  overflow: visible;
+}
+
+.qh-sub .papel-quadro-campo {
+  flex: 0 1 auto;
+  box-sizing: content-box;
+  min-width: 0;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 8px;
+  margin: -3px 0;
+  font: inherit;
+  color: var(--tinta);
+  caret-color: var(--tinta);
+  background: var(--papel);
+  border: 0;
+  border-radius: 7px;
+  outline: none;
+  box-shadow: 0 0 0 1.5px var(--marca);
+}
+
+.qh-sub .papel-quadro-campo::placeholder {
+  color: var(--tinta-3);
+}
+
 /* Botoes em icone, a direita; mais apagados ate o mouse chegar no quadro */
 .qh-acoes {
   display: flex;
@@ -181,21 +224,6 @@
   .qh-acoes .icone {
     transition: none;
   }
-}
-
-/* menu do ＋: nome em cima, explicacao embaixo (sem a bolinha de cor do menu de contas) */
-.ao-lado-explica {
-  margin: 0 8px 6px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--tinta-2);
-}
-
-.ao-lado-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.35;
 }
 
 /* "Tem certeza que deseja fechar?" abaixo do x (BotaoFechar) */
