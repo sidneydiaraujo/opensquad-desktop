@@ -1,7 +1,103 @@
-/* Quadro: corpo, capa da lousa vista de cima. */
-/* Terminal encerrado (T8.5) mora em quadro-estados.css; o corpo e a base onde ele se apoia. */
-.quadro-corpo {
+/*
+ * Quadro (F5a, desenho da Proposta C): um cartao --papel arredondado, sem borda na cor da conta, com a aba da
+ * conta saindo por cima e o terminal numa caixa interna. A aba fica fora do `.quadro-obj` (que corta o que passa
+ * da borda). Contorno de estado (esperando, pronto) e brilho de quem trabalha: quadro-estados.css.
+ */
+.quadro-cartao {
   position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-objeto);
+}
+
+.quadro-obj {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--papel);
+  border-radius: var(--r-objeto);
+  box-shadow: var(--sombra-1);
+  transition: box-shadow var(--t);
+}
+
+.quadro-cartao:hover .quadro-obj {
+  box-shadow: var(--sombra-2);
+}
+
+/* escolhido na lousa (clique ou Ctrl+clique): anel na cor da marca */
+.react-flow__node.selected .quadro-obj {
+  box-shadow:
+    0 0 0 2px var(--marca),
+    var(--sombra-2);
+}
+
+/* Aba da conta: sai por cima do quadro, a esquerda; o clique troca a conta (ContaDoQuadro) */
+.quadro-cartao > .quadro-conta,
+.quadro-cartao > .quadro-conta:hover {
+  position: absolute;
+  z-index: 7;
+  top: -27px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  max-width: calc(100% - 36px);
+  height: 30px;
+  padding: 0 12px 4px 5px;
+  overflow: hidden;
+  font-family: var(--f-corpo);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tinta-2);
+  white-space: nowrap;
+  background: var(--papel);
+  border: 0;
+  border-radius: 11px 11px 0 0;
+  box-shadow:
+    0 -1px 0 var(--linha),
+    1px 0 0 var(--linha),
+    -1px 0 0 var(--linha);
+  cursor: pointer;
+}
+
+.quadro-cartao > .quadro-conta:hover {
+  color: var(--tinta);
+}
+
+.aba-mono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font: 700 11px var(--f-titulo);
+  color: var(--papel);
+  background: var(--tinta);
+  border-radius: 50%;
+}
+
+/* conta que nao e a padrao: so o contorno (o E da foto) */
+.aba-mono-vazia {
+  color: var(--tinta);
+  background: none;
+  box-shadow: inset 0 0 0 1.6px var(--tinta);
+}
+
+.aba-provedor {
+  font-weight: 500;
+  color: var(--tinta-3);
+}
+
+/* O terminal numa caixa interna com borda --linha; o encerrado (T8.5) se apoia nela */
+.quadro-cartao .quadro-corpo {
+  position: relative;
+  margin: 10px 12px 12px;
+  overflow: hidden;
+  background: var(--terminal-fundo, var(--term-bg));
+  border: 1px solid var(--linha);
+  border-radius: var(--r-interno);
 }
 
 /* Capa do quadro com a lousa vista de cima (D46): letra grande no lugar do terminal parado */

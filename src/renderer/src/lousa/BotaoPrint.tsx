@@ -1,6 +1,7 @@
 // Botao 📎 "Colar print" no cabecalho do agente (T16.1): o mesmo que Ctrl+V com um print copiado.
 // O main so diz se ha imagem; quem cola e o proprio Claude, ao receber o Alt+V (ESC v).
 import { useEffect, useState } from 'react'
+import { Icone } from '../componentes/Icone'
 import { ALT_V } from '../componentes/teclas'
 
 const AVISO_MS = 3000
@@ -26,7 +27,7 @@ export function BotaoPrint({ quadroId }: { quadroId: string }): React.JSX.Elemen
         aria-label="Colar print"
         onClick={() => void colar().catch(() => setSemPrint(true))}
       >
-        📎
+        <Icone nome="print" tamanho={16} />
       </button>
       {semPrint && (
         <span className="aviso-print" role="status">

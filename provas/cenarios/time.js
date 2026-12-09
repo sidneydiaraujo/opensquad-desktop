@@ -244,7 +244,7 @@
   )
   // D66: com o Claude (falso) parado e sem trabalho, a apresentacao NAO e digitada: ela vai junto do
   // proximo trabalho (testes de FilaMensagens). Antes, cada mudanca no time gastava um "ok" de cada agente.
-  r.apresentacao.falsoPronto = await ate(() => /ECO DO TIME PRONTO/.test(texto('a1')), 80)
+  r.apresentacao.falsoPronto = await ate(() => /ECODOTIMEPRONTO/.test(semEspaco('a1')), 80)
   await espera(6000)
   r.apresentacao.naoChegouSozinha = !semEspaco('a1').includes('RECEBI:[Mãozinha]')
   r.apresentacao.semPontoEVirgula = !/RECEBI: \[Lousa\][^\n]*;/.test(texto('a1'))
@@ -268,7 +268,7 @@
     /já estão ligados/.test(r.recusaVolta.aviso ?? '') &&
     r.colegaPeloClique.criado &&
     r.colegaPeloClique.ligado &&
-    /⑂/.test(r.colegaPeloClique.pasta ?? '') &&
+    /⑂|ramo /.test(r.colegaPeloClique.pasta ?? '') &&
     r.colegaNoVazio.criado &&
     r.colegaNoVazio.distancia !== null &&
     r.colegaNoVazio.distancia < 120 &&

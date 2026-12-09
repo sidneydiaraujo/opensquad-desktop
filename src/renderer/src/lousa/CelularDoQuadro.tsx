@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import type { Quadro, QuandoAjusta } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { Icone } from '../componentes/Icone'
 
 const AVISO: Record<QuandoAjusta, string> = {
   agora: 'O agente reabriu na mesma conversa, já com a mudança.',
@@ -35,12 +36,13 @@ export function CelularDoQuadro(p: {
   return (
     <button
       className={`quadro-celular nodrag${ligado ? ' quadro-celular-ligado' : ''}`}
+      aria-label="Celular do quadro"
       aria-pressed={ligado}
       disabled={ocupado}
       title={[dica, aviso].filter(Boolean).join('\n')}
       onClick={alternar}
     >
-      📱 celular
+      <Icone nome="cel" tamanho={16} />
     </button>
   )
 }

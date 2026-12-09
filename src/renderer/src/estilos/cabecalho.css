@@ -1,111 +1,186 @@
 /*
- * Cabecalho do quadro (D47, pedido do Sidney em 27/10/2026): 10% maior que o de antes, letra
- * Bahnschrift (vem com o Windows) mais viva, e os botoes de ampliar e fechar com fundo na cor
- * da acao para achar de relance. Tudo dentro de .cabecalho-quadro: o resto do app nao muda.
+ * Cabecalho do quadro (F5a, Proposta C): titulo grande, embaixo o papel e o lugar onde o quadro trabalha (pasta ou
+ * ramo), e os botoes em icone a direita. Fonte Bahnschrift no titulo (D47). A faixa de estado vem logo abaixo
+ * (quadro-estados.css) e a aba da conta sai por cima do quadro (quadro-moldura.css).
  */
-.cabecalho-quadro {
-  gap: 9px;
-  min-height: 31px;
-  padding: 4px 9px 4px 11px;
-  font-family: var(--f-titulo);
-  font-size: 13px;
-  color: var(--cabecalho-texto);
-  /* um toque da cor da conta no alto, sumindo para o cartao */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cor) 16%, var(--papel-2)), var(--papel-2));
-  border-bottom: 1px solid color-mix(in srgb, var(--cor) 30%, var(--linha));
+.quadro-cartao .cabecalho-quadro {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
   box-sizing: border-box;
+  padding: 14px 10px 10px 16px;
+  font-family: var(--f-titulo);
+  font-size: 12px;
+  color: var(--tinta);
+  cursor: grab;
+  background: transparent;
 }
 
-.cabecalho-quadro .quadro-pasta {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--cabecalho-texto);
+.qh-nome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quadro-cartao .qh-titulo {
+  display: block;
+  overflow: hidden;
+  font: 600 17px/1.15 var(--f-titulo);
+  letter-spacing: -0.01em;
+  color: var(--tinta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qh-sub {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--f-corpo);
+  font-size: 12px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+
+.qh-sub .quadro-pasta,
+.qh-sub .quadro-ramo {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tinta-2);
+  text-overflow: ellipsis;
+}
+
+.qh-sub .icone {
+  margin-right: 4px;
+  vertical-align: -2px;
 }
 
 /* R2.10: agente na pasta do usuario */
-.cabecalho-quadro .quadro-pasta-ampla {
+.qh-sub .quadro-pasta-ampla {
   color: var(--esp);
   cursor: help;
 }
 
-.cabecalho-quadro button,
-.cabecalho-quadro input {
-  font-family: inherit;
-}
-
-/* pilulas (terminal, papel, modelo, esforco): borda e letra mais fortes */
-.cabecalho-quadro .etiqueta,
-.cabecalho-quadro .papel-quadro,
-.cabecalho-quadro .quadro-modelo {
-  padding: 1px 9px;
-  font-size: 12px;
-  color: var(--cabecalho-texto);
-  border-color: var(--linha-forte);
-}
-
-.cabecalho-quadro .papel-vazio {
-  color: var(--tinta-2);
-}
-
-.cabecalho-quadro .quadro-modelo-alerta {
-  color: var(--esp);
-  border-color: var(--esp);
-}
-
-.cabecalho-quadro .quadro-conta {
-  padding: 1px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  border-width: 1.5px;
-  background: color-mix(in srgb, var(--cor) 12%, transparent);
-}
-
-.cabecalho-quadro .selo-agente {
-  font-size: 12px;
-}
-
-/* 📎 colar print: mais claro que o cinza de antes */
-.cabecalho-quadro .botao-print {
-  color: var(--cabecalho-texto);
-}
-
-/* Botoes de acao: quadrado com fundo na cor da acao (azul amplia, vermelho fecha) */
-.cabecalho-quadro .botao-acao {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 23px;
-  height: 23px;
+/* "terminal" no quadro comum: so a palavra, sem pilula */
+.qh-sub .etiqueta {
   padding: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-  border: 1px solid;
-  border-radius: var(--raio-m);
-  cursor: pointer;
-  transition:
-    background 0.12s,
-    color 0.12s;
+  font-size: 12px;
+  color: var(--tinta-2);
+  background: none;
+  border: 0;
 }
 
-.cabecalho-quadro .botao-acao-ampliar {
-  color: var(--acao-ampliar);
-  background: color-mix(in srgb, var(--acao-ampliar) 18%, transparent);
-  border-color: color-mix(in srgb, var(--acao-ampliar) 55%, transparent);
-}
-
-.cabecalho-quadro .botao-acao-ampliar:hover {
-  color: var(--marca-tx);
-  background: var(--acao-ampliar);
-}
-
-/* ＋ outro quadro nesta pasta, fora do time (A20): neutro, para nao competir com ampliar e fechar */
-.cabecalho-quadro .botao-ao-lado {
-  color: var(--cabecalho-texto);
+/* o papel (T29.1): texto simples que vira campo ao clicar; um fundo suave ao passar o mouse */
+.qh-sub .papel-quadro {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: none;
+  padding: 0 4px;
+  margin-left: -4px;
+  overflow: hidden;
+  font: inherit;
+  color: var(--tinta-2);
+  cursor: text;
   background: transparent;
-  border-color: color-mix(in srgb, var(--cabecalho-texto) 40%, transparent);
+  border: 0;
+  border-radius: 6px;
+}
+
+.qh-sub .papel-quadro:hover {
+  background: var(--papel-2);
+}
+
+.qh-sub .papel-vazio {
+  color: var(--tinta-3);
+}
+
+/* Botoes em icone, a direita; mais apagados ate o mouse chegar no quadro */
+.qh-acoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.qh-acoes .botao-acao,
+.qh-acoes .botao-print,
+.qh-acoes .quadro-kanban,
+.qh-acoes .quadro-celular {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font: inherit;
+  color: var(--tinta-2);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  transition:
+    background var(--t),
+    color var(--t);
+}
+
+.qh-acoes .botao-acao:hover:not(:disabled),
+.qh-acoes .botao-print:hover:not(:disabled),
+.qh-acoes .quadro-kanban:hover:not(:disabled),
+.qh-acoes .quadro-celular:hover:not(:disabled),
+.qh-acoes .botao-acao[aria-expanded='true'],
+.qh-acoes .botao-print[aria-expanded='true'],
+.qh-acoes .quadro-kanban[aria-expanded='true'],
+.qh-acoes .quadro-celular[aria-expanded='true'] {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.qh-acoes .botao-acao:disabled,
+.qh-acoes .botao-print:disabled,
+.qh-acoes .quadro-kanban:disabled,
+.qh-acoes .quadro-celular:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.qh-acoes .icone {
+  opacity: 0.7;
+  transition: opacity var(--t);
+}
+
+.quadro-cartao:hover .qh-acoes .icone {
+  opacity: 1;
+}
+
+/* kanban e celular ligados: na cor da marca */
+.qh-acoes .quadro-kanban-ligado,
+.qh-acoes .quadro-celular-ligado {
+  color: var(--marca);
+  background: color-mix(in srgb, var(--marca) 12%, transparent);
+}
+
+/* o x ainda e o texto do BotaoFechar (a F5b o troca pelo icone e pelo segurar para fechar) */
+.qh-acoes .botao-fechar {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qh-acoes .botao-acao,
+.qh-acoes .botao-print,
+.qh-acoes .quadro-kanban,
+.qh-acoes .quadro-celular,
+  .qh-acoes .icone {
+    transition: none;
+  }
 }
 
 /* menu do ＋: nome em cima, explicacao embaixo (sem a bolinha de cor do menu de contas) */
@@ -121,28 +196,6 @@
   flex-direction: column;
   gap: 2px;
   line-height: 1.35;
-}
-
-.cabecalho-quadro .botao-ao-lado:hover {
-  background: color-mix(in srgb, var(--cabecalho-texto) 18%, transparent);
-}
-
-.cabecalho-quadro .botao-acao-fechar {
-  font-size: 19px;
-  color: var(--acao-fechar);
-  background: color-mix(in srgb, var(--acao-fechar) 18%, transparent);
-  border-color: color-mix(in srgb, var(--acao-fechar) 55%, transparent);
-}
-
-.cabecalho-quadro .botao-acao-fechar:hover {
-  color: var(--marca-tx);
-  background: var(--acao-fechar);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cabecalho-quadro .botao-acao {
-    transition: none;
-  }
 }
 
 /* "Tem certeza que deseja fechar?" abaixo do x (BotaoFechar) */
@@ -180,32 +233,4 @@
   color: var(--perigo);
   background: var(--perigo-fundo);
   border-color: var(--perigo-borda);
-}
-
-/* Kanban (A24) e celular (A33) do agente: apagados desligados, na cor de destaque ligados */
-.cabecalho-quadro .quadro-kanban,
-.cabecalho-quadro .quadro-celular {
-  flex: none;
-  padding: 1px 8px;
-  font-size: 12px;
-  color: var(--tinta-2);
-  background: transparent;
-  border: 1px dashed var(--linha-forte);
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.cabecalho-quadro .quadro-kanban:hover,
-.cabecalho-quadro .quadro-celular:hover {
-  color: var(--cabecalho-texto);
-  border-color: var(--marca);
-}
-
-.cabecalho-quadro .quadro-kanban-ligado,
-.cabecalho-quadro .quadro-celular-ligado {
-  color: var(--marca);
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--marca) 60%, transparent);
-  background: color-mix(in srgb, var(--marca) 12%, transparent);
 }

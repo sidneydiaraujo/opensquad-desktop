@@ -1,22 +1,7 @@
-/* Cabecalho do quadro: ampliar, colar print (T16.1), juntar e modelo/esforco do agente (T19.2). */
-.botao-ampliar {
-  padding: 0 2px;
-  font: inherit;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--tinta-2);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.botao-ampliar:hover {
-  color: var(--tinta);
-}
-
-/* 📎 Colar print (T16.1) e o aviso de 3 s quando nao ha print copiado */
+/* Cabecalho do quadro: aviso de colar print (T16.1) e o chip de modelo e esforco do agente (T19.2, F5a). */
 .botao-print-caixa {
   position: relative;
+  display: inline-flex;
 }
 
 .aviso-print {
@@ -33,39 +18,123 @@
   border-radius: var(--raio-m);
 }
 
-/* Juntar a copia separada (T11.2, D19) */
-.botao-juntar {
-  padding: 1px 8px;
-  font-size: 11px;
+/* Chip da faixa de estado: "Opus ▂▃▅▇" (modelo e as barrinhas do esforco); cada metade abre a sua lista */
+.chip-modelo {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tinta-2);
+  background: var(--papel);
+  border-radius: var(--r-pilula);
+  box-shadow: 0 0 0 1px var(--linha);
 }
 
-/* Modelo e esforco do agente (T19.2): "Opus 5.5 ▾" e "alto ▾" no cabecalho */
 .quadro-modelo {
-  flex: none;
-  max-width: 110px;
-  padding: 1px 6px;
+  position: relative;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 100px;
+  padding: 0;
   overflow: hidden;
   font: inherit;
-  font-size: 11px;
-  color: var(--tinta);
-  white-space: nowrap;
+  color: inherit;
   text-overflow: ellipsis;
-  background: transparent;
-  border: 1px solid var(--linha);
-  border-radius: var(--r-pilula);
+  white-space: nowrap;
   cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--raio-p);
 }
 
 .quadro-modelo:hover {
-  background: color-mix(in srgb, var(--tinta) 6%, transparent);
+  color: var(--tinta);
 }
 
 /* antes do primeiro painel do agente: o guardado no quadro, ainda nao confirmado */
 .quadro-modelo-guardado {
-  color: var(--tinta-2);
+  color: var(--tinta-3);
 }
 
-.quadro-modelo-alerta {
+.quadro-modelo-alerta,
+.quadro-modelo-alerta:hover {
   color: var(--esp);
-  border-color: var(--esp);
+}
+
+/* as barrinhas do esforco: quatro, crescendo; as acesas dizem o nivel */
+.esforco-barras {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 11px;
+}
+
+.esforco-barras i {
+  width: 3px;
+  background: var(--linha-forte);
+  border-radius: 2px;
+}
+
+.esforco-barras i:nth-child(1) {
+  height: 5px;
+}
+
+.esforco-barras i:nth-child(2) {
+  height: 7px;
+}
+
+.esforco-barras i:nth-child(3) {
+  height: 9px;
+}
+
+.esforco-barras i:nth-child(4) {
+  height: 11px;
+}
+
+.esforco-barras i.ligada {
+  background: var(--tinta-2);
+}
+
+.quadro-modelo-guardado .esforco-barras i.ligada {
+  background: var(--tinta-3);
+}
+
+/* o nome do nivel so para leitor de tela (o desenho sao as barras) */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* o anel do contexto na faixa (foto: 24 px, cinza; ambar e vermelho quando enche) */
+.faixa-estado .anel {
+  --anel-cor: var(--tinta-2);
+
+  width: 24px;
+  height: 24px;
+}
+
+.faixa-estado .anel-alerta {
+  --anel-cor: var(--esp);
+}
+
+.faixa-estado .anel-perigo {
+  --anel-cor: var(--perigo);
+}
+
+.faixa-estado .anel-fundo {
+  stroke: var(--linha-forte);
+}
+
+.faixa-estado .anel text {
+  font-weight: 700;
+  fill: var(--tinta-2);
 }

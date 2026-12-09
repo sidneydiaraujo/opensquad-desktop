@@ -17,8 +17,23 @@
   const { pastaDemo, apoio } = prova.dados
   const r = { passos: [] }
   const texto = () => [...document.querySelectorAll('[data-quadro="a1"] .xterm-rows > div')].map((d) => d.textContent).join('\n')
-  /** As linhas da tela emendadas: o comando longo do Claude quebra em qualquer coluna. */
-  const corrido = () => texto().replace(/\n/g, '')
+  /** As linhas da tela, sem espacos: o terminal quebra o que e longo em qualquer coluna (e perde o espaco da quebra). */
+  const corrido = () => texto().replace(/\s+/g, '')
+  /**
+   * Tudo que o PowerShell deste quadro ja escreveu, sem escapes nem espacos. O comando do Claude leva a regra
+   * do agente na linha (milhares de caracteres): numa tela de poucas linhas o comeco dele (--model, --effort)
+   * rola para fora antes de o Claude abrir, e a tela deixa de provar o que foi digitado. O fluxo nao depende
+   * do tamanho do quadro nem do comprimento da pasta.
+   */
+  let fluxo = ''
+  const desligaFluxo = window.lousa.terminais.aoDados((id, d) => {
+    if (id === 'a1') fluxo += d
+  })
+  const digitado = () =>
+    fluxo
+      // eslint-disable-next-line no-control-regex
+      .replace(/\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
+      .replace(/\s+/g, '')
   const escrever = (dados) => window.lousa.terminais.escrever('a1', dados)
   const ate = async (condicao, vezes) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
@@ -35,7 +50,8 @@
   let digitouComando = false
   const vigiar = () => (digitouComando ||= /RECEBI: \/(model|effort)|^\s*>\s*\/(model|effort)/m.test(texto()))
   const confianca = () => /trust/i.test(texto())
-  const powershell = () => /PS [^\n]*>\s*$/.test(texto().trimEnd() + ' ')
+  // o prompt do PowerShell leva a pasta inteira e quebra em 2 linhas quando ela e comprida: junta as ultimas
+  const powershell = () => /PS [^>]*>\s*$/.test(texto().trimEnd().split('\n').slice(-3).join('') + ' ')
   /** A pergunta de confianca de um Claude que (re)abriu: "No, exit" e volta ao PowerShell. */
   const sairDaConfianca = async () => {
     const perguntou = await ate(confianca, 160)
@@ -45,7 +61,7 @@
   const falso = `${pastaDemo}\\..\\claude-falso\\claude.exe`
   const rodarFalso = async () => {
     await escrever(`cls; & '${falso}' '${apoio}\\eco-modelo.mjs'\r`)
-    return ate(() => /ECO DO MODELO PRONTO/.test(texto()), 80)
+    return ate(() => /ECODOMODELOPRONTO/.test(corrido()), 80)
   }
   let quando = Date.now()
   const painelNaTela = async (esforco) => {
@@ -66,7 +82,7 @@
   // a resposta chega depois de o main perguntar ao Windows se ha um claude.exe (alguns segundos)
   r.avisoNaConfianca = await ate(() => botoes()[0]?.title.includes('Vale quando o agente parar'), 40)
   await espera(2500)
-  r.naoReabriuNaConfianca = confianca() && !/--model sonnet/.test(corrido())
+  r.naoReabriuNaConfianca = confianca() && !/--modelsonnet/.test(digitado())
   r.passos.push('1 confianca')
 
   // 2. "No, exit"; o painel gravado pelo PowerShell = a primeira linha de status: reabre
@@ -76,7 +92,7 @@
   await espera(2500)
   const json = '{"model":{"id":"claude-opus-5-5","display_name":"Opus 5.5 (1M context)"},"effort":{"level":"medium"}}'
   await escrever(`Set-Content -Encoding utf8 -Path '${pastaDemo}\\..\\dados\\agentes\\a1.json' -Value '${json}'\r`)
-  r.reabriuAoFicarPronto = await ate(() => /--model sonnet/.test(corrido()), 80)
+  r.reabriuAoFicarPronto = await ate(() => /--modelsonnet/.test(digitado()), 80)
   r.saiuDeNovo = await sairDaConfianca()
   await painelNaTela('medium')
   r.comPainel = rotulos()
@@ -88,7 +104,7 @@
   await espera(1200)
   vigiar()
   await escolher(1, 'alto')
-  r.reabriuParado = await ate(() => /--model sonnet --effort high/.test(corrido()), 80)
+  r.reabriuParado = await ate(() => /--modelsonnet--efforthigh/.test(digitado()), 80)
   r.saiuDepoisDoAlto = await sairDaConfianca()
   r.passos.push('3 parado')
 
@@ -101,9 +117,9 @@
   r.avisoTrabalhando = await ate(() => botoes()[0]?.title.includes('Vale quando o agente parar'), 40)
   vigiar()
   await espera(1500)
-  r.naoReabriuTrabalhando = /ECO DO MODELO PRONTO/.test(texto()) && !/--model haiku/.test(corrido())
+  r.naoReabriuTrabalhando = /ECODOMODELOPRONTO/.test(corrido()) && !/--modelhaiku/.test(digitado())
   await escrever('pare\r')
-  r.reabriuAoParar = await ate(() => /--model haiku --effort high/.test(corrido()), 80)
+  r.reabriuAoParar = await ate(() => /--modelhaiku--efforthigh/.test(digitado()), 80)
   r.saiuNoFim = await sairDaConfianca()
   await prova.foto('2-reaberto')
   r.passos.push('4 trabalhando')
@@ -120,6 +136,7 @@
 
   await escrever('exit\r')
   await espera(1500)
+  desligaFluxo()
 
   r.ok =
     r.antesDoPainel.length === 2 &&
@@ -130,7 +147,7 @@
     r.voltouAoPowerShell &&
     r.reabriuAoFicarPronto &&
     r.saiuDeNovo &&
-    r.comPainel[0]?.texto === 'Opus 5.5 ▾' &&
+    r.comPainel[0]?.texto === 'Opus 5.5' &&
     !r.comPainel[0]?.cinza &&
     r.falsoPronto &&
     r.reabriuParado &&
@@ -140,7 +157,7 @@
     r.naoReabriuTrabalhando &&
     r.reabriuAoParar &&
     r.recusado.alerta &&
-    r.recusado.texto === '⚠ médio ▾' &&
+    r.recusado.texto === 'médio' &&
     r.salvo.modelo === 'haiku' &&
     r.salvo.esforco === 'high' &&
     r.nuncaDigitouModel

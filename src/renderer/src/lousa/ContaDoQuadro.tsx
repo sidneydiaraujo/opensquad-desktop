@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PerfilComConta, TipoQuadro } from '../../../shared/model'
 import { useFecharFora } from '../componentes/useFecharFora'
+import { abaDaConta } from './abaDaConta'
 
 interface Props {
   perfil: PerfilComConta | undefined
@@ -70,8 +71,9 @@ function ListaContas(p: {
 }
 
 /**
- * Selo da conta no cabecalho do quadro (D14): a conta so diz quem paga. Trocar mantem o
- * quadro, a pasta e a conversa. O menu vai para o body: dentro do no ficaria sob outros quadros.
+ * Aba da conta, saindo por cima do quadro (F5a, D14): bolinha com a letra, o nome da conta e, em cinza, o
+ * provedor. So diz quem paga. Trocar mantem o quadro, a pasta e a conversa. O menu vai para o body: dentro do
+ * no ficaria sob outros quadros. Quem desenha a posicao (por cima do cartao) e o quadro-moldura.css.
  */
 export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.JSX.Element {
   const [lugar, setLugar] = useState<{ x: number; y: number } | null>(null)
@@ -79,6 +81,7 @@ export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const menu = useRef<HTMLDivElement>(null)
+  const aba = abaDaConta(perfil)
   const fechar = (): void => {
     setLugar(null)
     setEscolhida(null)
@@ -108,8 +111,11 @@ export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.
           setLugar({ x: Math.min(r.right - LARGURA_MENU, window.innerWidth - LARGURA_MENU - 8), y: r.bottom + 4 })
         }}
       >
-        <span className="bolinha" aria-hidden="true" />
-        {perfil?.nome ?? 'conta não encontrada'} ▾
+        <span className={`aba-mono${aba.cheia ? '' : ' aba-mono-vazia'}`} aria-hidden="true">
+          {aba.letra}
+        </span>
+        {aba.nome}
+        {aba.provedor && <span className="aba-provedor">{aba.provedor}</span>}
       </button>
       {lugar &&
         createPortal(

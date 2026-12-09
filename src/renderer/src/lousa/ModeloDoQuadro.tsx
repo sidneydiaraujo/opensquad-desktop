@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ESFORCOS, MODELOS, type AjusteAgente, type Esforco, type Modelo, type Quadro, type QuandoAjusta } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { Icone } from '../componentes/Icone'
 import { useFecharFora } from '../componentes/useFecharFora'
 import {
   esforcoRecusado,
@@ -12,6 +13,7 @@ import {
   rotuloDoModelo,
   type Rotulo,
 } from './modelo'
+import { barrasDoEsforco, TOTAL_DE_BARRAS } from './estadoDaFaixa'
 import { usePainel } from './usePainel'
 
 const LARGURA_MENU = 200
@@ -31,11 +33,13 @@ interface PropsSeletor<T extends string> {
   atual: T | null
   /** "este modelo nao aceita esse nivel" (T19.2) */
   alerta?: string | null
+  /** Desenho do botao no lugar do texto do rotulo (o esforco desenha as barrinhas; o texto fica so para leitor de tela). */
+  desenho?: React.ReactNode
   dica: string
   aoEscolher(valor: T): Promise<QuandoAjusta>
 }
 
-/** Botao "Opus ▾" com a lista em portal, igual ao selo da conta (dentro do no ficaria sob outros quadros). */
+/** Botao "Opus" com a lista em portal, igual a aba da conta (dentro do no ficaria sob outros quadros). */
 function Seletor<T extends string>(p: PropsSeletor<T>): React.JSX.Element {
   const [lugar, setLugar] = useState<{ x: number; y: number } | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -60,8 +64,8 @@ function Seletor<T extends string>(p: PropsSeletor<T>): React.JSX.Element {
           setLugar({ x: Math.min(r.left, window.innerWidth - LARGURA_MENU - 8), y: r.bottom + 4 })
         }}
       >
-        {p.alerta ? '⚠ ' : ''}
-        {p.rotulo.texto} ▾
+        {p.alerta && <Icone nome="alerta" tamanho={12} />}
+        {p.desenho ?? p.rotulo.texto}
       </button>
       {lugar &&
         createPortal(
@@ -82,8 +86,22 @@ function Seletor<T extends string>(p: PropsSeletor<T>): React.JSX.Element {
   )
 }
 
+/** As barrinhas do esforco (F5a): quatro, crescendo; as acesas dizem o nivel. O nome do nivel fica para leitor de tela. */
+function BarrasDoEsforco({ nivel, texto }: { nivel: number; texto: string }): React.JSX.Element {
+  return (
+    <>
+      <span className="esforco-barras" aria-hidden="true">
+        {Array.from({ length: TOTAL_DE_BARRAS }, (_, i) => (
+          <i key={i} className={i < nivel ? 'ligada' : undefined} />
+        ))}
+      </span>
+      <span className="so-leitor">{texto}</span>
+    </>
+  )
+}
+
 /**
- * Modelo e esforco do agente Claude no cabecalho (T19.2, D25). O rotulo diz o que o painel do
+ * Modelo e esforco do agente Claude, um chip na faixa de estado (T19.2, D25). O rotulo diz o que o painel do
  * agente conta (Fatia 17); antes dele, o guardado no quadro, em cinza. A tela so manda o valor
  * da lista (agentes:ajustar); o main reabre o agente com ele na mesma conversa (D49).
  */
@@ -105,8 +123,10 @@ export function ModeloDoQuadro({ quadro }: { quadro: Quadro }): React.JSX.Elemen
   const modeloAtual = painel?.modelo ? familiaDoModelo(painel.modelo.id) : (guardado.modelo ?? null)
   const recusado = esforcoRecusado(pedido, painel)
 
+  const rotuloEsforco = rotuloDoEsforco(guardado, painel)
+  const nivel = barrasDoEsforco(painel?.esforco ?? guardado.esforco)
   return (
-    <>
+    <span className="chip-modelo">
       <Seletor<Modelo>
         titulo="Modelo deste agente"
         rotulo={rotuloDoModelo(guardado, painel)}
@@ -118,7 +138,8 @@ export function ModeloDoQuadro({ quadro }: { quadro: Quadro }): React.JSX.Elemen
       />
       <Seletor<Esforco>
         titulo="Esforço (quanto o Claude pensa)"
-        rotulo={rotuloDoEsforco(guardado, painel)}
+        rotulo={rotuloEsforco}
+        desenho={<BarrasDoEsforco nivel={nivel} texto={rotuloEsforco.texto} />}
         opcoes={ESFORCOS}
         nomes={NOME_ESFORCO}
         atual={painel?.esforco ?? guardado.esforco ?? null}
@@ -126,6 +147,6 @@ export function ModeloDoQuadro({ quadro }: { quadro: Quadro }): React.JSX.Elemen
         dica="Troca na hora, até com o agente trabalhando. Mais esforço: respostas mais pensadas, mais lentas e com mais uso da conta."
         aoEscolher={(esforco) => ajustar({ esforco })}
       />
-    </>
+    </span>
   )
 }

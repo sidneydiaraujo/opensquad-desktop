@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TipoQuadro } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { Icone } from '../componentes/Icone'
 import { useFecharFora } from '../componentes/useFecharFora'
 
 const LARGURA_MENU = 260
@@ -47,7 +48,7 @@ export function BotaoAoLado({ rotulo, aoAbrir }: Props): React.JSX.Element {
           setLugar({ x: Math.min(r.right - LARGURA_MENU, window.innerWidth - LARGURA_MENU - 8), y: r.bottom + 4 })
         }}
       >
-        ＋
+        <Icone nome="mais" tamanho={16} />
       </button>
       {lugar &&
         createPortal(

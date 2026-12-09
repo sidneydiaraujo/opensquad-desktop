@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import type { Quadro, QuandoAjusta } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { Icone } from '../componentes/Icone'
 
 const AVISO: Record<QuandoAjusta, string> = {
   agora: 'O agente reabriu na mesma conversa, já com a mudança.',
@@ -53,12 +54,13 @@ export function KanbanDoQuadro(p: {
   return (
     <button
       className={`quadro-kanban nodrag${ligado ? ' quadro-kanban-ligado' : ''}`}
+      aria-label="Kanban do quadro"
       aria-pressed={ligado}
       disabled={ocupado}
       title={[dica, aviso].filter(Boolean).join('\n')}
       onClick={alternar}
     >
-      ▦ kanban
+      <Icone nome="kanban" tamanho={16} />
     </button>
   )
 }

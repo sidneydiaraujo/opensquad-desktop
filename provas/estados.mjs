@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path'
 import { prepararAtualizacao } from './apoio/atualizar.mjs'
 import { estadoCompartilhado, prepararCompartilhado } from './apoio/compartilhado.mjs'
 
-const caixa = (x, largura) => ({ x, y: 40, largura, altura: 380 })
+const caixa = (x, largura) => ({ x, y: 40, largura, altura: 440 }) // 440 (F5a): o cabecalho novo e a faixa ocupam ~60 px a mais; o terminal fica com as linhas de antes
 
 const terminal = (id, repoId, perfilId, x, largura) => ({
   id,
@@ -174,7 +174,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
       ...terminal(id, repoId, perfilId, x, 460),
       tipo: 'agente',
       titulo: `Claude ${id.slice(1)}`,
-      caixa: { x, y, largura: 460, altura: 300 },
+      caixa: { x, y, largura: 460, altura: 370 },
       kanban: true, // A22: os agentes do estado time seguem o kanban do projeto
     })
     return {

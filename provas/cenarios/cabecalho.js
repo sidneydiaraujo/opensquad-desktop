@@ -1,7 +1,8 @@
 // estado: demo
-// D47: cabecalho do quadro 10% maior (antes ~28 px de altura a 100%), letra Bahnschrift, botoes
-// ⤢ (azul) e × (vermelho) com fundo; borda do quadro de 2 px (4 px em cima). Mede a 100% de
-// zoom (altura na tela / zoom) e tira a foto com o t1 ampliado. Foto: 1-cabecalho.
+// D47 e F5a: cabecalho do quadro no desenho da Proposta C: titulo grande em Bahnschrift e, embaixo, o papel e a
+// pasta (~60 px de altura a 100%, antes ~31 px); botoes ⤢ e × em icone de 28 px, sem fundo; cartao arredondado
+// (20 px) sem borda na cor da conta, com a aba da conta por cima. Mede a 100% de zoom (altura na tela / zoom) e
+// tira a foto com o t1 ampliado. Foto: 1-cabecalho.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -19,9 +20,13 @@
       altura: Math.round((cab.getBoundingClientRect().height / z) * 10) / 10,
       fonte: css(cab).fontFamily,
       pasta: css(q('[data-quadro="t1"] .quadro-pasta')).fontSize,
-      ampliar: { fundo: css(ampliar).backgroundColor, cor: css(ampliar).color },
-      fechar: { fundo: css(fechar).backgroundColor, cor: css(fechar).color },
-      borda: css(q('[data-quadro="t1"]')).borderLeftWidth + ' / ' + css(q('[data-quadro="t1"]')).borderTopWidth,
+      ampliar: { lado: `${css(ampliar).width} x ${css(ampliar).height}`, icone: !!ampliar.querySelector('svg.icone') },
+      fechar: { lado: `${css(fechar).width} x ${css(fechar).height}` },
+      moldura: {
+        raio: css(q('[data-quadro="t1"] .quadro-obj')).borderTopLeftRadius,
+        borda: css(q('[data-quadro="t1"] .quadro-obj')).borderLeftWidth,
+        aba: !!q('[data-quadro="t1"] > .quadro-conta'),
+      },
     }
     ampliar.click()
     await espera(3000)
@@ -32,9 +37,9 @@
   const m = r.medidas
   r.ok =
     r.erros.length === 0 &&
-    m.altura >= 30 && m.altura <= 32.5 &&
+    m.altura >= 56 && m.altura <= 66 &&
     m.fonte.startsWith('Bahnschrift') &&
-    m.ampliar.fundo !== 'rgba(0, 0, 0, 0)' && m.fechar.fundo !== 'rgba(0, 0, 0, 0)' &&
-    m.borda === '2px / 4px'
+    m.ampliar.lado === '28px x 28px' && m.ampliar.icone && m.fechar.lado === '28px x 28px' &&
+    m.moldura.raio === '20px' && m.moldura.borda === '0px' && m.moldura.aba
   return r
 })()

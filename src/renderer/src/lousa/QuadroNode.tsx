@@ -13,6 +13,8 @@ import '../estilos/alca.css'
 import { brilhoDoQuadro, chamaAtencao, seloDoAviso } from './atencao'
 import { BolinhasTime } from './BolinhasTime'
 import { CabecalhoQuadro } from './CabecalhoQuadro'
+import { ContaDoQuadro } from './ContaDoQuadro'
+import { FaixaEstado } from './FaixaEstado'
 import { PontaCentro } from './blocos/PontaCentro'
 import { CapaDormindo, useDormindo } from './Dormindo'
 import { JanelaJuntar } from './JanelaJuntar'
@@ -110,13 +112,17 @@ function CorpoQuadro({ quadro, repo, acoes, aoEncerrado }: PropsCorpo): React.JS
   )
 }
 
-/** Classe do quadro: ambar parado pedindo atencao; brilho na borda trabalhando (T21.2, D36). */
+/**
+ * Classe do quadro: contorno parado pedindo atencao (ambar esperando; verde quando terminou); brilho na
+ * borda trabalhando (T21.2, D36).
+ */
 function useClasseQuadro(quadroId: string): { classe: string; chamando: boolean } {
   const mapa = useMapaAtencao()
   const chamando = chamaAtencao(mapa.get(quadroId))
   const brilho = brilhoDoQuadro(mapa, quadroId)
-  const classes = ['quadro']
+  const classes = ['quadro-cartao']
   if (chamando) classes.push('quadro-chamando')
+  if (chamando && mapa.get(quadroId)?.aviso.estado === 'terminou') classes.push('quadro-pronto')
   if (brilho) classes.push('quadro-trabalhando')
   if (brilho === 'anima') classes.push('quadro-brilho')
   return { classe: classes.join(' '), chamando }
@@ -142,8 +148,8 @@ function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
 }
 
 /**
- * Quadro solto na lousa (D13, D14): a pasta da o nome (onde o trabalho fica) e o selo
- * diz a conta (quem paga). Trocar a conta remonta o terminal, que retoma a conversa.
+ * Quadro solto na lousa (D13, D14, F5a): o cartao (moldura, cabecalho, faixa de estado e terminal) com a aba
+ * da conta saindo por cima, que diz quem paga. Trocar a conta remonta o terminal, que retoma a conversa.
  */
 export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
   const { quadro, perfil, repo, rotulo, contas, acoes } = data
@@ -159,30 +165,38 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
         style={{ '--cor': perfil?.cor ?? '#555' } as React.CSSProperties}
         onMouseDownCapture={() => chamando && atencao.marcarVisto(quadro.id)}
       >
-        <CabecalhoQuadro
-          quadro={quadro}
+        <ContaDoQuadro
           perfil={perfil}
-          repo={repo}
-          projeto={data.projeto}
-          rotulo={rotulo}
           contas={contas}
-          acoes={acoes}
-          encerrado={encerrado}
-          aoJuntar={() => setJuntando(true)}
+          tipo={quadro.tipo}
+          aoTrocar={(perfilId) => acoes.trocarConta(quadro.id, perfilId)}
         />
-        <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} aoEncerrado={setEncerrado} />
-        {juntando && (
-          <JanelaJuntar
-            repo={repo}
-            cor={perfil?.cor ?? '#555'}
+        <div className="quadro-obj">
+          <CabecalhoQuadro
             quadro={quadro}
-            aoFechar={() => setJuntando(false)}
-            aoFecharQuadro={() => {
-              setJuntando(false)
-              acoes.removerQuadro(quadro.id)
-            }}
+            perfil={perfil}
+            repo={repo}
+            projeto={data.projeto}
+            rotulo={rotulo}
+            acoes={acoes}
+            encerrado={encerrado}
+            aoJuntar={() => setJuntando(true)}
           />
-        )}
+          <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} />
+          <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} aoEncerrado={setEncerrado} />
+          {juntando && (
+            <JanelaJuntar
+              repo={repo}
+              cor={perfil?.cor ?? '#555'}
+              quadro={quadro}
+              aoFechar={() => setJuntando(false)}
+              aoFecharQuadro={() => {
+                setJuntando(false)
+                acoes.removerQuadro(quadro.id)
+              }}
+            />
+          )}
+        </div>
       </div>
       {data.noTime && <BolinhasTime quadroId={quadro.id} />}
       <PontaCentro conector />
