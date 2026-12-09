@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ConteudoArquivo } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { Icone } from '../componentes/Icone'
 import '../estilos/leitor.css'
 import { pastaDe } from '../explorador/arvore'
 import { vigiarPastas } from '../explorador/vigiar'
@@ -127,34 +128,37 @@ export function Leitor({ arquivo, repoNome, aoFechar, aoAbrir, aoAvisar }: Props
   return (
     <section className="leitor" style={{ width: largura }} aria-label={`Leitor: ${nome}`}>
       <header className="leitor-topo">
+        <Icone nome="arquivo" tamanho={18} className="leitor-icone" />
         <div className="leitor-titulo">
           <strong title={arquivo.relativo}>{nome}</strong>
           <small>{pasta}</small>
         </div>
         {atualizado && <span className="leitor-atualizado">atualizado agora</span>}
         {md && conteudo.tipo === 'texto' && (
-          <button className="botao-pequeno" onClick={() => setFormatado((f) => !f)}>
+          <button className="leitor-alterna" onClick={() => setFormatado((f) => !f)}>
             {formatado ? 'Ver código' : 'Ver formatado'}
           </button>
         )}
         {conteudo.podeAbrirFora && (
           <button
-            className="botao-pequeno"
+            className="leitor-acao"
             title="Abrir no programa do Windows"
+            aria-label="Abrir fora"
             onClick={() => void window.lousa.arquivos.abrirFora(arquivo.repoId, arquivo.relativo).catch(falhar)}
           >
-            Abrir fora
+            <Icone nome="envia" tamanho={18} />
           </button>
         )}
         <button
-          className="botao-pequeno"
+          className="leitor-acao"
           title="Mostrar no Explorador de Arquivos do Windows"
+          aria-label="Mostrar na pasta"
           onClick={() => void window.lousa.arquivos.mostrarNaPasta(arquivo.repoId, arquivo.relativo).catch(falhar)}
         >
-          Mostrar na pasta
+          <Icone nome="pasta" tamanho={18} />
         </button>
-        <button className="botao-fechar" aria-label="Fechar o leitor" onClick={aoFechar}>
-          ×
+        <button className="leitor-acao" aria-label="Fechar o leitor" title="Fechar" onClick={aoFechar}>
+          <Icone nome="x" tamanho={18} />
         </button>
       </header>
       {erro && (

@@ -1,4 +1,4 @@
-/* Leitor de arquivos (T7.4), entre a lateral e a lousa. */
+/* Leitor de arquivos: cartao flutuante a direita da gaveta (posicao em styles.css, .app-corpo > .leitor). */
 .leitor {
   position: relative;
   flex: none;
@@ -6,34 +6,42 @@
   flex-direction: column;
   min-width: 320px;
   max-width: 60vw;
-  background: var(--chao);
+  background: var(--papel);
   border-right: 1px solid var(--linha);
+}
+
+/* A direita da gaveta, solta e aberta ou fixa (a lousa comeca depois dela): 64 + 292 + 8. */
+html[data-gaveta]:not([data-gaveta='nenhuma']) .app-corpo > .leitor {
+  left: 364px;
 }
 
 .leitor-topo {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
   gap: 6px;
-  padding: 8px 10px 8px 14px;
+  padding: 14px 14px 14px 18px;
   background: var(--papel);
   border-bottom: 1px solid var(--linha);
 }
 
-.leitor-topo .botao-pequeno {
-  margin-top: 0;
+.leitor-icone {
+  flex: none;
+  color: var(--tinta-2);
 }
 
 .leitor-titulo {
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-width: 120px;
+  min-width: 0;
+  gap: 1px;
 }
 
 .leitor-titulo strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -47,6 +55,7 @@
 }
 
 .leitor-atualizado {
+  flex: none;
   padding: 1px 8px;
   font-size: 11px;
   color: var(--esp-tx);
@@ -54,17 +63,54 @@
   border-radius: var(--r-pilula);
 }
 
+.leitor-acao,
+.leitor-alterna {
+  flex: none;
+  font: inherit;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.leitor-acao {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--raio-g);
+}
+
+.leitor-alterna {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: var(--r-pilula);
+}
+
+.leitor-acao:hover,
+.leitor-alterna:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.leitor-acao:focus-visible,
+.leitor-alterna:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
 .leitor-erro {
-  padding: 6px 14px;
+  padding: 6px 18px;
 }
 
 .leitor-corpo {
   flex: 1;
+  min-height: 0;
   overflow: auto;
 }
 
 .leitor-vazio {
-  margin: 24px 16px;
+  margin: 24px 22px;
   color: var(--tinta-2);
 }
 
@@ -78,43 +124,59 @@
   cursor: col-resize;
 }
 
-.leitor-alca:hover {
-  background: color-mix(in srgb, var(--marca) 50%, transparent);
+.leitor-alca::after {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  width: 2px;
+  height: 36px;
+  margin-top: -18px;
+  content: '';
+  background: var(--linha-forte);
+  border-radius: 2px;
+  opacity: 0;
+}
+
+.leitor-alca:hover::after {
+  opacity: 1;
 }
 
 /* Codigo com numero de linha. */
 .leitor-codigo {
   display: flex;
   min-width: max-content;
-  font-family: 'Cascadia Mono', Consolas, monospace;
+  padding: 8px 0;
+  font-family: var(--f-mono);
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .leitor-codigo pre {
   margin: 0;
-  padding: 10px 12px;
+  padding: 0 12px;
   font: inherit;
 }
 
-.leitor-numeros {
+.leitor-codigo pre.leitor-numeros {
   position: sticky;
   left: 0;
+  padding-left: 18px;
   color: var(--tinta-3);
   text-align: right;
-  background: var(--chao);
+  background: var(--papel);
   user-select: none;
 }
 
-.leitor-texto {
+.leitor-codigo pre.leitor-texto {
+  padding-right: 22px;
   color: var(--tinta);
 }
 
 /* Markdown formatado. */
 .leitor-md {
   max-width: 860px;
-  padding: 8px 22px 32px;
-  font-size: 14px;
+  padding: 18px 26px 36px;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--tinta);
 }
@@ -123,24 +185,30 @@
 .leitor-md h2,
 .leitor-md h3,
 .leitor-md h4 {
-  margin: 1.2em 0 0.5em;
+  margin: 1.3em 0 0.5em;
+  font-family: var(--f-titulo);
+  font-weight: 600;
   line-height: 1.3;
 }
 
+.leitor-md > :first-child {
+  margin-top: 0;
+}
+
 .leitor-md h1 {
-  padding-bottom: 0.3em;
-  font-size: 1.6em;
-  border-bottom: 1px solid var(--linha);
+  font-size: 21px;
 }
 
 .leitor-md h2 {
-  padding-bottom: 0.25em;
-  font-size: 1.3em;
-  border-bottom: 1px solid var(--linha);
+  font-size: 15px;
 }
 
 .leitor-md h3 {
-  font-size: 1.1em;
+  font-size: 14px;
+}
+
+.leitor-md p {
+  margin: 0 0 0.9em;
 }
 
 .leitor-md a {
@@ -149,18 +217,18 @@
 
 .leitor-md code {
   padding: 1px 5px;
-  font-family: 'Cascadia Mono', Consolas, monospace;
-  font-size: 0.9em;
+  font-family: var(--f-mono);
+  font-size: 12px;
   background: var(--papel-2);
-  border-radius: var(--raio-p);
+  border-radius: 5px;
 }
 
 .leitor-md pre {
   overflow: auto;
   padding: 10px 12px;
-  background: var(--papel);
+  background: var(--papel-2);
   border: 1px solid var(--linha);
-  border-radius: var(--raio-m);
+  border-radius: var(--r-interno);
 }
 
 .leitor-md pre code {
@@ -172,7 +240,7 @@
   margin: 0;
   padding: 2px 14px;
   color: var(--tinta-2);
-  border-left: 3px solid var(--linha);
+  border-left: 3px solid var(--linha-forte);
 }
 
 .leitor-md table {
@@ -188,7 +256,7 @@
 }
 
 .leitor-md th {
-  background: var(--papel);
+  background: var(--papel-2);
 }
 
 .leitor-md hr {
