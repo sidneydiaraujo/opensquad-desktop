@@ -3,8 +3,8 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 4 (F6 ∥ F7 ∥ F8)
-- **Branch:** `main`, commits locais (sem push). Pedidos 2 e 3 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
+- **Próximo pedido:** 5 (F9a ∥ F11 ∥ F12)
+- **Branch:** `main`, commits locais (sem push). Pedidos 2, 3 e 4 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
 
 ## Fatias
 
@@ -16,9 +16,9 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 | F3 Ícones próprios | feita | 40a96b9 | 64 ícones em `componentes/icones.ts` (Lucide ISC + 5 à mão) |
 | F4 Dividir o quadro | feita | 00e4656 | `quadro.css` em 4 arquivos; `CabecalhoQuadro.tsx` |
 | F5 Quadro no desenho da B | feita | 00854c6, 1c9117f, 3a27ad1 | F5a moldura, aba, cabeçalho, faixa; F5b rodapé, segurar para fechar, dormindo |
-| F6 Estados do quadro | a fazer | | |
-| F7 Ilha no topo | a fazer | | |
-| F8 Barra vertical e gavetas | a fazer | | |
+| F6 Estados do quadro | feita | 2278234, 9c6a23a | F6a ampliado e vários; F6b ao lado, busca no terminal, papel |
+| F7 Ilha no topo | feita | 33ececb | 3 ilhas flutuantes; a paleta abre por `usePaleta().abrir` |
+| F8 Barra vertical e gavetas | feita | 753a665, 1fbd4e3 | F8a casca, barra, Arquivos, Histórico; F8b gaveta Quadros (um commit só: `lateral.js` e `GavetaQuadros` são das duas) |
 | F9a Configurações (estrutura) | a fazer | | |
 | F9b Configurações (seções e popovers saindo) | a fazer | | |
 | F10 Minimapa, vistas e zoom | a fazer | | |
@@ -61,11 +61,17 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - F5: o "+" (abrir ao lado) fica no cabeçalho; na foto ele aparece fora do cartão ao passar o mouse.
 - F5: terminal comum ganha faixa só quando um agente dentro dele avisa estado (a prova `fatia8` exige); terminado e não visto tem contorno verde (`--ok`), antes âmbar.
 - F5: bolinha da aba cheia = conta pessoal, vazada = trabalho, adivinhado pelo NOME do perfil (empresa, trabalho, cliente...). É chute: falta o perfil guardar quem paga (decisão do Sidney).
+- F6a: o ampliado é por zoom da vista (a letra cresce), não por crescer o quadro; os quadradinhos de redimensionar aparecem; botão ★ a mais na barra de envio; com uma gaveta aberta o ampliado começa depois dela (x = 388); a aba da conta encosta na ilha do topo.
+- F6b: a busca começa no achado mais novo; contorno do achado de 1,5 px; o contorno usa `registerDecoration` (API experimental do xterm).
+- F7: a versão fica num texto escondido (o smoke a procura); sem o ícone de avisos (fica para a F16); os contadores da ilha somem quando zerados; sem dado de uso a ilha mostra só as letras das contas.
+- F8a: sem o botão >_; a gaveta Arquivos abre por padrão (a foto mostra fechada: decisão do Sidney); sem o selo "novo"; bolinha de escrita com anel na cor da conta; raiz do repositório visível; histórico sem Hoje/Ontem e sem Retomar; botão de texto "Recolher" (fecha as pastas) a mais; barra com 2 traços.
+- F8b: o destaque de foco só aparece depois de um pedido de foco; o repositório compartilhado é só leitura, sem campo; "1 ramo" fixo; erro com bolinha `--perigo`.
+- F7/F8: a lousa agora vai de y=0 e x=0 com o topo e a gaveta por cima: quem tinha a vista salva perto da origem vê os quadros sob as ilhas e a gaveta e precisa arrastar a lousa uma vez. As provas começam com a vista em (380, 74) (`estados.mjs`). Decisão do Sidney: ajustar a vista uma vez na atualização?
 - F5: o cabeçalho e a faixa comem ~60 px: o mesmo quadro mostra menos linhas (380 px: 18 → 16; 300 px: 13 → 9). As provas passaram a usar quadros mais altos (`estados.mjs`).
 
 ## Bloqueios
 
-- Provas que já falham no código anterior (não são do front): `selecao` (faixas 0), `escrevendo` e `kanban`
+- Provas que já falham no código anterior (não são do front): `escrevendo` e `kanban`
   (precisam do Claude de verdade fora da pergunta de confiança), `aparencia` (letra 11px em vez de 14px: a
   nitidez por zoom, A14). A `hibernar` passa: ela pede `sem-claude sono-rapido` (a nota antiga dizia que falhava
   porque rodava sem as opções).
@@ -80,3 +86,4 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
 | 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
 | 3 | 08–09/12/2026 | F2, F5a, F5b | feitas; fotos conferidas com `inicio.png`, `cor-roxo.png`, `dormindo.png`; provas `modelo`, `time`, `conectores` ajustadas à altura nova do quadro |
+| 4 | 09/12/2026 | F6a, F6b, F7, F8a, F8b | feitas; fotos conferidas com `ampliado.png`, `varios.png`, `inicio.png`, `gaveta-*.png`; 18 provas verdes (a `selecao` voltou a passar com a vista nova); `ampliar`, `historico`, `envio`, `ferramentas`, `fatia8`, `atualizar` ajustadas ao topo e à gaveta flutuantes, sem afrouxar |
