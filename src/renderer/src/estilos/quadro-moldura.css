@@ -138,3 +138,57 @@
   border: 2px solid;
   border-radius: var(--r-pilula);
 }
+
+/*
+ * Quadro ampliado (F6a, foto ampliado.png, prototipo `.veu-amp`): a lousa atras fica sob um veu claro e borrado.
+ * O veu mora na vista do React Flow (Lousa.tsx) acima dos nos (selecionado: z 1000) e das linhas; o no do quadro
+ * ampliado sobe acima dele. O blur e dividido pelo zoom para dar ~2 px na tela.
+ */
+.veu-ampliado {
+  position: absolute;
+  z-index: 1500;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--chao) 70%, transparent);
+  backdrop-filter: blur(calc(2px / var(--zoom-veu, 1)));
+  animation: veu-entra 0.2s ease-out;
+}
+
+@keyframes veu-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+.react-flow__node:has(> .quadro-cartao[data-ampliado]) {
+  z-index: 2000 !important;
+}
+
+/*
+ * Varios selecionados (F6a, foto varios.png, prototipo `.quadro.sel::after`): selo redondo --marca com ✓ no canto de
+ * cima a direita, metade para fora do cartao. Com um so selecionado fica so o anel (quadro-moldura.css).
+ */
+.quadro-selo-sel {
+  position: absolute;
+  z-index: 8;
+  top: -8px;
+  right: -8px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--marca-tx);
+  pointer-events: none;
+  background: var(--marca);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--papel);
+}
+
+.lousa-varios .quadro-selo-sel {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veu-ampliado {
+    animation: none;
+  }
+}

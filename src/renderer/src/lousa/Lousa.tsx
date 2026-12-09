@@ -3,6 +3,8 @@ import {
   Controls,
   ReactFlow,
   useNodesState,
+  useStore,
+  ViewportPortal,
   type Node,
   type NodeChange,
   type ReactFlowInstance,
@@ -35,7 +37,7 @@ import { useEstadoLousa } from './useEstadoLousa'
 import { useNovoQuadro } from './useNovoQuadro'
 import { useVistasSalvas } from './useVistasSalvas'
 import { usePanoMeio } from './usePanoMeio'
-import { useAmpliar, type Ampliacao } from './useAmpliar'
+import { QuadroAmpliado, useAmpliar, type Ampliacao } from './useAmpliar'
 import { useLigacoes } from './useLigacoes'
 import { useLinhasDaLousa } from './fluxoLinhas'
 import { useModoLousa, type ModoDaLousa } from './useModoLousa'
@@ -161,6 +163,35 @@ function juntarMudancas(
   }
 }
 
+/**
+ * Veu do quadro ampliado (F6a, foto ampliado.png): cobre a parte da lousa que esta na tela, abaixo do quadro
+ * ampliado. Mora dentro da vista do React Flow (ViewportPortal) para o quadro poder subir por cima dele
+ * (quadro-moldura.css); o resto da tela (topo, barra, zoom) fica fora e continua por cima. Clique volta.
+ */
+function VeuAmpliado({ aoVoltar }: { aoVoltar(): void }): React.JSX.Element {
+  const [x, y, zoom] = useStore((s) => s.transform)
+  const largura = useStore((s) => s.width)
+  const altura = useStore((s) => s.height)
+  const estilo = { left: -x / zoom, top: -y / zoom, width: largura / zoom, height: altura / zoom, '--zoom-veu': zoom }
+  return (
+    <ViewportPortal>
+      <div
+        className="veu-ampliado nopan"
+        style={estilo as React.CSSProperties}
+        title="Clique para voltar à lousa"
+        onClick={aoVoltar}
+        // duplo clique no veu nao abre quadro novo na lousa de baixo
+        onDoubleClick={(e) => e.stopPropagation()}
+      />
+    </ViewportPortal>
+  )
+}
+
+/** Classe da lousa: o modo, o quadro ampliado (veu) e varios quadros selecionados (selo ✓, F6a). */
+function classeDaLousa(modo: string, ampliado: string | null, selecionados: number): string {
+  return ['lousa', modo, ampliado ? 'lousa-ampliada' : '', selecionados >= 2 ? 'lousa-varios' : ''].filter(Boolean).join(' ')
+}
+
 /** Zoom no canto de baixo, a barra vertical na borda esquerda (0.4.19) e a camada de desenhar bloco (0.4.20). */
 function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<typeof useBlocos> }): React.JSX.Element {
   const { armar } = modo
@@ -178,6 +209,31 @@ function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<t
       />
       {modo.armada && <CamadaDesenho tipo={modo.armada} aoCriar={blocos.criarNaCaixa} aoSair={desarmar} />}
     </>
+  )
+}
+
+/** A janelinha "Novo quadro" (duplo clique no vazio, ＋, Ctrl+K), com a conta e a pasta ja marcadas. */
+function JanelaNovo(p: {
+  estado: EstadoTela
+  novo: ReturnType<typeof useNovoQuadro>
+  tirarPasta: ReturnType<typeof useEstadoLousa>['tirarPasta']
+}): React.JSX.Element | null {
+  const { estado, novo } = p
+  if (!novo.novo) return null
+  return (
+    <NovoQuadro
+      perfis={estado.perfis}
+      repos={estado.repos}
+      quadros={estado.quadros}
+      perfilInicial={novo.novo.perfilId}
+      repoInicial={novo.novo.repoId} doBloco={!!novo.novo.blocoOrigem}
+      tela={novo.novo.tela}
+      aoCriar={novo.criar}
+      aoCriarLivre={novo.criarLivre}
+      aoNovaPasta={novo.pastaNova}
+      aoTirarPasta={p.tirarPasta}
+      aoCancelar={novo.cancelar}
+    />
   )
 }
 
@@ -204,9 +260,12 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
   const modo = useModoLousa()
   const { linhas, arestas } = useLinhasDaLousa(time.flow, blocos, instancia) // time ou conector (T39.4)
+  // quadro fechado enquanto ampliado: sem veu
+  const ampliado = nos.some((n) => n.id === ampliacao.ampliado) ? ampliacao.ampliado : null
+  const desmarcar = useCallback(() => setNos((ns) => ns.map((n) => (n.selected ? { ...n, selected: false } : n))), [setNos])
   return (
     <div
-      className={`lousa ${modo.classe}`}
+      className={classeDaLousa(modo.classe, ampliado, selecionados.length)}
       ref={area}
       onMouseDownCapture={aoApertarMeio}
       onDoubleClick={novo.aoDuploClique}
@@ -214,51 +273,40 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
       onDrop={novo.aoSoltar}
     >
       <Avisos erro={erro} aoFecharErro={limparErro} aviso={aviso} lotes={blocos.lotes} estado={estado} />
-      <BarraEnvio quadroIds={selecionados} />
+      <BarraEnvio quadroIds={selecionados} aoDesmarcar={desmarcar} />
       {estado && (
-        <ReactFlow
-          nodes={nos}
-          {...linhas}
-          {...modo.flow} {...opcoes}
-          edges={arestas}
-          onNodesChange={aoMudarTudo}
-          // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado"
-          onMoveStart={(evento) => evento && ampliacao.esquecer()}
-          onMoveEnd={(_, viewport) => aoMoverVista(viewport)}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          onInit={(i) => {
-            instancia.current = i
-            enquadrarSeSumiu(i, estado)
-          }}
-          defaultViewport={estado.viewport}
-          fitView={vistaIntocada(estado.viewport)}
-          fitViewOptions={{ maxZoom: 1 }}
-        >
-          <Background gap={22} size={2.2} />
-          {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
-          {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
-          <Ferramentas modo={modo} blocos={blocos} />
-          <Minimapa />
-          {blocos.barra}
-        </ReactFlow>
+        <QuadroAmpliado.Provider value={ampliado}>
+          <ReactFlow
+            nodes={nos}
+            {...linhas}
+            {...modo.flow} {...opcoes}
+            edges={arestas}
+            onNodesChange={aoMudarTudo}
+            // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado" e o veu
+            onMoveStart={(evento) => evento && ampliacao.esquecer()}
+            onMoveEnd={(_, viewport) => aoMoverVista(viewport)}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            onInit={(i) => {
+              instancia.current = i
+              enquadrarSeSumiu(i, estado)
+            }}
+            defaultViewport={estado.viewport}
+            fitView={vistaIntocada(estado.viewport)}
+            fitViewOptions={{ maxZoom: 1 }}
+          >
+            <Background gap={22} size={2.2} />
+            {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
+            {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
+            <Ferramentas modo={modo} blocos={blocos} />
+            <Minimapa />
+            {blocos.barra}
+            {ampliado && <VeuAmpliado aoVoltar={ampliacao.voltar} />}
+          </ReactFlow>
+        </QuadroAmpliado.Provider>
       )}
       {time.menu}{blocos.menu}{blocos.templates.painel}
-      {estado && novo.novo && (
-        <NovoQuadro
-          perfis={estado.perfis}
-          repos={estado.repos}
-          quadros={estado.quadros}
-          perfilInicial={novo.novo.perfilId}
-          repoInicial={novo.novo.repoId} doBloco={!!novo.novo.blocoOrigem}
-          tela={novo.novo.tela}
-          aoCriar={novo.criar}
-          aoCriarLivre={novo.criarLivre}
-          aoNovaPasta={novo.pastaNova}
-          aoTirarPasta={tirarPasta}
-          aoCancelar={novo.cancelar}
-        />
-      )}
+      {estado && <JanelaNovo estado={estado} novo={novo} tirarPasta={tirarPasta} />}
     </div>
   )
 }

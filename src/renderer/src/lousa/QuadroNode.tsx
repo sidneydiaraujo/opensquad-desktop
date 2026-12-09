@@ -1,6 +1,7 @@
 import { NodeResizer, useStore, type NodeProps } from '@xyflow/react'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import type { Quadro, Repo } from '../../../shared/model'
+import { Icone } from '../componentes/Icone'
 import { caminhoNoRepo } from '../componentes/links'
 import { resolverArquivo } from '../componentes/resolverLink'
 import { Terminal } from '../componentes/Terminal'
@@ -20,6 +21,7 @@ import { CapaDormindo, useDormindo, type Sono } from './Dormindo'
 import { JanelaJuntar } from './JanelaJuntar'
 import type { AcoesLousa, QuadroNo } from './nos'
 import { RodapeQuadro } from './RodapeQuadro'
+import { QuadroAmpliado } from './useAmpliar'
 import { atencao, useAtencao, useMapaAtencao } from './useAtencao'
 
 /**
@@ -149,9 +151,11 @@ function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
  * agente, o rodape de respostas e escrever) com a aba
  * da conta saindo por cima, que diz quem paga. Trocar a conta remonta o terminal, que retoma a conversa.
  */
-export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
+export function QuadroNode({ data, selected }: NodeProps<QuadroNo>): React.JSX.Element {
   const { quadro, perfil, repo, rotulo, contas, acoes } = data
   const { classe, chamando } = useClasseQuadro(quadro.id)
+  // ampliado (F6a): o no sobe acima do veu da lousa (quadro-moldura.css)
+  const ampliado = useContext(QuadroAmpliado) === quadro.id
   const [juntando, setJuntando] = useState(false)
   const [encerrado, setEncerrado] = useState(false)
   const sono = useDormindo(quadro)
@@ -163,6 +167,7 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
       <div
         className={classe}
         data-quadro={quadro.id}
+        data-ampliado={ampliado || undefined}
         style={{ '--cor': perfil?.cor ?? '#555' } as React.CSSProperties}
         onMouseDownCapture={() => chamando && atencao.marcarVisto(quadro.id)}
       >
@@ -172,6 +177,12 @@ export function QuadroNode({ data }: NodeProps<QuadroNo>): React.JSX.Element {
           tipo={quadro.tipo}
           aoTrocar={(perfilId) => acoes.trocarConta(quadro.id, perfilId)}
         />
+        {/* selo ✓ dos selecionados (foto varios.png): so aparece com 2 ou mais (.lousa-varios, quadro-moldura.css) */}
+        {selected && (
+          <span className="quadro-selo-sel" aria-hidden="true">
+            <Icone nome="check" tamanho={12} traco={3} />
+          </span>
+        )}
         <div className="quadro-obj">
           <CabecalhoQuadro
             quadro={quadro}

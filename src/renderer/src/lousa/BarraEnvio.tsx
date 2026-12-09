@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import '../estilos/envio.css'
 import { montarEnvio } from '../../../shared/digitar'
-import { quadrosPorExtenso } from './envio'
+import { Icone } from '../componentes/Icone'
+import { escreverParaOs, quadrosPorExtenso, rotuloDaSelecao } from './envio'
 import { enviarMensagem } from './escrever'
 import { MensagensProntas } from './MensagensProntas'
 
 interface Props {
   /** Quadros selecionados na lousa (Ctrl+clique no cabecalho ou Shift+arrastar no vazio). */
   quadroIds: string[]
+  /** O × (ou Esc no campo): desmarca todos e a barra some. */
+  aoDesmarcar(): void
 }
 
 /**
- * Com dois quadros ou mais selecionados, uma barra no pe da lousa manda a mesma mensagem para
- * todos (T13.1, D21): "rode os testes", "faça commit"... Enter envia; Shift+Enter quebra a linha.
+ * Com dois quadros ou mais selecionados, uma barra flutuante no pe da lousa manda a mesma mensagem para todos
+ * (T13.1, D21; desenho F6a, foto varios.png): "2 quadros selecionados", o campo "Escrever para os 2" com o botao
+ * redondo de enviar, o ★ das mensagens prontas e o × que desmarca. Enter envia; Shift+Enter quebra a linha.
  */
-export function BarraEnvio({ quadroIds }: Props): React.JSX.Element | null {
+export function BarraEnvio({ quadroIds, aoDesmarcar }: Props): React.JSX.Element | null {
   const [texto, setTexto] = useState('')
   const [aviso, setAviso] = useState<string | null>(null)
 
@@ -25,6 +29,8 @@ export function BarraEnvio({ quadroIds }: Props): React.JSX.Element | null {
   }, [aviso])
 
   if (quadroIds.length < 2) return null
+  const n = quadroIds.length
+  const vazio = texto.trim() === ''
 
   async function enviar(): Promise<void> {
     if (!montarEnvio(texto)) return
@@ -40,22 +46,33 @@ export function BarraEnvio({ quadroIds }: Props): React.JSX.Element | null {
   }
 
   return (
-    <div className="barra-envio nodrag" role="form" aria-label="Mensagem para vários quadros">
-      <span className="barra-envio-rotulo">Para {quadrosPorExtenso(quadroIds.length)}</span>
-      <textarea
-        rows={1}
-        value={texto}
-        placeholder="A mesma mensagem para todos os selecionados (Enter envia)"
-        onChange={(e) => setTexto(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' || e.shiftKey) return
-          e.preventDefault()
-          void enviar()
-        }}
-      />
+    <div className="barra-envio nodrag nowheel" role="form" aria-label="Mensagem para vários quadros">
+      <span className="barra-envio-rotulo">{rotuloDaSelecao(n)}</span>
+      <div className="barra-envio-escrever">
+        <textarea
+          rows={1}
+          value={texto}
+          aria-label={escreverParaOs(n)}
+          placeholder={escreverParaOs(n)}
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              aoDesmarcar()
+              return
+            }
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            void enviar()
+          }}
+        />
+        <button className="barra-envio-enviar" aria-label={`Enviar para ${quadrosPorExtenso(n)}`} disabled={vazio} onClick={() => void enviar()}>
+          <Icone nome="sobe" tamanho={14} />
+        </button>
+      </div>
       <MensagensProntas texto={texto} aoEscolher={setTexto} />
-      <button className="botao-principal" disabled={texto.trim() === ''} onClick={() => void enviar()}>
-        Enviar
+      <button className="barra-envio-desmarcar" aria-label="Desmarcar todos" title="Desmarcar todos" onClick={aoDesmarcar}>
+        <Icone nome="x" tamanho={16} />
       </button>
       {aviso && <span className="barra-envio-aviso">{aviso}</span>}
     </div>

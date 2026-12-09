@@ -10,12 +10,17 @@
   const ate = async (condicao, vezes = 80) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
   }
-  /** O quadro ocupa a lousa quase toda (enquadrado pelo ⤢). */
+  /**
+   * O quadro ocupa quase toda a area livre (enquadrado pelo ⤢). Desde a F6a a area livre e a lousa menos as
+   * margens do prototipo (topo 74, baixo 70, direita 96) e, a esquerda, 96 ou o fim da gaveta aberta + 32.
+   */
   const enquadrado = (id) => {
     const b = q(`[data-quadro="${id}"]`).getBoundingClientRect()
-    const a = q('.lousa').getBoundingClientRect()
+    const l = q('.lousa').getBoundingClientRect()
+    const gaveta = document.documentElement.dataset.gaveta !== 'nenhuma' && q('aside.gaveta:not([hidden])')?.getBoundingClientRect()
+    const a = { left: gaveta ? gaveta.right + 32 : l.left + 96, right: l.right - 96, top: l.top + 74, bottom: l.bottom - 70 }
     const dentro = b.left >= a.left - 2 && b.right <= a.right + 2 && b.top >= a.top - 2 && b.bottom <= a.bottom + 2
-    const ocupa = Math.max(b.width / a.width, b.height / a.height)
+    const ocupa = Math.max(b.width / (a.right - a.left), b.height / (a.bottom - a.top))
     return dentro && ocupa > 0.9
   }
   const ampliar = async (id) => {

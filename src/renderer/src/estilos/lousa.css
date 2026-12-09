@@ -225,6 +225,12 @@
   opacity: 1;
 }
 
+/* quadro ampliado ou varios selecionados (F6a, prototipo `data-sob-oculta`): o minimapa sai da frente */
+.lousa-ampliada :is(.minimapa, .minimapa-bolinha),
+.lousa-varios :is(.minimapa, .minimapa-bolinha) {
+  display: none;
+}
+
 .minimapa .react-flow__minimap,
 .minimapa-recolher {
   pointer-events: auto;

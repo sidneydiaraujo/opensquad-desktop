@@ -1,6 +1,6 @@
 // estado: git
 // Fatia 13 (D21): um quadro selecionado nao mostra a barra; Ctrl+clique de verdade no cabecalho
-// de um segundo mostra "Para 2 quadros". Shift+Enter quebra a linha sem enviar; Enter manda a
+// de um segundo mostra "2 quadros selecionados". Shift+Enter quebra a linha sem enviar; Enter manda a
 // mesma mensagem para os dois e o terceiro quadro nao recebe nada. Fotos 1..2.
 ;(async () => {
   const { espera } = prova
@@ -75,7 +75,7 @@
 
   r.ok =
     !r.umSelecionadoMostraBarra &&
-    r.rotulo === 'Para 2 quadros' &&
+    r.rotulo === '2 quadros selecionados' &&
     r.shiftEnter.quebrouLinha &&
     !r.shiftEnter.enviou &&
     r.recebeu.q1 &&
