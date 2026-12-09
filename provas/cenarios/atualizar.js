@@ -53,7 +53,9 @@
     r.instalouParado = ok
     await window.lousa.terminais.escrever('t2', "cls; Write-Output ('ARGS=' + (Get-Content ..\\instalou.json -Raw))\r")
     await ate(() => texto('t2').includes('ARGS={'), 20)
-    r.anotado = texto('t2').split('\n').filter((l) => l.startsWith('ARGS=') || l.includes('force-run')).join(' ')
+    // o caminho da rodada e longo (mais ainda numa copia de trabalho) e o terminal quebra a linha: junta antes
+    const corrido = texto('t2').replace(/\n/g, '')
+    r.anotado = corrido.includes('ARGS=') ? corrido.slice(corrido.indexOf('ARGS=')) : ''
   })
 
   r.ok =

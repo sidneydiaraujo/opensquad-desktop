@@ -88,7 +88,15 @@
       const p = ponto('t1', alvo)
       await prova.eventos([{ type: 'mouseMove', x: p.x - 40, y: p.y + 120 }, { type: 'mouseMove', x: p.x, y: p.y }])
       await espera(800)
+      // a mao de verdade treme: um movimento depois da conferencia do main acende o ponteiro
+      await prova.eventos([{ type: 'mouseMove', x: p.x + 1, y: p.y }])
+      await espera(200)
       return p
+    }
+    // desde a F8a o leitor flutua por cima da lousa e cobre o t1: fecha antes do proximo link
+    const fecharLeitor = async () => {
+      q('.leitor-topo button:last-child')?.click()
+      await espera(500)
     }
     const ponteiro = () => !!q('[data-quadro="t1"] .xterm-cursor-pointer')
     const titulo = () => q('.leitor-titulo')?.innerText.replace(/\n/g, ' | ') ?? null
@@ -98,10 +106,12 @@
     await prova.eventos(clicar(p))
     await espera(1500)
     r.leitorRelativo = titulo()
+    await fecharLeitor()
     p = await passar('src\\app.ts:2')
     await prova.eventos(clicar(p))
     await espera(1500)
     r.leitorAbsoluto = titulo()
+    await fecharLeitor()
     // so vira link o arquivo que existe; o nome solto acha o unico da pasta
     await passar('sumiu.md')
     r.ponteiroNoQueFalta = ponteiro()
@@ -109,11 +119,10 @@
     await prova.eventos(clicar(p))
     await espera(1500)
     r.leitorSolto = titulo()
+    await fecharLeitor()
     await passar('example.com/guia')
     r.ponteiroNaUrl = ponteiro()
     await prova.foto('d-link-url')
-    q('.leitor-topo button:last-child')?.click()
-    await espera(500)
   })
 
   await passo('4 copiar e colar', async () => {

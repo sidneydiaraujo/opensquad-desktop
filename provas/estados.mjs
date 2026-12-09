@@ -123,9 +123,16 @@ function criarCopiasDoTime(git, app, saida) {
  * Opcao `seis` no casa: mais um terminal (t6), para 6 quadros com o `brilho` (T37.5).
  * Opcao `nota` no casa: uma nota antiga (T26) no estado, para virar bloco de texto ao abrir (T38.7).
  */
+/**
+ * Desde o front novo (F7, F8a) a lousa vai de y=0 e x=0, com o topo e a gaveta Arquivos flutuando por cima.
+ * A vista dos estados comeca depois deles (gaveta ate 356 px + folga, ilhas ate 58 px + folga), para os quadros
+ * ficarem onde a tela os mostrava antes, ao lado da lateral e abaixo da barra antigas.
+ */
+const LIVRE = { x: 380, y: 74 }
+
 export function estadoDe(nome, pastas, opcoes = []) {
   const demo = repo('rd', 'pasta-demo', pastas.pastaDemo)
-  const base = { versao: 2, perfis: {}, viewport: { x: 0, y: 0, zoom: 0.8 }, ultimoPerfilId: 'principal' }
+  const base = { versao: 2, perfis: {}, viewport: { ...LIVRE, zoom: 0.8 }, ultimoPerfilId: 'principal' }
   if (nome === 'casa') {
     return {
       ...base,
@@ -179,7 +186,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
     })
     return {
       ...base,
-      viewport: { x: 0, y: 0, zoom: 0.6 },
+      viewport: { ...LIVRE, zoom: 0.6 },
       repos: [repo('r1', 'app', pastas.app), repo('r2', 'api', pastas.api)],
       quadros: [
         agente('a1', 'r1', 'pessoal', 40, 40),
@@ -196,7 +203,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
     const agente = (id, x) => ({ ...terminal(id, 'r1', 'pessoal', x, 520), tipo: 'agente', titulo: `Claude ${id.slice(1)}` })
     return {
       ...base,
-      viewport: { x: 0, y: 0, zoom: 0.8 },
+      viewport: { ...LIVRE, zoom: 0.8 },
       repos: [repo('r1', 'app', pastas.app)],
       quadros: [agente('a1', 40), agente('a2', 700)],
       ligacoes: [{ id: 'l1', de: 'a1', para: 'a2', modo: 'automatico' }],
@@ -208,7 +215,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
     const agente = (id, repoId, x) => ({ ...terminal(id, repoId, 'pessoal', x, 440), tipo: 'agente', titulo: `Claude ${id.slice(1)}` })
     return {
       ...base,
-      viewport: { x: 0, y: 0, zoom: 0.7 },
+      viewport: { ...LIVRE, zoom: 0.7 },
       repos: [repo('r1', 'app', pastas.app), copia('c1', pastas.c1), copia('c2', pastas.c2), copia('c3', pastas.c3)],
       quadros: [agente('a1', 'c1', 40), agente('a2', 'c2', 560), agente('a3', 'c3', 1080)],
       ligacoes: [
@@ -224,7 +231,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
   }
   if (nome === 'agente-escreve') {
     const agente = (id, perfilId, x) => ({ ...terminal(id, 'rd', perfilId, x, 620), tipo: 'agente', titulo: `Claude ${id.slice(1)}` })
-    return { ...base, viewport: { x: 0, y: 0, zoom: 0.6 }, repos: [demo], quadros: [agente('a1', 'pessoal', 40), agente('a2', 'principal', 1400)] }
+    return { ...base, viewport: { ...LIVRE, zoom: 0.6 }, repos: [demo], quadros: [agente('a1', 'pessoal', 40), agente('a2', 'principal', 1400)] }
   }
   if (nome === 'agente') {
     const a1 = { ...terminal('a1', 'rd', 'pessoal', 40, 900), tipo: 'agente', titulo: 'Claude 1' }
