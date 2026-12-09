@@ -48,6 +48,8 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - 09/12: a gaveta abre fechada; um alfinete a fixa aberta, como a lateral do VS Code (público: desenvolvedores) (F8c).
 - 09/12: o app corrige sozinho a vista que deixa quadros sob o topo ou a barra (F8c).
 - 09/12: o ampliado faz o quadro crescer, sem zoom na lousa: a lousa é uma mesa grande, com projetos em pontas distintas (F8c).
+- 09/12: com a gaveta fixa, o zoom (+ / −) fica no canto de sempre, sem trocar de lado (ajuste do F8c).
+- 09/12: a letra da caixa de texto cresce com a caixa: puxar pelo canto aumenta caixa e letra na mesma proporção (campo `escala`); puxar pela borda só alarga. Um Ctrl+Z desfaz os dois.
 
 ## Desvios da referência
 
@@ -85,6 +87,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
   nitidez por zoom, A14). A `hibernar` passa: ela pede `sem-claude sono-rapido` (a nota antiga dizia que falhava
   porque rodava sem as opções).
 - `painel` precisa do Claude de verdade e para na pergunta de confiança (mesmo caso da `escrevendo` e `kanban`).
+- `blocos` e `barra` falham desde F7/F8: criam os blocos no centro da vista, que agora cai atrás do terminal, e o clique não os seleciona. Basta descer os blocos no cenário; ficou para a próxima rodada de provas.
 - Primeira abertura com tema escuro salvo só na tela (sem `aparencia.json`): a janela pisca clara uma vez.
 
 (Comando, saída e o que foi tentado. O mesmo erro duas vezes na mesma fatia vira bloqueio.)
