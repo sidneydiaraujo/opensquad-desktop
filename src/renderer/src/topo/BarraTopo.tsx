@@ -1,7 +1,7 @@
 // Topo em tres ilhas flutuando por cima da lousa (F7, foto inicio.png): a esquerda, a luvinha, o nome e o
 // chip da pasta; no centro, a ilha dos contadores e do uso das contas (Ilha.tsx); a direita, a busca (Ctrl K),
-// a atualizacao e a engrenagem das contas e configuracoes. A versao fica no texto da tela (o smoke procura).
-import { useCallback, useEffect, useState } from 'react'
+// a atualizacao e a engrenagem que abre a janela de Configuracoes (config/JanelaConfig.tsx). A versao fica no texto da tela (o smoke procura).
+import { useEffect, useState } from 'react'
 import type { Ligacao, Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
 import '../estilos/topo.css'
@@ -10,7 +10,6 @@ import { aoPedirFoco } from '../lousa/foco'
 import { AvisoAtualizacao } from './AvisoAtualizacao'
 import { Ilha } from './Ilha'
 import { pastaDoChip } from './ilhaResumo'
-import { PainelContas } from './PainelContas'
 import type { Contas } from './useContas'
 
 interface Props {
@@ -25,6 +24,8 @@ interface Props {
   ligacoes: Ligacao[]
   /** A busca da ilha da direita abre a paleta (o mesmo do Ctrl K). */
   aoAbrirPaleta(): void
+  /** A engrenagem abre a janela de Configuracoes (F9a; o App a monta). */
+  aoAbrirConfig(): void
 }
 
 /** O quadro em foco para o chip da pasta: o ultimo tocado ou o enquadrado pela barra, pela notificacao etc. */
@@ -43,9 +44,16 @@ function useQuadroEmFoco(): string | null {
   return foco
 }
 
-export function BarraTopo({ contas, versao, motor, quadros, repos, ligacoes, aoAbrirPaleta }: Props): React.JSX.Element {
-  const [painel, setPainel] = useState(false)
-  const fecharPainel = useCallback(() => setPainel(false), [])
+export function BarraTopo({
+  contas,
+  versao,
+  motor,
+  quadros,
+  repos,
+  ligacoes,
+  aoAbrirPaleta,
+  aoAbrirConfig,
+}: Props): React.JSX.Element {
   const foco = useQuadroEmFoco()
   const pasta = pastaDoChip(quadros, repos, foco)
 
@@ -75,16 +83,15 @@ export function BarraTopo({ contas, versao, motor, quadros, repos, ligacoes, aoA
         <AvisoAtualizacao />
         <button
           className="topo-engrenagem ilha-bt-ic"
-          title="Contas e configurações"
+          title="Configurações (Ctrl+,)"
           aria-label="Contas e configurações"
-          aria-expanded={painel}
+          aria-haspopup="dialog"
           onMouseDown={(e) => e.stopPropagation()}
-          onClick={() => setPainel((p) => !p)}
+          onClick={aoAbrirConfig}
         >
           <Icone nome="ajustes" />
         </button>
       </div>
-      {painel && <PainelContas contas={contas} aoFechar={fecharPainel} />}
     </header>
   )
 }

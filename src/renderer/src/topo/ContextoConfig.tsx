@@ -112,7 +112,8 @@ function CompactarSozinho({ pref, mudar }: { pref: PrefContexto; mudar(parte: Pa
   )
 }
 
-export function ContextoConfig(): React.JSX.Element {
+/** `aberto`: ja aberta (na janela de Configuracoes). */
+export function ContextoConfig({ aberto = false }: { aberto?: boolean } = {}): React.JSX.Element {
   const [pref, setPref] = useState(lerPrefContexto)
   // dois cliques antes de redesenhar: o segundo parte do primeiro (como a Aparencia)
   const ultima = useRef(pref)
@@ -126,7 +127,7 @@ export function ContextoConfig(): React.JSX.Element {
   const resumo = pref.mostrar === 'nunca' ? 'escondido' : pref.mostrar === 'sempre' ? 'sempre' : `a partir de ${pref.aPartirDe}%`
 
   return (
-    <details className="aparencia">
+    <details className="aparencia" open={aberto || undefined}>
       <summary>
         Contexto da conversa
         <span className="apagado">anel {resumo}</span>

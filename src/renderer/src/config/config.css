@@ -1,0 +1,192 @@
+/*
+ * Janela de Configuracoes (F9a, fotos ajustes*.png). So tokens do tema (--papel, --tinta, --marca...).
+ * A foto: janela de ~1120x760 no centro, navegacao a esquerda em --papel-2, secao a direita em --papel.
+ */
+.config-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--tinta) 22%, transparent);
+}
+
+.config-janela {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  width: min(1120px, 100%);
+  height: min(760px, 100%);
+  overflow: hidden;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-objeto);
+  box-shadow: var(--sombra-2);
+  font-family: var(--f-corpo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .config-fundo {
+    animation: config-fundo 0.16s ease-out;
+  }
+  .config-janela {
+    animation: config-entra 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@keyframes config-fundo {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes config-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+/* navegacao */
+.config-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px 12px 16px;
+  background: var(--papel-2);
+  border-right: 1px solid var(--linha);
+}
+
+.config-nav h2 {
+  margin: 0 8px;
+  font: 600 18px var(--f-titulo);
+}
+
+.config-busca input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-interno);
+}
+
+.config-busca input:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.config-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.config-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta-2);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-interno);
+  cursor: pointer;
+}
+
+.config-item:hover {
+  color: var(--tinta);
+  background: var(--papel-3);
+}
+
+.config-item[aria-current='page'] {
+  color: var(--tinta);
+  font-weight: 600;
+  background: var(--papel);
+  border-color: var(--linha);
+}
+
+.config-item:focus-visible,
+.config-fechar:focus-visible,
+.config-segmento:focus-visible,
+.config-cor:focus-visible,
+.config-botao:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.config-vazio {
+  margin: 4px 8px;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.config-versao {
+  margin: auto 8px 0;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+/* secao */
+.config-secao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.config-secao > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px 14px;
+}
+
+.config-secao h3 {
+  margin: 0;
+  font: 600 18px var(--f-titulo);
+}
+
+.config-secao header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.config-fechar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-pilula);
+  cursor: pointer;
+}
+
+.config-fechar:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.config-corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 28px 28px;
+}
+

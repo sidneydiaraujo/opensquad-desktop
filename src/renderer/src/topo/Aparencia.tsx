@@ -98,7 +98,15 @@ function AmostraPaleta({ paleta, tema }: { paleta: NomePaleta; tema: NomeTema })
   )
 }
 
-function Opcoes({ aparencia, mudar }: { aparencia: Escolha; mudar(parte: Partial<Escolha>): void }): React.JSX.Element {
+function Opcoes({
+  aparencia,
+  mudar,
+  semTema,
+}: {
+  aparencia: Escolha
+  mudar(parte: Partial<Escolha>): void
+  semTema: boolean
+}): React.JSX.Element {
   const { tamanho, entrelinha } = aparencia
   const [tema, setTema] = useState(temaAtual)
   const escolherTema = (nome: NomeTema): void => {
@@ -108,7 +116,7 @@ function Opcoes({ aparencia, mudar }: { aparencia: Escolha; mudar(parte: Partial
   const linha = (n: number): number => Math.round(n * 10) / 10
   return (
     <>
-      <TemaDaTela tema={tema} escolher={escolherTema} />
+      {!semTema && <TemaDaTela tema={tema} escolher={escolherTema} />}
       <div className="aparencia-fontes" role="radiogroup" aria-label="Fonte">
         {FONTES.map((f) => (
           <button
@@ -156,7 +164,11 @@ function Opcoes({ aparencia, mudar }: { aparencia: Escolha; mudar(parte: Partial
   )
 }
 
-export function Aparencia(): React.JSX.Element {
+/**
+ * `aberto`: ja aberta (na janela de Configuracoes). `semTema`: sem a linha do tema da tela, que la fica na
+ * secao Aparencia.
+ */
+export function Aparencia({ aberto = false, semTema = false }: { aberto?: boolean; semTema?: boolean } = {}): React.JSX.Element {
   const [aparencia, setAparencia] = useState(lerAparencia)
   // Dois cliques antes de a tela redesenhar: o segundo parte do primeiro, nao do valor antigo.
   const ultima = useRef(aparencia)
@@ -169,14 +181,14 @@ export function Aparencia(): React.JSX.Element {
   const padrao = JSON.stringify(aparencia) === JSON.stringify(APARENCIA_PADRAO)
 
   return (
-    <details className="aparencia">
+    <details className="aparencia" open={aberto || undefined}>
       <summary>
         Aparência do terminal
         <span className="apagado">
           {aparencia.fonte} {aparencia.tamanho} · {NOME_PALETA[aparencia.paleta].rotulo}
         </span>
       </summary>
-      <Opcoes aparencia={aparencia} mudar={mudar} />
+      <Opcoes aparencia={aparencia} mudar={mudar} semTema={semTema} />
       <p className="aparencia-dica apagado">
         Vale para todos os quadros. Ctrl+roda num quadro muda só a letra dele.
         {!padrao && (

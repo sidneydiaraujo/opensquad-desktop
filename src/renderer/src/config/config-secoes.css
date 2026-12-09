@@ -1,0 +1,168 @@
+/* Secoes da janela de Configuracoes (F9a): linhas de ajuste, atalhos, atualizacao. A janela e a navegacao ficam em config.css. */
+
+/* linhas de ajuste: rotulo a esquerda, controle a direita (foto) */
+.config-linha {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.config-rotulo strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.config-rotulo small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.config-segmentos {
+  display: flex;
+  width: min(420px, 100%);
+  padding: 3px;
+  background: var(--papel-2);
+  border-radius: var(--r-interno);
+}
+
+.config-segmento {
+  flex: 1;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.config-segmento[aria-checked='true'] {
+  color: var(--tinta);
+  background: var(--papel);
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.config-cores {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.config-cor {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pilula);
+  cursor: pointer;
+}
+
+.config-cor[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--papel),
+    0 0 0 4px var(--tinta);
+}
+
+.config-cor-nome {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+/* atalhos */
+.config-atalhos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.config-atalhos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  font-size: 13px;
+  border-top: 1px solid var(--linha);
+}
+
+.config-teclas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta-2);
+}
+
+.config-teclas kbd {
+  padding: 2px 7px;
+  font: 11px var(--f-corpo);
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+}
+
+/* atualizacao */
+.config-atualizacao p {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.config-dica {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.config-acoes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.config-botao {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-pilula);
+  cursor: pointer;
+}
+
+.config-botao:hover:not(:disabled) {
+  background: var(--papel-2);
+}
+
+.config-botao-pri {
+  color: var(--marca-tx);
+  background: var(--marca);
+  border-color: var(--marca);
+}
+
+.config-botao-pri:hover:not(:disabled) {
+  background: var(--marca-hover);
+}
+
+.config-botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* conteudo reaproveitado (F9b redesenha): as secoes antigas ja trazem o proprio padding */
+.config-contas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.config-corpo .aparencia {
+  padding-left: 0;
+  padding-right: 0;
+}

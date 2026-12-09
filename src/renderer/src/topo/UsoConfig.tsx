@@ -7,10 +7,11 @@ const OPCOES = [
   { aVista: false, rotulo: 'Só no clique' },
 ]
 
-export function UsoConfig(): React.JSX.Element {
+/** `aberto`: ja aberta (na janela de Configuracoes). */
+export function UsoConfig({ aberto = false }: { aberto?: boolean } = {}): React.JSX.Element {
   const aVista = useUsoAVista()
   return (
-    <details className="aparencia">
+    <details className="aparencia" open={aberto || undefined}>
       <summary>
         Uso das contas
         <span className="apagado">{aVista ? 'à vista' : 'só no clique'}</span>

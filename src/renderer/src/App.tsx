@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import type { AppInfo } from '../../shared/ipc'
 import type { Ligacao, Quadro, Repo } from '../../shared/model'
 import { mensagemDe } from './componentes/erro'
+import { JanelaConfig } from './config/JanelaConfig'
+import { useConfig } from './config/useConfig'
 import { Lateral } from './lateral/Lateral'
 import { alternarLateral } from './lateral/recolher'
 import { Leitor } from './leitor/Leitor'
@@ -33,6 +35,7 @@ export function App(): React.JSX.Element {
   const arquivo = useArquivoAberto()
   const { aberto, fechar, abrir: abrirArquivo, avisar } = arquivo
   const paleta = usePaleta()
+  const config = useConfig()
   useContarCompactar(setErro)
 
   useEffect(() => {
@@ -62,7 +65,14 @@ export function App(): React.JSX.Element {
   const motor = info ? `Feito sobre o Electron ${info.electron}` : ''
   return (
     <div className="app">
-      <BarraTopo contas={contas} versao={versao} motor={motor} {...pastas} aoAbrirPaleta={paleta.abrir} />
+      <BarraTopo
+        contas={contas}
+        versao={versao}
+        motor={motor}
+        {...pastas}
+        aoAbrirPaleta={paleta.abrir}
+        aoAbrirConfig={config.abrir}
+      />
       <div className="app-corpo">
         <Lateral
           repos={pastas.repos}
@@ -88,6 +98,7 @@ export function App(): React.JSX.Element {
           <AvisoBranches />
         </main>
       </div>
+      {config.aberta && <JanelaConfig contas={contas} versao={info?.version ?? ''} aoFechar={config.fechar} />}
       <PedidoColegas repos={pastas.repos} quadros={pastas.quadros} perfis={contas.perfis ?? []} />
       {paleta.aberta && (
         <Paleta

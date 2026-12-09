@@ -14,7 +14,7 @@ interface Props {
   aoFechar(): void
 }
 
-function ListaCartoes({ contas }: { contas: Contas }): React.JSX.Element {
+export function ListaCartoes({ contas }: { contas: Contas }): React.JSX.Element {
   const perfis = contas.perfis ?? []
   return (
     <>
@@ -40,7 +40,7 @@ function ListaCartoes({ contas }: { contas: Contas }): React.JSX.Element {
 }
 
 /** Pasta dos registros (T8.6): se algo falhar, o arquivo do dia diz o motivo. */
-function Registros(): React.JSX.Element {
+export function Registros(): React.JSX.Element {
   const [erro, setErro] = useState<string | null>(null)
   return (
     <footer className="painel-contas-rodape">
@@ -60,9 +60,38 @@ function Registros(): React.JSX.Element {
   )
 }
 
+/** Miolo das contas (cartoes e "+ Nova conta"): serve ao popover antigo e a janela de Configuracoes. */
+export function ConteudoContas({ contas }: { contas: Contas }): React.JSX.Element {
+  const [criando, setCriando] = useState(false)
+  return (
+    <>
+      {contas.erro && (
+        <p className="erro" role="alert">
+          {contas.erro}
+        </p>
+      )}
+      {!contas.erro && contas.perfis === null && <p className="apagado">Lendo contas…</p>}
+      {contas.perfis?.length === 0 && <p className="apagado">Nenhuma conta neste PC ainda.</p>}
+      <ListaCartoes contas={contas} />
+      {criando ? (
+        <NovaConta
+          aoCriar={async (provedor, nome) => {
+            await contas.criar(provedor, nome)
+            setCriando(false)
+          }}
+          aoCancelar={() => setCriando(false)}
+        />
+      ) : (
+        <button className="botao-nova-conta" onClick={() => setCriando(true)}>
+          + Nova conta
+        </button>
+      )}
+    </>
+  )
+}
+
 export function PainelContas({ contas, aoFechar }: Props): React.JSX.Element {
   const painel = useRef<HTMLDivElement>(null)
-  const [criando, setCriando] = useState(false)
   useFecharFora(true, painel, aoFechar)
 
   return (
@@ -77,27 +106,7 @@ export function PainelContas({ contas, aoFechar }: Props): React.JSX.Element {
         Quem paga cada quadro. Arraste uma conta (daqui ou o ícone no alto) para a lousa para abrir um quadro nela.
       </p>
       <div className="barra-lista">
-        {contas.erro && (
-          <p className="erro" role="alert">
-            {contas.erro}
-          </p>
-        )}
-        {!contas.erro && contas.perfis === null && <p className="apagado">Lendo contas…</p>}
-        {contas.perfis?.length === 0 && <p className="apagado">Nenhuma conta neste PC ainda.</p>}
-        <ListaCartoes contas={contas} />
-        {criando ? (
-          <NovaConta
-            aoCriar={async (provedor, nome) => {
-              await contas.criar(provedor, nome)
-              setCriando(false)
-            }}
-            aoCancelar={() => setCriando(false)}
-          />
-        ) : (
-          <button className="botao-nova-conta" onClick={() => setCriando(true)}>
-            + Nova conta
-          </button>
-        )}
+        <ConteudoContas contas={contas} />
       </div>
       <Aparencia />
       <ContextoConfig />
