@@ -3,8 +3,8 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 5 (F9a ∥ F11 ∥ F12)
-- **Branch:** `main`, commits locais (sem push). Pedidos 2, 3 e 4 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
+- **Próximo pedido:** 6 (F9b ∥ F10 ∥ F13)
+- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 5 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
 
 ## Fatias
 
@@ -19,11 +19,12 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 | F6 Estados do quadro | feita | 2278234, 9c6a23a | F6a ampliado e vários; F6b ao lado, busca no terminal, papel |
 | F7 Ilha no topo | feita | 33ececb | 3 ilhas flutuantes; a paleta abre por `usePaleta().abrir` |
 | F8 Barra vertical e gavetas | feita | 753a665, 1fbd4e3 | F8a casca, barra, Arquivos, Histórico; F8b gaveta Quadros (um commit só: `lateral.js` e `GavetaQuadros` são das duas) |
-| F9a Configurações (estrutura) | a fazer | | |
+| F8c Decisões do pedido 4 | feita | 32d7cbd | gaveta fechada ao abrir + alfinete (fixa empurra a lousa), vista corrigida ao abrir, ampliado que cresce |
+| F9a Configurações (estrutura) | feita | 891ee80 | janela, busca, Aparência, Atalhos, Atualização; Contas, Terminal e Agentes com o conteúdo antigo (F9b redesenha) |
 | F9b Configurações (seções e popovers saindo) | a fazer | | |
 | F10 Minimapa, vistas e zoom | a fazer | | |
-| F11 Leitor | a fazer | | |
-| F12 Paleta | a fazer | | |
+| F11 Leitor | feita | 48af3a8 | |
+| F12 Paleta | feita | b8e2973 | grupos Comandos/Quadros/Arquivos na ordem do melhor resultado |
 | F13 Lousa vazia e cenas | a fazer | | |
 | F14 Janelas de criar | a fazer | | |
 | F15 Juntar, celular, conector, barra da seleção | a fazer | | |
@@ -44,6 +45,9 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 
 - 08/12: o terminal segue o tema da tela por padrão; a paleta escolhida à mão em Ajustes continua valendo (F1).
 - 08/12: os tokens adotam os nomes do protótipo (`--chao`, `--papel`, `--tinta`…) (F1).
+- 09/12: a gaveta abre fechada; um alfinete a fixa aberta, como a lateral do VS Code (público: desenvolvedores) (F8c).
+- 09/12: o app corrige sozinho a vista que deixa quadros sob o topo ou a barra (F8c).
+- 09/12: o ampliado faz o quadro crescer, sem zoom na lousa: a lousa é uma mesa grande, com projetos em pontas distintas (F8c).
 
 ## Desvios da referência
 
@@ -61,12 +65,17 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - F5: o "+" (abrir ao lado) fica no cabeçalho; na foto ele aparece fora do cartão ao passar o mouse.
 - F5: terminal comum ganha faixa só quando um agente dentro dele avisa estado (a prova `fatia8` exige); terminado e não visto tem contorno verde (`--ok`), antes âmbar.
 - F5: bolinha da aba cheia = conta pessoal, vazada = trabalho, adivinhado pelo NOME do perfil (empresa, trabalho, cliente...). É chute: falta o perfil guardar quem paga (decisão do Sidney).
-- F6a: o ampliado é por zoom da vista (a letra cresce), não por crescer o quadro; os quadradinhos de redimensionar aparecem; botão ★ a mais na barra de envio; com uma gaveta aberta o ampliado começa depois dela (x = 388); a aba da conta encosta na ilha do topo.
+- F6a: ~~o ampliado é por zoom da vista~~ (F8c: agora o quadro cresce, como no protótipo); os quadradinhos de redimensionar aparecem; botão ★ a mais na barra de envio; com uma gaveta aberta o ampliado começa depois dela (x = 388); a aba da conta encosta na ilha do topo.
 - F6b: a busca começa no achado mais novo; contorno do achado de 1,5 px; o contorno usa `registerDecoration` (API experimental do xterm).
 - F7: a versão fica num texto escondido (o smoke a procura); sem o ícone de avisos (fica para a F16); os contadores da ilha somem quando zerados; sem dado de uso a ilha mostra só as letras das contas.
-- F8a: sem o botão >_; a gaveta Arquivos abre por padrão (a foto mostra fechada: decisão do Sidney); sem o selo "novo"; bolinha de escrita com anel na cor da conta; raiz do repositório visível; histórico sem Hoje/Ontem e sem Retomar; botão de texto "Recolher" (fecha as pastas) a mais; barra com 2 traços.
+- F8a: sem o botão >_; ~~a gaveta Arquivos abre por padrão~~ (F8c: abre fechada); sem o selo "novo"; bolinha de escrita com anel na cor da conta; raiz do repositório visível; histórico sem Hoje/Ontem e sem Retomar; botão de texto "Recolher" (fecha as pastas) a mais; barra com 2 traços.
 - F8b: o destaque de foco só aparece depois de um pedido de foco; o repositório compartilhado é só leitura, sem campo; "1 ramo" fixo; erro com bolinha `--perigo`.
-- F7/F8: a lousa agora vai de y=0 e x=0 com o topo e a gaveta por cima: quem tinha a vista salva perto da origem vê os quadros sob as ilhas e a gaveta e precisa arrastar a lousa uma vez. As provas começam com a vista em (380, 74) (`estados.mjs`). Decisão do Sidney: ajustar a vista uma vez na atualização?
+- F7/F8: a lousa agora vai de y=0 e x=0 com o topo e a gaveta por cima: quem tinha a vista salva perto da origem vê os quadros sob as ilhas e a gaveta e precisa arrastar a lousa uma vez. As provas começam com a vista em (380, 74) (`estados.mjs`). F8c: a vista se corrige ao abrir o app (só quadros visíveis que começam sob o topo ou a barra; quadro bem fora fica onde está).
+- F8c: a gaveta fixa empurra a lousa (margem 356 px na `.area-lousa`); a barra vertical vira `position: fixed` nesse caso. O alfinete inclina 30° quando ligado (não há foto do alfinete).
+- F8c: no ampliado o "+" de abrir ao lado some; a aba da conta continua encostando na ilha do topo.
+- F9a: uma seção por vez (a foto mostra tudo numa rolagem; a busca leva à seção); atalhos da foto que o app não tem ficaram fora (Ctrl+T, Shift+1, Ctrl+J, Ctrl+Enter); Atualização sem "Procurar agora" nem "Ver o que muda" (não há canal); Aparência sem Movimento e "Luvinha gira" (não existem); Contas, Terminal e Agentes com o conteúdo antigo até a F9b; a paleta não tem item de Configurações.
+- F11: o cabeçalho mostra o caminho embaixo do nome (a foto só o nome; a prova `fatia8` lê); "Abrir fora" e "Mostrar na pasta" viraram ícones; "Ver código / formatado" segue em texto.
+- F12: os grupos vêm na ordem do melhor resultado (o Enter continua indo nele), não fixos em Comandos → Quadros → Arquivos como na foto; atalhos em `<kbd>` só no rodapé (nenhum item tem atalho); rodapé com as teclas a mais; véu `color-mix(--chao 55%)` em vez de token próprio.
 - F5: o cabeçalho e a faixa comem ~60 px: o mesmo quadro mostra menos linhas (380 px: 18 → 16; 300 px: 13 → 9). As provas passaram a usar quadros mais altos (`estados.mjs`).
 
 ## Bloqueios
@@ -75,6 +84,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
   (precisam do Claude de verdade fora da pergunta de confiança), `aparencia` (letra 11px em vez de 14px: a
   nitidez por zoom, A14). A `hibernar` passa: ela pede `sem-claude sono-rapido` (a nota antiga dizia que falhava
   porque rodava sem as opções).
+- `painel` precisa do Claude de verdade e para na pergunta de confiança (mesmo caso da `escrevendo` e `kanban`).
 - Primeira abertura com tema escuro salvo só na tela (sem `aparencia.json`): a janela pisca clara uma vez.
 
 (Comando, saída e o que foi tentado. O mesmo erro duas vezes na mesma fatia vira bloqueio.)
@@ -86,4 +96,5 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
 | 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
 | 3 | 08–09/12/2026 | F2, F5a, F5b | feitas; fotos conferidas com `inicio.png`, `cor-roxo.png`, `dormindo.png`; provas `modelo`, `time`, `conectores` ajustadas à altura nova do quadro |
+| 5 | 09/12/2026 | F8c, F9a, F11, F12 | feitas; decisões do Sidney sobre o pedido 4 (F8c); provas ajustadas à janela de Configurações (`uso`, `anel`, `aparencia`, `compartilhado`, `git-conta`, `fatia8`, `front-fotos`), à gaveta fechada (`lateral`, `historico`) e ao ampliado que cresce (`selecao`, `fatia8`); `lateral` ganhou o passo do alfinete |
 | 4 | 09/12/2026 | F6a, F6b, F7, F8a, F8b | feitas; fotos conferidas com `ampliado.png`, `varios.png`, `inicio.png`, `gaveta-*.png`; 18 provas verdes (a `selecao` voltou a passar com a vista nova); `ampliar`, `historico`, `envio`, `ferramentas`, `fatia8`, `atualizar` ajustadas ao topo e à gaveta flutuantes, sem afrouxar |
