@@ -62,7 +62,7 @@ export function App(): React.JSX.Element {
   const motor = info ? `Feito sobre o Electron ${info.electron}` : ''
   return (
     <div className="app">
-      <BarraTopo contas={contas} versao={versao} motor={motor} {...pastas} />
+      <BarraTopo contas={contas} versao={versao} motor={motor} {...pastas} aoAbrirPaleta={paleta.abrir} />
       <div className="app-corpo">
         <Lateral
           repos={pastas.repos}

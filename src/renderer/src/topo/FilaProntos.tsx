@@ -1,10 +1,12 @@
 // Fila de prontos na barra de cima (A26): a mãozinha do Mãozinha chama quando um agente terminou.
 // Um pronto: o clique leva direto ao quadro. Mais de um: abre a fila, com o projeto de cada um.
 import { useEffect, useRef, useState } from 'react'
-import type { Ligacao, Quadro, Repo } from '../../../shared/model'
+import type { Ligacao, PerfilComConta, Quadro, Repo } from '../../../shared/model'
 import '../estilos/prontos.css'
+import { abaDaConta } from '../lousa/abaDaConta'
 import { pedirFoco } from '../lousa/foco'
 import { atencao, useMapaAtencao } from '../lousa/useAtencao'
+import { classeDaBolinha } from './IconeConta'
 import { filaDeProntos, haQuanto, textoDosProntos, type ItemPronto } from './prontos'
 
 /** A mãozinha em pixel do ícone do programa, apontando; o toque sai da ponta do dedo. */
@@ -32,15 +34,33 @@ function ir(item: ItemPronto): void {
   pedirFoco(item.quadroId)
 }
 
-function LinhaPronto({ item, agora, aoIr }: { item: ItemPronto; agora: number; aoIr(): void }): React.JSX.Element {
+/** Linha do "Prontos para ver" (F7, foto prontos.png): a bolinha da conta, o nome, o projeto e "Ir". */
+function LinhaPronto({
+  item,
+  agora,
+  perfil,
+  aoIr,
+}: {
+  item: ItemPronto
+  agora: number
+  perfil: PerfilComConta | undefined
+  aoIr(): void
+}): React.JSX.Element {
+  const aba = abaDaConta(perfil)
   return (
     <li>
       <button className="pronto-linha" onClick={aoIr} title="Ir até o quadro">
-        <MaoChamando tamanho={16} />
-        <span className="pronto-nome">{item.nome}</span>
-        <span className="pronto-projeto">{item.projeto}</span>
-        {item.colegas > 0 && <span className="pronto-time">líder · {item.colegas + 1} agentes</span>}
-        <span className="pronto-quando">{haQuanto(item.quando, agora)}</span>
+        {/* a letra vem do CSS (attr): a linha continua comecando pelo nome para quem le o texto */}
+        <span className={classeDaBolinha(aba.cheia)} data-letra={aba.letra} aria-hidden="true" />
+        <span className="pronto-texto">
+          <span className="pronto-nome">{item.nome}</span>
+          <small>
+            <span className="pronto-projeto">{item.projeto}</span>
+            {item.colegas > 0 && <span className="pronto-time">líder · {item.colegas + 1} agentes</span>}
+            <span className="pronto-quando">{haQuanto(item.quando, agora)}</span>
+          </small>
+        </span>
+        <span className="pronto-ir">Ir</span>
       </button>
     </li>
   )
@@ -71,6 +91,8 @@ export function FilaProntos(props: {
   quadros: Quadro[]
   repos: Repo[]
   ligacoes: Ligacao[]
+  /** A bolinha da conta em cada linha. */
+  perfis?: PerfilComConta[]
 }): React.JSX.Element | null {
   const mapa = useMapaAtencao()
   const [aberta, setAberta] = useState(false)
@@ -86,23 +108,26 @@ export function FilaProntos(props: {
   return (
     <div className="topo-prontos-caixa" ref={ref}>
       <button
-        className="topo-prontos"
+        className="topo-prontos ilha-contador ilha-ok"
         aria-expanded={fila.length > 1 ? aberta : undefined}
         title={fila.length === 1 ? `${primeiro.nome} terminou (${primeiro.projeto}): ir até ele` : 'Ver quem terminou'}
         onClick={clicar}
       >
-        <MaoChamando />
+        <MaoChamando tamanho={16} />
         {textoDosProntos(fila.length)}
       </button>
       {aberta && fila.length > 1 && (
         <div className="fila-prontos" role="dialog" aria-label="Agentes que terminaram">
-          <div className="fila-prontos-titulo">Terminaram · do mais antigo ao mais novo</div>
+          <h3 className="fila-prontos-titulo" title="Do mais antigo ao mais novo">
+            Prontos para ver
+          </h3>
           <ul>
             {fila.map((item) => (
               <LinhaPronto
                 key={item.quadroId}
                 item={item}
                 agora={agora}
+                perfil={props.perfis?.find((p) => p.id === props.quadros.find((q) => q.id === item.quadroId)?.perfilId)}
                 aoIr={() => {
                   setAberta(false)
                   ir(item)

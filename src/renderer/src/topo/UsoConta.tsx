@@ -63,8 +63,10 @@ export function BarrasUso({ vista }: { vista: VistaUso }): React.JSX.Element {
 const NOME_CURTO: Record<string, string> = { Sessão: 'sessão', Semana: 'semana' }
 
 /**
- * Mostrador a vista ao lado do icone (A4): uma linha por limite, "sessão 31% 2h04", com o numero
- * na cor do nivel. Le-se de longe, sem clicar; o clique abre o balao, como o icone.
+ * Mostrador a vista ao lado da bolinha da conta (A4, F7 foto inicio.png): a barrinha e a porcentagem do
+ * primeiro limite (a sessao), legivel sem clicar, com o numero na cor do nivel. O nome do limite, quando
+ * zera e a semana ficam para o leitor de tela e a dica do mouse (a ilha nao cabe mais); o painel da ilha
+ * mostra tudo. O clique abre o balao, como a bolinha.
  */
 export function MostradorUso({
   conta,
@@ -83,11 +85,16 @@ export function MostradorUso({
       onMouseDown={(e) => e.stopPropagation()}
       onClick={aoClicar}
     >
-      {vista.barras.map((b) => (
-        <span key={b.nome} className="uso-linha">
-          <span className="uso-nome">{NOME_CURTO[b.nome] ?? b.nome}</span>
+      {vista.barras.map((b, i) => (
+        <span key={b.nome} className={i === 0 ? 'uso-linha' : 'uso-linha topo-leitor'}>
+          <span className="uso-nome topo-leitor">{NOME_CURTO[b.nome] ?? b.nome}</span>
+          {i === 0 && (
+            <span className="uso-cota" aria-hidden="true">
+              <span className={`uso-cheio uso-${b.nivel}`} style={{ width: `${b.usado}%` }} />
+            </span>
+          )}
           <b className={`uso-numero uso-numero-${b.nivel}`}>{b.usado}%</b>
-          {b.zera && <span className="uso-zera">{b.zera}</span>}
+          {b.zera && <span className="uso-zera topo-leitor">{b.zera}</span>}
         </span>
       ))}
     </button>

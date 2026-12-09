@@ -1,12 +1,12 @@
-// Um icone por conta na barra de cima (T7.2): desenho do provedor na cor da conta.
+// Uma conta na ilha do topo (T7.2, F7): a bolinha com a letra (a mesma da aba do quadro, F5a).
 // Clique abre o cartao da conta num balao; arrastar para a lousa abre um quadro nela.
-// Conta Claude: uso da sessao e da semana a vista ao lado do icone (A4) ou em barrinhas sob ele (T20.2).
+// Conta Claude: a barrinha e a porcentagem da sessao ao lado (A4) ou barrinhas sob a bolinha (T20.2).
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { PerfilComConta } from '../../../shared/model'
 import { CartaoConta } from '../componentes/CartaoConta'
-import { Icone } from '../componentes/Icone'
 import { useFecharFora } from '../componentes/useFecharFora'
+import { abaDaConta } from '../lousa/abaDaConta'
 import { TIPO_ARRASTE_CONTA } from '../lousa/nos'
 import { BarrasUso, MostradorUso, UsoNoBalao, useUsoConta } from './UsoConta'
 import { useUsoAVista } from './usoAVista'
@@ -21,6 +21,9 @@ interface Props {
 }
 
 const LARGURA_BALAO = 300
+
+/** A bolinha com a letra da conta: cheia; conta do trabalho, so o contorno (F5a). */
+export const classeDaBolinha = (cheia: boolean): string => (cheia ? 'ilha-mono' : 'ilha-mono ilha-mono-vazia')
 
 function descricao(perfil: PerfilComConta): string {
   const { conta } = perfil
@@ -47,6 +50,7 @@ export function IconeConta({ perfil, contas, aberto, aoAlternar, aoFechar }: Pro
   const uso = comUso ? usoBruto : null
   const aVista = useUsoAVista()
   const titulo = [descricao(perfil), ...(uso?.linhas ?? [])].join('\n')
+  const aba = abaDaConta(perfil)
   return (
     <>
       <button
@@ -66,7 +70,9 @@ export function IconeConta({ perfil, contas, aberto, aoAlternar, aoFechar }: Pro
         onMouseDown={(e) => e.stopPropagation()}
         onClick={aoAlternar}
       >
-        <Icone nome={perfil.provedor} />
+        <span className={classeDaBolinha(aba.cheia)} aria-hidden="true">
+          {aba.letra}
+        </span>
         <span className={`icone-status${perfil.conta.logado ? ' icone-status-on' : ''}`} />
         {uso && !aVista && <BarrasUso vista={uso} />}
       </button>

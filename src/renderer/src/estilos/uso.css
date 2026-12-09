@@ -1,10 +1,173 @@
-/* Uso das contas Claude na barra de cima (T20.2, A4): barrinhas, mostrador e balao. */
-/* Uso da sessao e da semana (T20.2): duas barras de 2 px sob o icone; cinza com dado velho. */
+/* Ilha do centro do topo (F7, fotos inicio.png e ilha.png): contadores, contas com o uso e o painel. */
+.topo-ilha-caixa {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.topo-ilha {
+  position: relative;
+  gap: 2px;
+  padding: 5px 6px 5px 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* dois nomes: vence a pilula antiga de .topo-chamadas (quadro-estados.css) */
+.topo-ilha .ilha-contador {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  font: 600 12.5px var(--f-corpo);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  filter: none;
+  transition: background var(--t);
+}
+
+.topo-ilha .ilha-contador:hover,
+.topo-ilha .ilha-contador[aria-expanded='true'] {
+  background: var(--papel-2);
+}
+
+.topo-ilha .ilha-trab {
+  color: var(--trab);
+}
+
+.topo-ilha .ilha-esp {
+  color: var(--esp);
+}
+
+.topo-ilha .ilha-ok {
+  color: var(--ok);
+}
+
+/* "trabalhando": o icone gira; para quem pediu menos movimento, fica parado */
+.ilha-gira {
+  animation: ilha-gira 1.1s linear infinite;
+}
+
+@keyframes ilha-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ilha-divisor {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--linha-forte);
+}
+
+/* abre o painel; leva a cor do estado que a ilha destaca (esperando > trabalhando > pronto) */
+.ilha-abrir {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  color: var(--tinta-3);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ilha-abrir:hover {
+  background: var(--papel-2);
+}
+
+.ilha-abrir[aria-expanded='true'] .icone {
+  transform: rotate(180deg);
+}
+
+.topo-ilha[data-destaque='esperando'] .ilha-abrir {
+  color: var(--esp);
+}
+
+.topo-ilha[data-destaque='trabalhando'] .ilha-abrir {
+  color: var(--trab);
+}
+
+.topo-ilha[data-destaque='pronto'] .ilha-abrir {
+  color: var(--ok);
+}
+
+/* Conta na ilha do centro: a bolinha com a letra (cheia; conta do trabalho so o contorno) */
+.icone-conta {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: grab;
+}
+
+.icone-conta:hover,
+.icone-conta[aria-expanded='true'] {
+  background: var(--papel-2);
+}
+
+.ilha-mono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font: 700 10px var(--f-titulo);
+  color: var(--papel);
+  background: var(--tinta);
+  border-radius: 50%;
+}
+
+.ilha-mono::before {
+  content: attr(data-letra);
+}
+
+.ilha-mono-vazia {
+  color: var(--tinta);
+  background: none;
+  box-shadow: inset 0 0 0 1.6px var(--tinta);
+}
+
+/* logada ou nao: um pontinho no canto da bolinha */
+.icone-status {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  background: var(--tinta-3);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--papel);
+}
+
+.icone-status-on {
+  background: var(--ok);
+}
+
+.topo-contas {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Uso da sessao e da semana (T20.2, "so no clique"): duas barras de 2 px sob a bolinha; cinza com dado velho. */
 .uso-barras {
   position: absolute;
-  right: 11px;
+  right: 4px;
   bottom: 1px;
-  left: 3px;
+  left: 4px;
   display: grid;
   gap: 1px;
 }
@@ -13,14 +176,15 @@
   display: block;
   height: 2px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--tinta) 12%, transparent);
+  background: var(--linha-forte);
   border-radius: 1px;
 }
 
 .uso-cheio {
   display: block;
   height: 100%;
-  background: var(--trab);
+  background: var(--tinta-2);
+  border-radius: inherit;
 }
 
 .uso-alerta {
@@ -32,26 +196,24 @@
 }
 
 .uso-velho .uso-cheio {
-  background: var(--tinta-2);
+  background: var(--tinta-3);
 }
 
 /*
- * Mostrador a vista (A4): ao lado do icone, uma linha por limite, legivel sem clicar. O numero
- * leva a cor do nivel; com dado velho (mais de 1 h) tudo fica cinza.
+ * Mostrador a vista (A4, F7): ao lado da bolinha, a barrinha e a porcentagem da sessao. O numero leva a cor
+ * do nivel; com dado velho (mais de 1 h) tudo fica cinza. O resto vai no title e no painel.
  */
 .uso-mostrador {
-  display: grid;
-  gap: 1px;
-  margin: 0 6px 0 -2px;
-  padding: 2px 6px;
-  font: inherit;
-  font-size: 11px;
-  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 4px 0 -2px;
+  padding: 0 8px 0 4px;
+  font: 600 11.5px var(--f-corpo);
   color: var(--tinta-2);
-  text-align: left;
   background: transparent;
   border: 0;
-  border-radius: var(--raio-m);
+  border-radius: 9px;
   cursor: pointer;
 }
 
@@ -60,17 +222,22 @@
 }
 
 .uso-linha {
-  display: grid;
-  grid-template-columns: 44px 34px auto;
-  align-items: baseline;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.uso-cota {
+  width: 34px;
+  height: 5px;
+  overflow: hidden;
+  background: var(--linha-forte);
+  border-radius: 3px;
 }
 
 .uso-numero {
-  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--tinta);
-  text-align: right;
+  color: var(--tinta-2);
 }
 
 .uso-numero-alerta {
@@ -81,13 +248,8 @@
   color: var(--perigo);
 }
 
-.uso-zera {
-  padding-left: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.uso-mostrador.uso-velho .uso-numero {
-  color: var(--tinta-2);
+.uso-velho .uso-numero {
+  color: var(--tinta-3);
 }
 
 .uso-balao {
@@ -100,4 +262,10 @@
 
 .uso-balao.uso-velho {
   color: var(--tinta-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ilha-gira {
+    animation: none;
+  }
 }

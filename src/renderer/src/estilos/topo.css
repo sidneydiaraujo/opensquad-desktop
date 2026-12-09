@@ -1,99 +1,149 @@
-/* Barra de cima (T7.2): engrenagem + um icone por conta, versao a direita. */
-.topo {
-  position: relative;
-  z-index: 20;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 40px;
-  padding: 0 10px;
-  border-bottom: 1px solid var(--linha);
-}
-
 /*
- * O vidro fosco fica num pseudo-elemento, nunca no .topo: backdrop-filter no .topo faz dele a
- * caixa dos filhos "fixed" (painel da engrenagem, balao da conta). O painel media 40px de
- * altura, o fundo encolhia e o resto vazava transparente por cima da lateral (A3, 20/10).
+ * Topo em tres ilhas (F7, foto inicio.png): o header nao e mais faixa, flutua por cima da lousa, que ocupa
+ * a janela inteira. Ele mesmo e transparente e deixa o clique passar; so as ilhas recebem o mouse.
+ * Sem backdrop-filter aqui: faria do .topo a caixa dos filhos "fixed" (painel da engrenagem, balao, A3).
  */
-.topo::before {
-  content: '';
+.topo {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--vidro);
-  backdrop-filter: var(--vidro-filtro);
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  height: 0;
+  pointer-events: none;
 }
 
-.topo-engrenagem,
-.icone-conta {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  color: var(--tinta-2);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--raio-m);
-  cursor: pointer;
+.topo .ilha,
+.topo-ilha-caixa,
+.topo .painel-contas {
+  pointer-events: auto;
 }
 
-.icone-conta {
-  color: var(--cor);
-  cursor: grab;
-}
-
-.topo-engrenagem:hover,
-.topo-engrenagem[aria-expanded='true'] {
-  color: var(--tinta);
-  background: var(--papel-2);
-  border-color: var(--linha);
-}
-
-.icone-conta:hover,
-.icone-conta[aria-expanded='true'] {
-  background: color-mix(in srgb, var(--cor) 16%, transparent);
-  border-color: color-mix(in srgb, var(--cor) 45%, transparent);
-}
-
-.icone-status {
+/* Ilha: papel, borda --linha, sombra do prototipo, 44 px de altura, a 14 px do topo e das bordas */
+.ilha {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 7px;
-  height: 7px;
-  background: var(--tinta-3);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--papel);
-}
-
-.icone-status-on {
-  background: var(--ok);
-}
-
-.topo-contas {
+  top: 14px;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: 4px;
-  padding-left: 8px;
-  border-left: 1px solid var(--linha);
+  box-sizing: border-box;
+  height: 44px;
+  padding: 5px;
+  background: var(--papel);
+  border-radius: 14px;
+  box-shadow: var(--sombra-2);
+}
+
+/* So para leitor de tela (e o innerText do smoke): fora da vista, mas desenhado. */
+.topo-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Esquerda: luvinha, "Mãozinha" e o chip da pasta */
+.topo-marca-ilha {
+  left: 14px;
+  gap: 8px;
+  padding: 5px 6px 5px 8px;
+}
+
+.topo-luva {
+  flex: none;
+  color: var(--tinta);
 }
 
 .topo-marca {
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--tinta-2);
+  margin-right: 4px;
+  font: 600 16px var(--f-titulo);
+  letter-spacing: -0.01em;
+  color: var(--tinta);
 }
 
-.topo-versao {
-  margin-left: 12px;
-  font-size: 12px;
+.topo-pasta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
   color: var(--tinta-2);
+  white-space: nowrap;
+  background: var(--papel-2);
+  border-radius: 9px;
+}
+
+/* Direita: busca (Ctrl K), atualizacao e engrenagem */
+.topo-direita {
+  right: 14px;
+}
+
+.topo-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 230px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--tinta-3);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--t), color var(--t);
+}
+
+.topo-busca:hover {
+  color: var(--tinta-2);
+  background: var(--papel-2);
+}
+
+.topo-busca kbd {
+  margin-left: auto;
+  padding: 2px 6px;
+  font: 600 11px var(--f-corpo);
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.ilha-bt-ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--t), color var(--t);
+}
+
+.ilha-bt-ic:hover,
+.ilha-bt-ic[aria-expanded='true'] {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+/* versao nova: ponto da cor de destaque no canto do icone */
+.ilha-ponto-novo {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  background: var(--marca);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--papel);
 }
 
 .botao-fechar {
@@ -137,12 +187,12 @@
 .painel-contas {
   position: fixed;
   z-index: 35;
-  top: 44px;
-  left: 8px;
+  top: 66px;
+  right: 14px;
   display: flex;
   flex-direction: column;
   width: 320px;
-  max-height: calc(100% - 56px);
+  max-height: calc(100% - 80px);
   background: var(--vidro);
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--linha);
@@ -260,15 +310,4 @@
   width: auto;
   padding: 4px 14px;
   font-size: 12px;
-}
-
-/* Versao nova pronta (D69) */
-.topo-atualizacao {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: 12px;
-  font-size: 12px;
-  color: var(--ok);
-  white-space: nowrap;
 }

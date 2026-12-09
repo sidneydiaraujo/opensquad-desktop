@@ -1,15 +1,15 @@
-// Barra de cima (T7.2): engrenagem (painel de contas) e um icone por conta, como os
-// icones de extensao no canto do VSCode. A versao fica a direita (o smoke procura ali).
-import { useCallback, useRef, useState } from 'react'
+// Topo em tres ilhas flutuando por cima da lousa (F7, foto inicio.png): a esquerda, a luvinha, o nome e o
+// chip da pasta; no centro, a ilha dos contadores e do uso das contas (Ilha.tsx); a direita, a busca (Ctrl K),
+// a atualizacao e a engrenagem das contas e configuracoes. A versao fica no texto da tela (o smoke procura).
+import { useCallback, useEffect, useState } from 'react'
 import type { Ligacao, Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
 import '../estilos/topo.css'
-import { proximoAChamar, textoDaPilula } from '../lousa/atencao'
-import { pedirFoco } from '../lousa/foco'
-import { useMapaAtencao } from '../lousa/useAtencao'
+import { ultimoQuadro } from '../lousa/alvos'
+import { aoPedirFoco } from '../lousa/foco'
 import { AvisoAtualizacao } from './AvisoAtualizacao'
-import { FilaProntos } from './FilaProntos'
-import { IconeConta } from './IconeConta'
+import { Ilha } from './Ilha'
+import { pastaDoChip } from './ilhaResumo'
 import { PainelContas } from './PainelContas'
 import type { Contas } from './useContas'
 
@@ -18,78 +18,72 @@ interface Props {
   versao: string
   /** Dica do mouse na versao: o motor por baixo (D45). */
   motor: string
-  /** Na ordem da lousa: o botao "esperando voce" enquadra um por vez (T8.2). */
+  /** Na ordem da lousa: o "esperando" enquadra um por vez (T8.2). */
   quadros: Quadro[]
   /** O projeto e o time de cada pronto (A26). */
   repos: Repo[]
   ligacoes: Ligacao[]
+  /** A busca da ilha da direita abre a paleta (o mesmo do Ctrl K). */
+  aoAbrirPaleta(): void
 }
 
-function ChamadasAtencao({ quadros }: { quadros: Quadro[] }): React.JSX.Element | null {
-  const mapa = useMapaAtencao()
-  const ultimo = useRef<string | null>(null)
-  const ordem = quadros.map((q) => q.id)
-  const texto = textoDaPilula(mapa, ordem)
-  if (!texto) return null
-  // so "trabalhando": a pilula fica azul e o clique nao tem para onde ir
-  const esperando = proximoAChamar(mapa, ordem, null) !== null
-  const focarProximo = (): void => {
-    const id = proximoAChamar(mapa, ordem, ultimo.current)
-    ultimo.current = id
-    if (id) pedirFoco(id)
-  }
-  return (
-    <button
-      className={esperando ? 'topo-chamadas' : 'topo-chamadas topo-chamadas-calmo'}
-      title={esperando ? 'Mostrar o próximo quadro que pede atenção' : 'Agentes trabalhando'}
-      onClick={focarProximo}
-    >
-      {texto}
-    </button>
-  )
+/** O quadro em foco para o chip da pasta: o ultimo tocado ou o enquadrado pela barra, pela notificacao etc. */
+function useQuadroEmFoco(): string | null {
+  const [foco, setFoco] = useState<string | null>(null)
+  useEffect(() => {
+    // depois do clique: quem guarda o ultimo tocado (useUltimoQuadro) ouve o mesmo evento
+    const tocou = (): void => void setTimeout(() => setFoco(ultimoQuadro()), 0)
+    window.addEventListener('pointerdown', tocou, true)
+    const parar = aoPedirFoco(setFoco)
+    return () => {
+      window.removeEventListener('pointerdown', tocou, true)
+      parar()
+    }
+  }, [])
+  return foco
 }
 
-export function BarraTopo({ contas, versao, motor, quadros, repos, ligacoes }: Props): React.JSX.Element {
+export function BarraTopo({ contas, versao, motor, quadros, repos, ligacoes, aoAbrirPaleta }: Props): React.JSX.Element {
   const [painel, setPainel] = useState(false)
-  const [abertoId, setAbertoId] = useState<string | null>(null)
-  const fecharBalao = useCallback(() => setAbertoId(null), [])
   const fecharPainel = useCallback(() => setPainel(false), [])
+  const foco = useQuadroEmFoco()
+  const pasta = pastaDoChip(quadros, repos, foco)
 
   return (
     <header className="topo">
-      <button
-        className="topo-engrenagem"
-        title="Contas e configurações"
-        aria-label="Contas e configurações"
-        aria-expanded={painel}
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={() => setPainel((p) => !p)}
-      >
-        <Icone nome="ajustes" />
-      </button>
-      <div className="topo-contas" aria-label="Contas">
-        {contas.perfis?.map((p) => (
-          <IconeConta
-            key={p.id}
-            perfil={p}
-            contas={contas}
-            aberto={abertoId === p.id}
-            aoAlternar={() => setAbertoId((id) => (id === p.id ? null : p.id))}
-            aoFechar={fecharBalao}
-          />
-        ))}
-        {contas.perfis === null && !contas.erro && <span className="apagado">Lendo contas…</span>}
-        {contas.erro && <span className="erro">{contas.erro}</span>}
+      <div className="ilha topo-marca-ilha" title={motor}>
+        <Icone nome="mao" tamanho={24} className="topo-luva" />
+        <span className="topo-marca">Mãozinha</span>
+        {/* o smoke procura "Sidi v<versao>" no texto da tela: fica para o leitor de tela, fora da vista */}
+        <span className="topo-versao topo-leitor">{versao}</span>
+        {pasta && (
+          <span className="topo-pasta" title="Pasta do quadro em foco">
+            <Icone nome="pasta" tamanho={15} />
+            {pasta}
+          </span>
+        )}
       </div>
-      <div className="topo-centro">
-        <ChamadasAtencao quadros={quadros} />
-        <FilaProntos quadros={quadros} repos={repos} ligacoes={ligacoes} />
+
+      <Ilha contas={contas} quadros={quadros} repos={repos} ligacoes={ligacoes} />
+
+      <div className="ilha topo-direita">
+        <button className="topo-busca" onClick={aoAbrirPaleta} title="Buscar quadro, pasta, arquivo ou comando">
+          <Icone nome="busca" tamanho={16} />
+          Buscar ou comandar
+          <kbd>Ctrl K</kbd>
+        </button>
+        <AvisoAtualizacao />
+        <button
+          className="topo-engrenagem ilha-bt-ic"
+          title="Contas e configurações"
+          aria-label="Contas e configurações"
+          aria-expanded={painel}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={() => setPainel((p) => !p)}
+        >
+          <Icone nome="ajustes" />
+        </button>
       </div>
-      <AvisoAtualizacao />
-      <span className="topo-marca">Mãozinha</span>
-      <span className="topo-versao" title={motor}>
-        {versao}
-      </span>
       {painel && <PainelContas contas={contas} aoFechar={fecharPainel} />}
     </header>
   )
