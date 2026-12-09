@@ -1,7 +1,8 @@
 // estado: casa
 // 0.4.19: barra de ferramentas vertical na borda esquerda da lousa. Documento de blocos vazio, terminais t1 e t2:
-// 1. a barra fica a esquerda, centrada na altura da lousa, sem encostar no zoom (canto de baixo) nem no minimapa;
-//    tem 9 botoes em 4 grupos, so a mao acesa; os controles do zoom nao tem mais o botao do modo nem o de templates;
+// 1. a barra fica a esquerda, a 14 px da borda e a 74 px do topo (F8a), sem encostar no zoom (canto de baixo) nem no
+//    minimapa; tem 9 botoes em 3 grupos (e, acima, o bloco dos 3 botoes de gaveta), so a mao acesa; os controles do
+//    zoom nao tem mais o botao do modo nem o de templates;
 // 2. (0.4.20) sticky, forma e frame armam a ferramenta e nascem do arrasto, na caixa desenhada (em qualquer direcao),
 //    ja em edicao; texto nasce no ponto do clique; Esc e um segundo clique no botao desarmam sem criar;
 // 3. o botao de desfazer tira o ultimo (texto); o de refazer devolve;
@@ -38,7 +39,8 @@
     const pane = caixa(q('.react-flow__pane'))
     r.largura = Math.round(barra.width)
     r.distanciaDaBorda = Math.round(barra.left - pane.left)
-    r.centroDesviado = Math.round(Math.abs(barra.top + barra.height / 2 - (pane.top + pane.height / 2)))
+    r.topo = Math.round(barra.top - pane.top)
+    r.botoesDeGaveta = todos('.barra-gaveta-botao').map((b) => b.dataset.gavetaBotao).join()
     r.encostaNoZoom = cruza(barra, caixa(q('.react-flow__controls')))
     r.encostaNoMinimapa = q('.react-flow__minimap') ? cruza(barra, caixa(q('.react-flow__minimap'))) : false
     r.botoes = todos('.barra-ferramentas-botao').map((b) => b.dataset.ferramenta)
@@ -57,7 +59,9 @@
     const mover = (p) => ({ type: 'mouseMove', ...p, button: 'left', modifiers: ['leftButtonDown'] })
     // cada tipo num canto da vista; texto so com clique
     // abaixo dos terminais t1/t2 (bloco fica sempre atras de terminal)
-    const base = { x: Math.round(pane.left + pane.width * 0.3), y: Math.round(pane.top + pane.height * 0.47) }
+    // e a direita da gaveta aberta (F8a: ela flutua por cima da lousa ate x=356; o frame comeca 160 px a esquerda)
+    const fimDaGaveta = q('aside.gaveta:not([hidden])')?.getBoundingClientRect().right ?? 0
+    const base = { x: Math.round(Math.max(pane.left + pane.width * 0.3, fimDaGaveta + 200)), y: Math.round(pane.top + pane.height * 0.47) }
     const roteiro = [
       { tipo: 'sticky', de: { x: base.x, y: base.y }, ate: { x: base.x + 150, y: base.y + 130 } },
       { tipo: 'forma', de: { x: base.x + 420, y: base.y + 200 }, ate: { x: base.x + 260, y: base.y + 100 } },
@@ -151,8 +155,8 @@
 
   r.ok =
     r.erros.length === 0 &&
-    r.largura === 48 && r.distanciaDaBorda <= 16 && r.centroDesviado <= 4 && !r.encostaNoZoom && !r.encostaNoMinimapa &&
-    r.botoes.join() === 'selecionar,mover,sticky,texto,forma,frame,templates,desfazer,refazer' && r.tracos === 3 &&
+    r.largura === 48 && r.distanciaDaBorda <= 16 && Math.abs(r.topo - 74) <= 2 && r.botoesDeGaveta === 'quadros,historico,arquivos' && !r.encostaNoZoom && !r.encostaNoMinimapa &&
+    r.botoes.join() === 'selecionar,mover,sticky,texto,forma,frame,templates,desfazer,refazer' && r.tracos === 2 &&
     r.acesos.join() === 'mover' && r.botoesDoZoom === 3 &&
     r.criados.every((c) => c.veio === c.tipo && c.armou && c.erro >= 0 && c.erro <= 2 && c.desarmou && c.emEdicao) &&
     r.criados.filter((c) => c.tipo !== 'texto').every((c) => c.previa) &&

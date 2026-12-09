@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { criaBloco, ferramentaAtiva, GRUPOS } from './ferramentas'
+import { GAVETAS } from '../../lateral/gaveta'
+import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS } from './ferramentas'
 
 const todas = GRUPOS.flat()
 
 describe('barra de ferramentas', () => {
-  it('tem os quatro grupos do desenho, sem botao repetido', () => {
+  it('tem os tres grupos do desenho, sem botao repetido', () => {
     expect(GRUPOS.map((g) => g.map((f) => f.id))).toEqual([
       ['selecionar', 'mover'],
-      ['sticky', 'texto', 'forma', 'frame'],
-      ['templates'],
+      ['sticky', 'texto', 'forma', 'frame', 'templates'],
       ['desfazer', 'refazer'],
     ])
     expect(new Set(todas.map((f) => f.id)).size).toBe(todas.length)
@@ -30,5 +30,9 @@ describe('barra de ferramentas', () => {
   })
   it('nenhuma dica promete atalho de uma letra que ainda nao existe', () => {
     for (const f of todas) expect(f.titulo).not.toMatch(/\((?!V\)|Ctrl)[A-Z]\)/)
+  })
+  it('os tres botoes do alto abrem as tres gavetas, na ordem do desenho, cada um com seu nome', () => {
+    expect(BOTOES_GAVETA.map((b) => b.gaveta)).toEqual([...GAVETAS])
+    expect(new Set(BOTOES_GAVETA.map((b) => b.titulo)).size).toBe(3)
   })
 })

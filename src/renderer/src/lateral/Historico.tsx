@@ -1,11 +1,13 @@
-// Aba "Historico" da lateral (A10, D48): os terminais desta sessao, o mais recente em cima.
-// Clicar num aberto leva a lousa ate ele, ampliado. Fica montada mesmo com a aba "Pastas" a
+// Gaveta "Historico" (A10, D48, F8a): os terminais desta sessao, o mais recente em cima.
+// Clicar num aberto leva a lousa ate ele, ampliado. Fica montada mesmo com outra gaveta a
 // mostra, para nao perder o que aconteceu enquanto estava escondida.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PerfilComConta, Quadro, Repo } from '../../../shared/model'
 import '../estilos/historico.css'
 import { pedirMostrar } from '../lousa/foco'
 import { useMapaAtencao } from '../lousa/useAtencao'
+import { CascaGaveta } from './CascaGaveta'
+import { filtrarItens } from './filtro'
 import { detalheDoItem, emOrdem, juntarQuadros, marcarAtividade, type ItemHistorico, type QuadroVisto } from './sessao'
 
 /** De quanto em quanto tempo a saida dos terminais sobe a lista e o "ha 5 min" anda. */
@@ -55,12 +57,11 @@ interface Props {
   quadros: Quadro[]
   repos: Repo[]
   perfis: PerfilComConta[]
-  /** As abas "Pastas | Historico" no alto. */
-  abas: React.ReactNode
   oculto: boolean
+  aoRecolher(): void
 }
 
-export function Historico({ quadros, repos, perfis, abas, oculto }: Props): React.JSX.Element {
+export function Historico({ quadros, repos, perfis, oculto, aoRecolher }: Props): React.JSX.Element {
   const vistos = useMemo(
     () =>
       quadros.map((q): QuadroVisto => {
@@ -77,12 +78,22 @@ export function Historico({ quadros, repos, perfis, abas, oculto }: Props): Reac
     [quadros, repos, perfis],
   )
   const { itens, agora } = useHistorico(vistos)
+  const [termo, setTermo] = useState('')
+  const lista = emOrdem(filtrarItens(itens, termo))
   return (
-    <aside className="explorador historico" aria-label="Histórico" hidden={oculto}>
-      <header className="explorador-topo">{abas}</header>
+    <CascaGaveta
+      nome="historico"
+      classe="historico"
+      titulo="Histórico de sessões"
+      rotulo="Histórico"
+      oculto={oculto}
+      aoRecolher={aoRecolher}
+      busca={{ valor: termo, dica: 'Buscar nas conversas', aoMudar: setTermo }}
+    >
       <ul className="historico-lista">
         {itens.length === 0 && <li className="apagado explorador-vazio">Nenhum terminal nesta sessão ainda.</li>}
-        {emOrdem(itens).map((i) => {
+        {itens.length > 0 && lista.length === 0 && <li className="apagado explorador-vazio">Nada com “{termo.trim()}”.</li>}
+        {lista.map((i) => {
           const fechado = i.fechadoEm !== undefined
           return (
             <li key={i.quadroId}>
@@ -105,6 +116,6 @@ export function Historico({ quadros, repos, perfis, abas, oculto }: Props): Reac
           )
         })}
       </ul>
-    </aside>
+    </CascaGaveta>
   )
 }

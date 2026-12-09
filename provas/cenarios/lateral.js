@@ -1,10 +1,13 @@
 // estado: demo
-// A32: "‹" no alto da lateral recolhe tudo numa faixa fina e a lousa ganha a largura; "›" reabre com
-// a arvore como estava (pasta aberta continua aberta); "⏱" reabre ja no Historico; o Ctrl+K
-// "lateral" alterna; a escolha fica guardada. Fotos: 1-aberta, 2-recolhida.
+// F8a: a lateral virou gaveta por cima da lousa, uma por vez, aberta pelos 3 botoes no alto da barra vertical
+// (quadros, historico, arquivos); clicar na aberta fecha; "Recolher" no alto da gaveta tambem fecha; a lousa nunca
+// e empurrada. A arvore guarda o que estava aberto; o Ctrl+K "lateral" alterna; a escolha fica guardada
+// (lousa.gaveta, e a antiga lousa.lateralRecolhida junto). O campo de busca filtra a arvore ja lida; o leitor
+// abre a direita da gaveta. F8b: a gaveta Quadros lista por conta, por repositorio e recentes, e a busca filtra. Fotos: 1-aberta, 2-recolhida, 3-historico, 4-quadros.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  const todos = (s) => [...document.querySelectorAll(s)]
   const r = { erros: [] }
   const ate = async (condicao, vezes) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
@@ -17,79 +20,153 @@
       r.erros.push(`${nome}: ${String((e && e.stack) || e)}`)
     }
   }
-  const largura = (s) => q(s)?.getBoundingClientRect().width ?? 0
+  const caixa = (s) => q(s)?.getBoundingClientRect()
   const visivel = (el) => !!el && el.offsetParent !== null
-  const pastasVisiveis = () => visivel(q('aside.explorador[aria-label="Pastas"]'))
+  const gaveta = (nome) => q(`.gaveta[data-gaveta="${nome}"]`)
+  const abertas = () => todos('.gaveta').filter(visivel).map((g) => g.dataset.gaveta)
+  const botao = (nome) => q(`[data-gaveta-botao="${nome}"]`)
+  const escrever = (el, texto) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, texto)
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const ctrlK = async (texto) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
+    await ate(() => q('.paleta input'), 20)
+    escrever(q('.paleta input'), texto)
+    await ate(() => todos('.paleta [role="option"], .paleta li').some((i) => i.textContent.includes('Recolher ou mostrar')), 20)
+    q('.paleta input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await espera(400)
+  }
 
   await ate(() => q('.arvore-raiz'), 80)
+  r.larguraDaJanela = window.innerWidth
 
-  await passo('1 recolher', async () => {
-    // abre a pasta "docs" para conferir que ela continua aberta depois
-    const docs = [...document.querySelectorAll('.arvore-linha')].find((l) => l.textContent.trim().endsWith('docs'))
+  await passo('1 gaveta aberta por cima', async () => {
+    const docs = todos('.arvore-linha').find((l) => l.textContent.trim().endsWith('docs'))
     if (docs?.getAttribute('aria-expanded') !== 'true') docs?.click()
     await espera(400)
     r.docsAberta = docs?.getAttribute('aria-expanded') === 'true'
-    r.lousaAntes = largura('.area-lousa')
+    r.abertasNoInicio = abertas().join()
+    const g = caixa('.gaveta[data-gaveta="arquivos"]')
+    r.gaveta = { esquerda: Math.round(g.left), topo: Math.round(g.top), largura: Math.round(g.width), baixo: Math.round(window.innerHeight - g.bottom) }
+    r.lousaInteira = Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2
+    r.botaoAceso = botao('arquivos')?.getAttribute('aria-pressed') === 'true' && botao('historico')?.getAttribute('aria-pressed') === 'false'
+    r.titulo = gaveta('arquivos').querySelector('.gaveta-titulo')?.textContent
+    r.temBusca = !!gaveta('arquivos').querySelector('.gaveta-busca input')
     await prova.foto('1-aberta')
-    q('.lateral-recolher').click()
-    await espera(500)
-    r.faixaAparece = visivel(q('.lateral-recolhida'))
-    r.pastasSomem = !pastasVisiveis()
-    r.larguraDaFaixa = largura('.lateral-recolhida')
-    r.lousaDepois = largura('.area-lousa')
-    r.lousaGanhou = r.lousaDepois - r.lousaAntes
+  })
+
+  await passo('2 recolher e reabrir', async () => {
+    gaveta('arquivos').querySelector('.gaveta-recolher').click()
+    await espera(400)
+    r.fechou = abertas().length === 0 && botao('arquivos').getAttribute('aria-pressed') === 'false'
+    r.lousaNaoMexeu = Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2
     r.guardou = localStorage.getItem('lousa.lateralRecolhida')
+    r.guardouGaveta = localStorage.getItem('lousa.gaveta')
     await prova.foto('2-recolhida')
-  })
-
-  await passo('2 reabrir', async () => {
-    q('.lateral-abrir').click()
+    botao('arquivos').click()
     await espera(400)
-    r.reabriu = pastasVisiveis() && !q('.lateral-recolhida')
-    const docs = [...document.querySelectorAll('.arvore-linha')].find((l) => l.textContent.trim().endsWith('docs'))
+    r.reabriu = abertas().join() === 'arquivos'
+    const docs = todos('.arvore-linha').find((l) => l.textContent.trim().endsWith('docs'))
     r.docsContinuaAberta = docs?.getAttribute('aria-expanded') === 'true'
-    r.lousaVoltou = Math.abs(largura('.area-lousa') - r.lousaAntes) < 2
-  })
-
-  await passo('3 historico pela faixa', async () => {
-    q('.lateral-recolher').click()
-    await espera(300)
-    q('.lateral-atalho[aria-label="Mostrar o histórico"]').click()
-    await espera(400)
-    r.abriuNoHistorico = q('.aba-lateral-ativa')?.textContent === 'Histórico' && !q('.lateral-recolhida')
-    // volta para Pastas
-    ;[...document.querySelectorAll('.aba-lateral')].find((b) => b.textContent === 'Pastas')?.click()
-    await espera(200)
-  })
-
-  await passo('4 ctrl+k', async () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
-    await ate(() => q('.paleta input'), 20)
-    const entrada = q('.paleta input')
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(entrada, 'lateral')
-    entrada.dispatchEvent(new Event('input', { bubbles: true }))
-    await ate(() => [...document.querySelectorAll('.paleta [role="option"], .paleta li')].some((i) => i.textContent.includes('Recolher ou mostrar')), 20)
-    entrada.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-    await espera(400)
-    r.ctrlKRecolheu = visivel(q('.lateral-recolhida'))
-    // deixa como o usuario achou
-    q('.lateral-abrir')?.click()
-    await espera(200)
     r.guardouAberta = localStorage.getItem('lousa.lateralRecolhida')
+  })
+
+  await passo('3 trocar de gaveta pela barra', async () => {
+    botao('historico').click()
+    await espera(400)
+    r.historico = abertas().join() === 'historico' && gaveta('historico').querySelector('.gaveta-titulo')?.textContent === 'Histórico de sessões'
+    await prova.foto('3-historico')
+    botao('quadros').click()
+    await espera(400)
+    r.quadros = abertas().join() === 'quadros' && gaveta('quadros').querySelector('.gaveta-titulo')?.textContent === 'Quadros e pastas'
+    await prova.foto('4-quadros')
+    botao('quadros').click()
+    await espera(300)
+    r.clicarDeNovoFecha = abertas().length === 0
+    botao('arquivos').click()
+    await espera(300)
+  })
+
+  await passo('3b conteudo da gaveta Quadros (F8b)', async () => {
+    botao('quadros').click()
+    await espera(400)
+    const g = gaveta('quadros')
+    const itens = () => [...g.querySelectorAll('[data-quadro-gaveta]')]
+    r.qgTitulos = [...g.querySelectorAll('.gq-titulo')].map((t) => t.textContent)
+    r.qgQuadros = itens().length
+    r.qgSigla = itens().every((i) => /^.{1,2} · \w+$|^conta removida$/.test(i.querySelector('.gq-lado')?.textContent ?? ''))
+    r.qgBolinhas = itens().every((i) => !!i.querySelector('.gq-bola'))
+    r.qgPastas = g.querySelectorAll('[data-repo-gaveta]').length
+    const campo = g.querySelector('.gaveta-busca input')
+    escrever(campo, 'zzz-nao-existe-zzz')
+    await espera(300)
+    r.qgSemAchado = itens().length === 0 && g.textContent.includes('Nada com')
+    escrever(campo, '')
+    await espera(300)
+    const primeiro = itens()[0]?.querySelector('.gq-nome')?.textContent ?? ''
+    escrever(campo, primeiro.slice(0, 3).toUpperCase())
+    await espera(300)
+    r.qgFiltrou = itens().length > 0 && itens().every((i) => i.textContent.toLowerCase().includes(primeiro.slice(0, 3).toLowerCase()))
+    campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await espera(300)
+    r.qgLimpou = campo.value === '' && itens().length === r.qgQuadros
+    botao('quadros').click()
+    await espera(300)
+    botao('arquivos').click()
+    await espera(300)
+  })
+
+  await passo('4 busca filtra a arvore ja lida', async () => {
+    const antes = todos('.arvore-linha').length
+    const arquivo = todos('.arvore-linha').find((l) => l.getAttribute('aria-expanded') === null)
+    const nome = arquivo?.querySelector('.arvore-nome')?.textContent ?? ''
+    const campo = gaveta('arquivos').querySelector('.gaveta-busca input')
+    escrever(campo, nome.slice(0, 4).toUpperCase())
+    await espera(300)
+    const linhas = todos('.arvore-linha')
+    r.buscaNome = nome
+    r.buscaFiltrou = linhas.length > 0 && linhas.length < antes && linhas.some((l) => l.querySelector('.arvore-nome')?.textContent === nome)
+    escrever(campo, 'zzz-nao-existe-zzz')
+    await espera(300)
+    r.buscaSemAchado = todos('.arvore-linha').length === 0 && !!gaveta('arquivos').textContent.includes('Nada com')
+    campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await espera(300)
+    r.buscaLimpou = campo.value === '' && todos('.arvore-linha').length === antes
+  })
+
+  await passo('5 leitor a direita da gaveta', async () => {
+    const arquivo = todos('.arvore-linha').find((l) => l.getAttribute('aria-expanded') === null)
+    arquivo?.click()
+    r.leitorAbriu = await ate(() => q('.leitor'), 20)
+    await espera(300)
+    const g = caixa('.gaveta[data-gaveta="arquivos"]')
+    const l = caixa('.leitor')
+    r.leitorLegivel = !!l && l.width > 300 && l.left >= g.right - 1
+    r.leitorSobreALousa = !!l && Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2
+    q('.leitor [aria-label="Fechar o leitor"]')?.click()
+    await espera(300)
+  })
+
+  await passo('6 ctrl+k alterna', async () => {
+    await ctrlK('lateral')
+    r.ctrlKRecolheu = abertas().length === 0
+    await ctrlK('lateral')
+    r.ctrlKReabriu = abertas().join() === 'arquivos'
   })
 
   r.ok =
     r.erros.length === 0 &&
     r.docsAberta &&
-    r.faixaAparece &&
-    r.pastasSomem &&
-    r.lousaGanhou > 150 &&
-    r.guardou === '1' &&
-    r.reabriu &&
-    r.docsContinuaAberta &&
-    r.lousaVoltou &&
-    r.abriuNoHistorico &&
-    r.ctrlKRecolheu &&
-    r.guardouAberta === '0'
+    r.abertasNoInicio === 'arquivos' &&
+    r.gaveta.esquerda === 64 && r.gaveta.topo === 74 && Math.abs(r.gaveta.largura - 292) <= 2 && Math.abs(r.gaveta.baixo - 62) <= 2 &&
+    r.lousaInteira && r.botaoAceso && r.titulo === 'Arquivos' && r.temBusca &&
+    r.fechou && r.lousaNaoMexeu && r.guardou === '1' && r.guardouGaveta === 'fechada' &&
+    r.reabriu && r.docsContinuaAberta && r.guardouAberta === '0' &&
+    r.historico && r.quadros && r.clicarDeNovoFecha &&
+    r.qgTitulos.includes('Por conta') && r.qgQuadros > 0 && r.qgSigla && r.qgBolinhas && r.qgSemAchado && r.qgFiltrou && r.qgLimpou &&
+    r.buscaFiltrou && r.buscaSemAchado && r.buscaLimpou &&
+    r.leitorAbriu && r.leitorLegivel && r.leitorSobreALousa &&
+    r.ctrlKRecolheu && r.ctrlKReabriu
   return r
 })()

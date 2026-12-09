@@ -1,22 +1,24 @@
 // estado: demo
-// D48: aba "Histórico" ao lado de "Pastas". Lista os terminais da sessão; o clique num deles leva
-// a lousa até ele, ampliado (de novo: continua ampliado, não volta). Fechar o t1 deixa ele no fim,
-// apagado e sem clique. Voltar para "Pastas" mostra a árvore como estava. Fotos: 1-historico,
-// 2-ampliado, 3-fechado.
+// D48/F8a: gaveta "Histórico", aberta pelo botão da barra vertical (a das Arquivos é a outra). Lista os
+// terminais da sessão; o clique num deles leva a lousa até ele, ampliado (de novo: continua ampliado, não
+// volta). Fechar o t1 deixa ele no fim, apagado e sem clique. Voltar para as Arquivos mostra a árvore como
+// estava. Fotos: 1-historico, 2-ampliado, 3-fechado.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const todos = (s) => [...document.querySelectorAll(s)]
   const r = { erros: [] }
-  const aba = (nome) => todos('.aba-lateral').find((b) => b.textContent === nome)
+  const aba = (nome) => q(`[data-gaveta-botao="${nome}"]`)
   const itens = () =>
     todos('.historico-item').map((b) => ({ nome: b.querySelector('.historico-nome')?.firstChild?.textContent, fechado: b.disabled }))
-  /** O quadro ocupa a lousa quase toda (como no cenário ampliar). */
+  /** O quadro ocupa quase toda a area livre (a mesma medida do cenário ampliar, com as margens da F6a). */
   const enquadrado = (id) => {
     const b = q(`[data-quadro="${id}"]`).getBoundingClientRect()
-    const a = q('.lousa').getBoundingClientRect()
+    const l = q('.lousa').getBoundingClientRect()
+    const gaveta = document.documentElement.dataset.gaveta !== 'nenhuma' && q('aside.gaveta:not([hidden])')?.getBoundingClientRect()
+    const a = { left: gaveta ? gaveta.right + 32 : l.left + 96, right: l.right - 96, top: l.top + 74, bottom: l.bottom - 70 }
     const dentro = b.left >= a.left - 2 && b.right <= a.right + 2 && b.top >= a.top - 2 && b.bottom <= a.bottom + 2
-    return dentro && Math.max(b.width / a.width, b.height / a.height) > 0.9
+    return dentro && Math.max(b.width / (a.right - a.left), b.height / (a.bottom - a.top)) > 0.9
   }
   const clicarItem = async (nome) => {
     todos('.historico-item').find((b) => b.textContent.includes(nome)).click()
@@ -25,9 +27,9 @@
   try {
     for (let i = 0; i < 80 && !q('[data-quadro="t2"] .xterm'); i++) await espera(250)
     r.arvoreAntes = todos('.arvore-linha').length
-    aba('Histórico').click()
+    aba('historico').click()
     await espera(400)
-    r.abas = { pastasEscondida: q('.explorador[aria-label="Pastas"]').hidden, historicoVisivel: !q('.historico').hidden }
+    r.abas = { pastasEscondida: q('.explorador').hidden, historicoVisivel: !q('.historico').hidden }
     r.lista = itens()
     await prova.foto('1-historico')
     await clicarItem('Terminal 2')
@@ -42,7 +44,7 @@
     await espera(1500)
     r.depoisDeFechar = itens()
     await prova.foto('3-fechado')
-    aba('Pastas').click()
+    aba('arquivos').click()
     await espera(400)
     r.arvoreDepois = todos('.arvore-linha').length
   } catch (e) {

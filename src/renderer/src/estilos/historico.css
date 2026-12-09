@@ -1,41 +1,106 @@
-/* Abas da lateral e a aba "Historico" (D48). */
-.explorador[hidden] {
+/*
+ * As tres gavetas da lateral (F8a, fotos gaveta-*.png): alta, por cima da lousa e colada na barra vertical, sem
+ * empurrar nada. A posicao e a do _geometria-pedido4.md: left 64 (14 + 48 da barra + 2), top 74, bottom 62
+ * (o zoom, embaixo a esquerda, e da F10). Fica dentro de .app-corpo (position: relative, styles.css).
+ */
+.gaveta {
+  position: absolute;
+  z-index: 15;
+  left: 64px;
+  top: 74px;
+  bottom: 62px;
+  box-sizing: border-box;
+  width: 292px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  background: var(--papel);
+  border-radius: 18px;
+  box-shadow: var(--sombra-2);
+}
+
+.gaveta[hidden] {
   display: none;
 }
 
-.abas-lateral {
+.gaveta-topo {
+  flex: none;
   display: flex;
-  gap: 2px;
-  padding: 10px 10px 6px;
+  align-items: center;
+  gap: 6px;
 }
 
-.aba-lateral {
-  padding: 4px 8px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.gaveta-titulo {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+  overflow: hidden;
+  font: 600 15px var(--f-titulo);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gaveta-recolher {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   color: var(--tinta-2);
   background: transparent;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--raio-g);
   cursor: pointer;
 }
 
-.aba-lateral:hover {
+.gaveta-recolher:hover {
   color: var(--tinta);
+  background: var(--papel-2);
 }
 
-.aba-lateral-ativa {
-  color: var(--tinta);
-  border-bottom-color: var(--marca);
+.gaveta-recolher:focus-visible,
+.gaveta-busca:focus-within {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
 }
 
+.gaveta-busca {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--tinta-3);
+  background: var(--papel-2);
+  border-radius: var(--raio-g);
+  font-size: 12.5px;
+}
+
+.gaveta-busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.gaveta-busca input::placeholder {
+  color: var(--tinta-3);
+}
+
+/* a lista do historico */
 .historico-lista {
   flex: 1;
-  margin: 0;
-  padding: 4px 0 12px;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
   overflow: auto;
   list-style: none;
 }
@@ -45,12 +110,13 @@
   align-items: flex-start;
   gap: 9px;
   width: 100%;
-  padding: 7px 14px;
+  padding: 7px 8px;
   font: inherit;
   text-align: left;
   color: var(--tinta);
   background: transparent;
   border: 0;
+  border-radius: var(--raio-g);
   cursor: pointer;
 }
 
@@ -96,58 +162,4 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Lateral recolhida (A32): faixa fina; "‹" no alto da lateral recolhe, "›" reabre */
-.lateral-recolher {
-  font: inherit;
-  font-size: 16px;
-  line-height: 1;
-  color: var(--tinta-2);
-  background: none;
-  border: none;
-  border-radius: var(--raio-p);
-  padding: 2px 6px;
-  margin-right: 2px;
-  cursor: pointer;
-}
-
-.lateral-recolher:hover {
-  color: var(--tinta);
-  background: var(--papel-2);
-}
-
-.lateral-recolhida {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 32px;
-  padding-top: 10px;
-  background: var(--papel);
-  border-right: 1px solid var(--linha);
-}
-
-.lateral-abrir,
-.lateral-atalho {
-  font: inherit;
-  width: 24px;
-  height: 24px;
-  line-height: 1;
-  color: var(--tinta-2);
-  background: none;
-  border: none;
-  border-radius: var(--raio-p);
-  cursor: pointer;
-}
-
-.lateral-abrir {
-  font-size: 16px;
-}
-
-.lateral-abrir:hover,
-.lateral-atalho:hover {
-  color: var(--tinta);
-  background: var(--papel-2);
 }

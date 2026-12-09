@@ -1,0 +1,187 @@
+/*
+ * Gaveta "Quadros e pastas" (F8b, fotos gaveta-quadros.png e tema-escuro_gaveta-quadros.png). A casca (a gaveta,
+ * o titulo e o campo de busca) e do historico.css; aqui so o miolo: secoes, itens e a caixa do compartilhado.
+ * Cores so por variavel de tema: a bolinha de estado usa as mesmas do quadro (--trab, --esp, --ok, --perigo).
+ */
+.gq-corpo {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow: auto;
+}
+
+.gq-corpo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gq-secao {
+  margin: 0;
+}
+
+.gq-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 4px 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--tinta-3);
+}
+
+.gq-secao:first-child .gq-titulo {
+  margin-top: 4px;
+}
+
+.gq-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.gq-item:hover,
+.gq-item-foco {
+  background: var(--papel-2);
+}
+
+.gq-item:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: -2px;
+}
+
+.gq-icone {
+  flex: none;
+  color: var(--tinta-3);
+}
+
+.gq-nome {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gq-lado {
+  flex: none;
+  margin-left: auto;
+  padding-left: 6px;
+  font-size: 11px;
+  color: var(--tinta-3);
+  white-space: nowrap;
+}
+
+/* a bolinha do estado: sem estado (ou dormindo) e a cinza da tinta fraca */
+.gq-bola {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tinta-3);
+}
+
+.gq-bola-trab {
+  background: var(--trab);
+}
+
+.gq-bola-esp {
+  background: var(--esp);
+}
+
+.gq-bola-ok {
+  background: var(--ok);
+}
+
+.gq-bola-erro {
+  background: var(--perigo);
+}
+
+/* repositorio compartilhado: so leitura (ligar e desligar ficam no cartao da conta, em Ajustes) */
+.gq-compart {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border-radius: 12px;
+}
+
+.gq-compart-titulo {
+  margin: 0 0 6px;
+}
+
+.gq-compart-lista li + li {
+  margin-top: 8px;
+}
+
+.gq-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 0 4px;
+  padding: 0 10px;
+  color: var(--tinta-2);
+  background: var(--papel);
+  border-radius: 10px;
+}
+
+.gq-campo span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gq-campo .icone {
+  flex: none;
+  color: var(--tinta-3);
+}
+
+.gq-dica {
+  display: block;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--tinta-3);
+  overflow-wrap: anywhere;
+}
+
+.gq-compart-ver {
+  margin-top: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.gq-compart-ver:hover {
+  color: var(--marca);
+}
+
+.gq-compart-ver:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.gq-vazio {
+  margin: 0;
+  padding: 8px 8px;
+  font-size: 12px;
+  color: var(--tinta-3);
+}

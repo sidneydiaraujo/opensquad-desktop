@@ -20,14 +20,44 @@ body,
   height: 100%;
 }
 
+/* A lousa ocupa o corpo todo, de ponta a ponta (F8a). A lateral deixou de ser coluna: as gavetas e o leitor
+   flutuam por cima dela, a partir da barra vertical (estilos/historico.css e a regra do leitor abaixo). */
 .app-corpo {
   flex: 1;
   display: flex;
   min-height: 0;
+  position: relative;
 }
 
 .area-lousa {
   flex: 1;
   min-width: 0;
   position: relative;
+}
+
+/* O leitor, que o App coloca antes da lousa, tambem sai do fluxo: fica a direita da gaveta aberta (64 + 292 + 8)
+   ou, sem gaveta, a direita da barra. O Lateral marca <html data-gaveta> com a aberta ou "nenhuma". */
+.app-corpo > .leitor {
+  position: absolute;
+  z-index: 15;
+  left: 364px;
+  top: 74px;
+  bottom: 62px;
+  min-width: 320px;
+  max-width: calc(100vw - 400px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--papel);
+  box-shadow: var(--sombra-2);
+}
+
+.app-corpo > .leitor .leitor-alca {
+  right: 0; /* o overflow do leitor corta o que sair; a alca de arrastar fica dentro dele */
+}
+
+html[data-gaveta='nenhuma'] .app-corpo > .leitor {
+  left: 72px;
+  max-width: calc(100vw - 108px);
 }

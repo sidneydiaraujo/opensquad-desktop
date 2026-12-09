@@ -1,6 +1,18 @@
-/* Barra de ferramentas vertical (0.4.19): pilula de vidro na borda esquerda da lousa, centrada na altura. */
-.react-flow__panel.barra-ferramentas {
-  margin-left: 12px;
+/*
+ * Barra de ferramentas vertical (0.4.19, F8a): dois blocos brancos na borda esquerda da lousa, a 14 px da borda e
+ * a 74 px do topo (60 px do topo flutuante + 14, _geometria-pedido4.md). O de cima abre as gavetas; o de baixo
+ * tem modo, criar e desfazer. O Panel do React Flow e so a coluna (sem fundo); quem pinta e cada bloco.
+ */
+.react-flow .react-flow__panel.barra-ferramentas {
+  top: 74px;
+  left: 14px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barra-ferramentas-bloco {
   box-sizing: border-box;
   width: 48px;
   padding: 6px;
@@ -8,14 +20,14 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  background: var(--vidro);
-  backdrop-filter: var(--vidro-filtro);
+  background: var(--papel);
   border: 1px solid var(--linha);
   border-radius: 16px;
   box-shadow: var(--sombra-2);
 }
 
-.barra-ferramentas-botao {
+.barra-ferramentas-botao,
+.barra-gaveta-botao {
   position: relative;
   width: 36px;
   height: 36px;
@@ -29,19 +41,30 @@
   cursor: pointer;
 }
 
-.barra-ferramentas-botao:hover {
+.barra-ferramentas-botao:hover,
+.barra-gaveta-botao:hover {
   color: var(--tinta);
-  background: color-mix(in srgb, var(--tinta) 8%, transparent);
+  background: var(--papel-2);
 }
 
-.barra-ferramentas-botao:focus-visible {
+.barra-ferramentas-botao:focus-visible,
+.barra-gaveta-botao:focus-visible {
   outline: 2px solid var(--marca);
   outline-offset: 1px;
 }
 
-.barra-ferramentas-botao.ativa {
-  color: var(--marca);
-  background: color-mix(in srgb, var(--marca) 18%, transparent);
+/* a ferramenta em uso: cheia na cor da marca (foto inicio.png) */
+.barra-ferramentas-botao.ativa,
+.barra-ferramentas-botao.ativa:hover {
+  color: var(--marca-tx);
+  background: var(--marca);
+}
+
+/* a gaveta aberta: papel-2, como o item ativo das gavetas */
+.barra-gaveta-botao.aberta,
+.barra-gaveta-botao.aberta:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
 }
 
 .barra-ferramentas-traco {
@@ -52,7 +75,8 @@
 }
 
 /* dica a direita, sem esperar o title do sistema (que demora e aparece em cima do cursor) */
-.barra-ferramentas-botao::after {
+.barra-ferramentas-botao::after,
+.barra-gaveta-botao::after {
   content: attr(data-dica);
   position: absolute;
   left: calc(100% + 14px);
@@ -69,9 +93,19 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease 250ms;
+  z-index: 2;
 }
 
 .barra-ferramentas-botao:hover::after,
-.barra-ferramentas-botao:focus-visible::after {
+.barra-ferramentas-botao:focus-visible::after,
+.barra-gaveta-botao:hover::after,
+.barra-gaveta-botao:focus-visible::after {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-ferramentas-botao::after,
+  .barra-gaveta-botao::after {
+    transition: none;
+  }
 }

@@ -1,10 +1,12 @@
-// Lateral com as pastas em uso (T7.3), em cascata como o Explorer do VSCode.
+// Gaveta "Arquivos" (T7.3, F8a): as pastas em uso, em cascata como o Explorer do VSCode.
 // Sem marca de "alterado" (D17): o main so vigia as pastas abertas aqui, para a arvore
 // mostrar arquivo novo ou apagado.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { PerfilComConta, Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
 import '../estilos/explorador.css'
+import { CascaGaveta } from '../lateral/CascaGaveta'
+import { filtrarLinhas } from '../lateral/filtro'
 import { bolinhasDeEscrita, chavePasta, type Linha } from './arvore'
 import { SecaoCompartilhada } from './SecaoCompartilhada'
 import { useCompartilhado } from './useCompartilhado'
@@ -24,10 +26,10 @@ interface Props {
   selecionado: Selecao | null
   aviso: string | null
   aoAbrir(repoId: string, relativo: string): void
-  /** As abas "Pastas | Historico" no alto (D48). */
-  abas: React.ReactNode
-  /** Com a aba "Historico" a mostra: fica montada (a arvore guarda o que estava aberto). */
+  /** Com outra gaveta a mostra: fica montada (a arvore guarda o que estava aberto). */
   oculto: boolean
+  /** O botao de recolher da gaveta. */
+  aoRecolher(): void
 }
 
 /** Uma bolinha na cor da conta de cada quadro aberto nesta pasta. */
@@ -129,6 +131,25 @@ function LinhaArvore({ linha, selecionada, projeto, extra, aoClicar }: LinhaProp
   )
 }
 
+/** "Buscar arquivo em lousa-ia": a pasta quando e uma so, senao so "Buscar arquivo". */
+function nomeDaBusca(repos: Repo[]): string {
+  const proprias = repos.filter((r) => !r.compartilhadoDe)
+  return proprias.length === 1 && proprias[0] ? `Buscar arquivo em ${proprias[0].nome}` : 'Buscar arquivo'
+}
+
+/** Nenhuma pasta ainda, ou a busca nao achou nada nas pastas ja abertas. */
+function AvisoVazio(p: { semPastas: boolean; termo: string; semAchados: boolean }): React.JSX.Element | null {
+  if (p.semPastas) {
+    return (
+      <p className="apagado explorador-vazio">
+        Nenhuma pasta ainda. Dê duplo clique na lousa para abrir um quadro e a pasta dele aparece aqui.
+      </p>
+    )
+  }
+  if (p.termo.trim() === '' || !p.semAchados) return null
+  return <p className="apagado explorador-vazio">Nada com “{p.termo.trim()}” nas pastas abertas.</p>
+}
+
 export function Explorador(props: Props): React.JSX.Element {
   const { repos, quadros, perfis, selecionado, aviso, aoAbrir } = props
   const { linhas, alternar, abrir, recolherTudo, aoMudarArquivos } = useArvore(repos)
@@ -155,7 +176,10 @@ export function Explorador(props: Props): React.JSX.Element {
   // D68: a copia do repositorio compartilhado de cada conta fica numa secao propria, abaixo das locais
   const compartilhado = useCompartilhado()
   const compartilhadas = repos.filter((r) => r.compartilhadoDe)
-  const locais = linhas.filter((l) => !compartilhadas.some((r) => r.id === l.repoId))
+  // o campo de busca filtra o que a arvore ja leu (so o que foi aberto tem filhos para achar)
+  const [termo, setTermo] = useState('')
+  const visiveis = filtrarLinhas(linhas, termo)
+  const locais = visiveis.filter((l) => !compartilhadas.some((r) => r.id === l.repoId))
   const desenhar = (l: Linha): React.JSX.Element => (
     <LinhaArvore
       key={`${l.repoId}|${l.relativo}|${l.estado ?? ''}`}
@@ -178,27 +202,30 @@ export function Explorador(props: Props): React.JSX.Element {
   )
 
   return (
-    <aside className="explorador" aria-label="Pastas" hidden={props.oculto}>
-      <header className="explorador-topo">
-        {props.abas}
-        {repos.length > 0 && (
+    <CascaGaveta
+      nome="arquivos"
+      classe="explorador"
+      titulo="Arquivos"
+      rotulo="Arquivos"
+      oculto={props.oculto}
+      aoRecolher={props.aoRecolher}
+      busca={{ valor: termo, dica: nomeDaBusca(repos), aoMudar: setTermo }}
+      acoes={
+        repos.length > 0 && (
           <button className="botao-pequeno" title="Fechar todas as pastas" onClick={recolherTudo}>
             Recolher
           </button>
-        )}
-      </header>
+        )
+      }
+    >
       <div className="arvore" role="tree">
-        {repos.length === 0 && (
-          <p className="apagado explorador-vazio">
-            Nenhuma pasta ainda. Dê duplo clique na lousa para abrir um quadro e a pasta dele aparece aqui.
-          </p>
-        )}
+        <AvisoVazio semPastas={repos.length === 0} termo={termo} semAchados={visiveis.length === 0} />
         {locais.map(desenhar)}
         {compartilhadas.map((r) => {
           const dona = r.compartilhadoDe ?? ''
           return (
             <SecaoCompartilhada key={r.id} perfilId={dona} estado={compartilhado.get(dona)} perfil={perfis.find((p) => p.id === dona)}>
-              {linhas.filter((l) => l.repoId === r.id).map(desenhar)}
+              {visiveis.filter((l) => l.repoId === r.id).map(desenhar)}
             </SecaoCompartilhada>
           )
         })}
@@ -208,6 +235,6 @@ export function Explorador(props: Props): React.JSX.Element {
           {aviso}
         </p>
       )}
-    </aside>
+    </CascaGaveta>
   )
 }

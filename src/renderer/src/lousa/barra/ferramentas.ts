@@ -1,5 +1,6 @@
 // Barra de ferramentas da lousa (0.4.19, desenho em docs/discovery/espaco-planejamento/04-experiencia.md §1).
 // Puro: a lista de botoes, em grupos, com o nome que aparece na dica. Quem age e a BarraFerramentas.
+import type { Gaveta } from '../../lateral/gaveta'
 import type { TipoBlocoNovo } from '../foco'
 import type { ModoLousa } from '../modoLousa'
 
@@ -11,7 +12,14 @@ export interface Ferramenta {
   titulo: string
 }
 
-/** Grupos separados por um traco: modo, criar, templates, desfazer. */
+/** Os tres botoes do alto da barra (F8a, foto inicio.png): cada um abre uma gaveta da lateral. */
+export const BOTOES_GAVETA: readonly { gaveta: Gaveta; titulo: string }[] = [
+  { gaveta: 'quadros', titulo: 'Quadros e pastas' },
+  { gaveta: 'historico', titulo: 'Histórico de sessões' },
+  { gaveta: 'arquivos', titulo: 'Arquivos do repositório' },
+]
+
+/** Grupos separados por um traco (foto inicio.png): modo; criar e templates; desfazer. */
 export const GRUPOS: readonly (readonly Ferramenta[])[] = [
   [
     { id: 'selecionar', titulo: 'Selecionar: arrastar no vazio seleciona (V)' },
@@ -22,8 +30,8 @@ export const GRUPOS: readonly (readonly Ferramenta[])[] = [
     { id: 'texto', titulo: 'Texto: clique onde vai escrever' },
     { id: 'forma', titulo: 'Forma: arraste na lousa para o tamanho' },
     { id: 'frame', titulo: 'Frame: arraste na lousa para o tamanho' },
+    { id: 'templates', titulo: 'Templates' },
   ],
-  [{ id: 'templates', titulo: 'Templates' }],
   [
     { id: 'desfazer', titulo: 'Desfazer (Ctrl+Z)' },
     { id: 'refazer', titulo: 'Refazer (Ctrl+Y)' },
