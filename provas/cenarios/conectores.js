@@ -46,7 +46,7 @@
   }
   const doc = async () => (await lousa.blocos.listar()).doc
   const caixaDe = async (id) => (await doc()).blocos.find((b) => b.id === id)?.caixa
-  const T1 = { x: 40, y: 40, largura: 620, altura: 380 }
+  const T1 = { x: 40, y: 40, largura: 620, altura: 440 } // a caixa padrao das provas (estados.mjs)
 
   await ate(() => !!q('[data-quadro="t1"]'))
   await espera(800)
