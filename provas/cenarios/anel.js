@@ -12,6 +12,17 @@
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = {}
   const texto = (id) =>
     [...document.querySelectorAll(`[data-quadro="${id}"] .xterm-rows > div`)].map((d) => d.textContent).join('\n')
@@ -47,17 +58,16 @@
   r.padrao30Escondido = !anel()
 
   // engrenagem: "Contexto da conversa" -> Sempre
-  q('[aria-label="Contas e configurações"]').click()
-  await espera(600)
+  await abrirAjustes('Agentes')
   const secao = [...document.querySelectorAll('details.aparencia')].find((d) => d.textContent.includes('Contexto da conversa'))
-  secao.querySelector('summary').click()
+  secao.open = true
   await espera(400)
   r.previa = [...secao.querySelectorAll('.contexto-previa .anel')].map((a) => a.getAttribute('class'))
   ;[...secao.querySelectorAll('[role="radio"]')].find((b) => b.textContent === 'Sempre').click()
   await espera(400)
   r.guardado = JSON.parse(localStorage.getItem('lousa.contexto') ?? 'null')
-  q('[aria-label="Contas e configurações"]').click()
-  await espera(500)
+  await fecharAjustes()
+  await espera(200)
 
   r.com30 = { numero: anel()?.textContent, nivel: anel()?.dataset.nivel, balao: anel()?.getAttribute('aria-label') }
   await prova.foto('1-30')

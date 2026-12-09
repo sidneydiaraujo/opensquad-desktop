@@ -8,6 +8,17 @@
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = {}
   const MIN = 60_000
   const ate = async (condicao, vezes) => {
@@ -55,16 +66,11 @@
   r.semBarrasAVista = barras('principal').length === 0 && barras('pessoal').length === 0
   await prova.foto('0-mostrador')
   // engrenagem → "Uso das contas" → "Só no clique": voltam as barrinhas da T20.2
-  q('.topo-engrenagem').click()
-  await espera(300)
-  const secao = [...document.querySelectorAll('.painel-contas summary')].find((s) => s.textContent.includes('Uso das contas'))
-  secao?.click()
-  await espera(200)
-  ;[...document.querySelectorAll('.painel-contas button')].find((b) => b.textContent === 'Só no clique')?.click()
+  await abrirAjustes('Agentes')
+  ;[...document.querySelectorAll('.config-janela button')].find((b) => b.textContent === 'Só no clique')?.click()
   await espera(300)
   await prova.foto('0-engrenagem')
-  q('.topo-engrenagem').click()
-  await espera(300)
+  await fecharAjustes()
   r.semMostradorNoClique = !q('[data-uso]')
   r.principal = barras('principal')
   r.pessoal = barras('pessoal')

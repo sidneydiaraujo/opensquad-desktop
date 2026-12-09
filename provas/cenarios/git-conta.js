@@ -6,6 +6,17 @@
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = { erros: [] }
   const texto = (id) =>
     [...document.querySelectorAll(`[data-quadro="${id}"] .xterm-rows > div`)].map((d) => d.textContent.replace(/\s+$/, '')).join('\n')
@@ -35,9 +46,9 @@
   await ate(() => /PS .*>/.test(texto('t1')) && /PS .*>/.test(texto('t2')), 120)
 
   await passo('1 formulario', async () => {
-    q('.topo-engrenagem').click()
-    await ate(() => q('.painel-contas [data-git="pessoal"]'), 120)
-    const secao = q('.painel-contas [data-git="pessoal"]')
+    await abrirAjustes('Contas')
+    await ate(() => q('.config-janela [data-git="pessoal"]'), 120)
+    const secao = q('.config-janela [data-git="pessoal"]')
     secao.open = true
     r.resumoAntes = secao.querySelector('summary').textContent
     const [nome, email] = secao.querySelectorAll('.git-campo input')
@@ -57,8 +68,7 @@
     r.resumoDepois = secao.querySelector('summary').textContent
     r.gravado = (await window.lousa.perfis.listar()).find((p) => p.id === 'pessoal').git ?? null
     await prova.foto('1-formulario')
-    q('.painel-contas .botao-fechar').click()
-    await espera(300)
+    await fecharAjustes()
   })
 
   await passo('2 terminais', async () => {

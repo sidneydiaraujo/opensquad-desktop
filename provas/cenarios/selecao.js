@@ -87,14 +87,16 @@
   r.reduzida = { zoom: zoom(), alvo: alvoReduzida, ...(await selecionar(alvoReduzida)) }
   await prova.foto('reduzida')
 
-  // o botao de ampliar enquadra o quadro inteiro (zoom acima de 100%)
+  // o botao de ampliar faz o quadro crescer sobre o veu (F8c: a camera nao se mexe; o cartao desfaz o zoom)
+  const larguraAntes = q('[data-quadro="t1"]').getBoundingClientRect().width
   q('[data-quadro="t1"] .botao-ampliar').click()
   await espera(1200)
   const alvoAmpliada = linhaVisivel()
   r.ampliada = { zoom: zoom(), alvo: alvoAmpliada, ...(await selecionar(alvoAmpliada)) }
   await prova.foto('ampliada')
 
-  r.zoomAmpliada = Number(r.ampliada.zoom) > 1
+  r.larguras = { antes: Math.round(larguraAntes), ampliada: Math.round(q('[data-quadro="t1"]').getBoundingClientRect().width) }
+  r.cresceu = r.larguras.ampliada > r.larguras.antes * 1.3
 
   // botao do meio por cima do terminal arrasta a lousa junto com o mouse: a correcao nao mexe
   // nele (sugestao da outra sessao). Fica no fim, depois do ⤢ (o ⤢ depois de arrastar tem o
@@ -126,6 +128,6 @@
   // ainda mede a faixa com a celula antiga (o texto selecionado continua certo)
   // (e as vezes ainda nem a desenhou: sem faixa, vale o texto copiado)
   const certo = (s) => s.copiado === s.alvo && (s.faixas === 0 || (Math.abs(s.desvioY) <= 4 && Math.abs(s.desvioX) <= 12))
-  r.ok = certo(r.reduzida) && certo(r.ampliada) && r.zoomAmpliada && [r.panoAmpliada, r.panoReduzida].every((p) => Math.abs(p.lousaAndou - 200) <= 4)
+  r.ok = certo(r.reduzida) && certo(r.ampliada) && r.cresceu && [r.panoAmpliada, r.panoReduzida].every((p) => Math.abs(p.lousaAndou - 200) <= 4)
   return r
 })()

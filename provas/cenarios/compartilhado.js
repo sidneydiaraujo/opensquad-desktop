@@ -8,6 +8,17 @@
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = { erros: [] }
   const texto = (id) =>
     [...document.querySelectorAll(`[data-quadro="${id}"] .xterm-rows > div`)].map((d) => d.textContent.replace(/\s+$/, '')).join('\n')
@@ -81,10 +92,10 @@
   })
 
   await passo('4 cartao da conta', async () => {
-    q('.topo-engrenagem').click()
-    await ate(() => q('.painel-contas [data-compartilhado="principal"]'), 120)
-    r.pessoalLigado = q('.painel-contas [data-compartilhado="pessoal"] summary')?.textContent ?? null
-    const s = q('.painel-contas [data-compartilhado="principal"]')
+    await abrirAjustes('Contas')
+    await ate(() => q('.config-janela [data-compartilhado="principal"]'), 120)
+    r.pessoalLigado = q('.config-janela [data-compartilhado="pessoal"] summary')?.textContent ?? null
+    const s = q('.config-janela [data-compartilhado="principal"]')
     s.open = true
     const entrada = s.querySelector('.git-campo input')
     const ligar = () => [...s.querySelectorAll('.cartao-acoes button')].find((b) => b.textContent.startsWith('Ligar'))
@@ -100,8 +111,7 @@
     r.erroSemConexao = s.querySelector('.erro')?.textContent ?? null
     r.principalSegueSemRepo = !(await window.lousa.perfis.listar()).find((p) => p.id === 'principal').compartilhado
     await prova.foto('4-cartao')
-    q('.painel-contas .botao-fechar').click()
-    await espera(300)
+    await fecharAjustes()
   })
 
   await passo('5 so a conta dona abre quadro na pasta', async () => {

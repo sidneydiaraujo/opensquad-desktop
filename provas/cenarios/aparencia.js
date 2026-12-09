@@ -9,6 +9,17 @@
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = {}
   const texto = (id) =>
     [...document.querySelectorAll(`[data-quadro="${id}"] .xterm-rows > div`)].map((d) => d.textContent.replace(/\s+$/, '')).join('')
@@ -18,9 +29,8 @@
   const voltarAoPadrao = () =>
     [...document.querySelectorAll('.aparencia button')].find((b) => b.textContent === 'Voltar ao padrão')?.click()
   const abrirAparencia = async () => {
-    q('[aria-label="Contas e configurações"]').click()
-    await espera(600)
-    q('.aparencia summary').click()
+    await abrirAjustes('Terminal')
+    q('.aparencia').open = true
     await espera(400)
   }
 
@@ -94,7 +104,7 @@
     await espera(800)
     await prova.foto('d-webgl-abyss')
     voltarAoPadrao()
-    q('[aria-label="Fechar"]')?.click()
+    await fecharAjustes()
     await espera(500)
 
     // derruba o WebGL do t2 como a placa de video faria; o addon espera 3 s antes de desistir.

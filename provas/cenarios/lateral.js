@@ -42,6 +42,10 @@
   r.larguraDaJanela = window.innerWidth
 
   await passo('1 gaveta aberta por cima', async () => {
+    // F8c: o app abre com a gaveta fechada (solta); o botao da barra abre
+    r.fechadaAoAbrir = q('html').dataset.gaveta === 'nenhuma'
+    botao('arquivos')?.click()
+    await ate(() => q('html').dataset.gaveta === 'arquivos', 20)
     const docs = todos('.arvore-linha').find((l) => l.textContent.trim().endsWith('docs'))
     if (docs?.getAttribute('aria-expanded') !== 'true') docs?.click()
     await espera(400)
@@ -155,18 +159,43 @@
     r.ctrlKReabriu = abertas().join() === 'arquivos'
   })
 
+  await passo('7 alfinete fixa e solta (F8c)', async () => {
+    const noX = () => Math.round(caixa('.react-flow__node')?.left ?? NaN)
+    const antes = noX()
+    gaveta('arquivos').querySelector('.gaveta-alfinete').click()
+    await espera(500)
+    r.fixa = {
+      marca: q('html').dataset.gavetaFixa,
+      guardou: localStorage.getItem('lousa.gavetaFixa'),
+      lousaDepois: Math.round(caixa('.area-lousa').left),
+      quadroNoLugar: Math.abs(noX() - antes) <= 2,
+    }
+    q('.react-flow__pane').click()
+    await espera(300)
+    r.fixa.cliqueNaLousaNaoFecha = abertas().join() === 'arquivos'
+    await prova.foto('7-fixa')
+    gaveta('arquivos').querySelector('.gaveta-alfinete').click()
+    await espera(500)
+    r.solta = { marca: q('html').dataset.gavetaFixa, lousaInteira: Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2, quadroNoLugar: Math.abs(noX() - antes) <= 2 }
+    q('.react-flow__pane').click()
+    await espera(300)
+    r.solta.cliqueNaLousaFecha = abertas().length === 0
+  })
+
   r.ok =
     r.erros.length === 0 &&
     r.docsAberta &&
     r.abertasNoInicio === 'arquivos' &&
     r.gaveta.esquerda === 64 && r.gaveta.topo === 74 && Math.abs(r.gaveta.largura - 292) <= 2 && Math.abs(r.gaveta.baixo - 62) <= 2 &&
-    r.lousaInteira && r.botaoAceso && r.titulo === 'Arquivos' && r.temBusca &&
+    r.fechadaAoAbrir && r.lousaInteira && r.botaoAceso && r.titulo === 'Arquivos' && r.temBusca &&
     r.fechou && r.lousaNaoMexeu && r.guardou === '1' && r.guardouGaveta === 'fechada' &&
     r.reabriu && r.docsContinuaAberta && r.guardouAberta === '0' &&
     r.historico && r.quadros && r.clicarDeNovoFecha &&
     r.qgTitulos.includes('Por conta') && r.qgQuadros > 0 && r.qgSigla && r.qgBolinhas && r.qgSemAchado && r.qgFiltrou && r.qgLimpou &&
     r.buscaFiltrou && r.buscaSemAchado && r.buscaLimpou &&
     r.leitorAbriu && r.leitorLegivel && r.leitorSobreALousa &&
-    r.ctrlKRecolheu && r.ctrlKReabriu
+    r.ctrlKRecolheu && r.ctrlKReabriu &&
+    r.fixa?.marca === 'sim' && r.fixa.guardou === 'sim' && r.fixa.lousaDepois >= 350 && r.fixa.quadroNoLugar && r.fixa.cliqueNaLousaNaoFecha &&
+    r.solta?.marca === 'nao' && r.solta.lousaInteira && r.solta.quadroNoLugar && r.solta.cliqueNaLousaFecha
   return r
 })()

@@ -10,6 +10,17 @@
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = { erros: [], fotos: [] }
   window.addEventListener('error', (e) => r.erros.push(String(e.message)))
   const ate = async (condicao, vezes = 40) => {
@@ -41,15 +52,13 @@
     await passo('tema escuro', async () => {
       // jeito oficial: o radio "Escuro" do "Tema da tela" no painel da engrenagem (trocarTema grava `lousa.tema`)
       await ate(() => q('[aria-label="Contas e configurações"]'), 40)
-      q('[aria-label="Contas e configurações"]').click()
-      await ate(() => q('.aparencia summary'), 20)
-      q('.aparencia summary').click()
+      await abrirAjustes('Aparência')
       await ate(() => q('[aria-label="Tema da tela"] [role="radio"]'), 20)
       const escuro = [...document.querySelectorAll('[aria-label="Tema da tela"] [role="radio"]')].find((b) => b.textContent === 'Escuro')
       escuro.click()
       await espera(400)
-      q('.painel-contas [aria-label="Fechar"]')?.click()
-      await ate(() => !q('.painel-contas'), 12)
+      await fecharAjustes()
+      await ate(() => !q('.config-janela'), 12)
       r.tema = document.documentElement.dataset.tema
       r.temaGuardado = localStorage.getItem('lousa.tema')
     })
@@ -188,6 +197,14 @@
     await fecharComEsc('.quadro-selo-sel')
   })
 
+  await passo('11 ajustes', async () => {
+    // F9a: a engrenagem abre a janela de Configuracoes na Aparencia (foto ajustes.png)
+    await abrirAjustes('Aparência')
+    r.ajustes = !!q('.config-janela')
+    await foto('11-ajustes')
+    await fecharAjustes()
+  })
+
   await passo('6 quadro ampliado', async () => {
     // a prova so fotografa a janela inteira: o "quadro de perto" e o quadro ampliado (por ultimo,
     // porque o zoom no quadro nao volta com Esc)
@@ -197,6 +214,6 @@
   })
 
   const roxoOk = !prova.dados.opcoes.includes('roxo') || (r.destaque === 'roxo' && r.destaqueGuardado === 'roxo' && r.marca === r.marcaEsperada && r.marcaTx === r.marcaTxEsperada && r.estadosIguais === true)
-  r.ok = r.erros.length === 0 && roxoOk && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 10 && r.ilha && r.varios && r.paleta && r.novoQuadro && r.leitor
+  r.ok = r.erros.length === 0 && roxoOk && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 11 && r.ajustes && r.ilha && r.varios && r.paleta && r.novoQuadro && r.leitor
   return r
 })()

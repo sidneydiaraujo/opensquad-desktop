@@ -26,6 +26,10 @@
   }
   try {
     for (let i = 0; i < 80 && !q('[data-quadro="t2"] .xterm'); i++) await espera(250)
+    // F8c: o app abre com a gaveta fechada; abre a Arquivos primeiro para a arvore estar lida
+    aba('arquivos').click()
+    for (let i = 0; i < 40 && todos('.arvore-linha').length < 2; i++) await espera(100)
+    await espera(300)
     r.arvoreAntes = todos('.arvore-linha').length
     aba('historico').click()
     await espera(400)

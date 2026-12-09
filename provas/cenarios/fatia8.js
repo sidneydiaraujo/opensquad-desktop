@@ -7,6 +7,17 @@
   const { espera } = prova
   const { pastaDemo, apoio } = prova.dados
   const q = (s) => document.querySelector(s)
+  // F9a: a engrenagem abre a janela de Configuracoes; cada parte antiga mora numa secao dela
+  const abrirAjustes = async (nome) => {
+    if (!document.querySelector('.config-janela')) document.querySelector('.topo-engrenagem').click()
+    for (let i = 0; i < 40 && !document.querySelector('.config-janela'); i++) await prova.espera(100)
+    ;[...document.querySelectorAll('.config-item')].find((b) => b.textContent.includes(nome))?.click()
+    await prova.espera(300)
+  }
+  const fecharAjustes = async () => {
+    document.querySelector('.config-fechar')?.click()
+    await prova.espera(300)
+  }
   const r = { erros: [] }
   const linhas = (id) => [...document.querySelectorAll(`[data-quadro="${id}"] .xterm-rows > div`)].map((d) => d.textContent)
   const texto = (id) => linhas(id).map((l) => l.replace(/\s+$/, '')).join('')
@@ -163,9 +174,12 @@
     await espera(1000)
     r.duploCliqueNaoAmplia = vista() === antes
     const botao = q('[data-quadro="t2"] .botao-ampliar')
+    const larguraAntes = q('[data-quadro="t2"]').getBoundingClientRect().width
     botao.click()
     await espera(3000)
-    r.ampliou = vista() !== antes
+    // F8c: ampliar faz o quadro crescer sobre o veu; a camera nao se mexe
+    r.ampliou = !!q('[data-quadro="t2"][data-ampliado]') && q('[data-quadro="t2"]').getBoundingClientRect().width > larguraAntes * 1.3
+    r.ampliarNaoMexeNaVista = vista() === antes
     await prova.foto('f-ampliado')
     botao.click()
     await espera(3000)
@@ -211,8 +225,7 @@
   })
 
   await passo('9 abrir pasta de registros', async () => {
-    q('.topo-engrenagem').click()
-    await espera(500)
+    await abrirAjustes('Contas')
     const botao = [...document.querySelectorAll('.painel-contas-rodape button')].find((b) => b.innerText.includes('registros'))
     r.botaoRegistros = !!botao
     botao.click()
@@ -220,6 +233,7 @@
     // no smoke nao ha pasta de registros: o certo e mostrar o erro sem abrir nada
     r.registros = q('.painel-contas-rodape .erro')?.innerText ?? 'abriu'
     await prova.foto('i-registros')
+    await fecharAjustes()
   })
 
   r.t1 = linhas('t1').filter((l) => l.trim()).slice(-6)
