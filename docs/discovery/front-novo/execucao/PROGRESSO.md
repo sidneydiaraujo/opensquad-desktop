@@ -3,8 +3,8 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 9 (F18a ∥ F18b)
-- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 8 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
+- **Próximo pedido:** 10 (CG-A ∥ CG-D1)
+- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 9 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
 
 ## Fatias
 
@@ -30,8 +30,8 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 | F15 Juntar, celular, conector, barra da seleção | feita | `861297b` (F15a), `ae2c581` (F15b) | o botão do celular abre uma janela com a chave; barra com "T" das fontes; fantasma do clone |
 | F16 Avisos e atualização | feita | `4049f72` | lista única atrás do ícone da bandeja; cartões novos à direita (até 3, juntos em 5 s, nunca do quadro em foco, somem em 8 s); cartão da versão nova com "Depois" e "Reiniciar e atualizar" |
 | F17 Luvinha e abertura | feita | `292abf9` | luva 3D no topo (porte do `luva3d.js`, SVG por ref), fechada quando todos dormem e no "Acordar"; tela "Abrindo a Mãozinha" (some em até 4 s, nunca pega clique) |
-| F18a Cores e contornos dos blocos, o "T" com as 8 fontes | a fazer | | |
-| F18b Fatia 43 (posição do texto, forma antes de desenhar) | a fazer | | |
+| F18a Cores e contornos dos blocos, o "T" com as 8 fontes | feita | `ed58099` | cores `--b-*`/`--bt-*` do protótipo no contrato de tema (claro e escuro), contorno na forma, frame, amostras, prévia e conectores; teste de contraste e ΔE2000; o "T" já tinha entrado na F15b |
+| F18b Fatia 43 (posição do texto, forma antes de desenhar) | feita | `fa9ff58` (T43.1), `b6d8dc6` (T43.2) | grade 3×3 de alinhar (também no MCP); caixa das 7 formas na barra da esquerda; T43.3 (opcional) não entrou. Itens de aceite da Fatia 43 vão para o roteiro na F19 |
 | CG-A Selo GRÁTIS / PAGO | a fazer | | |
 | CG-D1 Quadro de site (main) | a fazer | | revisão de segurança obrigatória |
 | CG-D2 Quadro de site (tela) | a fazer | | |
@@ -86,6 +86,8 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - F5: o cabeçalho e a faixa comem ~60 px: o mesmo quadro mostra menos linhas (380 px: 18 → 16; 300 px: 13 → 9). As provas passaram a usar quadros mais altos (`estados.mjs`).
 - F16: sem o "1. Sim" (o aviso não traz as opções do agente; mandar "1" seria chute) nem o "Abrir o arquivo" (o aviso não traz caminho); o cartão da versão não diz "Baixada em segundo plano" (é falso: o instalador chega pela pasta de atualização, D69) e não tem o "Novo: ..." (o app não tem notas da versão); avisos com mais de 30 s não viram cartão (o que já estava antes de abrir o app); o aviso de limite começa nos 70%. Num time, só o líder avisa o "terminou", e só quando o time inteiro parou (como a fila de prontos).
 - F17: a luva fechada é uma camada só (parada é igual às 4 do protótipo); a abertura fica no mínimo 600 ms (para a frase ser lida) e não tem a barra de progresso (a `carregando.png` não mostra); o "Acordar" avisa a luva do topo para abrir na hora. Depois do teste do Sidney: com a lousa sem quadro a luva também gira (antes ficava parada, e no dev dele não havia quadro), e o relógio começa no fim do descanso, para a primeira volta sair já na abertura.
+- F18a: o `giz` (sem par no protótipo) virou areia (`#D2C7A6` claro, `#574E48` escuro) para ficar a ΔE ≥ 10 das outras; o giz antigo ficava a 4,6 do cinza. Título do frame em `--tinta-2` (como o protótipo), não na cor do frame. Conectores: hex do contorno do tema claro nos dois temas (o id da seta não aceita `var()`).
+- F18b: grade de alinhar dentro do grupo do texto (depois do tamanho); editando, o texto só respeita o alinhamento horizontal (textarea); título do frame: "meio" fica em cima da borda e "baixo" abaixo da caixa. A última forma fica só na memória da tela (volta ao retângulo ao reabrir); a prévia do arrasto continua retangular; um bloco desenhado em cima de um terminal fica atrás dele (é a T43.3, que não entrou).
 
 ## Bloqueios
 
@@ -97,6 +99,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - Pedido 7: `livre` e `pedir-colegas` pedem a opção `sem-claude` (sem ela falham em `semClaude`). Esc na Nova conta fecha também as Configurações (já era assim; o `JanelaConfig` pega o Esc antes).
 - `painel` precisa do Claude de verdade e para na pergunta de confiança (mesmo caso da `escrevendo` e `kanban`).
 - `blocos` e `barra` falham desde F7/F8: criam os blocos no centro da vista, que agora cai atrás do terminal, e o clique não os seleciona. Basta descer os blocos no cenário; ficou para a próxima rodada de provas.
+- `bloco-agente` (`sem-claude`) falha já no código antes do pedido 9 (rodado numa cópia do `6acf31c`): o título do frame do teste-ouro fica atrás do terminal e o clique pega o terminal; os passos 2 e 3 caem em cascata. Falta mover os blocos do cenário para a parte livre (como no `mexer-blocos` e no `alinhar-texto`).
 - Primeira abertura com tema escuro salvo só na tela (sem `aparencia.json`): a janela pisca clara uma vez.
 
 (Comando, saída e o que foi tentado. O mesmo erro duas vezes na mesma fatia vira bloqueio.)
@@ -108,6 +111,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
 | 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
 | 3 | 08–09/12/2026 | F2, F5a, F5b | feitas; fotos conferidas com `inicio.png`, `cor-roxo.png`, `dormindo.png`; provas `modelo`, `time`, `conectores` ajustadas à altura nova do quadro |
+| 9 | 10/12/2026 | F18a, F18b1, F18b2 | feitas; fotos conferidas (`alinhar-texto`, `escolher-forma`, cores em `bloco-agente`); provas verdes: `alinhar-texto` e `escolher-forma` (novas), `ferramentas`, `mexer-blocos`, `conectores`, `menu-conector`, `selecao`, `agente-escreve sem-claude`; `blocos nota` e `bloco-agente` falham como antes (ver Bloqueios); antes, correção da luva (`6acf31c`): gira com a lousa vazia e já na abertura |
 | 8 | 10/12/2026 | F16, F17 | feitas; fotos conferidas com `avisos.png`, `atualizacao.png`, `marca.png` (luva do topo ampliada) e `dormindo.png`; provas verdes: `front-fotos`, `atualizar` (ganhou o passo 2, o cartão aberto), `prontos` (`ligados sem-claude`), `hibernar` (`sem-claude sono-rapido`), `desempenho` (eco 30 ms de mediana, nenhuma travada), `lousa-vazia`, `selecao`, `mexer-blocos`, `livre`; `avisos.ts` virou `listaDeAvisos.ts` (no Windows colidia com `Avisos.tsx`) |
 | 7 | 10/12/2026 | F14a, F14b, F15a, F15b | feitas; fotos conferidas com `novo.png`, `colegas.png`, `cena-vazia.png`, `conector.png`, `cena-plano.png`; 14 provas verdes (`livre`, `pasta-ampla`, `pedir-colegas`, `templates`, `juntar`, `juntar-time`, `copias`, `lousa-vazia`, `conectores`, `menu-conector`, `selecao`, `mexer-blocos`, `ferramentas`, `time`) mais `front-fotos`; provas ajustadas aos textos novos; `mexer-blocos` ganhou o passo 7 (letra pelos cantos da esquerda) |
 | 6 | 09/12/2026 | F9b, F10, F13 | feitas; fotos conferidas com `ajustes-contas.png`, `ajustes-terminal.png`, `ajustes-agentes.png`, `cena-vazia.png` e `inicio.png` (mapa e zoom); a `front-fotos` ganhou 3 fotos das seções; provas ajustadas: `aparencia`, `anel`, `fatia8`, `git-conta`, `compartilhado`, `minimapa`, `lousa-vazia` (refeita para o convite novo) |
