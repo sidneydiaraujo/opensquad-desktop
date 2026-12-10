@@ -1,10 +1,12 @@
 // Versao nova pronta na pasta deste PC (D69): o Mãozinha instala sozinho quando o PC fica parado; o
 // botao instala na hora (o app fecha e volta na versao nova). Na ilha da direita (F7): um icone com um
-// ponto; o clique abre o recado com o botao.
+// ponto; o clique abre o recado, um cartao no molde dos avisos (F16, foto atualizacao.png): "Depois" fecha
+// e "Reiniciar e atualizar" instala na hora.
 import { useEffect, useRef, useState } from 'react'
 import { Icone } from '../componentes/Icone'
 import { mensagemDe } from '../componentes/erro'
 import { useFecharFora } from '../componentes/useFecharFora'
+import '../estilos/avisos.css'
 
 export function AvisoAtualizacao(): React.JSX.Element | null {
   const [pronta, setPronta] = useState<{ versao: string } | null>(null)
@@ -36,8 +38,7 @@ export function AvisoAtualizacao(): React.JSX.Element | null {
       setInstalando(false)
     })
   }
-  const dica =
-    'Instala sozinha quando ninguém mexer no PC por 10 min e nenhum agente estiver trabalhando. A lousa e as conversas voltam depois.'
+  const dica = 'Instala sozinha quando ninguém mexer no PC por 10 min e nenhum agente estiver trabalhando.'
   return (
     <span className="topo-atualizacao" role="status" ref={caixa}>
       <button
@@ -51,14 +52,18 @@ export function AvisoAtualizacao(): React.JSX.Element | null {
         <span className="topo-leitor">{pronta.versao} pronta</span>
       </button>
       {aberto && (
-        <div className="ilha-pop ilha-pop-atualizacao" role="dialog" aria-label="Versão nova">
+        <div className="aviso-atualizacao" role="dialog" aria-label="Versão nova">
           <h3>Versão {pronta.versao} pronta</h3>
-          <p>{erro ?? 'Instala quando o PC ficar parado.'}</p>
-          <p className="ilha-dica">{dica}</p>
-          <div className="ilha-pop-acoes">
-            <button className="ilha-bt ilha-bt-pri" disabled={instalando} onClick={instalar}>
+          <p>Pronta na pasta de atualização deste PC. A lousa e as conversas voltam onde pararam depois de reiniciar.</p>
+          <p className="atualizacao-dica">{dica}</p>
+          {erro && <p className="atualizacao-erro">{erro}</p>}
+          <div className="atualizacao-acoes">
+            <button className="atualizacao-bt" onClick={() => setAberto(false)}>
+              Depois
+            </button>
+            <button className="atualizacao-bt atualizacao-bt-pri" disabled={instalando} onClick={instalar}>
               <Icone nome="reinicia" tamanho={15} />
-              {instalando ? 'Instalando…' : 'Instalar agora'}
+              {instalando ? 'Instalando…' : 'Reiniciar e atualizar'}
             </button>
           </div>
         </div>

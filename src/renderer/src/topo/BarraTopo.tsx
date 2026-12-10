@@ -8,6 +8,7 @@ import '../estilos/topo.css'
 import { ultimoQuadro } from '../lousa/alvos'
 import { aoPedirFoco } from '../lousa/foco'
 import { AvisoAtualizacao } from './AvisoAtualizacao'
+import { Avisos } from './Avisos'
 import { Ilha } from './Ilha'
 import { pastaDoChip } from './ilhaResumo'
 import type { Contas } from './useContas'
@@ -80,6 +81,7 @@ export function BarraTopo({
           Buscar ou comandar
           <kbd>Ctrl K</kbd>
         </button>
+        <Avisos quadros={quadros} ligacoes={ligacoes} perfis={contas.perfis} foco={foco} />
         <AvisoAtualizacao />
         <button
           className="topo-engrenagem ilha-bt-ic"

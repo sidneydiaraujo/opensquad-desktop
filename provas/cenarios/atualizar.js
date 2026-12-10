@@ -2,7 +2,7 @@
 // D69: um instalador de mentira da 9.9.9 esta pronto na pasta de atualizacao. Com um programa rodando
 // no t1 (ping), o Mãozinha so avisa na barra de cima e nao instala; quando o programa termina (e o
 // PC e dado como parado na prova), ele "instala": anota o instalador e os argumentos em
-// <saida>/instalou.json em vez de chamar o exe e fechar. Fotos: 1-aviso.
+// <saida>/instalou.json em vez de chamar o exe e fechar. Fotos: 1-aviso, 2-cartao (F16).
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -40,6 +40,12 @@
     await espera(3500)
     r.naoInstalouOcupado = !(await instalou())
     await prova.foto('1-aviso')
+    // F16 (foto atualizacao.png): o clique no icone abre o cartao com "Depois" e "Reiniciar e atualizar"
+    q('.topo-atualizacao button')?.click()
+    r.cartao = await ate(() => !!q('.aviso-atualizacao'), 12)
+    r.botoesDoCartao = [...document.querySelectorAll('.aviso-atualizacao button')].map((b) => b.textContent.trim())
+    await prova.foto('2-cartao')
+    q('.aviso-atualizacao button')?.click()
   })
 
   await passo('2 parado instala', async () => {
@@ -61,6 +67,7 @@
   r.ok =
     r.erros.length === 0 &&
     r.avisou &&
+    r.cartao &&
     /9\.9\.9 pronta/.test(r.textoDoAviso ?? '') &&
     r.naoInstalouOcupado &&
     r.instalouParado &&
