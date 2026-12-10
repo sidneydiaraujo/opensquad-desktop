@@ -3,6 +3,7 @@
 // o agente ia usar subagentes; a pergunta e ver em quadros ou seguir no mesmo terminal.
 import { useEffect, useState } from 'react'
 import type { PedidoColegas as Pedido, PerfilComConta, Quadro, Repo } from '../../../shared/model'
+import { Icone } from '../componentes/Icone'
 import { mensagemDe } from '../componentes/erro'
 import '../estilos/pedidos.css'
 import { pedirFoco } from './foco'
@@ -24,8 +25,8 @@ function QuemPede(p: Props & { quadroId: string }): React.JSX.Element | null {
   const conta = p.perfis.find((c) => c.id === quadro.perfilId)
   return (
     <p className="pedido-quem">
-      <span>
-        Quem pede: <span aria-hidden="true">📁</span> {pasta?.nome ?? 'pasta removida'}
+      <span className="pedido-quem-texto">
+        Quem pede: <Icone nome="pasta" tamanho={14} className="pedido-quem-pasta" /> {pasta?.nome ?? 'pasta removida'}
         {conta && (
           <>
             {' · conta '}
@@ -35,7 +36,7 @@ function QuemPede(p: Props & { quadroId: string }): React.JSX.Element | null {
           </>
         )}
       </span>
-      <button className="botao-pequeno" onClick={() => pedirFoco(quadro.id)}>
+      <button type="button" className="janela-botao pedido-mostrar" onClick={() => pedirFoco(quadro.id)}>
         Mostrar na lousa
       </button>
     </p>
@@ -72,9 +73,9 @@ function textosDo(pedido: Pedido): { titulo: string; explica: string; sim: strin
   }
   return {
     titulo: `${pedido.nome} quer criar ${n === 1 ? '1 colega' : `${n} colegas`}`,
-    explica: `Cada um nasce na mesma conta, numa cópia própria da pasta, ligado a ${pedido.nome}, e recebe a tarefa abaixo assim que abrir.`,
-    sim: n === 1 ? 'Criar o colega' : `Criar os ${n} colegas`,
-    nao: 'Recusar',
+    explica: `Cada colega vira um quadro ligado a ${pedido.nome}, na mesma conta e numa cópia própria da pasta. Você vê todos trabalhando.`,
+    sim: n === 1 ? 'Criar 1 quadro' : `Criar ${n} quadros`,
+    nao: 'Agora não',
   }
 }
 
@@ -112,9 +113,17 @@ export function PedidoColegas(props: Props): React.JSX.Element | null {
   return (
     <div className="janela-fundo" onMouseDown={(e) => e.target === e.currentTarget && responder(false)}>
       <div className="janela janela-pedido" role="dialog" aria-label="Pedido de colegas">
-        <h2 className="janela-titulo">{textos.titulo}</h2>
+        <div className="janela-topo">
+          <h2 className="janela-titulo">
+            <Icone nome="pessoas" tamanho={18} />
+            {textos.titulo}
+          </h2>
+          <button type="button" className="janela-fechar" aria-label="Recusar e fechar" disabled={enviando} onClick={() => responder(false)}>
+            <Icone nome="x" tamanho={16} />
+          </button>
+        </div>
+        <p className="pedido-explica">{textos.explica}</p>
         <QuemPede {...props} quadroId={pedido.quadroId} />
-        <p className="apagado">{textos.explica}</p>
         <ol className="pedido-lista">
           {pedido.colegas.map((c, i) => (
             <li key={i}>
@@ -128,13 +137,16 @@ export function PedidoColegas(props: Props): React.JSX.Element | null {
             {erro}
           </p>
         )}
-        <div className="juntar-botoes">
-          <button className="botao-principal" disabled={enviando} onClick={() => responder(true)}>
-            {textos.sim}
-          </button>
-          <button className="botao-pequeno" disabled={enviando} autoFocus onClick={() => responder(false)}>
-            {textos.nao}
-          </button>
+        <div className="janela-rodape">
+          <span className="janela-rodape-dica">Esc recusa</span>
+          <div className="janela-rodape-acoes">
+            <button type="button" className="janela-botao" disabled={enviando} autoFocus onClick={() => responder(false)}>
+              {textos.nao}
+            </button>
+            <button type="button" className="botao-principal" disabled={enviando} onClick={() => responder(true)}>
+              {textos.sim}
+            </button>
+          </div>
         </div>
       </div>
     </div>

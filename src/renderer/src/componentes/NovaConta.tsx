@@ -1,7 +1,11 @@
-// "+ Nova conta" (T1.8): escolhe o provedor e o nome; o main cria a pasta vazia da conta.
+// "+ Nova conta" (T1.8; visual da foto conta.png, F14b): janela em tres passos (qual IA, nome, pasta da conta).
+// O main cria a pasta vazia da conta; o login e feito depois, no primeiro quadro. Abre de dentro de Configuracoes,
+// Contas: o veu cobre a tela e o Esc / "Cancelar" volta para a lista.
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Provedor } from '../../../shared/model'
+import { Icone } from './Icone'
 import { mensagemDe } from './erro'
+import { pastaDaConta, seloDaConta } from './pastaDaConta'
 
 interface Props {
   aoCriar(provedor: Provedor, nome: string): Promise<void>
@@ -9,19 +13,107 @@ interface Props {
 }
 
 const OPCOES: Array<{ provedor: Provedor; rotulo: string; dica: string }> = [
-  { provedor: 'claude', rotulo: 'Claude', dica: 'Claude Code' },
-  { provedor: 'codex', rotulo: 'ChatGPT (Codex)', dica: 'Codex CLI' },
+  { provedor: 'claude', rotulo: 'Claude Code', dica: 'Assinatura Pro ou Max' },
+  { provedor: 'codex', rotulo: 'Codex', dica: 'Assinatura ChatGPT' },
 ]
+
+/** A bolinha do passo: cheia na vez, com contorno nos de depois, com ✓ nos resolvidos. */
+function Bolinha({ numero, atual }: { numero: number; atual: number }): React.JSX.Element {
+  const estado = numero < atual ? 'feito' : numero === atual ? 'atual' : 'depois'
+  return (
+    <span className="nova-conta-bolinha" data-estado={estado} aria-hidden="true">
+      {estado === 'feito' ? <Icone nome="check" tamanho={12} traco={2.5} /> : numero}
+    </span>
+  )
+}
+
+interface PassosProps {
+  provedor: Provedor
+  nome: string
+  atual: number
+  aoEscolher(provedor: Provedor): void
+  aoDigitar(nome: string): void
+}
+
+/** Os tres passos: 1 qual IA, 2 nome, 3 pasta da conta (so mostra onde a pasta vai nascer). */
+function Passos({ provedor, nome, atual, aoEscolher, aoDigitar }: PassosProps): React.JSX.Element {
+  const selo = seloDaConta(nome)
+  return (
+    <div className="nova-conta-passos">
+      <div className="nova-conta-passo">
+        <Bolinha numero={1} atual={atual} />
+        <div className="nova-conta-corpo">
+          <span className="nova-conta-rotulo" id="nova-conta-ia">
+            Qual IA
+          </span>
+          <div className="nova-conta-escolhas" role="radiogroup" aria-labelledby="nova-conta-ia">
+            {OPCOES.map((o) => (
+              <button
+                key={o.provedor}
+                type="button"
+                role="radio"
+                aria-checked={provedor === o.provedor}
+                className="nova-conta-cartao"
+                onClick={() => aoEscolher(o.provedor)}
+              >
+                <strong>{o.rotulo}</strong>
+                <small>{o.dica}</small>
+              </button>
+            ))}
+          </div>
+          {provedor === 'codex' && (
+            <p className="nova-conta-ajuda">O e-mail e o plano de contas Codex ainda não aparecem na Mãozinha.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="nova-conta-passo">
+        <Bolinha numero={2} atual={atual} />
+        <div className="nova-conta-corpo">
+          <label className="nova-conta-rotulo" htmlFor="nova-conta-nome">
+            Nome
+          </label>
+          <input
+            id="nova-conta-nome"
+            className="nova-conta-entrada"
+            value={nome}
+            maxLength={40}
+            autoFocus
+            autoComplete="off"
+            placeholder="Ex.: Trabalho"
+            onChange={(e) => aoDigitar(e.target.value)}
+          />
+          <p className="nova-conta-ajuda">
+            {selo ? `A letra ${selo} vira o selo dos quadros desta conta.` : 'A primeira letra vira o selo dos quadros desta conta.'}
+          </p>
+        </div>
+      </div>
+
+      <div className="nova-conta-passo">
+        <Bolinha numero={3} atual={atual} />
+        <div className="nova-conta-corpo">
+          <span className="nova-conta-rotulo">Pasta da conta</span>
+          <code className="nova-conta-pasta">{pastaDaConta(provedor, nome)}</code>
+          <p className="nova-conta-ajuda">A Mãozinha só cria a pasta vazia. O login você faz no primeiro quadro.</p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function NovaConta({ aoCriar, aoCancelar }: Props): React.JSX.Element {
   const [provedor, setProvedor] = useState<Provedor>('claude')
+  const [escolheu, setEscolheu] = useState(false)
   const [nome, setNome] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [criando, setCriando] = useState(false)
+  const vazio = nome.trim() === ''
+  // o passo da vez: 1 ate escolher a IA, 2 ate ter nome, 3 (a pasta, que sai sozinha) com o nome pronto
+  const atual = !vazio ? 3 : escolheu ? 2 : 1
 
   async function criar(e: FormEvent): Promise<void> {
     e.preventDefault()
-    if (nome.trim() === '' || criando) return
+    if (vazio || criando) return
     setCriando(true)
     setErro(null)
     try {
@@ -32,57 +124,60 @@ export function NovaConta({ aoCriar, aoCancelar }: Props): React.JSX.Element {
     }
   }
 
-  function teclou(e: KeyboardEvent<HTMLInputElement>): void {
+  function teclou(e: KeyboardEvent<HTMLElement>): void {
     if (e.key !== 'Escape') return
-    e.stopPropagation() // Esc cancela so o formulario, nao fecha o painel
+    e.stopPropagation() // Esc cancela so a janela da conta nova, nao fecha o painel
     aoCancelar()
   }
 
   return (
-    <form className="nova-conta" onSubmit={(e) => void criar(e)}>
-      <h3 className="nova-conta-titulo">Nova conta</h3>
-      <div className="nova-conta-provedores" role="radiogroup" aria-label="Provedor">
-        {OPCOES.map((o) => (
-          <button
-            key={o.provedor}
-            type="button"
-            role="radio"
-            aria-checked={provedor === o.provedor}
-            className="nova-conta-provedor"
-            onClick={() => setProvedor(o.provedor)}
-          >
-            <strong>{o.rotulo}</strong>
-            <small>{o.dica}</small>
+    <div className="janela-fundo nova-conta-fundo" onMouseDown={(e) => e.target === e.currentTarget && aoCancelar()}>
+      <form
+        className="janela nova-conta-janela"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nova-conta-titulo"
+        onSubmit={(e) => void criar(e)}
+        onKeyDown={teclou}
+      >
+        <div className="janela-topo">
+          <h2 id="nova-conta-titulo" className="janela-titulo">
+            Nova conta
+          </h2>
+          <button type="button" className="janela-fechar" aria-label="Fechar" onClick={aoCancelar}>
+            <Icone nome="x" tamanho={16} />
           </button>
-        ))}
-      </div>
-      <label className="nova-conta-campo">
-        Nome da conta
-        <input
-          value={nome}
-          maxLength={40}
-          autoFocus
-          placeholder="Ex.: Trabalho"
-          onChange={(e) => setNome(e.target.value)}
-          onKeyDown={teclou}
+        </div>
+
+        <Passos
+          provedor={provedor}
+          nome={nome}
+          atual={atual}
+          aoEscolher={(p) => {
+            setProvedor(p)
+            setEscolheu(true)
+          }}
+          aoDigitar={setNome}
         />
-      </label>
-      {provedor === 'codex' && (
-        <p className="apagado">O e-mail e o plano de contas Codex ainda não aparecem na Mãozinha.</p>
-      )}
-      {erro && (
-        <p className="erro" role="alert">
-          {erro}
-        </p>
-      )}
-      <div className="nova-conta-botoes">
-        <button className="botao-pequeno botao-principal" type="submit" disabled={criando || nome.trim() === ''}>
-          {criando ? 'Criando…' : 'Criar'}
-        </button>
-        <button className="botao-pequeno" type="button" onClick={aoCancelar}>
-          Cancelar
-        </button>
-      </div>
-    </form>
+
+        {erro && (
+          <p className="erro" role="alert">
+            {erro}
+          </p>
+        )}
+
+        <div className="janela-rodape">
+          <span className="janela-rodape-dica">Enter cria · Esc cancela</span>
+          <div className="janela-rodape-acoes">
+            <button type="button" className="janela-botao" onClick={aoCancelar}>
+              Cancelar
+            </button>
+            <button className="botao-principal" type="submit" disabled={criando || vazio}>
+              {criando ? 'Criando…' : 'Criar conta'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   )
 }

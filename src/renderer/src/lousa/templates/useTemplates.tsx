@@ -7,6 +7,7 @@ import type { AcoesSelecao } from '../blocos/useSelecaoBlocos'
 import { aoPedirTemplates } from '../foco'
 import { caixaDoNo, type NoLousa } from '../nos'
 import { lugarDoTemplate } from './lugarDoTemplate'
+import { aoPedirTemplate } from './pedidoDeTemplate'
 import { PainelTemplates } from './PainelTemplates'
 
 interface Opcoes {
@@ -38,6 +39,9 @@ export function useTemplates({ instancia, area, nos, inserir, avisar }: Opcoes):
     },
     [area, instancia, nos, inserir, avisar],
   )
+
+  // o convite da lousa vazia (LousaVazia) escolhe um cartao sem abrir o painel
+  useEffect(() => aoPedirTemplate(escolher), [escolher])
 
   return { painel: aberto ? <PainelTemplates aoEscolher={escolher} aoFechar={fechar} /> : null }
 }

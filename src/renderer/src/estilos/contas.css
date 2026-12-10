@@ -112,25 +112,136 @@
   z-index: 10;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.6);
+  /* molde das janelas do pedido 7: o app aparece atras, coberto por um veu do tema (claro no claro, escuro no escuro) */
+  background: color-mix(in srgb, var(--chao) 58%, transparent);
+  backdrop-filter: blur(2px);
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .janela-fundo {
+    background: color-mix(in srgb, var(--chao) 88%, transparent);
+    backdrop-filter: none;
+  }
+}
+
+/* Cartao de 560px, cantos de 22px, sem a faixa colorida. Cada janela ajusta a propria largura por cima. */
 .janela {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  width: min(900px, 90vw);
-  padding: 16px 18px;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(560px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 22px 24px;
   background: var(--papel);
   border: 1px solid var(--linha);
-  border-top: 4px solid var(--cor, var(--linha));
-  border-radius: var(--raio-g);
+  border-radius: 22px;
+  box-shadow: var(--sombra-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .janela {
+    animation: janela-entra 140ms ease-out both;
+  }
+}
+
+@keyframes janela-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
 .janela-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* cabecalho com o "x" a direita, cinza e sem borda (colegas, nova conta) */
+.janela-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.janela-fechar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-pilula);
+  cursor: pointer;
+}
+
+.janela-fechar:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.janela-fechar:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+/* rodape: dica a esquerda, acoes a direita */
+.janela-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.janela-rodape-dica {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.janela-rodape-acoes {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.janela-rodape-acoes .botao-principal {
+  width: auto;
+  padding: 9px 18px;
+  font-size: 13px;
+}
+
+/* botao de contorno do rodape ("Cancelar", "Agora nao") */
+.janela-botao {
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.janela-botao:hover:not(:disabled) {
+  background: var(--papel-2);
+}
+
+.janela-botao:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .botao-principal {
@@ -141,7 +252,7 @@
   color: var(--marca-tx);
   background: var(--marca);
   border: 0;
-  border-radius: var(--raio);
+  border-radius: 10px;
   padding: 9px 12px;
   cursor: pointer;
 }
@@ -244,4 +355,142 @@
 
 .repo-compartilhado .git-dica {
   overflow-wrap: anywhere;
+}
+
+/* Nova conta (foto conta.png): tres passos numerados. As regras antigas `.nova-conta*` de topo.css ficaram sem uso. */
+.nova-conta-janela {
+  align-items: stretch;
+  gap: 18px;
+}
+
+.nova-conta-passos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.nova-conta-passo {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+
+.nova-conta-bolinha {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-pilula);
+}
+
+.nova-conta-bolinha[data-estado='atual'] {
+  color: var(--marca-tx);
+  background: var(--marca);
+  border-color: var(--marca);
+}
+
+.nova-conta-bolinha[data-estado='feito'] {
+  color: var(--ok);
+  background: var(--ok-bg);
+  border-color: var(--ok-borda);
+}
+
+.nova-conta-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nova-conta-rotulo {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--tinta);
+}
+
+.nova-conta-escolhas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.nova-conta-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.nova-conta-cartao:hover {
+  background: var(--papel-2);
+}
+
+.nova-conta-cartao strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nova-conta-cartao small {
+  font-size: 11px;
+  color: var(--tinta-2);
+}
+
+.nova-conta-cartao[aria-checked='true'] {
+  background: color-mix(in srgb, var(--marca) 8%, var(--papel));
+  border-color: var(--marca);
+  box-shadow: inset 0 0 0 1px var(--marca);
+}
+
+.nova-conta-cartao:focus-visible,
+.nova-conta-entrada:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.nova-conta-entrada,
+.nova-conta-pasta {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  color: var(--tinta);
+  background: var(--papel-2);
+  border: 0;
+  border-radius: 10px;
+}
+
+.nova-conta-entrada {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+}
+
+.nova-conta-entrada::placeholder {
+  color: var(--tinta-3);
+}
+
+.nova-conta-pasta {
+  display: block;
+  font: 12px var(--f-mono);
+  overflow-wrap: anywhere;
+}
+
+.nova-conta-ajuda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--tinta-2);
 }

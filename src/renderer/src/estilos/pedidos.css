@@ -1,43 +1,85 @@
-/* Colegas pedidos pelo agente (A19): a pergunta antes de criar. */
+/* Colegas pedidos pelo agente (A19; visual da foto colegas.png, F14b): a pergunta antes de criar.
+ * O molde da janela (veu, cartao, topo, rodape) mora em contas.css; aqui so o que e do pedido. */
 
-.janela-pedido {
-  width: min(640px, 90vw);
+.janela.janela-pedido {
+  align-items: stretch;
+  gap: 8px;
 }
 
+.janela-pedido .janela-titulo svg {
+  color: var(--tinta-2);
+}
+
+.pedido-explica {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+/* "Quem pede": a primeira linha da lista, com o botao que mostra o quadro (R2.12) */
+.pedido-quem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 12px 0;
+  font-size: 13px;
+  border-top: 1px solid var(--linha);
+}
+
+.pedido-quem-texto {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pedido-quem-pasta {
+  color: var(--pasta);
+}
+
+.pedido-mostrar {
+  flex: none;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.pedido-conta {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* um colega por linha: o papel a esquerda, a tarefa a direita */
 .pedido-lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   width: 100%;
-  max-height: 50vh;
-  margin: 0;
-  padding-left: 20px;
+  max-height: 40vh;
+  margin: 0 0 8px;
+  padding: 0;
   overflow-y: auto;
+  list-style: none;
 }
 
 .pedido-lista li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(96px, 150px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  font-size: 13px;
+  border-top: 1px solid var(--linha);
+}
+
+.pedido-lista strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .pedido-tarefa {
   color: var(--tinta-2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-/* R2.12: quem pede (pasta e conta do quadro dono da chave) */
-.pedido-quem {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 8px;
-  font-size: 13px;
-}
-
-.pedido-conta {
-  font-weight: 600;
-  color: var(--cor);
 }

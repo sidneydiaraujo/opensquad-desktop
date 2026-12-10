@@ -1,11 +1,13 @@
-// Painel "Templates" (F5, T41.3): busca, chips de categoria e a grade com a miniatura de cada um.
+// Painel "Templates" (F5, T41.3; visual da foto templates.png, F14b): chips de categoria com a busca ao lado e a
+// grade de 4 colunas com o cartao de cada um.
 // Esc ou clique fora fecham; o foco volta para quem abriu (botao dos controles ou o Ctrl+K).
 import { useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { TEMPLATES } from '../../../../shared/templates'
 import { CATEGORIAS, type Template } from '../../../../shared/templates/tipo'
+import { Icone } from '../../componentes/Icone'
 import '../../estilos/templates.css'
+import { CartaoTemplate } from './CartaoTemplate'
 import { filtrarTemplates, type Chip } from './filtro'
-import { Miniatura } from './Miniatura'
 
 const CHIPS: ReadonlyArray<{ id: Chip; nome: string }> = [{ id: 'todos', nome: 'Todos' }, ...CATEGORIAS]
 
@@ -45,7 +47,22 @@ export function PainelTemplates({ aoEscolher, aoFechar }: Props): JSX.Element {
     <div className="templates-fundo" onMouseDown={(e) => e.target === e.currentTarget && aoFechar()}>
       <div className="templates" role="dialog" aria-modal="true" aria-labelledby="templates-titulo" onKeyDown={aoTecla}>
         <header className="templates-topo">
-          <h2 id="templates-titulo">Templates</h2>
+          <h2 id="templates-titulo">
+            <Icone nome="tpl" tamanho={18} />
+            Templates
+          </h2>
+          <button type="button" className="templates-fechar" aria-label="Fechar" onClick={aoFechar}>
+            <Icone nome="x" tamanho={16} />
+          </button>
+        </header>
+        <div className="templates-filtros">
+          <div className="templates-chips" role="group" aria-label="Categoria">
+            {CHIPS.map((c) => (
+              <button key={c.id} type="button" className="templates-chip" aria-pressed={chip === c.id} onClick={() => setChip(c.id)}>
+                {c.nome}
+              </button>
+            ))}
+          </div>
           <input
             ref={campo}
             className="templates-busca"
@@ -55,13 +72,6 @@ export function PainelTemplates({ aoEscolher, aoFechar }: Props): JSX.Element {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
-        </header>
-        <div className="templates-chips" role="group" aria-label="Categoria">
-          {CHIPS.map((c) => (
-            <button key={c.id} type="button" className="templates-chip" aria-pressed={chip === c.id} onClick={() => setChip(c.id)}>
-              {c.nome}
-            </button>
-          ))}
         </div>
         {lista.length === 0 ? (
           <p className="templates-nada" role="status">
@@ -71,11 +81,7 @@ export function PainelTemplates({ aoEscolher, aoFechar }: Props): JSX.Element {
           <ul className="templates-grade">
             {lista.map((t) => (
               <li key={t.id}>
-                <button type="button" className="templates-cartao" onClick={() => aoEscolher(t)}>
-                  <Miniatura template={t} />
-                  <span className="templates-nome">{t.nome}</span>
-                  <span className="templates-resumo">{t.resumo}</span>
-                </button>
+                <CartaoTemplate template={t} aoEscolher={aoEscolher} />
               </li>
             ))}
           </ul>

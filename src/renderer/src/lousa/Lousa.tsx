@@ -34,6 +34,7 @@ import { ControleZoom } from './ControleZoom'
 import { Minimapa } from './Minimapa'
 import { LousaVazia } from './LousaVazia'
 import { mostrarLousaVazia } from './quandoVazia'
+import { pedirTemplate } from './templates/pedidoDeTemplate'
 import { LinhaTime } from './LinhaTime'
 import { QuadroNode } from './QuadroNode'
 import { useEstadoLousa } from './useEstadoLousa'
@@ -326,7 +327,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             <Background gap={22} size={2.2} />
             {/* dentro do ReactFlow, acima do fundo; some com quadro ou bloco (F13, foto cena-vazia.png) */}
             {mostrarLousaVazia(estado.quadros.length, nos.filter((n) => n.type === 'bloco').length) && (
-              <LousaVazia aoNovoQuadro={() => novo.abrirNoCentro()} aoTemplates={pedirTemplates} aoRetomar={() => abrirGaveta('historico')} />
+              <LousaVazia aoNovoQuadro={() => novo.abrirNoCentro()} aoTemplates={pedirTemplates} aoTemplate={pedirTemplate} aoRetomar={() => abrirGaveta('historico')} />
             )}
             <Ferramentas modo={modo} blocos={blocos} />
             <Minimapa />

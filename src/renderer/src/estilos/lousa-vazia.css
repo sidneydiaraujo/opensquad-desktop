@@ -10,7 +10,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   box-sizing: border-box;
-  width: min(560px, 92%);
+  width: min(880px, 94%);
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -34,6 +34,39 @@
   margin: 0 0 24px;
   font-size: 14px;
   color: var(--tinta-2);
+}
+
+/* os 4 primeiros templates (foto cena-vazia.png): o cartao e o mesmo da janela de Templates (templates.css) */
+.lousa-vazia-cartoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.lousa-vazia-cartoes li {
+  display: flex;
+}
+
+.cartao-template-convite {
+  pointer-events: auto;
+  box-shadow: var(--sombra-1);
+  transition:
+    border-color var(--t),
+    transform var(--t);
+}
+
+.cartao-template-convite:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao-template-convite:hover {
+    transform: none;
+  }
 }
 
 .lousa-vazia-acoes {
