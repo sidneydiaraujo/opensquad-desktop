@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { fraseDaAbertura, poseDaLuva, quadrosComSono } from './poseDaLuva'
 
 describe('poseDaLuva', () => {
-  it('sem quadro: aberta e parada', () => {
-    expect(poseDaLuva([])).toEqual({ forma: 'aberta', gira: false })
+  it('sem quadro: aberta e girando (o app esta acordado)', () => {
+    expect(poseDaLuva([])).toEqual({ forma: 'aberta', gira: true })
   })
 
   it('algum acordado: aberta e girando', () => {

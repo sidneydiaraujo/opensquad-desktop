@@ -1,5 +1,5 @@
 // Quando a luvinha abre e quando fecha (F17), e o que a abertura do app diz. Regras puras; quem desenha e o
-// Luvinha.tsx. Fechada: ha quadro e todos dormem. Aberta e girando: algum esta acordado. Aberta e parada: sem quadro.
+// Luvinha.tsx. Fechada: ha quadro e todos dormem. Aberta e girando: nem todos dormem, inclusive com a lousa sem quadro (o app esta acordado; pedido do Sidney, 10/12).
 import type { Quadro } from '../../../shared/model'
 
 export interface PoseDaLuva {
@@ -9,8 +9,7 @@ export interface PoseDaLuva {
 
 /** `dormindo` ja vem resolvido (o salvo do quadro, ou o que o main avisou depois): ver LuvinhaDoApp. */
 export function poseDaLuva(quadros: readonly { dormindo: boolean }[]): PoseDaLuva {
-  if (quadros.length === 0) return { forma: 'aberta', gira: false }
-  if (quadros.every((q) => q.dormindo)) return { forma: 'fechada', gira: false }
+  if (quadros.length > 0 && quadros.every((q) => q.dormindo)) return { forma: 'fechada', gira: false }
   return { forma: 'aberta', gira: true }
 }
 

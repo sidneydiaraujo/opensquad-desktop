@@ -85,7 +85,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - F13: no lugar dos 4 cartões de modelo da foto, um botão "Templates" que abre a janela que já existe (os cartões cabem na F14); ícone da mão no traço dos ícones, não a luvinha 3D (F17). O convite volta a ter "Novo quadro" (inverte parte da A35: ver D94).
 - F5: o cabeçalho e a faixa comem ~60 px: o mesmo quadro mostra menos linhas (380 px: 18 → 16; 300 px: 13 → 9). As provas passaram a usar quadros mais altos (`estados.mjs`).
 - F16: sem o "1. Sim" (o aviso não traz as opções do agente; mandar "1" seria chute) nem o "Abrir o arquivo" (o aviso não traz caminho); o cartão da versão não diz "Baixada em segundo plano" (é falso: o instalador chega pela pasta de atualização, D69) e não tem o "Novo: ..." (o app não tem notas da versão); avisos com mais de 30 s não viram cartão (o que já estava antes de abrir o app); o aviso de limite começa nos 70%. Num time, só o líder avisa o "terminou", e só quando o time inteiro parou (como a fila de prontos).
-- F17: a luva fechada é uma camada só (parada é igual às 4 do protótipo); a abertura fica no mínimo 600 ms (para a frase ser lida) e não tem a barra de progresso (a `carregando.png` não mostra); o "Acordar" avisa a luva do topo para abrir na hora.
+- F17: a luva fechada é uma camada só (parada é igual às 4 do protótipo); a abertura fica no mínimo 600 ms (para a frase ser lida) e não tem a barra de progresso (a `carregando.png` não mostra); o "Acordar" avisa a luva do topo para abrir na hora. Depois do teste do Sidney: com a lousa sem quadro a luva também gira (antes ficava parada, e no dev dele não havia quadro), e o relógio começa no fim do descanso, para a primeira volta sair já na abertura.
 
 ## Bloqueios
 

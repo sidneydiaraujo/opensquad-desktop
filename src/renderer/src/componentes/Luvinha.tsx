@@ -4,7 +4,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Quadro } from '../../../shared/model'
 import '../estilos/luvinha.css'
-import { desenharLuva, msAteMexer, poseNoTempo, TINTA, type Desenho } from './luva3d'
+import { desenharLuva, msAteMexer as msAteMexerNoRelogio, PARADA, PERIODO, poseNoTempo as poseNoRelogio, TINTA, type Desenho } from './luva3d'
+
+/** O relogio da luva comeca ja no fim do descanso: a primeira volta sai 0,3 s depois de o app abrir (na abertura). */
+const ADIANTO = PARADA * PERIODO - 300
+const poseNoTempo = (ms: number): ReturnType<typeof poseNoRelogio> => poseNoRelogio(ms + ADIANTO)
+const msAteMexer = (ms: number): number => msAteMexerNoRelogio(ms + ADIANTO)
 import { aoAcordarAlguem, poseDaLuva, quadrosComSono } from './poseDaLuva'
 
 interface Props {
@@ -276,7 +281,7 @@ export function Luvinha({ tamanho, forma, gira = false, respira = true, classNam
 
 /**
  * A luvinha do app (topo): fechada quando ha quadro e todos dormem; aberta e girando quando algum esta acordado;
- * aberta e parada sem quadro. O salvo no quadro so muda quando a lousa recarrega: o "dormiu" do main e o
+ * aberta e girando tambem sem quadro. O salvo no quadro so muda quando a lousa recarrega: o "dormiu" do main e o
  * "Acordar" da tela chegam na hora e valem mais (poseDaLuva.ts).
  */
 export function LuvinhaDoApp({
