@@ -19,6 +19,7 @@ export function registrarHandlersLousa(contexto: Contexto): void {
       viewport: estado.viewport,
       vistas: estado.vistas ?? [],
       ligacoes: estado.ligacoes ?? [],
+      sites: estado.sites ?? [],
     }
   })
 }

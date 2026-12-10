@@ -2,8 +2,9 @@
 // (um quadro com sessao estranha, uma ligacao de uma versao futura) isolava o arquivo inteiro e a
 // lousa abria vazia. Agora o item ruim sai sozinho e o resto fica.
 import { z } from 'zod'
-import { ESFORCOS, MODELOS, type EstadoSalvo } from '../../shared/model'
+import { ESFORCOS, MODELOS, SITE_IDS, type EstadoSalvo } from '../../shared/model'
 import { FORMATO_SESSAO } from '../quadros/sessoes'
+import { contaValida } from '../sites/conta'
 
 const Caixa = z.object({ x: z.number(), y: z.number(), largura: z.number(), altura: z.number() })
 const Viewport = z.object({ x: z.number(), y: z.number(), zoom: z.number() })
@@ -63,6 +64,15 @@ const Ligacao = z.object({
   pedida: z.boolean().optional(),
 })
 
+// Quadro de site (CG-D, D91): o `qual` e o apelido tem de ser validos, senao o item sai (nunca vira uma sessao estranha)
+const Site = z.object({
+  id: z.string().min(1).max(100),
+  qual: z.enum(SITE_IDS),
+  conta: z.string().refine(contaValida),
+  caixa: Caixa,
+  dormindo: z.boolean().optional(),
+})
+
 /** O formato inteiro: o `salvar` confere com ele antes de gravar. */
 export const SchemaEstado = z.object({
   versao: z.literal(2),
@@ -74,6 +84,7 @@ export const SchemaEstado = z.object({
   notas: z.array(Nota).optional(),
   vistas: z.array(Vista).optional(),
   ligacoes: z.array(Ligacao).optional(),
+  sites: z.array(Site).optional(),
 })
 
 export interface Leitura {
@@ -96,6 +107,11 @@ function itens<T>(nome: string, bruto: unknown, schema: z.ZodType<T>, descartado
     descartados.push(`${nome}[${i}]`)
     return []
   })
+}
+
+/** `sites` so entra no estado se o arquivo tinha a chave (ausente = nenhum). */
+function sitesDe(bruto: unknown, descartados: string[]): Pick<EstadoSalvo, 'sites'> {
+  return bruto === undefined ? {} : { sites: itens('sites', bruto, Site, descartados) }
 }
 
 function perfisDe(bruto: unknown, descartados: string[]): EstadoSalvo['perfis'] {
@@ -143,6 +159,7 @@ export function lerTolerante(bruto: unknown): Leitura | null {
     ...(b.notas !== undefined ? { notas: itens('notas', b.notas, Nota, descartados) } : {}),
     ...(b.vistas !== undefined ? { vistas: itens('vistas', b.vistas, Vista, descartados) } : {}),
     ...(b.ligacoes !== undefined ? { ligacoes: itens('ligacoes', b.ligacoes, Ligacao, descartados) } : {}),
+    ...sitesDe(b.sites, descartados),
   }
   return { estado: semPontasSoltas(estado, descartados), descartados }
 }

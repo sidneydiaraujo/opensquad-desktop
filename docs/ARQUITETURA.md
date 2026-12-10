@@ -250,6 +250,14 @@ export interface AvisoAgente { estado: EstadoAgente; motivo?: MotivoEspera; mens
 | `agentes:prefCompactar` | `{ ligado, limite }` (limite 10 a 90) | `void`. A escolha da engrenagem; com ela ligada o main digita `/compact` quando o agente termina a vez acima do limite | A17, D53 |
 | evento `agentes:escrevendo` | — | `{ quadroId, repoId, relativo }`: a pasta do projeto onde o agente salvou (o gancho `PostToolUse` do settings do agente grava `<dados>\agentes\<id>.escrita.json`); só quando muda | A16, D55 |
 | evento `quadros:projeto` | — | `{ quadro, repo }`: o agente aberto numa pasta que não é projeto começou a mexer noutro projeto (ler ou procurar dá o primeiro; salvar troca); o terminal segue na pasta dele | D65 |
+| `site:criar` | `{ qual: 'chatgpt' \| 'deepseek' \| 'gemini', conta, posicao? }` (`conta` = apelido: minúsculas, números e hífen, 1 a 30; nunca uma URL) | `QuadroSite` (guardado em `sites`, fora de `quadros`; no lugar livre mais perto) | CG-D, D91 |
+| `site:remover` | `{ id }` | — (fecha a view e apaga o quadro) | CG-D, D91 |
+| `site:mover` | `{ id, caixa }` | — (salva a caixa na lousa) | CG-D, D91 |
+| `site:mostrar` | `{ id, retangulo: { x, y, largura, altura }, zoom }` (pixels CSS da janela; zoom preso em 0,25–3) | — (cria a `WebContentsView` na 1ª vez, acorda a que dormia, `setBounds` inteiro) | CG-D, D91 |
+| `site:esconder` | `{ id }` | — (a view some sem perder a página) | CG-D, D91 |
+| `site:dormir` | `{ id }` | — (fecha a página, libera a memória, salva `dormindo`) | CG-D, D91 |
+| `site:recarregar` | `{ id }` | — | CG-D, D91 |
+| evento `site:estado` | — | `{ id, situacao: 'carregando' \| 'pronto' \| 'erro' \| 'fora-da-lista', titulo }` (só o dado; o main nunca lê a página) | CG-D, D91 |
 
 `terminalId`: o id do quadro, ou `login:<perfilId>` para a tela de login (que roda como
 `powershell -NoProfile -Command "claude auth login; exit $LASTEXITCODE"`, sem terminal na tela).

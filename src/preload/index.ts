@@ -4,6 +4,7 @@ import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'ele
 import type { Op } from '../shared/blocos/ops'
 import { IPC, type LousaApi } from '../shared/ipc'
 import { IPC_BLOCOS_ENVIAR } from '../shared/ipcBlocos'
+import { apiSite } from './site'
 import type {
   AvisoAgente,
   AvisoPedidoColegas,
@@ -150,6 +151,7 @@ const api: LousaApi = {
     enviar: (perfilId, frase) => ipcRenderer.invoke(IPC.compartilhadoEnviar, { perfilId, frase }),
     aoMudar: (cb) => inscrever<EstadoCompartilhado>(IPC.compartilhadoMudou, cb),
   },
+  site: apiSite,
 }
 
 contextBridge.exposeInMainWorld('lousa', api)

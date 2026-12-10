@@ -207,6 +207,18 @@ export interface EstadoSalvo {        // %APPDATA%\lousa-ia\estado.json
   notas?: Nota[]      // notas soltas na lousa (T26, D34); ausente = nenhuma
   vistas?: VistaSalva[] // arrumações guardadas (T27, D35); ausente = nenhuma
   ligacoes?: Ligacao[] // linhas do time de agentes (T28, D39); ausente = nenhuma
+  sites?: QuadroSite[] // quadros de site (CG-D, D91); ausente = nenhum
+}
+
+// Quadro de site (CG-D, D91): um site de IA numa janela do main. Nao e um `Quadro`: sem pasta, conta de CLI, terminal, MCP nem time.
+export const SITE_IDS = ['chatgpt', 'deepseek', 'gemini'] as const
+export type SiteId = (typeof SITE_IDS)[number]
+export interface QuadroSite {
+  id: string
+  qual: SiteId       // qual site; a URL e os dominios moram no main (sites/lista.ts), a tela nunca manda
+  conta: string      // apelido do login ('pessoal', 'trabalho'): mesmo site + mesmo apelido dividem a sessao
+  caixa: Caixa
+  dormindo?: boolean // pagina fechada para liberar memoria; abre de novo ao mostrar
 }
 
 // Linha do time de agentes (T28, D39): "o `de` entrega para o `para`".
@@ -281,4 +293,5 @@ export interface EstadoTela {
   viewport: Viewport
   vistas?: VistaSalva[] // T27; o main sempre manda (vazia = [])
   ligacoes?: Ligacao[] // T28; o main sempre manda (vazia = [])
+  sites?: QuadroSite[] // CG-D; o main sempre manda (vazia = [])
 }

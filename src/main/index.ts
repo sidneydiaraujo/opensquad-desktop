@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { montarHibernacao, RITMO_NORMAL } from './agentes/montarHibernacao'
 import { AvisosDoWindows } from './avisos/notificar'
-import { pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
+import { lerCenario, pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
 import type { Caixa } from '../shared/model'
 import { criarContexto, type Contexto } from './contexto'
 import { montarAtualizador } from './atualizar/montar'
@@ -23,12 +23,14 @@ import { registrarHandlersVistas } from './handlers/vistas'
 import { registrarHandlersPerfis } from './handlers/perfis'
 import { registrarHandlersQuadros } from './handlers/quadros'
 import { registrarHandlersRepos } from './handlers/repos'
+import { registrarHandlersSite } from './handlers/site'
 import { registrarHandlersTerminais } from './handlers/terminais'
 import { registrarHandlersTime } from './handlers/time'
 import { gravarEm, log } from './log'
 import { envioDeBlocos } from './montar/envioDeBlocos'
 import { FichasDePasta } from './repos/fichas'
 import { iniciarRegistros } from './registros'
+import { siteDeProva } from './sites/lista'
 import { iniciarSmoke } from './smoke'
 import { criarJanelaPrincipal } from './window'
 
@@ -93,6 +95,11 @@ function registrarCanais(): void {
   const caixasDosQuadros = (): Caixa[] => contexto.armazem.carregar().quadros.map((q) => q.caixa)
   void blocos.acesso.then((a) => contexto.portaBlocos.ligar({ ...a, quadros: caixasDosQuadros, caixaDo }))
   registrarHandlersVistas(contexto.armazem)
+  // CG-D (D91): quadros de site; a origem de prova so vale dentro de um cenario, fora do instalador
+  const sites = registrarHandlersSite(
+    contexto.armazem,
+    siteDeProva(process.argv, app.isPackaged, lerCenario(process.argv, app.isPackaged) !== null),
+  )
   registrarHandlersTime(contexto)
   registrarHandlersLousa(contexto)
   // R3.13: agente parado ha 2 h hiberna (na prova `sono-rapido`, em 3 s)
@@ -121,6 +128,7 @@ function registrarCanais(): void {
     if (encerrado) return
     encerrado = true
     pararHibernacao()
+    sites.fecharTudo()
     compartilhado.parar()
     pararAtualizador()
     contexto.mcp.parar()

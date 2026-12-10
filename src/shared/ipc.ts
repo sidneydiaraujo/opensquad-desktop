@@ -41,6 +41,7 @@ import type {
 } from './model'
 import type { ApiBlocos } from './ipcBlocos'
 import type { ApiCompartilhado } from './ipcCompartilhado'
+import type { SiteApi } from './ipcSite'
 import type { TemaDaJanela } from './tema'
 
 export const IPC = {
@@ -338,4 +339,6 @@ export interface LousaApi {
   compartilhado: ApiCompartilhado
   /** Blocos do espaco de planejamento (F1, fatia 37). */
   blocos: ApiBlocos
+  /** Quadros de site (CG-D, D91): o main cria a view; a tela so manda o `qual`, o id e um retangulo. */
+  site: SiteApi
 }
