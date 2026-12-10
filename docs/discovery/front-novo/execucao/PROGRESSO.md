@@ -3,8 +3,8 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 8 (F16 ∥ F17)
-- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 7 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
+- **Próximo pedido:** 9 (F18a ∥ F18b)
+- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 8 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
 
 ## Fatias
 
@@ -28,8 +28,8 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 | F13 Lousa vazia e cenas | feita | c689833 | convite "Por onde começamos?"; fundo pontilhado ficou como estava |
 | F14 Janelas de criar | feita | `cf16ff8` (F14b), `bc1fd84` (F14a) | molde comum das janelas em `contas.css`; Novo quadro em 3 passos; colegas, Nova conta, Templates; 4 cartões de template na lousa vazia |
 | F15 Juntar, celular, conector, barra da seleção | feita | `861297b` (F15a), `ae2c581` (F15b) | o botão do celular abre uma janela com a chave; barra com "T" das fontes; fantasma do clone |
-| F16 Avisos e atualização | a fazer | | |
-| F17 Luvinha e abertura | a fazer | | |
+| F16 Avisos e atualização | feita | `4049f72` | lista única atrás do ícone da bandeja; cartões novos à direita (até 3, juntos em 5 s, nunca do quadro em foco, somem em 8 s); cartão da versão nova com "Depois" e "Reiniciar e atualizar" |
+| F17 Luvinha e abertura | feita | `292abf9` | luva 3D no topo (porte do `luva3d.js`, SVG por ref), fechada quando todos dormem e no "Acordar"; tela "Abrindo a Mãozinha" (some em até 4 s, nunca pega clique) |
 | F18a Cores e contornos dos blocos, o "T" com as 8 fontes | a fazer | | |
 | F18b Fatia 43 (posição do texto, forma antes de desenhar) | a fazer | | |
 | CG-A Selo GRÁTIS / PAGO | a fazer | | |
@@ -84,6 +84,8 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - F15: Juntar diz "N arquivos mudaram · N commits" (o conflito só aparece ao juntar) e o rodapé diz a verdade sobre a cópia (sai quando fecha o quadro); o diff segue um arquivo por vez. Celular sem QR nem link (é o Remote Control do Claude): ícone, texto e a chave. Menu do conector com a 4ª ponta "Início"; "…" da barra guarda trazer para frente/mandar para trás; "Abrir agente" fica apagado em vez de sumir.
 - F13: no lugar dos 4 cartões de modelo da foto, um botão "Templates" que abre a janela que já existe (os cartões cabem na F14); ícone da mão no traço dos ícones, não a luvinha 3D (F17). O convite volta a ter "Novo quadro" (inverte parte da A35: ver D94).
 - F5: o cabeçalho e a faixa comem ~60 px: o mesmo quadro mostra menos linhas (380 px: 18 → 16; 300 px: 13 → 9). As provas passaram a usar quadros mais altos (`estados.mjs`).
+- F16: sem o "1. Sim" (o aviso não traz as opções do agente; mandar "1" seria chute) nem o "Abrir o arquivo" (o aviso não traz caminho); o cartão da versão não diz "Baixada em segundo plano" (é falso: o instalador chega pela pasta de atualização, D69) e não tem o "Novo: ..." (o app não tem notas da versão); avisos com mais de 30 s não viram cartão (o que já estava antes de abrir o app); o aviso de limite começa nos 70%. Num time, só o líder avisa o "terminou", e só quando o time inteiro parou (como a fila de prontos).
+- F17: a luva fechada é uma camada só (parada é igual às 4 do protótipo); a abertura fica no mínimo 600 ms (para a frase ser lida) e não tem a barra de progresso (a `carregando.png` não mostra); o "Acordar" avisa a luva do topo para abrir na hora.
 
 ## Bloqueios
 
@@ -106,6 +108,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
 | 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
 | 3 | 08–09/12/2026 | F2, F5a, F5b | feitas; fotos conferidas com `inicio.png`, `cor-roxo.png`, `dormindo.png`; provas `modelo`, `time`, `conectores` ajustadas à altura nova do quadro |
+| 8 | 10/12/2026 | F16, F17 | feitas; fotos conferidas com `avisos.png`, `atualizacao.png`, `marca.png` (luva do topo ampliada) e `dormindo.png`; provas verdes: `front-fotos`, `atualizar` (ganhou o passo 2, o cartão aberto), `prontos` (`ligados sem-claude`), `hibernar` (`sem-claude sono-rapido`), `desempenho` (eco 30 ms de mediana, nenhuma travada), `lousa-vazia`, `selecao`, `mexer-blocos`, `livre`; `avisos.ts` virou `listaDeAvisos.ts` (no Windows colidia com `Avisos.tsx`) |
 | 7 | 10/12/2026 | F14a, F14b, F15a, F15b | feitas; fotos conferidas com `novo.png`, `colegas.png`, `cena-vazia.png`, `conector.png`, `cena-plano.png`; 14 provas verdes (`livre`, `pasta-ampla`, `pedir-colegas`, `templates`, `juntar`, `juntar-time`, `copias`, `lousa-vazia`, `conectores`, `menu-conector`, `selecao`, `mexer-blocos`, `ferramentas`, `time`) mais `front-fotos`; provas ajustadas aos textos novos; `mexer-blocos` ganhou o passo 7 (letra pelos cantos da esquerda) |
 | 6 | 09/12/2026 | F9b, F10, F13 | feitas; fotos conferidas com `ajustes-contas.png`, `ajustes-terminal.png`, `ajustes-agentes.png`, `cena-vazia.png` e `inicio.png` (mapa e zoom); a `front-fotos` ganhou 3 fotos das seções; provas ajustadas: `aparencia`, `anel`, `fatia8`, `git-conta`, `compartilhado`, `minimapa`, `lousa-vazia` (refeita para o convite novo) |
 | 5 | 09/12/2026 | F8c, F9a, F11, F12 | feitas; decisões do Sidney sobre o pedido 4 (F8c); provas ajustadas à janela de Configurações (`uso`, `anel`, `aparencia`, `compartilhado`, `git-conta`, `fatia8`, `front-fotos`), à gaveta fechada (`lateral`, `historico`) e ao ampliado que cresce (`selecao`, `fatia8`); `lateral` ganhou o passo do alfinete |
