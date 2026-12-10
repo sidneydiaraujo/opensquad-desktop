@@ -2,14 +2,16 @@
 // Apertar e arrastar mostra a caixa; soltar cria o bloco nela. Clique simples cria no tamanho padrao. Esc desarma.
 import { useReactFlow } from '@xyflow/react'
 import { useEffect, useRef, useState, type JSX, type PointerEvent } from 'react'
-import type { Caixa } from '../../../../shared/blocos'
+import type { Caixa, TipoForma } from '../../../../shared/blocos'
 import '../../estilos/desenho.css'
+import { formaArmada, ultimaForma } from '../barra/formaArmada'
 import type { TipoBlocoNovo } from '../foco'
 import { caixaDesenhada, ehClique } from './desenhar'
 
 interface Props {
   tipo: TipoBlocoNovo
-  aoCriar(tipo: TipoBlocoNovo, caixa: Caixa): void
+  /** `forma` so vem com o tipo forma: a que se escolheu na barra antes de desenhar (T43.2). */
+  aoCriar(tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma): void
   aoSair(): void
 }
 
@@ -66,7 +68,8 @@ export function CamadaDesenho({ tipo, aoCriar, aoSair }: Props): JSX.Element {
     const fim = { x: e.clientX, y: e.clientY }
     setArrasto(null)
     const inicio = flow.screenToFlowPosition(arrasto.inicio)
-    aoCriar(tipo, caixaDesenhada(tipo, inicio, flow.screenToFlowPosition(fim), ehClique(arrasto.inicio, fim)))
+    const caixa = caixaDesenhada(tipo, inicio, flow.screenToFlowPosition(fim), ehClique(arrasto.inicio, fim))
+    aoCriar(tipo, caixa, tipo === 'forma' ? formaArmada(ultimaForma()) : undefined)
     aoSair()
   }
 

@@ -1,14 +1,18 @@
 // Barra vertical na borda esquerda da lousa (0.4.19, F8a): dois blocos brancos (foto inicio.png). Em cima, os tres
 // botoes que abrem as gavetas da lateral (quadros, historico, arquivos); embaixo, modo, criar bloco, templates,
 // desfazer. Os botoes de criar armam a ferramenta (0.4.20): o bloco nasce onde e do tamanho que se desenhar.
+// O da forma (T43.2) abre antes uma caixa com as 7 formas; escolher uma arma a ferramenta com ela.
 import { Panel } from '@xyflow/react'
-import { Fragment, type JSX } from 'react'
+import { Fragment, useCallback, useState, type JSX } from 'react'
 import '../../estilos/barra-ferramentas.css'
 import { alternarGaveta } from '../../lateral/gaveta'
 import { useGaveta } from '../../lateral/useGaveta'
 import { pedirTemplates, type TipoBlocoNovo } from '../foco'
 import type { ModoLousa } from '../modoLousa'
-import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS, type IdFerramenta } from './ferramentas'
+import type { TipoForma } from '../../../../shared/blocos'
+import { EscolhaForma } from './EscolhaForma'
+import { escolherForma, useUltimaForma } from './formaArmada'
+import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS, type Ferramenta, type IdFerramenta } from './ferramentas'
 import { IconeFerramenta, IconeGaveta } from './IconesBarra'
 
 interface Props {
@@ -46,10 +50,51 @@ function BotoesDeGaveta(): JSX.Element {
   )
 }
 
+interface PropsBotao {
+  f: Ferramenta
+  ativa: boolean
+  /** So o botao da forma: a caixa de escolha esta aberta. */
+  aberto?: boolean
+  forma?: TipoForma | null
+  aoClicar(): void
+}
+
+function Botao({ f, ativa, aberto, forma, aoClicar }: PropsBotao): JSX.Element {
+  return (
+    <button
+      type="button"
+      className={`barra-ferramentas-botao${ativa ? ' ativa' : ''}`}
+      data-ferramenta={f.id}
+      data-forma-atual={f.id === 'forma' ? (forma ?? undefined) : undefined}
+      aria-pressed={f.id === 'selecionar' || f.id === 'mover' || criaBloco(f.id) ? ativa : undefined}
+      aria-haspopup={f.id === 'forma' ? 'true' : undefined}
+      aria-expanded={f.id === 'forma' ? !!aberto : undefined}
+      aria-label={f.titulo}
+      data-dica={f.titulo}
+      onMouseDown={naoTirarFoco}
+      onClick={aoClicar}
+    >
+      <IconeFerramenta id={f.id} forma={forma} />
+    </button>
+  )
+}
+
 export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoDesfazer, aoRefazer }: Props): JSX.Element {
+  const [escolhendo, setEscolhendo] = useState(false)
+  const ultima = useUltimaForma()
+  const fechar = useCallback(() => setEscolhendo(false), [])
+  const escolher = (forma: TipoForma): void => {
+    escolherForma(forma)
+    setEscolhendo(false)
+    if (armada !== 'forma') aoArmar('forma')
+  }
   const agir = (id: IdFerramenta): void => {
     if (id === 'selecionar' || id === 'mover') aoMudarModo(id)
-    else if (criaBloco(id)) aoArmar(id)
+    // forma: nao arma direto (T43.2); com ela ja armada, o clique desarma como nos outros
+    else if (id === 'forma') {
+      if (armada === 'forma') aoArmar('forma')
+      else setEscolhendo((v) => !v)
+    } else if (criaBloco(id)) aoArmar(id)
     else if (id === 'templates') pedirTemplates()
     else if (id === 'desfazer') aoDesfazer()
     else aoRefazer()
@@ -63,20 +108,12 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoDesfaze
             {i > 0 && <span className="barra-ferramentas-traco" aria-hidden="true" />}
             {grupo.map((f) => {
               const ativa = ferramentaAtiva(f.id, modo, armada)
+              if (f.id !== 'forma') return <Botao key={f.id} f={f} ativa={ativa} aoClicar={() => agir(f.id)} />
               return (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={`barra-ferramentas-botao${ativa ? ' ativa' : ''}`}
-                  data-ferramenta={f.id}
-                  aria-pressed={f.id === 'selecionar' || f.id === 'mover' || criaBloco(f.id) ? ativa : undefined}
-                  aria-label={f.titulo}
-                  data-dica={f.titulo}
-                  onMouseDown={naoTirarFoco}
-                  onClick={() => agir(f.id)}
-                >
-                  <IconeFerramenta id={f.id} />
-                </button>
+                <div key={f.id} className="barra-forma-grupo">
+                  <Botao f={f} ativa={ativa} aberto={escolhendo} forma={ultima} aoClicar={() => agir(f.id)} />
+                  {escolhendo && <EscolhaForma atual={ultima} aoEscolher={escolher} aoFechar={fechar} />}
+                </div>
               )
             })}
           </Fragment>

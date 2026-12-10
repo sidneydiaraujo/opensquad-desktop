@@ -103,6 +103,66 @@
   opacity: 1;
 }
 
+/*
+ * Escolher a forma antes de desenhar (T43.2, F18b2): o botao da forma abre, a direita, um cartao branco com as 7
+ * formas numa grade de 4 colunas; a ultima usada fica marcada em turquesa (a cor da ferramenta acesa).
+ */
+.barra-forma-grupo {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+/* a caixa aberta fala por si: a dica do botao sai da frente */
+.barra-ferramentas-botao[aria-expanded='true']::after {
+  opacity: 0;
+}
+
+.escolha-forma {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: -6px;
+  z-index: 3;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 4px;
+  padding: 8px;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  box-shadow: var(--sombra-2);
+}
+
+.escolha-forma-item {
+  width: 44px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-m);
+  background: transparent;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.escolha-forma-item:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.escolha-forma-item:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.escolha-forma-item.atual,
+.escolha-forma-item.atual:hover {
+  color: var(--marca-tx);
+  background: var(--marca);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .barra-ferramentas-botao::after,
   .barra-gaveta-botao::after {

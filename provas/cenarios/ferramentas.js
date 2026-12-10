@@ -4,7 +4,8 @@
 //    minimapa; tem 9 botoes em 3 grupos (e, acima, o bloco dos 3 botoes de gaveta), so a mao acesa; os controles do
 //    zoom nao tem mais o botao do modo nem o de templates;
 // 2. (0.4.20) sticky, forma e frame armam a ferramenta e nascem do arrasto, na caixa desenhada (em qualquer direcao),
-//    ja em edicao; texto nasce no ponto do clique; Esc e um segundo clique no botao desarmam sem criar;
+//    ja em edicao; texto nasce no ponto do clique; Esc e um segundo clique no botao desarmam sem criar
+//    (T43.2: a forma antes abre a caixa de escolha; aqui se escolhe o retangulo; a caixa em si e do `escolher-forma`);
 // 3. o botao de desfazer tira o ultimo (texto); o de refazer devolve;
 // 4. o botao de templates abre o painel; Esc fecha;
 // 5. a dica aparece a direita do botao no hover.
@@ -29,6 +30,13 @@
   const blocos = async () => (await lousa.blocos.listar()).doc.blocos
   const botao = (id) => q(`.barra-ferramentas-botao[data-ferramenta="${id}"]`)
   const caixa = (el) => el.getBoundingClientRect()
+  // a forma nao arma direto (T43.2): o clique abre a caixa e se escolhe o retangulo, o de sempre
+  const armar = async (tipo) => {
+    botao(tipo).click()
+    if (tipo !== 'forma') return
+    await ate(() => !!q('.escolha-forma'), 10)
+    q('.escolha-forma-item[data-forma="retangulo"]')?.click()
+  }
   const cruza = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
   await ate(() => !!q('[data-quadro="t1"]'), 60)
@@ -71,7 +79,7 @@
     r.criados = []
     for (const { tipo, de, ate: fim } of roteiro) {
       const antes = (await blocos()).length
-      botao(tipo).click()
+      await armar(tipo)
       await ate(() => !!q('.camada-desenho'), 10)
       const armou = !!q('.camada-desenho') && botao(tipo).classList.contains('ativa')
       let movimentos = 0
@@ -109,7 +117,7 @@
     }
     // Esc com a ferramenta armada cancela sem criar; clicar de novo no botao armado tambem
     const antes = (await blocos()).length
-    botao('forma').click()
+    await armar('forma')
     await ate(() => !!q('.camada-desenho'), 10)
     await prova.eventos([{ type: 'keyDown', keyCode: 'Escape' }, { type: 'keyUp', keyCode: 'Escape' }])
     r.escCancela = await ate(() => !q('.camada-desenho'), 10)

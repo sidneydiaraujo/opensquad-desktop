@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { documentoVazio, type Bloco } from '../../../../shared/blocos'
 import type { NoLousa } from '../nos'
 import { montarNosDeBlocos } from './nosDeBlocos'
-import { lembrarPendentes, moverDoQueMudou, novoBloco, sobrePendentes, type Pendentes } from './useBlocos'
+import { lembrarPendentes, moverDoQueMudou, novoBloco, novoBlocoNaCaixa, sobrePendentes, type Pendentes } from './useBlocos'
 
 const sticky = (id: string, x: number): Bloco => ({
   id, tipo: 'sticky', caixa: { x, y: 0, largura: 100, altura: 80 }, z: 0, rev: 0, origem: { de: 'usuario' }, texto: '', cor: 'amarelo',
@@ -58,5 +58,16 @@ describe('novoBloco', () => {
     expect(b.id).toMatch(/^b_[a-z]{10}$/)
     expect(novoBloco('forma', { x: 0, y: 0 }, 0)).toMatchObject({ tipo: 'forma', forma: 'retangulo' })
     expect(novoBloco('texto', { x: 0, y: 0 }, 0)).toMatchObject({ tipo: 'texto', tamanho: 'm' })
+  })
+})
+
+describe('novoBlocoNaCaixa', () => {
+  const caixa = { x: 10, y: 20, largura: 300, altura: 120 }
+  it('a forma nasce com a escolhida na barra (T43.2) e, sem escolha, retangulo', () => {
+    expect(novoBlocoNaCaixa('forma', caixa, 1, 'elipse')).toMatchObject({ tipo: 'forma', forma: 'elipse', caixa })
+    expect(novoBlocoNaCaixa('forma', caixa, 1)).toMatchObject({ tipo: 'forma', forma: 'retangulo' })
+  })
+  it('a forma escolhida nao vaza para os outros tipos', () => {
+    expect(novoBlocoNaCaixa('sticky', caixa, 1, 'losango')).not.toHaveProperty('forma')
   })
 })

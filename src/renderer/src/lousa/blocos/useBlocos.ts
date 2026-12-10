@@ -1,6 +1,6 @@
 import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import { createElement, useCallback, useEffect, useMemo, useRef, type Dispatch, type JSX, type RefObject, type SetStateAction } from 'react'
-import { novoIdBloco, TAMANHO_NOVO, type Bloco, type Caixa, type DocumentoBlocos } from '../../../../shared/blocos'
+import { novoIdBloco, TAMANHO_NOVO, type Bloco, type Caixa, type DocumentoBlocos, type TipoForma } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
@@ -41,8 +41,8 @@ export function novoBloco(tipo: TipoBlocoNovo, centro: { x: number; y: number },
   return novoBlocoNaCaixa(tipo, { x: Math.round(centro.x - largura / 2), y: Math.round(centro.y - altura / 2), largura, altura }, zAcima)
 }
 
-/** Bloco novo na caixa dada (o desenhado com o mouse, 0.4.20). Puro. */
-export function novoBlocoNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, zAcima: number): Bloco {
+/** Bloco novo na caixa dada (o desenhado com o mouse, 0.4.20). `forma` so vale para o tipo forma (T43.2). Puro. */
+export function novoBlocoNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, zAcima: number, forma: TipoForma = 'retangulo'): Bloco {
   const base = {
     id: novoIdBloco(),
     caixa,
@@ -52,7 +52,7 @@ export function novoBlocoNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, zAcima: numb
   }
   if (tipo === 'sticky') return { ...base, tipo, texto: '', cor: 'amarelo' }
   if (tipo === 'frame') return { ...base, tipo, titulo: 'Frame', cor: 'cinza' }
-  if (tipo === 'forma') return { ...base, tipo, forma: 'retangulo', texto: '', cor: 'azul', borda: 'azul' }
+  if (tipo === 'forma') return { ...base, tipo, forma, texto: '', cor: 'azul', borda: 'azul' }
   return { ...base, tipo, texto: '', tamanho: 'm' }
 }
 
@@ -62,13 +62,13 @@ function useCriarBloco(
   instancia: RefObject<ReactFlowInstance<NoLousa> | null>,
   docRef: RefObject<DocumentoBlocos>,
   enviar: (ops: Op[]) => Promise<unknown>,
-): (tipo: TipoBlocoNovo, caixa: Caixa) => void {
+): (tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma) => void {
   const criarNaCaixa = useCallback(
-    (tipo: TipoBlocoNovo, caixa: Caixa) => {
+    (tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma) => {
       const zs = docRef.current.blocos.map((b) => b.z)
       // frame nasce abaixo de todos; os outros, em cima
       const z = tipo === 'frame' ? Math.min(0, ...zs) - 1 : Math.max(-1, ...zs) + 1
-      const bloco = novoBlocoNaCaixa(tipo, caixa, z)
+      const bloco = novoBlocoNaCaixa(tipo, caixa, z, forma)
       // o campo (ou o titulo do frame) ja abre com o cursor piscando
       marcarRecemCriado(bloco.id)
       void enviar([{ op: 'criar', bloco }])
@@ -157,7 +157,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   /** Painel de templates (T41.3). */
   templates: { painel: JSX.Element | null }
   /** Bloco desenhado com o mouse (0.4.20): nasce na caixa, ja escrevendo. */
-  criarNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa): void
+  criarNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma): void
   /** Os botoes da barra de ferramentas (0.4.19); Ctrl+Z e Ctrl+Y ja vem pelo useTeclasLousa. */
   desfazer(): void
   refazer(): void

@@ -2,7 +2,9 @@
 import type { JSX } from 'react'
 import { Icone } from '../../componentes/Icone'
 import type { NomeIcone } from '../../componentes/icones'
+import type { TipoForma } from '../../../../shared/blocos'
 import type { Gaveta } from '../../lateral/gaveta'
+import { IconeForma } from '../blocos/BarraPecas'
 import type { IdFerramenta } from './ferramentas'
 
 const NOME: Record<IdFerramenta, NomeIcone> = {
@@ -17,7 +19,9 @@ const NOME: Record<IdFerramenta, NomeIcone> = {
   refazer: 'refaz',
 }
 
-export const IconeFerramenta = ({ id }: { id: IdFerramenta }): JSX.Element => <Icone nome={NOME[id]} />
+/** O botao da forma mostra a ultima forma escolhida (T43.2); antes da primeira escolha, o icone de formas. */
+export const IconeFerramenta = ({ id, forma }: { id: IdFerramenta; forma?: TipoForma | null }): JSX.Element =>
+  id === 'forma' && forma ? <IconeForma forma={forma} tamanho={22} /> : <Icone nome={NOME[id]} />
 
 const NOME_GAVETA: Record<Gaveta, NomeIcone> = { quadros: 'grade', historico: 'hist', arquivos: 'arquivo' }
 
