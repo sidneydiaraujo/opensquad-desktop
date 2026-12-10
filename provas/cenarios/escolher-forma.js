@@ -40,7 +40,9 @@
   const pane = caixa(q('.react-flow__pane'))
   // abaixo dos terminais t1/t2 (bloco fica sempre atras de terminal) e a direita da gaveta aberta
   const fimDaGaveta = q('aside.gaveta:not([hidden])')?.getBoundingClientRect().right ?? 0
-  const base = { x: Math.round(Math.max(pane.left + pane.width * 0.3, fimDaGaveta + 200)), y: Math.round(pane.top + pane.height * 0.47) }
+  // abaixo do quadro mais baixo de fato (F19): em cima de um terminal, o bloco novo vai para outro lugar livre
+  const fundoDosQuadros = Math.max(0, ...[...document.querySelectorAll('.react-flow__node-quadro')].map((n) => n.getBoundingClientRect().bottom))
+  const base = { x: Math.round(Math.max(pane.left + pane.width * 0.3, fimDaGaveta + 200)), y: Math.round(Math.max(pane.top + pane.height * 0.47, fundoDosQuadros + 30)) }
   const [, tx, ty, k] = q('.react-flow__viewport').style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).map(Number)
   const naLousa = (p) => ({ x: (p.x - pane.left - tx) / k, y: (p.y - pane.top - ty) / k })
 

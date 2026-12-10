@@ -11,6 +11,7 @@ import { consumirCantos, opsDeEscala } from './escalaTexto'
 import { useFontesProntas } from './fontesProntas'
 import { mesclarComTela, montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
 import { useArrastarFrame } from './useArrastarFrame'
+import { lugarDoBloco } from './lugarDoBloco'
 import { marcarRecemCriado } from './recemCriados'
 import { useDesfazer } from './useDesfazer'
 import { useDocumento } from './useDocumento'
@@ -57,23 +58,29 @@ export function novoBlocoNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, zAcima: numb
 }
 
 /** Cria o bloco na caixa (desenhado, 0.4.20) e atende o Ctrl+K "Novo sticky / forma / texto / frame" no centro. */
-function useCriarBloco(
-  area: RefObject<HTMLDivElement | null>,
-  instancia: RefObject<ReactFlowInstance<NoLousa> | null>,
-  docRef: RefObject<DocumentoBlocos>,
-  enviar: (ops: Op[]) => Promise<unknown>,
-): (tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma) => void {
+function useCriarBloco({ area, instancia, docRef, enviar, nosRef, avisar }: {
+  area: RefObject<HTMLDivElement | null>
+  instancia: RefObject<ReactFlowInstance<NoLousa> | null>
+  docRef: RefObject<DocumentoBlocos>
+  enviar: (ops: Op[]) => Promise<unknown>
+  nosRef: RefObject<NoLousa[]>
+  avisar: (texto: string) => void
+}): (tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma) => void {
   const criarNaCaixa = useCallback(
-    (tipo: TipoBlocoNovo, caixa: Caixa, forma?: TipoForma) => {
+    (tipo: TipoBlocoNovo, pedida: Caixa, forma?: TipoForma) => {
       const zs = docRef.current.blocos.map((b) => b.z)
       // frame nasce abaixo de todos; os outros, em cima
       const z = tipo === 'frame' ? Math.min(0, ...zs) - 1 : Math.max(-1, ...zs) + 1
+      // em cima de um terminal ou site o bloco sumiria atras dele: vai para o lugar livre mais perto
+      const quadros = nosRef.current.filter((n) => n.type !== 'bloco').map(caixaDoNo)
+      const { caixa, movida } = lugarDoBloco(tipo, pedida, quadros)
+      if (movida) avisar('O bloco foi para um espaço livre: em cima do quadro, ele ficaria escondido')
       const bloco = novoBlocoNaCaixa(tipo, caixa, z, forma)
       // o campo (ou o titulo do frame) ja abre com o cursor piscando
       marcarRecemCriado(bloco.id)
       void enviar([{ op: 'criar', bloco }])
     },
-    [enviar, docRef],
+    [enviar, docRef, nosRef, avisar],
   )
   useEffect(
     () =>
@@ -228,7 +235,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   )
 
   // barra (desenhando) e Ctrl+K (no centro)
-  const criarNaCaixa = useCriarBloco(area, instancia, docRef, enviar)
+  const criarNaCaixa = useCriarBloco({ area, instancia, docRef, enviar, nosRef, avisar })
 
   const expandirMudancas = useArrastarFrame(docRef, nosRef)
   const conectores = useConectores({ doc, nos })

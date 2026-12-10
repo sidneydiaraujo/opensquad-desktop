@@ -107,8 +107,11 @@
   const forma = depois.find((id) => !antes.includes(id))
   r.formaCriada = !!forma
   await ate(() => !!no(forma), 20)
-  // a forma nasce no centro da vista, que desde o F5 (quadros mais altos) fica atras do t1: leva para a lousa livre, abaixo dos quadros
+  // o centro da vista cai em cima do t1: a forma nasce no lugar livre mais perto, sem cobrir nenhum terminal (F19)
   const nasceu = (await doc()).blocos.find((b) => b.id === forma)
+  const cobre = (a, b) => a.x < b.x + b.largura && b.x < a.x + a.largura && a.y < b.y + b.altura && b.y < a.y + a.altura
+  r.formaForaDoTerminal = !!nasceu && !(await lousa.lousa.carregar()).quadros.some((t) => cobre(nasceu.caixa, t.caixa))
+  // leva para a lousa livre, abaixo dos quadros, onde o resto da prova clica
   await lousa.blocos.aplicar([{ op: 'mover', caixas: [{ id: forma, caixa: { ...nasceu.caixa, x: 240, y: 640 } }] }])
   await ate(() => Math.round(no(forma).getBoundingClientRect().top) > 500, 12)
   // a forma nasce vazia e em edicao: Esc sai do texto, o clique seleciona
@@ -208,7 +211,7 @@
   await espera(2500)
 
   r.ok =
-    r.avisos.every((a) => /apagado/.test(a)) && r.notaVirouBloco && r.semNotaNaTela && r.formaCriada && r.barraNaForma &&
+    r.avisos.every((a) => /apagado|espaço livre/.test(a)) && r.formaForaDoTerminal && r.notaVirouBloco && r.semNotaNaTela && r.formaCriada && r.barraNaForma &&
     r.formaGravada.forma === 'losango' && r.formaGravada.cor === 'rosa' && r.formaGravada.fonte === 'serifa' &&
     /Lora/.test(r.familia ?? '') && r.loraCarregada &&
     r.duplicou && r.apagouCopia && r.voltouCopia && r.apagouDeNovo &&

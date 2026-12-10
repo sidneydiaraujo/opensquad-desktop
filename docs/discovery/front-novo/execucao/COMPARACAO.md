@@ -30,7 +30,8 @@ entra em nenhuma foto.
 1. **Foto e prova dependem do PC.** Com o `opencode` no PATH, a conta padrão "OpenCode" aparece também nas provas
    (Novo quadro com 3 contas, ilha com 3 letras). Não quebra nenhuma prova, mas a foto muda de PC para PC.
 2. **Aviso da lousa sob a ilha do meio.** O aviso "Vista "foco" guardada" nasce no centro do topo e fica meio
-   coberto pela ilha das contas (foto `1-guardou` da prova `vistas`). Fica para uma fatia de ajuste.
+   coberto pela ilha das contas (foto `1-guardou` da prova `vistas`). **Corrigido depois da F19:** o aviso e a faixa
+   de erro da lousa descem para 66 px, abaixo das ilhas, na altura da pilha de avisos.
 3. **Provas com arraste sintético.** Seis movimentos de mouse mandados de uma vez, sem pausa, já falhavam às vezes
    no código do pedido 6 (`c689833` e `ecf1a4b`: 80 px numa rodada, 0 px em outra). No código atual falham sempre (0 px em 6 de 6). Com
    movimentos espaçados de 30 ms, como os de uma mão, o mesmo quadro anda 160 px pelo título e 200 px pelo

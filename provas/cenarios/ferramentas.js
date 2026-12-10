@@ -69,7 +69,9 @@
     // abaixo dos terminais t1/t2 (bloco fica sempre atras de terminal)
     // e a direita da gaveta aberta (F8a: ela flutua por cima da lousa ate x=356; o frame comeca 160 px a esquerda)
     const fimDaGaveta = q('aside.gaveta:not([hidden])')?.getBoundingClientRect().right ?? 0
-    const base = { x: Math.round(Math.max(pane.left + pane.width * 0.3, fimDaGaveta + 200)), y: Math.round(pane.top + pane.height * 0.47) }
+    // abaixo do quadro mais baixo de fato (F19): em cima de um terminal, o bloco novo vai para outro lugar livre
+    const fundoDosQuadros = Math.max(0, ...[...document.querySelectorAll('.react-flow__node-quadro')].map((n) => n.getBoundingClientRect().bottom))
+    const base = { x: Math.round(Math.max(pane.left + pane.width * 0.3, fimDaGaveta + 200)), y: Math.round(Math.max(pane.top + pane.height * 0.47, fundoDosQuadros + 30)) }
     const roteiro = [
       { tipo: 'sticky', de: { x: base.x, y: base.y }, ate: { x: base.x + 150, y: base.y + 130 } },
       { tipo: 'forma', de: { x: base.x + 420, y: base.y + 200 }, ate: { x: base.x + 260, y: base.y + 100 } },

@@ -22,6 +22,7 @@ html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls
 
 .lousa-erro,
 .lousa-aviso {
+  /* abaixo das ilhas do topo (14 + 44 px), na altura da pilha de avisos (avisos.css) */
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -32,7 +33,7 @@ html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls
 
 .lousa-erro {
   cursor: pointer;
-  top: 12px;
+  top: 66px;
   padding: 8px 14px;
   color: var(--perigo);
   background: var(--perigo-fundo);
@@ -41,7 +42,7 @@ html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls
 }
 
 .lousa-aviso {
-  top: 12px;
+  top: 66px;
   padding: 8px 14px;
   color: var(--tinta);
   background: var(--papel-2);
