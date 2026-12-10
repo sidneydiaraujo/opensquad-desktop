@@ -19,7 +19,7 @@ export const SECOES: Secao[] = [
   {
     id: 'contas',
     titulo: 'Contas',
-    palavras: ['conta', 'contas', 'claude', 'codex', 'chatgpt', 'login', 'entrar', 'sair', 'git', 'github', 'pasta', 'pasta livre', 'nova conta', 'renomear', 'nome', 'cor', 'plano', 'compartilhado', 'repositorio', 'registros', 'log'],
+    palavras: ['conta', 'contas', 'claude', 'codex', 'opencode', 'chatgpt', 'gratis', 'login', 'entrar', 'sair', 'git', 'github', 'pasta', 'pasta livre', 'nova conta', 'renomear', 'nome', 'cor', 'plano', 'compartilhado', 'repositorio', 'registros', 'log'],
   },
   {
     id: 'terminal',

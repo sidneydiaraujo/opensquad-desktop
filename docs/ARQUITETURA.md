@@ -275,14 +275,20 @@ original da chave.
 Depois de filtrar, acrescenta (nunca as duas variáveis juntas):
 - conta **claude** e `ehPadrao` falso: `CLAUDE_CONFIG_DIR=<configDir>`;
 - conta **codex** e `ehPadrao` falso: `CODEX_HOME=<configDir>`;
-- conta padrão (`~/.claude` ou `~/.codex`): nenhuma das duas, idêntico ao terminal normal;
+- conta **opencode** e `ehPadrao` falso (D92): as **quatro** `XDG_CONFIG_HOME=<configDir>\config`,
+  `XDG_DATA_HOME=<configDir>\data`, `XDG_CACHE_HOME=<configDir>\cache` e `XDG_STATE_HOME=<configDir>\state`
+  (com só três, o histórico de digitação vazava para a pasta padrão); a pasta da conta é `~\.opencode-<slug>`,
+  criada vazia pela Mãozinha (as subpastas o OpenCode cria); nunca junto de `CLAUDE_CONFIG_DIR` ou `CODEX_HOME`,
+  nunca `HOME`, `USERPROFILE` trocado, chave ou token; Claude e Codex nunca recebem `XDG_*`;
+- conta padrão (`~/.claude`, `~/.codex` ou o OpenCode padrão, que só existe com o `opencode` no PATH): nenhuma
+  variável, idêntico ao terminal normal;
 - `TERM=xterm-256color`, `COLORTERM=truecolor`, `LOUSA_PERFIL=<id>`;
 - git da conta (C1, D42, `perfis/git.ts`), só se a conta tiver: `GIT_AUTHOR_NAME`/`GIT_COMMITTER_NAME`
   e `GIT_AUTHOR_EMAIL`/`GIT_COMMITTER_EMAIL`; com "GitHub próprio", `GH_CONFIG_DIR=<userData>\contas\<id>\gh`
   e `GCM_NAMESPACE=lousa-<id>` (`:` do id vira `-`). Os herdados do PC nunca passam (não estão na lista);
 - `<USERPROFILE>\.local\bin` no começo do PATH, se ainda não estiver
   (é onde fica o `claude.exe`, que não está no PATH do Windows). O `codex`
-  instalado por npm fica em `%APPDATA%\npm`, que já vem no PATH.
+  e o `opencode` instalados por npm ficam em `%APPDATA%\npm`, que já vem no PATH.
 
 ## Terminais (`ServicoTerminais`, T2.1)
 

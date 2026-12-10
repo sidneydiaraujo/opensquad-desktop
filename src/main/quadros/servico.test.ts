@@ -6,7 +6,7 @@ import { ServicoQuadros } from './servico'
 const perfil = (id: string, provedor: Perfil['provedor'] = 'claude'): Perfil => ({
   id, provedor, nome: id, cor: '#000', configDir: `C:\\${id}`, ehPadrao: false, raizes: [],
 })
-const PERFIS = [perfil('principal'), perfil('pessoal'), perfil('cx:x', 'codex')]
+const PERFIS = [perfil('principal'), perfil('pessoal'), perfil('cx:x', 'codex'), perfil('oc:x', 'opencode')]
 
 function montar() {
   let estado: EstadoSalvo = {
@@ -293,5 +293,14 @@ describe('ServicoQuadros.ajustar (T19.1)', () => {
     const c = servico.criar('r1', 'agente', 'cx:x')
     expect(() => servico.ajustar(t.id, { modelo: 'opus' })).toThrow('Só um agente')
     expect(() => servico.ajustar(c.id, { modelo: 'opus' })).toThrow('só o Claude')
+  })
+
+  it('agente OpenCode (D92): titulo OpenCode N, sem conversa propria e sem modelo/esforco', () => {
+    const { servico } = montar()
+    const o = servico.criar('r1', 'agente', 'oc:x')
+    expect(o.titulo).toBe('OpenCode 1')
+    expect(o.sessaoId).toBeUndefined()
+    expect(servico.criar('r1', 'agente', 'oc:x').titulo).toBe('OpenCode 2')
+    expect(() => servico.ajustar(o.id, { modelo: 'opus' })).toThrow('só o Claude')
   })
 })

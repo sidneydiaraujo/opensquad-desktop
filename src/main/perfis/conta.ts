@@ -34,6 +34,19 @@ export function localizarClaude(home: string, path: string, existe: (c: string) 
   return null
 }
 
+/** Texto do erro quando o `opencode` nao esta no PATH; a tela mostra o comando para instalar junto. */
+export const ERRO_OPENCODE_AUSENTE = 'OpenCode não instalado neste PC'
+
+/**
+ * OpenCode nao tem login nem leitura de conta (D92): "pronto" e so "esta instalado". Nao le `auth.json`, o banco nem o
+ * historico dele, e nao roda o programa.
+ */
+export function statusDoOpenCode(instalado: boolean): StatusConta {
+  return instalado
+    ? { logado: true, email: null, plano: null, erro: null }
+    : { logado: false, email: null, plano: null, erro: ERRO_OPENCODE_AUSENTE }
+}
+
 const RESPOSTA_INESPERADA: StatusConta = {
   logado: false,
   email: null,

@@ -5,6 +5,9 @@ import type { Provedor } from '../../../shared/model'
 
 const TAMANHO_MAXIMO = 30
 
+/** O prefixo da pasta de cada provedor no HOME (o main usa o mesmo em perfis/servico.ts). */
+const PREFIXO_DA_PASTA: Record<Provedor, string> = { claude: '.claude-', codex: '.codex-', opencode: '.opencode-' }
+
 /** "Trabalho Dev" -> "trabalho-dev": minusculas, sem acento, so [a-z0-9-], ate 30 caracteres. Vazio = nome invalido. */
 export function sufixoDaConta(nome: string): string {
   return nome
@@ -19,8 +22,7 @@ export function sufixoDaConta(nome: string): string {
 
 /** O caminho que a conta vai ter, com `~` no lugar da pasta do usuario (a tela nao sabe qual e). */
 export function pastaDaConta(provedor: Provedor, nome: string): string {
-  const prefixo = provedor === 'claude' ? '.claude-' : '.codex-'
-  return `~\\${prefixo}${sufixoDaConta(nome) || '…'}`
+  return `~\\${PREFIXO_DA_PASTA[provedor]}${sufixoDaConta(nome) || '…'}`
 }
 
 /** A letra do selo dos quadros da conta: a primeira do nome, em maiuscula; null com o nome vazio. */

@@ -15,8 +15,8 @@ import { ServicoCopias } from '../copias/servico'
 import { criarArmazem, type Armazem } from '../estado/armazem'
 import { log } from '../log'
 import { montarAmbiente } from '../perfis/ambiente'
-import { executarReal, lerStatusConta, localizarClaude } from '../perfis/conta'
-import { depsReais, detectarPerfis } from '../perfis/detectar'
+import { executarReal, lerStatusConta, localizarClaude, statusDoOpenCode } from '../perfis/conta'
+import { depsReais, detectarPerfis, opencodeNoPath, pathDoProcesso } from '../perfis/detectar'
 import { ServicoPerfis } from '../perfis/servico'
 import { CicloDosQuadros } from '../quadros/ciclo'
 import { ServicoQuadros } from '../quadros/servico'
@@ -52,17 +52,14 @@ export interface Base {
   temClaude(quadroId: string): Promise<boolean>
 }
 
-function caminhoDoPath(): string {
-  const chave = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH')
-  return (chave && process.env[chave]) || ''
-}
-
 async function lerContaReal(perfil: Perfil, home: string): Promise<StatusConta> {
   if (perfil.provedor === 'codex') {
     // T1.4b (status do Codex) esta adiada: ver docs/ESTADO.md
     return { logado: false, email: null, plano: null, erro: 'Leitura de contas Codex ainda não disponível' }
   }
-  const exe = localizarClaude(home, caminhoDoPath(), existsSync)
+  // OpenCode (D92): sem login e sem leitura de conta; "pronto" e so estar instalado
+  if (perfil.provedor === 'opencode') return statusDoOpenCode(opencodeNoPath(pathDoProcesso(), existsSync))
+  const exe = localizarClaude(home, pathDoProcesso(), existsSync)
   return lerStatusConta(exe, montarAmbiente(perfil, process.env), executarReal)
 }
 

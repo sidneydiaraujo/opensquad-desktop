@@ -10,13 +10,17 @@ export interface DepsServicoPerfis {
   detectar(ajustes: EstadoSalvo['perfis']): Perfil[]
   armazem: Armazem
   lerConta(perfil: Perfil): Promise<StatusConta>
-  home: string // USERPROFILE: as contas novas nascem em <home>/.claude-<slug> ou .codex-<slug>
+  home: string // USERPROFILE: as contas novas nascem em <home>/.claude-<slug>, .codex-<slug> ou .opencode-<slug>
   /** mkdir recursivo; a unica escrita da Lousa perto das pastas de conta (CLAUDE.md). */
   criarPasta(caminho: string): void
 }
 
-/** Sufixos que ja tem dono: a conta padrao de cada provedor. */
-const RESERVADOS: Record<Provedor, string> = { claude: 'principal', codex: 'padrao' }
+/** Como nasce a conta extra de cada provedor: o sufixo que ja tem dono (a padrao), o id e a pasta no HOME. */
+const NASCIMENTO: Record<Provedor, { reservado: string; id(slug: string): string; pasta: string }> = {
+  claude: { reservado: 'principal', id: (slug) => slug, pasta: '.claude-' },
+  codex: { reservado: 'padrao', id: (slug) => `cx:${slug}`, pasta: '.codex-' },
+  opencode: { reservado: 'padrao', id: (slug) => `oc:${slug}`, pasta: '.opencode-' },
+}
 
 const NAO_ENCONTRADA = 'Conta não encontrada'
 
@@ -104,10 +108,11 @@ export class ServicoPerfis {
   async criar(provedor: Provedor, nome: string, plano?: PlanoConta): Promise<PerfilComConta> {
     const slug = slugConta(nome)
     if (slug === '') throw new Error('Nome inválido')
-    if (slug === RESERVADOS[provedor]) throw new Error('Nome reservado')
-    const id = provedor === 'claude' ? slug : `cx:${slug}`
+    const nasce = NASCIMENTO[provedor]
+    if (slug === nasce.reservado) throw new Error('Nome reservado')
+    const id = nasce.id(slug)
     if (this.perfis().some((p) => p.id === id)) throw new Error('Já existe uma conta com esse nome')
-    this.deps.criarPasta(join(this.deps.home, provedor === 'claude' ? `.claude-${slug}` : `.codex-${slug}`))
+    this.deps.criarPasta(join(this.deps.home, `${nasce.pasta}${slug}`))
     const estado = this.deps.armazem.carregar()
     estado.perfis[id] = { ...estado.perfis[id], nome: nome.trim(), provedor, criada: true, ...(plano ? { tipoPlano: plano } : {}) }
     this.deps.armazem.salvar(estado)

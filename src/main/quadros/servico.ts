@@ -4,6 +4,7 @@ import { exigirDona } from '../compartilhado/validar'
 import {
   ESFORCOS,
   MODELOS,
+  NOME_DO_PROVEDOR,
   type AjusteAgente,
   type EstadoSalvo,
   type FimDaCopia,
@@ -51,8 +52,6 @@ function proximaPosicao(quadros: Quadro[]): Posicao {
   )
   return ultimo ? { x: ultimo.caixa.x + ultimo.caixa.largura + MARGEM, y: ultimo.caixa.y } : { x: 40, y: 40 }
 }
-
-const NOME_DO_PROVEDOR = { claude: 'Claude', codex: 'Codex' } as const
 
 /** 'Claude 3', 'Terminal 2'...: o maior numero do prefixo mais um. */
 function proximoTitulo(quadros: Quadro[], tipo: TipoQuadro, provedor: Provedor): string {

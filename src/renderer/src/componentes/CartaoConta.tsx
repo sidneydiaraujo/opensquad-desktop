@@ -1,8 +1,10 @@
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
-import type { GitDaConta, PerfilComConta, StatusConta } from '../../../shared/model'
+import { NOME_DO_PROVEDOR, temLogin, type GitDaConta, type PerfilComConta, type StatusConta } from '../../../shared/model'
+import { linhaSemLogin } from '../config/contaResumo'
 import { TIPO_ARRASTE_CONTA } from '../lousa/nos'
 import { GitDaContaSecao } from './GitDaConta'
 import { JanelaLogin } from './JanelaLogin'
+import { InstalarPrograma } from './PassosLogin'
 import { PastaLivreSecao } from './PastaLivre'
 import { RepoCompartilhadoSecao } from './RepoCompartilhado'
 
@@ -24,15 +26,15 @@ interface Props {
   conferirEmail(email: string): string | undefined
 }
 
-const NOME_DO_PROVEDOR = { claude: 'Claude', codex: 'Codex' } as const
-
 interface AcoesProps {
   logado: boolean
+  /** OpenCode: sem login, so o "Atualizar" (confere de novo se o programa esta instalado). */
+  semLogin: boolean
   aoAtualizar(): Promise<void>
   aoEntrar(): void
 }
 
-function AcoesCartao({ logado, aoAtualizar, aoEntrar }: AcoesProps): React.JSX.Element {
+function AcoesCartao({ logado, semLogin, aoAtualizar, aoEntrar }: AcoesProps): React.JSX.Element {
   const [atualizando, setAtualizando] = useState(false)
   async function atualizar(): Promise<void> {
     setAtualizando(true)
@@ -47,9 +49,11 @@ function AcoesCartao({ logado, aoAtualizar, aoEntrar }: AcoesProps): React.JSX.E
       <button className="botao-pequeno" disabled={atualizando} onClick={() => void atualizar()}>
         {atualizando ? 'Atualizando…' : 'Atualizar'}
       </button>
-      <button className="botao-pequeno botao-entrar" onClick={aoEntrar}>
-        {logado ? 'Trocar login' : 'Entrar'}
-      </button>
+      {!semLogin && (
+        <button className="botao-pequeno botao-entrar" onClick={aoEntrar}>
+          {logado ? 'Trocar login' : 'Entrar'}
+        </button>
+      )}
     </div>
   )
 }
@@ -78,6 +82,7 @@ function Avisos({
           {conta.erro}
         </p>
       )}
+      {!temLogin(perfil.provedor) && !conta.logado && <InstalarPrograma provedor={perfil.provedor} />}
       {aviso && (
         <p className="aviso-conta" role="status">
           {aviso}
@@ -122,7 +127,7 @@ export function CartaoConta(props: Props): React.JSX.Element {
     if (e.key === 'Escape') setEditando(false)
   }
 
-  const email = conta.email ?? (conta.logado ? 'Logado' : 'Sem login')
+  const email = temLogin(perfil.provedor) ? (conta.email ?? (conta.logado ? 'Logado' : 'Sem login')) : linhaSemLogin(conta)
   return (
     <article
       className="cartao"
@@ -155,7 +160,7 @@ export function CartaoConta(props: Props): React.JSX.Element {
       </header>
       <p className="cartao-email">{email}</p>
       <Avisos perfil={perfil} aviso={aviso} falha={falha} />
-      <AcoesCartao logado={conta.logado} aoAtualizar={aoAtualizar} aoEntrar={() => setEntrando(true)} />
+      <AcoesCartao logado={conta.logado} semLogin={!temLogin(perfil.provedor)} aoAtualizar={aoAtualizar} aoEntrar={() => setEntrando(true)} />
       {props.aoDefinirPastaLivre && <PastaLivreSecao perfil={perfil} aoSalvar={props.aoDefinirPastaLivre} />}
       {aoDefinirGit && <GitDaContaSecao perfil={perfil} aoSalvar={aoDefinirGit} />}
       {props.compartilhado && <RepoCompartilhadoSecao perfil={perfil} {...props.compartilhado} />}

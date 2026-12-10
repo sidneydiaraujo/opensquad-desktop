@@ -1,4 +1,4 @@
-import type { PerfilComConta } from '../../../shared/model'
+import { ehClaude, temLogin, type PerfilComConta } from '../../../shared/model'
 import { SeloPlano } from '../componentes/SeloPlano'
 import { useUsoConta } from '../topo/UsoConta'
 import { classeDaBolinha } from '../topo/IconeConta'
@@ -9,8 +9,8 @@ function CartaoConta(p: { perfil: PerfilComConta; marcada: boolean; aoMarcar(): 
   const { perfil } = p
   const aba = abaDaConta(perfil)
   const vista = useUsoConta(perfil.id)
-  const uso = perfil.provedor === 'claude' ? vista : null
-  const detalhe = detalheDaConta(aba.provedor, perfil.ehPadrao, uso?.barras[0]?.usado ?? null)
+  const uso = ehClaude(perfil.provedor) ? vista : null
+  const detalhe = detalheDaConta(aba.provedor, perfil.ehPadrao, uso?.barras[0]?.usado ?? null, !temLogin(perfil.provedor))
   return (
     <button
       type="button"

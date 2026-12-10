@@ -11,7 +11,7 @@ const perfil = (id: string, provedor: Perfil['provedor']): Perfil => ({
   ehPadrao: false,
   raizes: [],
 })
-const perfis = [perfil('principal', 'claude'), perfil('pessoal', 'claude'), perfil('cx:x', 'codex')]
+const perfis = [perfil('principal', 'claude'), perfil('pessoal', 'claude'), perfil('cx:x', 'codex'), perfil('oc:x', 'opencode')]
 const caixa = { x: 0, y: 0, largura: 1, altura: 1 }
 const SESSAO = '6d6af6e2-54e2-4c60-905c-497cd36f8073'
 const NOVA = '00000000-54e2-4c60-905c-497cd36f8073'
@@ -32,6 +32,8 @@ const quadros: Quadro[] = [
   { id: 'q11', repoId: 'r1', perfilId: 'pessoal', tipo: 'agente', titulo: 'app 6', caixa, celular: true, papel: 'Revisor' },
   { id: 'q12', repoId: 'r1', perfilId: 'principal', tipo: 'agente', titulo: 'Claude 3', caixa, celular: true },
   { id: 'q13', repoId: 'r1', perfilId: 'cx:x', tipo: 'agente', titulo: 'Codex 3', caixa, celular: true },
+  // D92: OpenCode, com tudo que so o Claude entende marcado no quadro
+  { id: 'q14', repoId: 'r1', perfilId: 'oc:x', tipo: 'agente', titulo: 'OpenCode 1', caixa, modelo: 'opus', esforco: 'max', celular: true, sessaoId: SESSAO },
 ]
 
 const achar = <T extends { id: string }>(lista: T[], id: string, erro: string): T => {
@@ -55,6 +57,10 @@ describe('resolverAlvo: login', () => {
     expect(r.shell?.arquivo).toBe('powershell.exe')
     expect(r.shell?.args.slice(0, 3)).toEqual(['-NoLogo', '-NoProfile', '-Command'])
     expect(r.shell?.args.at(-1)).toContain('claude auth login; exit $LASTEXITCODE')
+  })
+
+  it('conta OpenCode nao tem login: o main recusa o pedido (D92)', () => {
+    expect(() => resolverAlvo({ tipo: 'login', perfilId: 'oc:x' }, deps)).toThrow('Esta conta não tem login')
   })
 
   it('conta Codex usa o comando do Codex', () => {
@@ -286,5 +292,25 @@ describe('resolverAlvo: repositorio compartilhado da conta (D68)', () => {
     const naPasta = resolverAlvo({ tipo: 'quadro', quadroId: 'qc' }, comD68).comandoInicial ?? ''
     expect(naPasta).not.toContain('--add-dir')
     expect(somente.at(-1)).toEqual([])
+  })
+})
+
+describe('resolverAlvo: OpenCode (D92)', () => {
+  const chamadas: string[] = []
+  const comTudo: DepsAlvo = {
+    ...deps,
+    obterPerfil: (id) =>
+      id === 'oc:x' ? { ...perfil('oc:x', 'opencode'), compartilhado: { url: 'https://x/r', pasta: 'C:\\comp' } } : achar(perfis, id, 'Conta não encontrada'),
+    settingsDoAgente: (q) => (chamadas.push(`settings:${q}`), 'C:\\s.json'),
+    kanbanDoQuadro: (q) => (chamadas.push(`kanban:${q.id}`), 'Use o KANBAN.md.'),
+    mcpDoQuadro: (q) => (chamadas.push(`mcp:${q}`), 'C:\\m.json'),
+  }
+
+  it('o agente abre so o `opencode`, sem linha de status, MCP, regra, modelo, esforco, celular nem sessao', () => {
+    chamadas.length = 0
+    const r = resolverAlvo({ tipo: 'quadro', quadroId: 'q14' }, comTudo)
+    expect(r.comandoInicial).toBe('opencode\r')
+    expect(r.perfil.provedor).toBe('opencode')
+    expect(chamadas.filter((c) => c.startsWith('settings') || c.startsWith('mcp'))).toEqual([])
   })
 })

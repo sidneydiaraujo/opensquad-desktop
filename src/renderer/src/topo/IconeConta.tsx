@@ -3,7 +3,7 @@
 // Conta Claude: a barrinha e a porcentagem da sessao ao lado (A4) ou barrinhas sob a bolinha (T20.2).
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import type { PerfilComConta } from '../../../shared/model'
+import { ehClaude, temLogin, type PerfilComConta } from '../../../shared/model'
 import { CartaoConta } from '../componentes/CartaoConta'
 import { useFecharFora } from '../componentes/useFecharFora'
 import { abaDaConta } from '../lousa/abaDaConta'
@@ -27,7 +27,7 @@ export const classeDaBolinha = (cheia: boolean): string => (cheia ? 'ilha-mono' 
 
 function descricao(perfil: PerfilComConta): string {
   const { conta } = perfil
-  const quem = conta.email ?? (conta.logado ? 'logada' : 'sem login')
+  const quem = conta.email ?? (!temLogin(perfil.provedor) ? 'sem login' : conta.logado ? 'logada' : 'sem login')
   return `${perfil.nome} · ${quem}${conta.plano ? ` · ${conta.plano}` : ''}`
 }
 
@@ -46,7 +46,7 @@ export function IconeConta({ perfil, contas, aberto, aoAlternar, aoFechar }: Pro
   const todos = contas.perfis ?? []
   const usoBruto = useUsoConta(perfil.id)
   // Codex: a linha de status e do Claude; o uso dele fica para a Fatia 9
-  const comUso = perfil.provedor === 'claude'
+  const comUso = ehClaude(perfil.provedor)
   const uso = comUso ? usoBruto : null
   const aVista = useUsoAVista()
   const titulo = [descricao(perfil), ...(uso?.linhas ?? [])].join('\n')

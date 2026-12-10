@@ -20,7 +20,7 @@ function falsas(doc: DocumentoBlocos = DOC) {
   const deps: DepsAbrir = {
     doc: () => doc,
     aplicar: (ops) => (aplicadas.push(ops), { inversas: [], recusadas: [] }),
-    provedor: (p) => (p === 'pessoal' ? 'claude' : p === 'codex' ? 'codex' : null),
+    provedor: (p) => (p === 'pessoal' ? 'claude' : p === 'codex' ? 'codex' : p === 'opencode' ? 'opencode' : null),
     enfileirar: async (id, texto) => void fila.push([id, texto]),
   }
   return { deps, aplicadas, fila }
@@ -50,6 +50,14 @@ describe('ligarBlocoAoAgente', () => {
     const { deps, aplicadas, fila } = falsas()
     expect(await ligarBlocoAoAgente(deps, 'b_a', quadro('q_x', 'codex'))).toBe(AVISO_CODEX_ABRIR)
     ligacao(aplicadas[0], 'q_x')
+    expect(fila).toEqual([])
+  })
+
+  it('OpenCode (D92): a linha sem tarefa, com o aviso dele', async () => {
+    const { deps, aplicadas, fila } = falsas()
+    const aviso = await ligarBlocoAoAgente(deps, 'b_a', quadro('q_o', 'opencode'))
+    expect(aviso).toBe('No OpenCode a tarefa não vai sozinha: quando ele abrir, selecione o bloco e use Mandar ao agente.')
+    ligacao(aplicadas[0], 'q_o')
     expect(fila).toEqual([])
   })
 

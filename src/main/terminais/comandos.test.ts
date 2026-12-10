@@ -38,6 +38,12 @@ describe('comandoAgente: celular (A33, D71)', () => {
   it('o Codex nao tem a opcao', () => {
     expect(comandoAgente('codex', undefined, { celular: 'app' })).toBe('codex\r')
   })
+
+  it('o OpenCode abre so o `opencode`, sem nenhuma opcao do Claude (D92)', () => {
+    expect(comandoAgente('opencode')).toBe('opencode\r')
+    const todos = { celular: 'app', modelo: 'opus', esforco: 'max', regra: 'x', mcp: 'C:\\m.json', settings: 'C:\\s.json', pastasExtras: ['C:\\c'] } as const
+    expect(comandoAgente('opencode', { id: SESSAO, existe: true }, { ...todos, pastasExtras: ['C:\\c'] })).toBe('opencode\r')
+  })
 })
 
 describe('shellLogin: confere o programa antes de entrar', () => {
@@ -64,6 +70,10 @@ describe('shellLogin: confere o programa antes de entrar', () => {
       expect(comando(p)).toContain('else { Write-Output (')
       expect(comando(p)).toContain('exit 127 }')
     }
+  })
+
+  it('OpenCode nao tem login: nao monta comando nenhum (D92)', () => {
+    expect(() => shellLogin('opencode')).toThrow('Esta conta não tem login')
   })
 
   it('o marcador vai montado por concatenacao: o texto inteiro nao esta no comando (nao ecoa)', () => {

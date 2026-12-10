@@ -29,9 +29,14 @@ describe('abaDaConta', () => {
     expect(abaDaConta({ nome: 'Jobim', provedor: 'claude' }).cheia).toBe(true)
   })
 
+  it('conta OpenCode (D92): tira o "OpenCode" do nome e mostra o provedor ao lado', () => {
+    expect(abaDaConta({ nome: 'OpenCode Gratis', provedor: 'opencode' })).toMatchObject({ nome: 'Gratis', letra: 'G', provedor: 'OpenCode' })
+    expect(abaDaConta({ nome: 'OpenCode', provedor: 'opencode' })).toMatchObject({ nome: 'OpenCode', letra: 'O', provedor: 'OpenCode' })
+  })
+
   it('conta Codex: tira o "Codex" do nome (ele ja aparece como provedor)', () => {
     expect(abaDaConta({ nome: 'Codex Pessoal', provedor: 'codex' })).toMatchObject({ nome: 'Pessoal', letra: 'P', provedor: 'Codex' })
-    expect(abaDaConta({ nome: 'Codex', provedor: 'codex' })).toMatchObject({ nome: 'Principal', letra: 'P', provedor: 'Codex' })
+    expect(abaDaConta({ nome: 'Codex', provedor: 'codex' })).toMatchObject({ nome: 'Codex', letra: 'C', provedor: 'Codex' })
   })
 
   it('nome que so comeca parecido com o provedor nao e cortado', () => {

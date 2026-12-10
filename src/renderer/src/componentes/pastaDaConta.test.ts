@@ -22,6 +22,7 @@ describe('pastaDaConta', () => {
   it('claude e codex usam prefixos diferentes', () => {
     expect(pastaDaConta('claude', 'Empresa')).toBe('~\\.claude-empresa')
     expect(pastaDaConta('codex', 'Empresa')).toBe('~\\.codex-empresa')
+    expect(pastaDaConta('opencode', 'Grátis')).toBe('~\\.opencode-gratis')
   })
 
   it('sem nome mostra reticencias', () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { IPC } from '../../shared/ipc'
+import { PROVEDORES } from '../../shared/model'
 import { handle } from '../ipc'
 import type { ServicoPerfis } from '../perfis/servico'
 import type { FichasDePasta } from '../repos/fichas'
@@ -13,7 +14,7 @@ const DefinirGit = PerfilAlvo.extend({
 const DefinirPastaLivre = PerfilAlvo.extend({ ficha: z.string().min(1).nullable() })
 const Plano = z.enum(['gratis', 'pago'])
 const DefinirPlano = PerfilAlvo.extend({ plano: Plano.nullable() })
-const Criar = z.object({ provedor: z.enum(['claude', 'codex']), nome: z.string().trim().min(1).max(40), plano: Plano.optional() })
+const Criar = z.object({ provedor: z.enum(PROVEDORES), nome: z.string().trim().min(1).max(40), plano: Plano.optional() })
 
 // R2.11: a pasta livre (D65) chega como a ficha do seletor de pasta, nunca como caminho
 export function registrarHandlersPerfis(perfis: ServicoPerfis, fichas: FichasDePasta): void {

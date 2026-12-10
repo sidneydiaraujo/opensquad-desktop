@@ -1,5 +1,5 @@
 // O que rodar no terminal para cada provedor (T2.3). \r = Enter.
-import { ESFORCOS, MODELOS, type Esforco, type Modelo, type Provedor } from '../../shared/model'
+import { ESFORCOS, MODELOS, temLogin, type Esforco, type Modelo, type Provedor } from '../../shared/model'
 import { FORMATO_SESSAO } from '../quadros/sessoes'
 
 /** Conversa do quadro (T6.1): `existe` = o Claude ja gravou algo com esse id nesta conta. */
@@ -81,7 +81,9 @@ function escolhasDoQuadro(extras: ExtrasAgente): string[] {
 
 /** Com conversa: retoma se ja existe, senao abre uma nova com o id que o Lousa escolheu. */
 export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras: ExtrasAgente = {}): string {
+  // Codex e OpenCode: so o programa, sem as opcoes do Claude (modelo, esforco, celular, regra, MCP); sessao fica para depois
   if (provedor === 'codex') return 'codex\r'
+  if (provedor === 'opencode') return 'opencode\r'
   const partes = ['claude', ...argumentosDeArquivo(extras), ...escolhasDoQuadro(extras)]
   const regra = argumentoRegra(extras.regra)
   if (regra) partes.push(regra)
@@ -102,6 +104,8 @@ export const MARCADOR_SEM_PROGRAMA = 'LOUSA-SEM-PROGRAMA'
  * eco do proprio comando) e sai com 127.
  */
 export function shellLogin(provedor: Provedor): { arquivo: string; args: string[] } {
+  // OpenCode nao tem login por navegador (o /connect pede chave colada no proprio terminal): nada a rodar aqui (D92)
+  if (!temLogin(provedor)) throw new Error('Esta conta não tem login')
   const programa = provedor === 'claude' ? 'claude' : 'codex'
   const entrar = provedor === 'claude' ? 'claude auth login' : 'codex login'
   const marcador = `('${MARCADOR_SEM_PROGRAMA.slice(0, 10)}' + '${MARCADOR_SEM_PROGRAMA.slice(10)}')`

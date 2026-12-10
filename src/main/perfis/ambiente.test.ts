@@ -6,6 +6,12 @@ const principal = { id: 'principal', provedor: 'claude', configDir: 'C:\\Users\\
 const codexTrabalho = { id: 'cx:trabalho', provedor: 'codex', configDir: 'C:\\Users\\x\\.codex-trabalho', ehPadrao: false } as const
 const codexPadrao = { id: 'cx:padrao', provedor: 'codex', configDir: 'C:\\Users\\x\\.codex', ehPadrao: true } as const
 
+const ocPadrao = { id: 'oc:padrao', provedor: 'opencode', configDir: 'C:\\Users\\x\\.config\\opencode', ehPadrao: true } as const
+const ocExtra = { id: 'oc:gratis', provedor: 'opencode', configDir: 'C:\\Users\\x\\.opencode-gratis', ehPadrao: false } as const
+
+const XDG = ['XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME', 'XDG_STATE_HOME']
+const DAS_OUTRAS_CONTAS = ['CLAUDE_CONFIG_DIR', 'CODEX_HOME']
+
 const base = {
   USERPROFILE: 'C:\\Users\\x',
   Path: 'C:\\Windows;C:\\Outros',
@@ -37,6 +43,53 @@ describe('montarAmbiente', () => {
     const env = montarAmbiente(codexTrabalho, base)
     expect(env.CODEX_HOME).toBe(codexTrabalho.configDir)
     expect(env.CLAUDE_CONFIG_DIR).toBeUndefined()
+  })
+
+  it('conta OpenCode extra recebe as quatro XDG, cada uma na subpasta certa da pasta da conta (D92)', () => {
+    const env = montarAmbiente(ocExtra, base)
+    expect(env.XDG_CONFIG_HOME).toBe('C:\\Users\\x\\.opencode-gratis\\config')
+    expect(env.XDG_DATA_HOME).toBe('C:\\Users\\x\\.opencode-gratis\\data')
+    expect(env.XDG_CACHE_HOME).toBe('C:\\Users\\x\\.opencode-gratis\\cache')
+    expect(env.XDG_STATE_HOME).toBe('C:\\Users\\x\\.opencode-gratis\\state')
+    for (const v of DAS_OUTRAS_CONTAS) expect(v in env).toBe(false)
+  })
+
+  it('toda conta OpenCode desliga a leitura do ~/.claude (regras e skills de outra conta); Claude e Codex nao recebem isso', () => {
+    expect(montarAmbiente(ocPadrao, base).OPENCODE_DISABLE_CLAUDE_CODE).toBe('1')
+    expect(montarAmbiente(ocExtra, base).OPENCODE_DISABLE_CLAUDE_CODE).toBe('1')
+    for (const p of [principal, pessoal, codexPadrao, codexTrabalho]) {
+      expect('OPENCODE_DISABLE_CLAUDE_CODE' in montarAmbiente(p, { ...base, OPENCODE_DISABLE_CLAUDE_CODE: '0' })).toBe(false)
+    }
+  })
+
+  it('conta OpenCode padrao roda sem nenhuma XDG, mesmo com elas herdadas na base', () => {
+    const suja = { ...base, XDG_CONFIG_HOME: 'C:\\errado', XDG_DATA_HOME: 'C:\\errado', XDG_CACHE_HOME: 'C:\\errado', XDG_STATE_HOME: 'C:\\errado' }
+    const env = montarAmbiente(ocPadrao, suja)
+    for (const v of [...XDG, ...DAS_OUTRAS_CONTAS]) expect(v in env).toBe(false)
+  })
+
+  it('XDG herdada nunca vence a da conta OpenCode extra', () => {
+    const env = montarAmbiente(ocExtra, { ...base, XDG_STATE_HOME: 'C:\\errado', XDG_CONFIG_HOME: 'C:\\errado' })
+    expect(env.XDG_STATE_HOME).toBe('C:\\Users\\x\\.opencode-gratis\\state')
+    expect(env.XDG_CONFIG_HOME).toBe('C:\\Users\\x\\.opencode-gratis\\config')
+  })
+
+  it('contas Claude e Codex nao recebem XDG (nem a herdada)', () => {
+    const suja = { ...base, XDG_CONFIG_HOME: 'C:\\errado', XDG_DATA_HOME: 'C:\\errado', XDG_CACHE_HOME: 'C:\\errado', XDG_STATE_HOME: 'C:\\errado' }
+    for (const perfil of [pessoal, principal, codexTrabalho, codexPadrao]) {
+      const env = montarAmbiente(perfil, suja)
+      for (const v of XDG) expect(v in env).toBe(false)
+    }
+  })
+
+  it('OpenCode nunca recebe HOME, USERPROFILE trocado, chave nem a pasta de outra conta', () => {
+    const suja = { ...base, HOME: 'C:\\casa-falsa', OPENAI_API_KEY: 'x', ANTHROPIC_API_KEY: 'x', OPENCODE_API_KEY: 'x', CLAUDE_CONFIG_DIR: 'C:\\errado', CODEX_HOME: 'C:\\errado' }
+    for (const perfil of [ocExtra, ocPadrao]) {
+      const env = montarAmbiente(perfil, suja)
+      for (const v of ['HOME', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'OPENCODE_API_KEY', ...DAS_OUTRAS_CONTAS]) expect(v in env).toBe(false)
+      expect(env.USERPROFILE).toBe('C:\\Users\\x')
+      expect(env.LOUSA_PERFIL).toBe(perfil.id)
+    }
   })
 
   it('contas padrao rodam sem variavel, mesmo com a herdada na base', () => {

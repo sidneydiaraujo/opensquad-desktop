@@ -70,7 +70,7 @@ describe('por conta', () => {
       ['Claude 51', 'P · Claude'],
       ['Designer', 'P · Claude'],
       ['Claude 2', 'E · Claude'],
-      ['Revisor', 'P · Codex'],
+      ['Revisor', 'C · Codex'],
     ])
     expect(l.porConta.find((i) => i.nome === 'Designer')?.dormindo).toBe(true)
   })

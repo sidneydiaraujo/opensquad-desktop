@@ -24,6 +24,8 @@ describe('buscarSecoes', () => {
     ['versao', 'atualizacao'],
     ['fonte', 'terminal'],
     ['codex', 'contas'],
+    ['opencode', 'contas'],
+    ['gratis', 'contas'],
     ['compactar', 'agentes'],
     ['juntar', 'agentes'],
     ['time', 'agentes'],

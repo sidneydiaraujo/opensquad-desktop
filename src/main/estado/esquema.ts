@@ -2,7 +2,7 @@
 // (um quadro com sessao estranha, uma ligacao de uma versao futura) isolava o arquivo inteiro e a
 // lousa abria vazia. Agora o item ruim sai sozinho e o resto fica.
 import { z } from 'zod'
-import { ESFORCOS, MODELOS, SITE_IDS, type EstadoSalvo } from '../../shared/model'
+import { ESFORCOS, MODELOS, PROVEDORES, SITE_IDS, type EstadoSalvo } from '../../shared/model'
 import { FORMATO_SESSAO } from '../quadros/sessoes'
 import { contaValida } from '../sites/conta'
 
@@ -14,7 +14,7 @@ const Perfil = z.object({
   cor: z.string().optional(),
   raizes: z.array(z.string()).optional(),
   pastaLivre: z.string().optional(),
-  provedor: z.enum(['claude', 'codex']).optional(),
+  provedor: z.enum(PROVEDORES).optional(),
   criada: z.boolean().optional(),
   git: z
     .object({ nome: z.string().nullable(), email: z.string().nullable(), githubProprio: z.boolean() })

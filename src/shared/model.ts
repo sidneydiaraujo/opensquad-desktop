@@ -1,11 +1,23 @@
 // Tipos do domínio, usados por main, preload e tela. Só tipos, nenhum import.
 // Fonte: docs/ARQUITETURA.md ("Tipos do domínio"). Mudou aqui, mude lá.
 
-export type Provedor = 'claude' | 'codex' // Claude Code (Anthropic) ou Codex CLI (login ChatGPT)
+// A lista dos provedores mora aqui, num lugar so (D92): zod, telas e tabelas partem dela. Provedor novo = uma linha
+// aqui; o compilador aponta cada tabela que precisa da entrada nova.
+export const PROVEDORES = ['claude', 'codex', 'opencode'] as const
+export type Provedor = (typeof PROVEDORES)[number] // Claude Code (Anthropic), Codex CLI (login ChatGPT) ou OpenCode (sem login)
+
+export const NOME_DO_PROVEDOR: Record<Provedor, string> = { claude: 'Claude', codex: 'Codex', opencode: 'OpenCode' }
+
+/** So o Claude tem os extras do Mãozinha: anel, estado, compactar, hibernar, colegas, MCP, kanban, modelo e esforço. */
+export const ehClaude = (provedor: Provedor | null | undefined): boolean => provedor === 'claude'
+
+/** OpenCode roda sem conta (modelo grátis): não há janela de login nem `shellLogin` para ele (D92). */
+export const temLogin = (provedor: Provedor): boolean => provedor !== 'opencode'
 
 export type PerfilId = string
-// claude: 'principal' para ~/.claude; o sufixo em minúsculas de ~/.claude-<sufixo>
-// codex:  'cx:padrao' para ~/.codex; 'cx:<sufixo>' para ~/.codex-<sufixo>
+// claude:   'principal' para ~/.claude; o sufixo em minúsculas de ~/.claude-<sufixo>
+// codex:    'cx:padrao' para ~/.codex; 'cx:<sufixo>' para ~/.codex-<sufixo>
+// opencode: 'oc:padrao' (sem pasta propria, roda sem variavel); 'oc:<sufixo>' para ~/.opencode-<sufixo>
 
 // Plano da conta (D90): informado pelo usuário; no Claude o app também lê o `subscriptionType`.
 export type PlanoConta = 'gratis' | 'pago'
@@ -13,10 +25,10 @@ export type PlanoConta = 'gratis' | 'pago'
 export interface Perfil {
   id: PerfilId
   provedor: Provedor
-  nome: string        // 'Principal' / sufixo com inicial maiúscula / 'Codex' / 'Codex <Sufixo>'
+  nome: string        // 'Principal' / sufixo com inicial maiúscula / 'Codex' / 'Codex <Sufixo>' / 'OpenCode' / 'OpenCode <Sufixo>'
   cor: string         // '#rrggbb'
-  configDir: string   // pasta da conta: CLAUDE_CONFIG_DIR (claude) ou CODEX_HOME (codex)
-  ehPadrao: boolean   // true só para ~/.claude e ~/.codex: rodam SEM a variável
+  configDir: string   // pasta da conta: CLAUDE_CONFIG_DIR (claude), CODEX_HOME (codex) ou a raiz das quatro XDG_* (opencode)
+  ehPadrao: boolean   // true só para ~/.claude, ~/.codex e o OpenCode padrão: rodam SEM a variável
   raizes: string[]    // pastas cujo conteúdo pertence a esta conta (sugestão)
   git?: GitDaConta    // ausente = o terminal usa o git e o GitHub do PC (C1, D42)
   pastaLivre?: string // onde nasce o quadro livre desta conta (D65); ausente = a conta nao tem quadro livre
@@ -110,7 +122,7 @@ export interface DiffArquivo {
   cortada: boolean    // o arquivo tinha mais linhas de diferença
 }
 
-export type TipoQuadro = 'terminal' | 'agente' // 'agente' digita o CLI do provedor da conta (claude ou codex)
+export type TipoQuadro = 'terminal' | 'agente' // 'agente' digita o CLI do provedor da conta (claude, codex ou opencode)
 
 export interface Quadro {
   id: string

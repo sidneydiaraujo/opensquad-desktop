@@ -112,6 +112,15 @@ describe('ServicoPerfis', () => {
     expect(nova.id).toBe('cx:trabalho')
   })
 
+  it('criar OpenCode usa .opencode-<slug>, o id oc:<slug> (D92)', async () => {
+    const { servico, pastas, estado } = montar()
+    const nova = await servico.criar('opencode', 'Gratis', 'gratis')
+    expect(pastas).toEqual([join(HOME, '.opencode-gratis')])
+    expect(nova.id).toBe('oc:gratis')
+    expect(estado().perfis['oc:gratis']).toEqual({ nome: 'Gratis', provedor: 'opencode', criada: true, tipoPlano: 'gratis' })
+    await expect(servico.criar('opencode', 'Padrão')).rejects.toThrow('Nome reservado')
+  })
+
   it('criar recusa nome vazio, reservado e repetido, sem criar pasta', async () => {
     const { servico, pastas } = montar()
     await expect(servico.criar('claude', '!!!')).rejects.toThrow('Nome inválido')

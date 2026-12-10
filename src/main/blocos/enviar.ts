@@ -1,19 +1,19 @@
 // Mandar blocos ao agente (F4, T40.2): o texto e montado uma vez (contextoDaSelecao) e vai igual para cada
-// agente pedido. Claude entra na fila do time (sai quando ele parar); Codex so recebe com o terminal aberto.
+// agente pedido. Claude entra na fila do time (sai quando ele parar); Codex e OpenCode so recebem com o terminal aberto.
 // Quem decide conta e provedor e o quadro salvo: a tela manda so ids e a frase.
 import type { DocumentoBlocos } from '../../shared/blocos'
 import { contextoDaSelecao } from '../../shared/blocos/contexto'
 import type { RespostaEnviar } from '../../shared/ipcBlocos'
-import type { Quadro } from '../../shared/model'
+import { ehClaude, NOME_DO_PROVEDOR, type Provedor, type Quadro } from '../../shared/model'
 
 export interface DepsEnviar {
   doc(): DocumentoBlocos
   quadro(id: string): Quadro | null
-  provedor(perfilId: string): 'claude' | 'codex' | null
+  provedor(perfilId: string): Provedor | null
   aberto(quadroId: string): boolean
   /** FilaMensagens (Claude): digita quando ele parar. */
   enfileirar(quadroId: string, texto: string): Promise<void>
-  /** digitarMensagem direto no terminal (Codex). false = nada foi digitado. */
+  /** digitarMensagem direto no terminal (Codex e OpenCode). false = nada foi digitado. */
   digitar(quadroId: string, texto: string): Promise<boolean>
 }
 
@@ -25,7 +25,9 @@ export interface PedidoEnviar {
 
 export const AVISO_VAZIO = 'Selecione um bloco.'
 export const AVISO_SEM_AGENTE = 'Clique num agente (ou selecione com Ctrl+clique) e mande de novo.'
-export const AVISO_CODEX_FECHADO = 'O agente Codex está fechado: abra o terminal dele e mande de novo.'
+export const avisoFechado = (provedor: Provedor): string =>
+  `O agente ${NOME_DO_PROVEDOR[provedor]} está fechado: abra o terminal dele e mande de novo.`
+export const AVISO_CODEX_FECHADO = avisoFechado('codex')
 /** O Claude fechado recebe (fila), mas so quando o terminal abrir: sem isto a tela diria "Enviado" e nada chegaria. */
 export const AVISO_CLAUDE_FECHADO = 'O agente Claude está fechado: a mensagem chega quando o terminal dele abrir.'
 
@@ -57,12 +59,12 @@ export async function enviarBlocos(deps: DepsEnviar, pedido: PedidoEnviar): Prom
     const provedor = deps.provedor(quadro.perfilId)
     if (!provedor) continue
     agentes++
-    if (provedor === 'claude') {
+    if (ehClaude(provedor)) {
       await deps.enfileirar(id, contexto.texto)
       enviados.push(id)
       if (!deps.aberto(id)) avisos.push(AVISO_CLAUDE_FECHADO)
     } else if (!deps.aberto(id)) {
-      avisos.push(AVISO_CODEX_FECHADO)
+      avisos.push(avisoFechado(provedor))
     } else if (await deps.digitar(id, contexto.texto)) {
       enviados.push(id)
     }

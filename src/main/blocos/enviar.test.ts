@@ -21,7 +21,7 @@ const DOC: DocumentoBlocos = { versao: 1, blocos: [sticky('b_a', 'Ideia'), stick
 const quadro = (id: string, perfilId: string, tipo: Quadro['tipo'] = 'agente'): Quadro => ({
   id, repoId: 'r1', perfilId, tipo, titulo: id, caixa: { x: 0, y: 0, largura: 600, altura: 400 },
 })
-const QUADROS = [quadro('q_c1', 'pessoal'), quadro('q_c2', 'pessoal'), quadro('q_x', 'codex'), quadro('q_t', 'pessoal', 'terminal')]
+const QUADROS = [quadro('q_c1', 'pessoal'), quadro('q_c2', 'pessoal'), quadro('q_x', 'codex'), quadro('q_o', 'opencode'), quadro('q_t', 'pessoal', 'terminal')]
 
 function falsas(abertos: string[] = [], doc: DocumentoBlocos = DOC) {
   const fila: [string, string][] = []
@@ -29,7 +29,7 @@ function falsas(abertos: string[] = [], doc: DocumentoBlocos = DOC) {
   const deps: DepsEnviar = {
     doc: () => doc,
     quadro: (id) => QUADROS.find((q) => q.id === id) ?? null,
-    provedor: (p) => (p === 'pessoal' ? 'claude' : p === 'codex' ? 'codex' : null),
+    provedor: (p) => (p === 'pessoal' ? 'claude' : p === 'codex' ? 'codex' : p === 'opencode' ? 'opencode' : null),
     aberto: (id) => abertos.includes(id),
     enfileirar: async (id, texto) => void fila.push([id, texto]),
     digitar: async (id, texto) => (digitados.push([id, texto]), true),
@@ -79,6 +79,17 @@ describe('enviarBlocos', () => {
     const r = await enviarBlocos(deps, { blocoIds: ['b_a'], quadroIds: ['q_x', 'q_c1'] })
     expect(r).toEqual({ enviados: ['q_c1'], aviso: AVISO_CODEX_FECHADO })
     expect(digitados).toEqual([])
+  })
+
+  it('OpenCode (D92) cai no mesmo caminho do Codex: aberto digita direto, fechado fica fora com o aviso dele', async () => {
+    const aberto = falsas(['q_o'])
+    expect(await enviarBlocos(aberto.deps, { blocoIds: ['b_a'], quadroIds: ['q_o'] })).toEqual({ enviados: ['q_o'], aviso: null })
+    expect(aberto.digitados).toEqual([['q_o', esperado()]])
+    expect(aberto.fila).toEqual([])
+    const fechado = falsas()
+    const r = await enviarBlocos(fechado.deps, { blocoIds: ['b_a'], quadroIds: ['q_o'] })
+    expect(r).toEqual({ enviados: [], aviso: 'O agente OpenCode está fechado: abra o terminal dele e mande de novo.' })
+    expect(fechado.digitados).toEqual([])
   })
 
   it('terminal comum e quadro inexistente sao ignorados; sem agente, o aviso pede um', async () => {
