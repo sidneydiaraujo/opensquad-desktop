@@ -76,11 +76,12 @@
   await lousa.blocos.aplicar([{ op: 'remover', ids: [novo.id] }])
   await espera(500)
 
-  // 2. frame com o t1 e 5 stickies dentro, um sticky fora
+  // 2. frame com o t1 e 5 stickies dentro, um sticky fora. Os stickies ficam em y 540: desde o F5 (quadro mais alto)
+  // o t1 cobre o frame ate ~y 470, e o laco e o miolo precisam de lousa livre
   const ops = [
     { op: 'criar', bloco: { id: 'f1', tipo: 'frame', titulo: 'Entrega', cor: 'azul', z: 0, rev: 0, origem: { de: 'usuario' }, caixa: { x: 20, y: 20, largura: 800, altura: 640 } } },
-    ...[60, 200, 340, 480, 620].map((px, i) => sticky(`s${i + 1}`, `S${i + 1}`, px, 470)),
-    sticky('fora', 'fora', 900, 470),
+    ...[60, 200, 340, 480, 620].map((px, i) => sticky(`s${i + 1}`, `S${i + 1}`, px, 540)),
+    sticky('fora', 'fora', 900, 540),
   ]
   r.recusadas = (await lousa.blocos.aplicar(ops)).recusadas
   await ate(() => !!no('f1') && !!no('fora'), 20)
@@ -88,22 +89,23 @@
   await prova.foto('2-frame')
 
   // clique no miolo vazio nao seleciona o frame (o ponto cai na lousa, nao no no do frame)
-  let miolo = naTela(400, 620)
+  let miolo = naTela(770, 600)
   r.mioloSemNo = !document.elementFromPoint(miolo.x, miolo.y)?.closest('.react-flow__node')
   await clicarEm(miolo.x, miolo.y)
   r.mioloNaoSelecionou = !selecionados().includes('f1')
 
   // laco (V = modo selecionar) dentro do frame: pega s1 e s2, nao o frame nem o t1
   await atalho('V')
-  const a = naTela(45, 440)
-  const b = naTela(330, 580)
-  await prova.eventos([
-    { type: 'mouseMove', x: a.x, y: a.y },
-    { type: 'mouseDown', x: a.x, y: a.y, button: 'left', clickCount: 1 },
-    { type: 'mouseMove', x: Math.round((a.x + b.x) / 2), y: Math.round((a.y + b.y) / 2), button: 'left' },
-    { type: 'mouseMove', x: b.x, y: b.y, button: 'left' },
-    { type: 'mouseUp', x: b.x, y: b.y, button: 'left', clickCount: 1 },
-  ])
+  const a = naTela(330, 645)
+  const b = naTela(45, 525)
+  r.lacoComeca = (() => { const e = document.elementFromPoint(a.x, a.y); return e ? `${e.tagName}.${String(e.className).slice(0, 40)}` : null })()
+  // como a mao de uma pessoa: um movimento por quadro de animacao (a lousa le o mouse uma vez por quadro)
+  await prova.eventos([{ type: 'mouseMove', x: a.x, y: a.y }, { type: 'mouseDown', x: a.x, y: a.y, button: 'left', clickCount: 1 }])
+  for (let k = 1; k <= 10; k++) {
+    await prova.eventos([{ type: 'mouseMove', x: Math.round(a.x + ((b.x - a.x) * k) / 10), y: Math.round(a.y + ((b.y - a.y) * k) / 10), button: 'left' }])
+    await espera(30)
+  }
+  await prova.eventos([{ type: 'mouseUp', x: b.x, y: b.y, button: 'left', clickCount: 1 }])
   await espera(500)
   r.lacoPegou = selecionados()
   await atalho('V') // volta ao modo mover
@@ -118,7 +120,7 @@
     { type: 'mouseUp', x: 800, y: 900, button: 'middle', clickCount: 1 },
   ])
   await espera(600)
-  miolo = naTela(400, 620)
+  miolo = naTela(770, 600)
 
   // clique no titulo seleciona o frame
   const titulo = q('.react-flow__node[data-id="f1"] .bloco-frame-titulo').getBoundingClientRect()
@@ -150,7 +152,7 @@
   r.foraParado = andou('fora') === 0
   const t1Depois = q('[data-quadro="t1"]').getBoundingClientRect()
   r.t1Parado = Math.abs(t1Depois.left - t1Antes.left) < 1 && Math.abs(t1Depois.top - t1Antes.top) < 1
-  r.telaBate = Math.abs(no('s3').getBoundingClientRect().left - naTela(antesX.s3 + andou('s3'), 470).x) < 2
+  r.telaBate = Math.abs(no('s3').getBoundingClientRect().left - naTela(antesX.s3 + andou('s3'), 540).x) < 2
   await prova.foto('3-arrastado')
 
   // um Ctrl+Z volta os 6 de uma vez

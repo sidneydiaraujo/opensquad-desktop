@@ -52,7 +52,8 @@
   const vp = q('.react-flow__viewport').style.transform
   const [, tx, ty, k] = vp.match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/).map(Number)
   const cx = (pane.width / 2 - tx) / k
-  const cy = (pane.height / 2 - ty) / k
+  // os quadros (t1 e t2) ocupam o centro da vista; os blocos ficam logo abaixo deles, em lousa livre
+  const cy = (pane.height / 2 - ty) / k + 200
   const base = (id, x, y, largura = 160, altura = 160) => ({
     id, caixa: { x: Math.round(cx + x), y: Math.round(cy + y), largura, altura }, z: 0, rev: 0, origem: { de: 'usuario' },
   })

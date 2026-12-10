@@ -203,7 +203,8 @@ export function estadoDe(nome, pastas, opcoes = []) {
   }
   if (nome === 'repasse') {
     // Fatia 30: o claude.exe de cada um e fechado na confianca; o cenario poe o Claude falso
-    const agente = (id, x) => ({ ...terminal(id, 'r1', 'pessoal', x, 520), tipo: 'agente', titulo: `Claude ${id.slice(1)}` })
+    // altura 600: com o cabecalho do F5 o a2 rolava o RECEBI 1 para fora antes da conferencia
+    const agente = (id, x) => ({ ...terminal(id, 'r1', 'pessoal', x, 520), caixa: { x, y: 40, largura: 520, altura: 600 }, tipo: 'agente', titulo: `Claude ${id.slice(1)}` })
     return {
       ...base,
       viewport: { ...LIVRE, zoom: 0.8 },

@@ -52,8 +52,13 @@
   const p = q('[data-quadro="q1"] .quadro-pasta').getBoundingClientRect()
   const x0 = Math.round(p.left + p.width / 2)
   const y0 = Math.round(p.top + p.height / 2)
-  const passos = [1, 2, 3, 4, 5, 6].map((k) => ({ type: 'mouseMove', x: x0 + k * 40, y: y0 + k * 30, button: 'left' }))
-  await prova.eventos([{ type: 'mouseDown', x: x0, y: y0, button: 'left', clickCount: 1 }, ...passos, { type: 'mouseUp', x: x0 + 240, y: y0 + 180, button: 'left', clickCount: 1 }])
+  // como a mao de uma pessoa: um movimento por quadro de animacao (seis de uma vez so, sem pausa, o quadro nao anda)
+  await prova.eventos([{ type: 'mouseMove', x: x0, y: y0 }, { type: 'mouseDown', x: x0, y: y0, button: 'left', clickCount: 1 }])
+  for (let k = 1; k <= 12; k++) {
+    await prova.eventos([{ type: 'mouseMove', x: x0 + k * 20, y: y0 + k * 15, button: 'left' }])
+    await espera(30)
+  }
+  await prova.eventos([{ type: 'mouseUp', x: x0 + 240, y: y0 + 180, button: 'left', clickCount: 1 }])
   await espera(900)
   r.moveu = lugarQ1().x - antes.lugar.x
   await prova.foto('2-arrastado')

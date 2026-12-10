@@ -107,6 +107,10 @@
   const forma = depois.find((id) => !antes.includes(id))
   r.formaCriada = !!forma
   await ate(() => !!no(forma), 20)
+  // a forma nasce no centro da vista, que desde o F5 (quadros mais altos) fica atras do t1: leva para a lousa livre, abaixo dos quadros
+  const nasceu = (await doc()).blocos.find((b) => b.id === forma)
+  await lousa.blocos.aplicar([{ op: 'mover', caixas: [{ id: forma, caixa: { ...nasceu.caixa, x: 240, y: 640 } }] }])
+  await ate(() => Math.round(no(forma).getBoundingClientRect().top) > 500, 12)
   // a forma nasce vazia e em edicao: Esc sai do texto, o clique seleciona
   await tecla('Escape')
   await soltar()

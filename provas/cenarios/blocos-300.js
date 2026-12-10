@@ -93,8 +93,7 @@
   // Janela escondida: o rAF cai para ~1 quadro por segundo. Mede-se o relogio de 4 ms: intervalo > ~5 ms = tarefa
   // principal ocupada (eventos, React, layout), sem pintura nem GPU: e um piso do tempo de quadro.
   const medir = async (acao) => {
-    const dts = []
-    const horas = []
+    const dts = [], horas = []
     let ultimo = performance.now()
     const relogio = setInterval(() => {
       const agora = performance.now()
@@ -109,9 +108,7 @@
     // onde o tempo foi: tarefas longas (> 50 ms) e a hora de cada evento do mouse, contadas do inicio da acao
     const inicio = performance.now()
     const longas = []
-    const obs = new PerformanceObserver((l) => {
-      for (const e of l.getEntries()) longas.push([Math.round(e.startTime - inicio), Math.round(e.duration)])
-    })
+    const obs = new PerformanceObserver((l) => { for (const e of l.getEntries()) longas.push([Math.round(e.startTime - inicio), Math.round(e.duration)]) })
     obs.observe({ type: 'longtask' })
     const marcas = []
     const marca = (e) => marcas.push(`${e.type.replace('pointer', '')}@${Math.round(performance.now() - inicio)}`)
@@ -123,10 +120,7 @@
     obs.disconnect()
     for (const t of ['pointerdown', 'pointerup']) removeEventListener(t, marca, true)
     // os 3 maiores intervalos e a hora em que terminaram
-    const picos = dts
-      .map((dt, i) => [Math.round(horas[i] - inicio), Math.round(dt)])
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3)
+    const picos = dts.map((dt, i) => [Math.round(horas[i] - inicio), Math.round(dt)]).sort((a, b) => b[1] - a[1]).slice(0, 3)
     dts.detalhe = { fimAcao, longas: longas.filter(([ini]) => ini >= -50), marcas, picos }
     return dts
   }
@@ -139,9 +133,7 @@
   // Dois pontos por bloco, lidos na hora (a vista pode ter se mexido): o canto (5, 5) arrasta; o centro seleciona.
   const pontoDe = (no, onde) => {
     const b = no.getBoundingClientRect()
-    return onde === 'centro'
-      ? { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }
-      : { x: Math.round(b.left + 5), y: Math.round(b.top + 5) }
+    return onde === 'centro' ? { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) } : { x: Math.round(b.left + 5), y: Math.round(b.top + 5) }
   }
   const pegaNo = (no, onde) => {
     const { x, y } = pontoDe(no, onde)
@@ -159,24 +151,14 @@
     }
     return null
   }
-  const visiveis = (serve = (no) => pegaNo(no, 'centro') && pegaNo(no, 'canto')) => {
-    const achados = []
-    for (const no of document.querySelectorAll('.react-flow__node-bloco')) {
-      const b = no.getBoundingClientRect()
-      if (b.top < 110 || b.bottom > innerHeight - 10 || b.left < 10 || b.right > innerWidth - 10 || b.width < 30) continue
-      if (serve(no)) achados.push(no.dataset.id)
-    }
-    return achados
-  }
+  const visiveis = (serve = (no) => pegaNo(no, 'centro') && pegaNo(no, 'canto')) => [...document.querySelectorAll('.react-flow__node-bloco')].filter((no) => {
+    const b = no.getBoundingClientRect()
+    return !(b.top < 110 || b.bottom > innerHeight - 10 || b.left < 10 || b.right > innerWidth - 10 || b.width < 30) && serve(no)
+  }).map((no) => no.dataset.id)
   const noDe = (id) => q(`.react-flow__node-bloco[data-id="${id}"]`)
   const arrastar = async (de, passos, passo) => {
     const mov = Array.from({ length: passos }, (_, k) => ({ type: 'mouseMove', x: de.x + (k + 1) * passo, y: de.y + (k + 1) * (passo / 2), button: 'left' }))
-    await prova.eventos([
-      { type: 'mouseMove', x: de.x, y: de.y },
-      { type: 'mouseDown', x: de.x, y: de.y, button: 'left', clickCount: 1 },
-      ...mov,
-      { type: 'mouseUp', x: de.x + passos * passo, y: de.y + (passos * passo) / 2, button: 'left', clickCount: 1 },
-    ])
+    await prova.eventos([{ type: 'mouseMove', x: de.x, y: de.y }, { type: 'mouseDown', x: de.x, y: de.y, button: 'left', clickCount: 1 }, ...mov, { type: 'mouseUp', x: de.x + passos * passo, y: de.y + (passos * passo) / 2, button: 'left', clickCount: 1 }])
   }
   const caixaNoMain = async (ids) => {
     const doc = (await lousa.blocos.listar()).doc
@@ -221,6 +203,23 @@
     await espera(500)
   }
   r.zoomPara20 = zoomAtual()
+  // O zoom gira em torno do centro da lousa, que desde o F7/F8 comeca no canto da tela: a grade fica embaixo, na direita,
+  // sob o minimapa. Leva a grade para o meio com o botao do meio, um movimento por quadro (como a mao de uma pessoa).
+  for (let volta = 0; volta < 4; volta++) {
+    const b0 = noDe('b_prova0')?.getBoundingClientRect()
+    const dx = b0 ? Math.max(-600, Math.min(600, Math.round(150 - b0.left))) : 0
+    const dy = b0 ? Math.max(-400, Math.min(400, Math.round(300 - b0.top))) : 0
+    const ini = [[dx < 0 ? 800 : 300, dy < 0 ? 620 : 250], [dx < 0 ? 800 : 300, 200], [300, 700]].map(([x, y]) => ({ x, y }))
+      .find(({ x, y }) => document.elementFromPoint(x, y)?.classList.contains('react-flow__pane'))
+    if ((Math.abs(dx) < 15 && Math.abs(dy) < 15) || !ini) break
+    await prova.eventos([{ type: 'mouseMove', ...ini }, { type: 'mouseDown', ...ini, button: 'middle', clickCount: 1 }])
+    for (let k = 1; k <= 10; k++) {
+      await prova.eventos([{ type: 'mouseMove', x: ini.x + Math.round((dx * k) / 10), y: ini.y + Math.round((dy * k) / 10), button: 'middle' }])
+      await espera(30)
+    }
+    await prova.eventos([{ type: 'mouseUp', x: ini.x + dx, y: ini.y + dy, button: 'middle', clickCount: 1 }])
+    await espera(500)
+  }
   await prova.foto('2b-afastado')
   await prova.eventos([{ type: 'mouseDown', x: ponto?.x ?? 5, y: ponto?.y ?? 5, button: 'left', clickCount: 1 }, { type: 'mouseUp', x: ponto?.x ?? 5, y: ponto?.y ?? 5, button: 'left', clickCount: 1 }])
   const vis20 = visiveis((no) => !!livreDe(no))

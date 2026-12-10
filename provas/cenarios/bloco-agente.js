@@ -71,9 +71,10 @@
     '',
   ].join('⏎').replace(/\s+/g, '')
 
-  // o teste-ouro de src/shared/blocos/contexto.test.ts, deslocado para baixo do a1 (a ordem nao muda)
+  // o teste-ouro de src/shared/blocos/contexto.test.ts, deslocado para baixo do a1 (a ordem nao muda). DY 480: o a1
+  // termina em y 480 e o titulo do frame fica logo acima dele; com o cabecalho novo (F5) o 380 de antes o punha atras do terminal
   const DX = -60
-  const DY = 380
+  const DY = 480
   const base = (id, x, y, largura = 200, altura = 120) => ({
     id, caixa: { x: x + DX, y: y + DY, largura, altura }, z: 0, rev: 0, origem: { de: 'usuario' },
   })
@@ -98,7 +99,8 @@
     ]
     const soltos = [
       sticky('b_esc', 'antes\x1b[201~fim', 'rosa', 950, 100),
-      sticky('b_abrir', 'Revisar o login', 'laranja', 950, 300),
+      // a esquerda do frame (x -200): a direita, em y 300, o minimapa (canto de baixo da tela) cobriria o centro do bloco
+      sticky('b_abrir', 'Revisar o login', 'laranja', -200, 160),
     ]
     // 61 stickies pequenos dentro de um frame proprio (passo 4)
     const grande = [{ ...base('b_grande', 1250, 100, 740, 500), tipo: 'frame', titulo: 'Muitos', cor: 'cinza' }]
