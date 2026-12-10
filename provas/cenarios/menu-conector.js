@@ -87,7 +87,7 @@
 
   // 3. as cinco trocas, conferindo o documento depois de cada uma
   const estados = [resumo(await linha())]
-  const trocas = [['Estilo', 'Curva'], ['Seta', 'As duas'], ['Traço', 'Tracejado'], ['Cor', 'Roxo']]
+  const trocas = [['Estilo', 'Curva'], ['Seta', 'Dupla'], ['Traço', 'Tracejado'], ['Cor', 'Roxo']]
   r.trocas = []
   for (const [grupo, nome] of trocas) {
     const b = opcao(grupo, nome)

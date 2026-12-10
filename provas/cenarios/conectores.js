@@ -189,7 +189,7 @@
   await clicarEm(m.x, m.y)
   r.menuAbriu = await ate(() => !!q('.menu-conector'), 12)
   await prova.foto('4-menu')
-  const achou = [await escolher('Estilo', 'Reta'), await escolher('Seta', 'As duas')]
+  const achou = [await escolher('Estilo', 'Reta'), await escolher('Seta', 'Dupla')]
   const trocada = await linha()
   r.menu = { achou, estilo: trocada?.estilo, setas: trocada?.setas }
   await atalho('Escape')

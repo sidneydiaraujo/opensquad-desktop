@@ -1,57 +1,102 @@
-/* Menu da linha do conector (T39.5): a caixa e a do menu da linha do time (.conta-menu); dentro, fileiras de
-   escolhas em pilula e as cores em bolinhas. A escolha atual fica preenchida com o destaque. */
-.menu-conector {
-  min-width: 236px;
-  max-width: 300px;
+/* Menu da linha do conector (T39.5, F15b): cartao branco como em referencias/conector.png. Cada fileira tem o
+   rotulo cinza a esquerda e, a direita, as escolhas numa pilula cinza com a atual em branco. A caixa base e a do
+   menu da linha do time (.conta-menu); aqui ela fica branca e com cantos de 14 px. */
+.conta-menu.menu-conector {
+  min-width: 276px;
+  max-width: 320px;
+  gap: 4px;
+  padding: 12px;
+  background: var(--papel);
+  backdrop-filter: none;
+  border-radius: 14px;
 }
 
 .menu-conector-grupo {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px 6px;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
 }
 
 .menu-conector-nome {
-  font-size: 11px;
+  flex: none;
+  width: 46px;
+  font-size: 12px;
   color: var(--tinta-2);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
+/* a pilula cinza onde moram as escolhas */
 .menu-conector-fila {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex: 1;
+  gap: 2px;
+  padding: 3px;
+  background: var(--papel-2);
+  border-radius: var(--r-interno);
 }
 
 .menu-conector-opcao {
-  padding: 3px 10px;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 8px;
   font: inherit;
   font-size: 12px;
-  color: var(--tinta);
+  color: var(--tinta-2);
+  white-space: nowrap;
   background: transparent;
-  border: 1px solid var(--linha);
-  border-radius: var(--r-pilula);
+  border: 0;
+  border-radius: 9px;
   cursor: pointer;
   transition: background 0.15s;
 }
 
 .menu-conector-opcao:hover {
-  background: var(--papel-2);
+  color: var(--tinta);
+  background: var(--papel-3);
 }
 
 .menu-conector-opcao.atual {
-  color: var(--marca-tx);
-  background: var(--marca);
-  border-color: var(--marca);
+  color: var(--tinta);
+  background: var(--papel);
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.menu-conector-opcao:focus-visible,
+.menu-conector-cor:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+/* o nome do icone fica so para o leitor de tela (e para quem procura o texto do botao) */
+.menu-conector-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.menu-conector-opcao.so-icone {
+  position: relative;
+}
+
+/* cores: bolinhas de 14 px com contorno, a escolhida com anel */
+.menu-conector-cores {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  padding: 0 2px;
 }
 
 .menu-conector-cor {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -60,20 +105,22 @@
 }
 
 .menu-conector-cor .barra-bolinha {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
 }
 
 .menu-conector-cor:hover .barra-bolinha {
-  filter: brightness(1.2);
+  filter: brightness(1.1);
 }
 
 .menu-conector-cor.atual {
-  box-shadow: 0 0 0 2px var(--marca);
+  box-shadow:
+    0 0 0 2px var(--papel),
+    0 0 0 3.5px var(--tinta-2);
 }
 
 .menu-conector-campo {
-  margin: 2px 4px;
+  margin: 2px 0;
   padding: 6px 8px;
   font: inherit;
   color: var(--tinta);
