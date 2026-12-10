@@ -96,26 +96,14 @@ export class ServicoSites {
   /**
    * Poe a view em cima do retangulo. Na primeira vez cria a view; num site que dormia, cria de novo e
    * tira o `dormindo`. Retangulo ou zoom fora do razoavel nao chegam a view.
+   * Caminho quente (CG-D2c): com a view ja viva o site nao dorme (`dormir` e `remover` tiram a view do mapa), entao
+   * so se ajusta retangulo, zoom e visivel, SEM ler o estado do disco. O disco so e lido para criar ou acordar.
    */
   mostrar(id: string, retangulo: unknown, zoom: unknown): void {
     const z = zoomValido(zoom)
     if (!retanguloValido(retangulo) || z === null) return
-    const estado = this.deps.armazem.carregar()
-    const site = estado.sites?.find((s) => s.id === id)
-    if (!site) return
-    let view = this.views.get(id)
-    if (!view) {
-      view = this.deps.criarView(site)
-      if (!this.deps.adicionar(view)) {
-        this.deps.tirar(view) // sem janela, a pagina nao fica rodando escondida (revisao de seguranca m2)
-        return
-      }
-      this.views.set(id, view)
-    }
-    if (site.dormindo) {
-      delete site.dormindo
-      this.deps.armazem.salvar(estado)
-    }
+    const view = this.views.get(id) ?? this.abrirView(id)
+    if (!view) return
     view.definirBounds({
       x: Math.round(retangulo.x),
       y: Math.round(retangulo.y),
@@ -124,6 +112,24 @@ export class ServicoSites {
     })
     view.definirZoom(z)
     view.definirVisivel(true)
+  }
+
+  /** Caminho frio do `mostrar`: le o estado, cria a view, poe na janela e tira o `dormindo`. */
+  private abrirView(id: string): ViewDeSite | null {
+    const estado = this.deps.armazem.carregar()
+    const site = estado.sites?.find((s) => s.id === id)
+    if (!site) return null
+    const view = this.deps.criarView(site)
+    if (!this.deps.adicionar(view)) {
+      this.deps.tirar(view) // sem janela, a pagina nao fica rodando escondida (revisao de seguranca m2)
+      return null
+    }
+    this.views.set(id, view)
+    if (site.dormindo) {
+      delete site.dormindo
+      this.deps.armazem.salvar(estado)
+    }
+    return view
   }
 
   /** Some sem perder a pagina. */

@@ -108,6 +108,9 @@ export class ViewReal implements ViewDeSite {
       this.dizer('erro')
     })
     wc.on('page-title-updated', () => this.dizer(this.situacao))
+    // o Chromium guarda o zoom por site: ao mudar de origem (login) ele volta ao padrao, e a tela nao reenvia o mesmo zoom
+    wc.on('did-navigate', () => this.aplicarZoom())
+    wc.on('dom-ready', () => this.aplicarZoom())
   }
 
   /** No maximo um link a cada 2 s vai ao navegador do sistema; o resto fica no registro. */
@@ -134,15 +137,32 @@ export class ViewReal implements ViewDeSite {
     this.opcoes.emitir({ id: this.site.id, situacao, titulo: wc.getTitle() || null })
   }
 
+  // O que ja foi dito ao Electron (CG-D2c): repetir o mesmo valor so gasta IPC e layout nativo, entao nao se repete.
+  private ultimoBounds: RetanguloSite | null = null
+  private ultimoZoom: number | null = null
+  private ultimoVisivel: boolean | null = null
+
   definirBounds(r: RetanguloSite): void {
+    const u = this.ultimoBounds
+    if (u && u.x === r.x && u.y === r.y && u.largura === r.largura && u.altura === r.altura) return
+    this.ultimoBounds = { ...r }
     this.view.setBounds({ x: r.x, y: r.y, width: r.largura, height: r.altura })
   }
 
   definirZoom(zoom: number): void {
-    if (!this.view.webContents.isDestroyed()) this.view.webContents.setZoomFactor(zoom)
+    if (zoom === this.ultimoZoom) return
+    this.ultimoZoom = zoom
+    this.aplicarZoom()
+  }
+
+  private aplicarZoom(): void {
+    const wc = this.view.webContents
+    if (this.ultimoZoom !== null && !wc.isDestroyed()) wc.setZoomFactor(this.ultimoZoom)
   }
 
   definirVisivel(visivel: boolean): void {
+    if (visivel === this.ultimoVisivel) return
+    this.ultimoVisivel = visivel
     this.view.setVisible(visivel)
   }
 

@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
+  acompanharMovimento,
   avisoDoCorpo,
   cabeNaArea,
   chaveDeEnvio,
+  comMovimento,
   decidirVista,
+  deveMostrarDepoisDeParar,
+  faltaParaParar,
+  PARADO_MS,
+  SEM_MOVIMENTO,
   mesmoRetangulo,
   retanguloArredondado,
   retanguloDe,
@@ -87,5 +93,58 @@ describe('chaveDeEnvio e zoomParaEnvio', () => {
     expect(chaveDeEnvio(r(1, 2, 3, 4), 0.8)).toBe(chaveDeEnvio(r(1, 2, 3, 4), 0.8000001))
     expect(chaveDeEnvio(r(1, 2, 3, 4), 0.8)).not.toBe(chaveDeEnvio(r(1, 2, 3, 5), 0.8))
     expect(zoomParaEnvio(1.23456)).toBe(1.235)
+  })
+})
+
+describe('movimento do corpo (CG-D2c)', () => {
+  const chave = (x: number, zoom = 1): string => chaveDeEnvio(retanguloArredondado(r(x, 100, 600, 400)), zoom)
+  const mostrar = decidirVista(base)
+
+  it('a primeira medida nao conta como movimento: o primeiro aparecimento mostra na hora', () => {
+    const m = acompanharMovimento(SEM_MOVIMENTO, chave(200), 1000)
+    expect(m.chave).toBe(chave(200))
+    expect(comMovimento(mostrar, m, 1000)).toBe(mostrar)
+  })
+
+  it('medida sem tamanho (chave nula) nao muda nada', () => {
+    expect(acompanharMovimento(SEM_MOVIMENTO, null, 5)).toBe(SEM_MOVIMENTO)
+  })
+
+  it('mudou o retangulo ou o zoom: anota a hora; igual: mantem a hora antiga', () => {
+    let m = acompanharMovimento(SEM_MOVIMENTO, chave(200), 1000)
+    m = acompanharMovimento(m, chave(240), 1100)
+    expect(m).toEqual({ chave: chave(240), mudouEm: 1100 })
+    expect(acompanharMovimento(m, chave(240), 1200)).toBe(m)
+    expect(acompanharMovimento(m, chave(240, 1.5), 1300).mudouEm).toBe(1300)
+  })
+
+  it('ruido abaixo de meio pixel e de tres casas de zoom nao e movimento', () => {
+    const m = acompanharMovimento(SEM_MOVIMENTO, chaveDeEnvio(retanguloArredondado(r(200.1, 100.2, 600, 400)), 1), 0)
+    const depois = acompanharMovimento(m, chaveDeEnvio(retanguloArredondado(r(199.9, 99.8, 600.2, 400.1)), 1.0001), 50)
+    expect(depois).toBe(m)
+  })
+
+  it('so volta depois de 150 ms parado, contados da ultima mudanca', () => {
+    expect(PARADO_MS).toBe(150)
+    expect(deveMostrarDepoisDeParar(1000, 1149)).toBe(false)
+    expect(deveMostrarDepoisDeParar(1000, 1150)).toBe(true)
+    expect(faltaParaParar(1000, 1100)).toBe(50)
+    expect(faltaParaParar(1000, 1400)).toBe(0)
+  })
+
+  it('enquanto mexe, a pagina some com o motivo "movendo"; parado, a decisao passa como veio', () => {
+    const m = { chave: chave(240), mudouEm: 1100 }
+    expect(comMovimento(mostrar, m, 1200)).toEqual({ mostrar: false, motivo: 'movendo' })
+    expect(comMovimento(mostrar, m, 1250)).toBe(mostrar)
+  })
+
+  it('uma decisao que ja esconde (zoom, menu...) mantem o proprio motivo, mexendo ou nao', () => {
+    const m = { chave: chave(240), mudouEm: 1100 }
+    const menu = decidirVista({ ...base, sobreposto: true })
+    expect(comMovimento(menu, m, 1110)).toBe(menu)
+  })
+
+  it('"movendo" nao tem frase no corpo (o monograma fala por ele)', () => {
+    expect(avisoDoCorpo('movendo')).toBeNull()
   })
 })

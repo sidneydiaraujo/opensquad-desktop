@@ -3,12 +3,15 @@
 // ou aberto passou por cima. Nada aqui depende do ResizeObserver (com a janela escondida da prova ele nao roda):
 // vale o MutationObserver, o fim de transicoes e o redimensionar da janela, e cada aviso espera um quadro de
 // animacao (com um relogio de reserva para a janela que nao pinta).
+// CG-D2c: as medidas que nao dependem do quadro (flutuantes, sobreposicoes, a area da lousa) sao feitas UMA vez por
+// quadro de animacao e repartidas entre todos os sites (`medirNoQuadro`), em vez de uma vez por site.
+
+import { retanguloDe, type Retangulo } from './regrasSite'
 
 type Ouvinte = () => void
 
 const ouvintes = new Set<Ouvinte>()
 let observador: MutationObserver | null = null
-let cancelarAviso: (() => void) | null = null
 
 /** Roda no proximo quadro de animacao; se a janela nao pinta, o relogio de reserva roda no lugar. Devolve o cancelar. */
 export function noProximoQuadro(fn: () => void): () => void {
@@ -37,12 +40,9 @@ function ehDoTerminal(alvo: Node): boolean {
   return el?.closest('.xterm') != null
 }
 
+/** Cada ouvinte so se inscreve no quadro compartilhado (`medirNoQuadro`): um aviso de varios vira uma medida so. */
 function agitar(): void {
-  if (cancelarAviso) return
-  cancelarAviso = noProximoQuadro(() => {
-    cancelarAviso = null
-    for (const ouvinte of [...ouvintes]) ouvinte()
-  })
+  for (const ouvinte of [...ouvintes]) ouvinte()
 }
 
 function ligar(): void {
@@ -64,14 +64,12 @@ function ligar(): void {
 function desligar(): void {
   observador?.disconnect()
   observador = null
-  cancelarAviso?.()
-  cancelarAviso = null
   window.removeEventListener('resize', agitar)
   document.removeEventListener('transitionend', agitar, true)
   document.removeEventListener('animationend', agitar, true)
 }
 
-/** Avisa a cada mudanca de layout (no maximo uma por quadro de animacao). Devolve a funcao que cancela. */
+/** Avisa a cada mudanca de layout (quem ouve agenda a medida no quadro compartilhado). Devolve a funcao que cancela. */
 export function aoMudarLayout(ouvinte: Ouvinte): () => void {
   if (ouvintes.size === 0) ligar()
   ouvintes.add(ouvinte)
@@ -98,4 +96,56 @@ export function flutuantesAgora(): { x: number; y: number; largura: number; altu
     const r = el.getBoundingClientRect()
     return r.width > 0 && r.height > 0 ? [{ x: r.left, y: r.top, largura: r.width, altura: r.height }] : []
   })
+}
+
+/** As medidas do quadro de animacao: cada uma e feita no maximo uma vez e vale para todos os sites juntos. */
+export interface Medida {
+  flutuantes(): Retangulo[]
+  sobreposto(): boolean
+  /** O retangulo da area da lousa (um so, mesmo que varios sites perguntem). */
+  area(el: Element): Retangulo
+}
+
+export function criarMedida(): Medida {
+  let flutuantes: Retangulo[] | null = null
+  let sobreposto: boolean | null = null
+  const areas = new Map<Element, Retangulo>()
+  return {
+    flutuantes: () => (flutuantes ??= flutuantesAgora()),
+    sobreposto: () => (sobreposto ??= sobreposicaoAbertaAgora()),
+    area: (el) => {
+      let a = areas.get(el)
+      if (!a) {
+        a = retanguloDe(el.getBoundingClientRect())
+        areas.set(el, a)
+      }
+      return a
+    },
+  }
+}
+
+type Medir = (medida: Medida) => void
+const pedidos = new Set<Medir>()
+let cancelarQuadro: (() => void) | null = null
+
+/**
+ * Pede uma medida no proximo quadro de animacao. Todos os pedidos do mesmo quadro recebem a MESMA `Medida`: os
+ * `querySelectorAll` dos flutuantes e das sobreposicoes rodam uma vez, nao uma por site. Devolve o cancelar.
+ */
+export function medirNoQuadro(fn: Medir): () => void {
+  pedidos.add(fn)
+  cancelarQuadro ??= noProximoQuadro(() => {
+    cancelarQuadro = null
+    const lote = [...pedidos]
+    pedidos.clear()
+    const medida = criarMedida()
+    for (const f of lote) f(medida)
+  })
+  return () => {
+    pedidos.delete(fn)
+    if (pedidos.size === 0) {
+      cancelarQuadro?.()
+      cancelarQuadro = null
+    }
+  }
 }

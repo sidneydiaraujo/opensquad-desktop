@@ -10,7 +10,7 @@ export interface Retangulo {
   altura: number
 }
 
-export type MotivoEscondido = 'sobreposto' | 'zoom' | 'fora-da-area' | 'encosta' | 'sem-corpo'
+export type MotivoEscondido = 'sobreposto' | 'zoom' | 'fora-da-area' | 'encosta' | 'sem-corpo' | 'movendo'
 
 export type DecisaoDaVista = { mostrar: true; retangulo: Retangulo } | { mostrar: false; motivo: MotivoEscondido }
 
@@ -84,7 +84,7 @@ export function decidirVista({ corpo, area, flutuantes, zoom, sobreposto }: Entr
 export function avisoDoCorpo(motivo: MotivoEscondido): string | null {
   if (motivo === 'zoom') return 'Aproxime para usar'
   if (motivo === 'fora-da-area' || motivo === 'encosta') return 'Arraste o quadro para a área livre'
-  return null
+  return null // 'movendo' nao tem frase: o corpo mostra o monograma e o nome, apagados
 }
 
 /** O zoom que vai ao main: tres casas bastam, e evita reenviar por ruido do ponto flutuante. */
@@ -93,4 +93,41 @@ export const zoomParaEnvio = (zoom: number): number => Math.round(zoom * 1000) /
 /** Identifica o que ja foi dito ao main: so se manda de novo quando isto muda. */
 export function chaveDeEnvio(retangulo: Retangulo, zoom: number): string {
   return `${retangulo.x},${retangulo.y},${retangulo.largura},${retangulo.altura}@${zoomParaEnvio(zoom)}`
+}
+
+/** Quanto tempo o corpo precisa ficar parado (mesmo retangulo arredondado e mesmo zoom) para a pagina voltar. */
+export const PARADO_MS = 150
+
+/** Ultima chave medida do corpo (null = ainda nao mediu) e quando ela mudou pela ultima vez. */
+export interface MovimentoDoCorpo {
+  chave: string | null
+  mudouEm: number
+}
+
+/** Antes de qualquer medida: nada se moveu, entao o primeiro aparecimento nao espera. */
+export const SEM_MOVIMENTO: MovimentoDoCorpo = { chave: null, mudouEm: Number.NEGATIVE_INFINITY }
+
+/**
+ * Atualiza o que se sabe do movimento a cada medida do corpo. So conta como "mexeu" quando a chave (retangulo
+ * arredondado + zoom) muda; a primeira medida nunca conta. `chave` null (corpo sem tamanho) nao muda nada.
+ */
+export function acompanharMovimento(antes: MovimentoDoCorpo, chave: string | null, agoraMs: number): MovimentoDoCorpo {
+  if (chave === null || chave === antes.chave) return antes
+  return { chave, mudouEm: antes.chave === null ? antes.mudouEm : agoraMs }
+}
+
+/** O corpo ja esta parado ha tempo bastante para a pagina voltar? */
+export function deveMostrarDepoisDeParar(ultimaMudancaMs: number, agoraMs: number): boolean {
+  return agoraMs - ultimaMudancaMs >= PARADO_MS
+}
+
+/** Quantos ms faltam para o corpo contar como parado (0 = ja esta). Serve para marcar o relogio da volta. */
+export function faltaParaParar(ultimaMudancaMs: number, agoraMs: number): number {
+  return Math.max(0, PARADO_MS - (agoraMs - ultimaMudancaMs))
+}
+
+/** A decisao da vista, mas com a pagina fora enquanto o corpo ainda se mexe: o `esconder` sai uma vez, no comeco. */
+export function comMovimento(decisao: DecisaoDaVista, movimento: MovimentoDoCorpo, agoraMs: number): DecisaoDaVista {
+  if (!decisao.mostrar || deveMostrarDepoisDeParar(movimento.mudouEm, agoraMs)) return decisao
+  return { mostrar: false, motivo: 'movendo' }
 }

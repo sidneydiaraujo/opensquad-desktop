@@ -8,7 +8,14 @@ const RET: RetanguloSite = { x: 10.4, y: 20.6, largura: 300.5, altura: 200.2 }
 
 function montar(inicial: Partial<EstadoSalvo> = {}, temJanela = true) {
   let estado: EstadoSalvo = { ...structuredClone(ESTADO_PADRAO), ...inicial }
-  const armazem: Armazem = { carregar: () => structuredClone(estado), salvar: (e) => void (estado = structuredClone(e)) }
+  let leituras = 0
+  const armazem: Armazem = {
+    carregar: () => {
+      leituras++
+      return structuredClone(estado)
+    },
+    salvar: (e) => void (estado = structuredClone(e)),
+  }
   const chamadas: string[] = []
   const views = new Map<string, { bounds: RetanguloSite[]; zooms: number[]; visivel: boolean[]; recarregou: number }>()
   const noJanela = new Set<ViewDeSite>()
@@ -38,7 +45,7 @@ function montar(inicial: Partial<EstadoSalvo> = {}, temJanela = true) {
       noJanela.delete(v)
     },
   })
-  return { servico, chamadas, views, noJanela, estado: () => estado }
+  return { servico, chamadas, views, noJanela, estado: () => estado, leituras: () => leituras }
 }
 
 describe('criar', () => {
@@ -107,6 +114,31 @@ describe('mostrar', () => {
     servico.mostrar(s.id, { ...RET, x: 50 }, 2)
     expect(chamadas.filter((c) => c.startsWith('criar'))).toHaveLength(1)
     expect(views.get('s1')?.bounds).toHaveLength(2)
+  })
+
+  it('caminho quente: dez mostrar seguidos numa view que existe leem o armazem uma vez so', () => {
+    const { servico, views, leituras } = montar()
+    const s = servico.criar('chatgpt', 'a')
+    const antes = leituras()
+    for (let i = 0; i < 10; i++) servico.mostrar(s.id, { ...RET, x: 10 + i }, 1)
+    expect(leituras() - antes).toBe(1) // so a primeira (criar a view) le o disco
+    expect(views.get('s1')?.bounds).toHaveLength(10)
+  })
+
+  it('depois de dormir ou remover, o proximo mostrar volta ao caminho frio (le o disco)', () => {
+    const { servico, leituras, chamadas } = montar()
+    const s = servico.criar('chatgpt', 'a')
+    servico.mostrar(s.id, RET, 1)
+    servico.dormir(s.id)
+    const antes = leituras()
+    servico.mostrar(s.id, RET, 1)
+    expect(leituras() - antes).toBe(1)
+    expect(chamadas.filter((c) => c === 'criar s1')).toHaveLength(2)
+    servico.remover(s.id)
+    const depois = leituras()
+    servico.mostrar(s.id, RET, 1) // o quadro nao existe mais: le, nao acha e nao cria view
+    expect(leituras() - depois).toBe(1)
+    expect(chamadas.filter((c) => c === 'criar s1')).toHaveLength(2)
   })
 
   it('o zoom fica preso entre 0,25 e 3', () => {

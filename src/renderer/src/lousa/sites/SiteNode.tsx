@@ -73,6 +73,12 @@ export function SiteNode({ data }: NodeProps<SiteNo>): React.JSX.Element {
             <div className="site-corpo" ref={corpo}>
               {dormindo ? (
                 <CorpoDormindo aoAcordar={vista.acordar} />
+              ) : vista.motivo === 'movendo' ? (
+                // CG-D2c: a pagina some enquanto o quadro se move; no lugar dela, o monograma e o nome, apagados
+                <div className="site-movendo" aria-hidden="true">
+                  <span className="site-mono">{info.mono}</span>
+                  <span className="site-movendo-nome">{info.nome}</span>
+                </div>
               ) : (
                 aviso && (
                   <p className="site-aviso" role="status">

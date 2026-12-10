@@ -190,8 +190,13 @@
 
   await passo('5 a pagina acompanha a lousa', async () => {
     const antes = ultimaDe('mostrar')?.retangulo
+    const n0 = registro().length
     await arrastarLousa(40, 30)
     await espera(500)
+    // CG-D2c: no pan a pagina some uma vez e volta uma vez (nada de `mostrar` a cada quadro de animacao)
+    const doPan = registro().slice(n0).map((c) => c.tipo)
+    r.chamadasDoPan = doPan.join(',')
+    r.panEnxuto = doPan.length === 2 && doPan[0] === 'esconder' && doPan[1] === 'mostrar'
     const depois = ultimaDe('mostrar')?.retangulo
     r.acompanhouX = depois && antes ? depois.x - antes.x : null
     r.acompanhouY = depois && antes ? depois.y - antes.y : null
@@ -331,7 +336,7 @@
     r.apelidoDigitado === 'prova' && igual(r.chipsSoltos, ['false']) && r.voltouAoTerminal && r.rotuloTerminal === 'Abrir quadro' && r.escolhaFicou && r.janelaFechou &&
     r.noApareceu && igual(r.salvo, [{ qual: 'chatgpt', conta: 'prova', largura: 720, altura: 520 }]) && r.cabecalho === 'ChatGPT' && r.aba === 'prova' && r.monograma === 'GP' &&
     r.semQuadroDeVerdade && r.mostrou && r.ultimaChamada === 'mostrar' && r.retanguloBate && r.dentroDaArea && r.livreDeFlutuantes && r.flutuantesMarcados >= 3 &&
-    Math.abs(r.zoomEnviado - r.zoomDaLousa) < 0.02 && r.paginaChegou && r.acompanhou && r.mesmoTamanho && r.quietoSemChamada && r.escondeuFora &&
+    Math.abs(r.zoomEnviado - r.zoomDaLousa) < 0.02 && r.paginaChegou && r.acompanhou && r.panEnxuto && r.mesmoTamanho && r.quietoSemChamada && r.escondeuFora &&
     r.avisoFora === 'Arraste o quadro para a área livre' && r.voltou && r.paletaAbriu && r.escondeuComMenu && r.semAvisoComMenu && r.voltouSemMenu && r.escondeuNoZoom &&
     r.avisoZoom === 'Aproxime para usar' && (r.voltouDoZoom && (r.motivoDepoisDoZoom === 'mostrando' || r.voltouDepoisDoZoom)) && r.configEscondeu &&
     r.temaEscuro === 'escuro' && r.voltouDaConfig && r.novoEscuro && r.escolhaEscuro === 'true' && r.escondeuComNovo && r.novoFechouComEsc && r.semSiteNovoComEsc &&

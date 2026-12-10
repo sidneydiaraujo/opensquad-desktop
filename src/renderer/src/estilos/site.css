@@ -78,6 +78,21 @@
   box-shadow: 0 0 0 1px var(--linha);
 }
 
+/* enquanto o quadro se move a pagina some: o monograma e o nome ficam apagados no lugar dela (CG-D2c) */
+.site-movendo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.site-movendo-nome {
+  font: 600 13px var(--f-corpo);
+  color: var(--tinta-2);
+}
+
 .site-corpo .quadro-dormindo {
   width: 100%;
 }
