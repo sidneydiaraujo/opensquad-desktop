@@ -223,72 +223,7 @@ html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls
   padding: 6px 14px;
   font-size: 13px;
 }
-/* Minimapa discreto (A34): translucido; firme com o mouse em cima; recolhe numa bolinha. A caixa
-   em volta nao pega clique: so o mapa e o botao pegam. */
-.minimapa {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 5;
-  width: 230px;
-  height: 180px;
-  pointer-events: none;
-  opacity: 0.3;
-  transition: opacity 0.15s ease;
-}
-
-.minimapa:hover {
-  opacity: 1;
-}
-
-/* quadro ampliado ou varios selecionados (F6a, prototipo `data-sob-oculta`): o minimapa sai da frente */
-.lousa-ampliada :is(.minimapa, .minimapa-bolinha),
-.lousa-varios :is(.minimapa, .minimapa-bolinha) {
-  display: none;
-}
-
-.minimapa .react-flow__minimap,
-.minimapa-recolher {
-  pointer-events: auto;
-}
-
-.minimapa-recolher,
-.minimapa-bolinha {
-  position: absolute;
-  font: inherit;
-  line-height: 1;
-  color: var(--tinta-2);
-  background: var(--vidro);
-  border: 1px solid var(--linha);
-  cursor: pointer;
-}
-
-.minimapa-recolher {
-  z-index: 6; /* o painel do mapa tem z-index 5 e cobriria o botao */
-  top: 15px;
-  right: 15px;
-  width: 20px;
-  height: 20px;
-  font-size: 14px;
-  border-radius: var(--raio-p);
-}
-
-.minimapa-bolinha {
-  right: 15px;
-  bottom: 15px;
-  z-index: 5;
-  width: 28px;
-  height: 28px;
-  font-size: 14px;
-  border-radius: 50%;
-  opacity: 0.5;
-}
-
-.minimapa-recolher:hover,
-.minimapa-bolinha:hover {
-  color: var(--tinta);
-  opacity: 1;
-}
+/* Minimapa e zoom: estilos/minimapa.css (F10). */
 
 /* T38.6: o cursor do vazio acompanha o modo (mao = mover a vista, seta = selecionar) */
 .lousa.modo-mover .react-flow__pane {

@@ -1,28 +1,94 @@
-// Minimapa discreto (A34): translucido ate o mouse chegar, para nao brigar com o terminal que fica por
-// baixo; o "–" o recolhe numa bolinha no canto e a escolha fica guardada neste PC. Recolhido, o mapa
-// sai da arvore (nao so some): nao redesenha a cada mexida e nao pega clique de ninguem.
+// Minimapa discreto (A34), no desenho da foto inicio.png (F10): um cartao com o titulo "Mapa", o botao de
+// recolher, as vistas salvas e o mapa. Translucido ate o mouse chegar, para nao brigar com o terminal que fica por
+// baixo; o botao o recolhe numa bolinha no canto e a escolha fica guardada neste PC. Recolhido, o mapa sai da
+// arvore (nao so some): nao redesenha a cada mexida e nao pega clique de ninguem.
 import { MiniMap } from '@xyflow/react'
 import { useState } from 'react'
+import '../estilos/minimapa.css'
+import { Icone } from '../componentes/Icone'
 import { gravarLigada, lerLigada } from '../preferencia'
 import { chamaAtencao } from './atencao'
 import { corNoMapa } from './blocos/corNoMapa'
 import type { NoLousa } from './nos'
 import { useMapaAtencao } from './useAtencao'
+import { pedirVista, useListaVistas } from './vistas'
 
 export const CHAVE_MINIMAPA = 'lousa.minimapaRecolhido'
 
-/** Minimapa com a cor da conta; quadro que pede atencao fica ambar. */
+const TAMANHO_DO_MAPA = { width: 236, height: 120 } as const
+// cinza do quadro no mapa (foto): um tanto da tinta sobre o fundo do mapa; vale nos dois temas
+const CINZA_DO_QUADRO = 'color-mix(in srgb, var(--tinta) 22%, var(--papel-2))'
+const NOME_MAX = 60
+
+/** Minimapa com a cor da conta (puxada para o cinza da foto); quadro que pede atencao fica ambar. */
 function Mapa(): React.JSX.Element {
   const mapa = useMapaAtencao()
   return (
     <MiniMap<NoLousa>
       pannable
       zoomable
+      style={TAMANHO_DO_MAPA}
+      nodeBorderRadius={4}
+      maskColor="transparent"
+      maskStrokeColor="var(--marca)"
+      maskStrokeWidth={1.5}
       nodeColor={(no) => {
         if (no.type === 'bloco') return corNoMapa(no.data.bloco)
-        return chamaAtencao(mapa.get(no.id)) ? '#f0b44c' : (no.data.perfil?.cor ?? '#555')
+        if (chamaAtencao(mapa.get(no.id))) return 'color-mix(in srgb, var(--esp) 55%, transparent)'
+        const cor = no.data.perfil?.cor
+        return cor ? `color-mix(in srgb, ${cor} 45%, ${CINZA_DO_QUADRO})` : CINZA_DO_QUADRO
       }}
     />
+  )
+}
+
+/** Vistas salvas (T27): um clique volta a uma; o "+" guarda a atual com o nome digitado (mesmo nome substitui). */
+function Vistas(): React.JSX.Element {
+  const vistas = useListaVistas()
+  const [nomeando, setNomeando] = useState(false)
+  const guardar = (texto: string): void => {
+    const nome = texto.trim()
+    if (nome !== '') pedirVista({ tipo: 'guardar', nome })
+    setNomeando(false)
+  }
+  return (
+    <div className="minimapa-vistas" role="group" aria-label="Vistas salvas">
+      {vistas.map((v) => (
+        <button
+          key={v.id}
+          type="button"
+          className="minimapa-vista"
+          title={`Vista: ${v.nome}`}
+          onClick={() => pedirVista({ tipo: 'ir', vistaId: v.id })}
+        >
+          {v.nome}
+        </button>
+      ))}
+      {nomeando ? (
+        <input
+          className="minimapa-vista-nome"
+          autoFocus
+          maxLength={NOME_MAX}
+          placeholder="Nome da vista"
+          aria-label="Nome da vista"
+          onBlur={() => setNomeando(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') guardar(e.currentTarget.value)
+            else if (e.key === 'Escape') setNomeando(false)
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          className="minimapa-vista minimapa-vista-mais"
+          title="Guardar a vista atual"
+          aria-label="Salvar vista"
+          onClick={() => setNomeando(true)}
+        >
+          +
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -40,21 +106,28 @@ export function Minimapa(): React.JSX.Element {
         aria-label="Mostrar o minimapa"
         onClick={() => mudar(false)}
       >
-        ▦
+        <Icone nome="mapa" />
       </button>
     )
   }
   return (
     <div className="minimapa">
+      <header className="minimapa-cabeca">
+        <span className="minimapa-titulo">
+          <Icone nome="mapa" tamanho={16} />
+          Mapa
+        </span>
+        <button
+          className="minimapa-recolher"
+          title="Recolher o minimapa"
+          aria-label="Recolher o minimapa"
+          onClick={() => mudar(true)}
+        >
+          <Icone nome="desce" tamanho={16} />
+        </button>
+      </header>
+      <Vistas />
       <Mapa />
-      <button
-        className="minimapa-recolher"
-        title="Recolher o minimapa"
-        aria-label="Recolher o minimapa"
-        onClick={() => mudar(true)}
-      >
-        –
-      </button>
     </div>
   )
 }

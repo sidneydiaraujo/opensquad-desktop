@@ -1,0 +1,58 @@
+// Controle de zoom no canto de baixo a esquerda (F10, foto inicio.png): uma ilha com "-", a porcentagem, "+" e
+// "encaixar tudo". Mesmo comportamento do <Controls> do React Flow que ele troca: as mesmas classes
+// (`react-flow__controls`, `-zoomin`, `-zoomout`, `-fitview`) e os mesmos nomes dos botoes, que as provas e a regra
+// da gaveta fixa (lousa.css) procuram.
+import { Panel, useReactFlow, useStore } from '@xyflow/react'
+import type { JSX } from 'react'
+import '../estilos/minimapa.css'
+import { Icone } from '../componentes/Icone'
+import { textoZoom } from './zoomTexto'
+
+// so o numero sai do store: mexer na vista (arrastar) nao redesenha o controle, so mudar o zoom
+const zoomAtual = (s: { transform: [number, number, number] }): number => s.transform[2]
+const noMinimo = (s: { transform: [number, number, number]; minZoom: number }): boolean => s.transform[2] <= s.minZoom
+const noMaximo = (s: { transform: [number, number, number]; maxZoom: number }): boolean => s.transform[2] >= s.maxZoom
+
+export function ControleZoom(): JSX.Element {
+  const { zoomIn, zoomOut, fitView } = useReactFlow()
+  const zoom = useStore(zoomAtual)
+  const minimo = useStore(noMinimo)
+  const maximo = useStore(noMaximo)
+  const nomes = useStore((s) => s.ariaLabelConfig)
+  return (
+    <Panel position="bottom-left" className="react-flow__controls controle-zoom" aria-label={nomes['controls.ariaLabel']}>
+      <button
+        type="button"
+        className="controle-zoom-botao react-flow__controls-zoomout"
+        title={nomes['controls.zoomOut.ariaLabel']}
+        aria-label={nomes['controls.zoomOut.ariaLabel']}
+        disabled={minimo}
+        onClick={() => void zoomOut()}
+      >
+        <Icone nome="menos" />
+      </button>
+      <span className="controle-zoom-texto" aria-live="off">
+        {textoZoom(zoom)}
+      </span>
+      <button
+        type="button"
+        className="controle-zoom-botao react-flow__controls-zoomin"
+        title={nomes['controls.zoomIn.ariaLabel']}
+        aria-label={nomes['controls.zoomIn.ariaLabel']}
+        disabled={maximo}
+        onClick={() => void zoomIn()}
+      >
+        <Icone nome="mais" />
+      </button>
+      <button
+        type="button"
+        className="controle-zoom-botao react-flow__controls-fitview"
+        title={nomes['controls.fitView.ariaLabel']}
+        aria-label={nomes['controls.fitView.ariaLabel']}
+        onClick={() => void fitView()}
+      >
+        <Icone nome="ajustar" />
+      </button>
+    </Panel>
+  )
+}

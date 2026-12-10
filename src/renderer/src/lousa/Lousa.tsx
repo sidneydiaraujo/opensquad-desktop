@@ -1,6 +1,5 @@
 import {
   Background,
-  Controls,
   ReactFlow,
   useNodesState,
   useStore,
@@ -31,6 +30,7 @@ import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './
 import { NovoQuadro } from './NovoQuadro'
 import { juntarComAtuais } from './juntarNos'
 import { dadosDaTela } from './linhas'
+import { ControleZoom } from './ControleZoom'
 import { Minimapa } from './Minimapa'
 import { LinhaTime } from './LinhaTime'
 import { QuadroNode } from './QuadroNode'
@@ -220,7 +220,7 @@ function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<t
   const desarmar = useCallback(() => armar(null), [armar])
   return (
     <>
-      <Controls showInteractive={false} />
+      <ControleZoom />
       <BarraFerramentas
         modo={modo.modo}
         aoMudarModo={modo.definir}

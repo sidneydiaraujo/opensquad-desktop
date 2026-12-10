@@ -1,0 +1,218 @@
+/*
+ * Minimapa e controle de zoom (F10, foto inicio.png): duas ilhas brancas nos cantos de baixo, so com os tokens do
+ * tema. O minimapa e um cartao (titulo, vistas, mapa) a 14 px do canto direito; o zoom e uma ilha de 14 px do canto
+ * esquerdo. A regra da gaveta fixa em lousa.css prende o zoom ao canto (`.react-flow__controls`, position fixed).
+ */
+
+/* ---- minimapa ---- */
+
+/* Translucido ate o mouse chegar (A34); com o teclado dentro (nomeando uma vista) tambem fica firme. */
+.minimapa {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 236px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--papel);
+  box-shadow: var(--sombra-2);
+  opacity: 0.3;
+}
+
+.minimapa:hover,
+.minimapa:focus-within {
+  opacity: 1;
+}
+
+/* quadro ampliado ou varios selecionados (F6a, prototipo `data-sob-oculta`): o minimapa sai da frente */
+.lousa-ampliada :is(.minimapa, .minimapa-bolinha),
+.lousa-varios :is(.minimapa, .minimapa-bolinha) {
+  display: none;
+}
+
+.minimapa-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.minimapa-titulo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.minimapa-recolher,
+.minimapa-bolinha {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.minimapa-recolher {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--raio-g);
+}
+
+.minimapa-recolher:hover,
+.minimapa-bolinha:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.minimapa-recolher:focus-visible,
+.minimapa-bolinha:focus-visible,
+.minimapa-vista:focus-visible,
+.controle-zoom-botao:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+/* recolhido: so uma bolinha no mesmo canto; translucida como o mapa */
+.minimapa-bolinha {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--papel);
+  box-shadow: var(--sombra-2);
+  opacity: 0.5;
+}
+
+.minimapa-bolinha:hover,
+.minimapa-bolinha:focus-visible {
+  background: var(--papel);
+  opacity: 1;
+}
+
+/* vistas salvas: pilulas pequenas; a lista rola de lado se passar da largura, sem barra */
+.minimapa-vistas {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.minimapa-vista,
+.minimapa-vista-nome {
+  flex: none;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.minimapa-vista {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  cursor: pointer;
+}
+
+.minimapa-vista:hover {
+  color: var(--tinta);
+  background: var(--papel-3);
+}
+
+.minimapa-vista-nome {
+  width: 128px;
+  color: var(--tinta);
+  background: var(--papel-2);
+  box-shadow: inset 0 0 0 1.5px var(--marca);
+  outline: none;
+}
+
+.minimapa-vista-nome::placeholder {
+  color: var(--tinta-3);
+  font-weight: 400;
+}
+
+/* o mapa em si: o painel do React Flow vira bloco dentro do cartao (sem a margem de 15 px) */
+.minimapa .react-flow__minimap {
+  position: static;
+  margin: 0;
+  display: block;
+  background: var(--papel-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .minimapa,
+  .minimapa-bolinha {
+    transition: opacity 0.15s ease;
+  }
+}
+
+/* ---- controle de zoom ---- */
+
+.react-flow .react-flow__panel.controle-zoom {
+  left: 14px;
+  bottom: 14px;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--papel);
+  box-shadow: var(--sombra-2);
+  color: var(--tinta-2);
+  font-size: 12.5px;
+}
+
+.controle-zoom-botao {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-g);
+  background: transparent;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.controle-zoom-botao:hover:not(:disabled) {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+.controle-zoom-botao:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.controle-zoom-texto {
+  min-width: 44px;
+  padding: 0 6px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}

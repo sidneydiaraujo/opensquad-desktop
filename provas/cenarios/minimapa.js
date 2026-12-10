@@ -63,7 +63,7 @@
   await passo('4 trazer de volta', async () => {
     q('.minimapa-bolinha').click()
     await espera(400)
-    r.botaoNoTopo = (() => { const b = q('.minimapa-recolher'); if (!b) return false; const c = centro(b); return document.elementFromPoint(c.x, c.y) === b })()
+    r.botaoNoTopo = (() => { const b = q('.minimapa-recolher'); if (!b) return false; const c = centro(b); return b.contains(document.elementFromPoint(c.x, c.y)) })()
     r.voltou = !!q('.minimapa .react-flow__minimap') && !q('.minimapa-bolinha')
     r.guardouAberto = localStorage.getItem('lousa.minimapaRecolhido')
   })
