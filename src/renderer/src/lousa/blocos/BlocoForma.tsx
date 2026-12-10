@@ -24,7 +24,7 @@ function BlocoFormaBase({ bloco, largura, altura, classeFonte, children }: Props
   return (
     <div className="bloco bloco-forma">
       <svg className="bloco-forma-svg" width={l} height={a} viewBox={`0 0 ${l} ${a}`} aria-hidden="true">
-        <path d={caminho} fill={`var(--bloco-${bloco.cor})`} stroke={`var(--bloco-${bloco.borda})`} strokeWidth={TRACO} />
+        <path d={caminho} fill={`var(--bloco-${bloco.cor})`} stroke={`var(--bloco-contorno-${bloco.borda})`} strokeWidth={TRACO} />
       </svg>
       <div
         className={`bloco-forma-texto ${classeFonte}`}

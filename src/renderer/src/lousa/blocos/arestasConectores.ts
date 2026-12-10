@@ -19,20 +19,20 @@ export interface DadosConector extends Record<string, unknown> {
 export type ArestaConector = Edge<DadosConector, 'conector'>
 
 /**
- * Hex de cada cor (copia de --bloco-* em blocos.css). O id do marcador do React Flow junta as chaves do objeto:
+ * Hex de cada cor: o contorno medido do tema claro (`--bloco-contorno-*` em temas/claro.ts, >= 3:1 no chao; F18a). O id do marcador do React Flow junta as chaves do objeto:
  * com `var(...)` ele sairia com parenteses no id, e o SVG nao acharia a seta.
  */
 export const COR_HEX: Record<Cor, string> = {
-  amarelo: '#f4dc78',
-  laranja: '#f4b77a',
-  vermelho: '#f29a8e',
-  rosa: '#f2a9cf',
-  roxo: '#c4a5f2',
-  azul: '#8db6ff',
-  verde: '#8fdc9a',
-  cinza: '#b6bec9',
-  branco: '#f7f6f1',
-  giz: '#e6e1d3',
+  amarelo: '#958423',
+  laranja: '#B8742B',
+  vermelho: '#D76056',
+  rosa: '#D54DBE',
+  roxo: '#8D73DE',
+  azul: '#5484D7',
+  verde: '#249942',
+  cinza: '#7A7B80',
+  branco: '#8A8B90',
+  giz: '#948760',
 }
 
 /** Cor do --trab (tokens.css): a linha de contexto, que liga um bloco a um terminal. */

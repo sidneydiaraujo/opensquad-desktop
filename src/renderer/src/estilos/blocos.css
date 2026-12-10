@@ -1,24 +1,12 @@
 /* Blocos do espaco de planejamento (F1, T37.4): sticky, forma, texto e frame, abaixo dos quadros. */
-/* As 10 cores (T38.2): fundo claro com texto escuro #141b24. Contraste WCAG 2.x, texto / contra a lousa #0f1720:
-   amarelo 12,7 / 13,2 · laranja 9,8 / 10,2 · vermelho 8,1 / 8,4 · rosa 9,4 / 9,8 · roxo 8,3 / 8,6 · azul 8,5 / 8,8 ·
-   verde 10,6 / 11,1 · cinza 9,2 / 9,6 · branco 16,0 / 16,7 · giz 13,3 / 13,8. Todas AA com folga e >= 3:1 na lousa.
-   amarelo, azul, roxo (lilas) e giz vem da tabela da 04-experiencia 2.3; as outras seguem a mesma regra. */
-:root {
-  --bloco-amarelo: #f4dc78;
-  --bloco-laranja: #f4b77a;
-  --bloco-vermelho: #f29a8e;
-  --bloco-rosa: #f2a9cf;
-  --bloco-roxo: #c4a5f2;
-  --bloco-azul: #8db6ff;
-  --bloco-verde: #8fdc9a;
-  --bloco-cinza: #b6bec9;
-  --bloco-branco: #f7f6f1;
-  --bloco-giz: #e6e1d3;
-}
-
+/* As 10 cores (F18a): `--bloco-<cor>` (fundo) e `--bloco-contorno-<cor>` (contorno da forma, da amostra e do frame,
+   >= 3:1 contra o papel e o chao) vem do tema (temas/claro.ts e escuro.ts, valores `--b-*` e `--bt-*` do prototipo),
+   escritos em <html> por temas/aplicar.ts. O texto do sticky usa `--nota-tx`: >= 4,5:1 sobre todos os fundos, nos dois
+   temas (temas/contraste.test.ts). Nao ponha hex de cor de bloco aqui. */
 .bloco {
   --bloco-cor: var(--bloco-amarelo);
-  --bloco-tinta: #141b24;
+  --bloco-contorno: var(--bloco-contorno-amarelo);
+  --bloco-tinta: var(--nota-tx);
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -28,16 +16,16 @@
   color: var(--bloco-tinta);
 }
 
-.cor-amarelo { --bloco-cor: var(--bloco-amarelo); }
-.cor-laranja { --bloco-cor: var(--bloco-laranja); }
-.cor-vermelho { --bloco-cor: var(--bloco-vermelho); }
-.cor-rosa { --bloco-cor: var(--bloco-rosa); }
-.cor-roxo { --bloco-cor: var(--bloco-roxo); }
-.cor-azul { --bloco-cor: var(--bloco-azul); }
-.cor-verde { --bloco-cor: var(--bloco-verde); }
-.cor-cinza { --bloco-cor: var(--bloco-cinza); }
-.cor-branco { --bloco-cor: var(--bloco-branco); }
-.cor-giz { --bloco-cor: var(--bloco-giz); }
+.cor-amarelo { --bloco-cor: var(--bloco-amarelo); --bloco-contorno: var(--bloco-contorno-amarelo); }
+.cor-laranja { --bloco-cor: var(--bloco-laranja); --bloco-contorno: var(--bloco-contorno-laranja); }
+.cor-vermelho { --bloco-cor: var(--bloco-vermelho); --bloco-contorno: var(--bloco-contorno-vermelho); }
+.cor-rosa { --bloco-cor: var(--bloco-rosa); --bloco-contorno: var(--bloco-contorno-rosa); }
+.cor-roxo { --bloco-cor: var(--bloco-roxo); --bloco-contorno: var(--bloco-contorno-roxo); }
+.cor-azul { --bloco-cor: var(--bloco-azul); --bloco-contorno: var(--bloco-contorno-azul); }
+.cor-verde { --bloco-cor: var(--bloco-verde); --bloco-contorno: var(--bloco-contorno-verde); }
+.cor-cinza { --bloco-cor: var(--bloco-cinza); --bloco-contorno: var(--bloco-contorno-cinza); }
+.cor-branco { --bloco-cor: var(--bloco-branco); --bloco-contorno: var(--bloco-contorno-branco); }
+.cor-giz { --bloco-cor: var(--bloco-giz); --bloco-contorno: var(--bloco-contorno-giz); }
 
 /* Fonte pelo papel: as classes fonte-* ficam em fontes.css (T38.8). */
 
@@ -64,7 +52,7 @@
 /* Frame (T39.6): moldura que deixa o miolo passar o clique; o titulo fica fora da caixa, em cima a esquerda. */
 .bloco-frame {
   background: color-mix(in srgb, var(--papel) 70%, transparent);
-  border: 2px solid var(--bloco-cor);
+  border: 2px solid var(--bloco-contorno);
   border-radius: 20px;
 }
 .bloco-frame-titulo {
@@ -74,7 +62,7 @@
   max-width: 100%;
   margin-bottom: 4px;
   font: 15px Bahnschrift, 'Segoe UI', sans-serif;
-  color: var(--bloco-cor);
+  color: var(--tinta-2);
   white-space: nowrap;
   pointer-events: auto;
   cursor: grab;
@@ -85,7 +73,7 @@
   font: inherit;
   color: var(--tinta);
   background: var(--papel);
-  border: 1px solid var(--bloco-cor);
+  border: 1px solid var(--bloco-contorno);
   border-radius: 6px;
   outline: 0;
 }
@@ -113,14 +101,14 @@
 .bloco-frame {
   align-items: flex-start;
   background: color-mix(in srgb, var(--bloco-cor) 8%, transparent);
-  border: 1px dashed var(--bloco-cor);
+  border: 1px dashed var(--bloco-contorno);
   border-radius: 6px;
 }
 .bloco-frame-titulo {
   padding: 4px 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--bloco-cor);
+  color: var(--tinta-2);
 }
 
 .bloco-texto {

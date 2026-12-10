@@ -145,7 +145,7 @@ export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar,
               className={`menu-conector-cor${cor === c.cor ? ' atual' : ''}`}
               onClick={() => aoMudar({ cor })}
             >
-              <span className="barra-bolinha" style={{ background: `var(--bloco-${cor})` }} />
+              <span className="barra-bolinha" style={{ background: `var(--bloco-${cor})`, boxShadow: `inset 0 0 0 1.5px var(--bloco-contorno-${cor})` }} />
             </button>
           ))}
         </span>

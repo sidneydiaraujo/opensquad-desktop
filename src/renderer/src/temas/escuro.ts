@@ -54,6 +54,28 @@ export const ESCURO: Tema = {
   'acao-ampliar': '#6FB8FF',
   'acao-fechar': '#FF6B5E',
 
+  // blocos (F18a): fundo e contorno de cada cor; valores `--b-*` e `--bt-*` do prototipo (giz: sem par no prototipo; tom de terra de ΔE2000 11,0 contra o amarelo)
+  'bloco-amarelo': '#4A4224',
+  'bloco-laranja': '#4D3622',
+  'bloco-vermelho': '#4D2A28',
+  'bloco-rosa': '#4D2645',
+  'bloco-roxo': '#38295A',
+  'bloco-azul': '#24344F',
+  'bloco-verde': '#234030',
+  'bloco-cinza': '#36373B',
+  'bloco-branco': '#2C2D31',
+  'bloco-giz': '#574E48',
+  'bloco-contorno-amarelo': '#8A7420',
+  'bloco-contorno-laranja': '#A96428',
+  'bloco-contorno-vermelho': '#D04139',
+  'bloco-contorno-rosa': '#CA2FAB',
+  'bloco-contorno-roxo': '#845ED9',
+  'bloco-contorno-azul': '#3B73D1',
+  'bloco-contorno-verde': '#1F864E',
+  'bloco-contorno-cinza': '#757575',
+  'bloco-contorno-branco': '#9A9BA1',
+  'bloco-contorno-giz': '#8A7F73',
+
   'sombra-1': '0 0 0 1px rgba(255, 255, 255, 0.07), 0 14px 28px -18px rgba(0, 0, 0, 0.7)',
   'sombra-2': '0 0 0 1px rgba(255, 255, 255, 0.10), 0 22px 44px -20px rgba(0, 0, 0, 0.8)',
 }

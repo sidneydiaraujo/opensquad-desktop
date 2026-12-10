@@ -54,6 +54,28 @@ export const CLARO: Tema = {
   'acao-ampliar': '#1D5FC4',
   'acao-fechar': '#C62F22',
 
+  // blocos (F18a): fundo e contorno de cada cor; valores `--b-*` e `--bt-*` do prototipo (giz: sem par no prototipo; areia de ΔE2000 10,6 contra o laranja)
+  'bloco-amarelo': '#FFF2A8',
+  'bloco-laranja': '#FFDDB8',
+  'bloco-vermelho': '#FFD3CF',
+  'bloco-rosa': '#F7CFF0',
+  'bloco-roxo': '#E3DAFF',
+  'bloco-azul': '#D4E4FF',
+  'bloco-verde': '#D5F0DC',
+  'bloco-cinza': '#E8E7E3',
+  'bloco-branco': '#FFFFFF',
+  'bloco-giz': '#D2C7A6',
+  'bloco-contorno-amarelo': '#958423',
+  'bloco-contorno-laranja': '#B8742B',
+  'bloco-contorno-vermelho': '#D76056',
+  'bloco-contorno-rosa': '#D54DBE',
+  'bloco-contorno-roxo': '#8D73DE',
+  'bloco-contorno-azul': '#5484D7',
+  'bloco-contorno-verde': '#249942',
+  'bloco-contorno-cinza': '#7A7B80',
+  'bloco-contorno-branco': '#8A8B90',
+  'bloco-contorno-giz': '#948760',
+
   'sombra-1':
     '0 0 0 1px rgba(40, 36, 25, 0.07), 0 1px 2px rgba(40, 36, 25, 0.06), 0 14px 30px -16px rgba(40, 36, 25, 0.28)',
   'sombra-2':

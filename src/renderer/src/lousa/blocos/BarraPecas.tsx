@@ -138,7 +138,7 @@ export function itensCor(atuais: Cor[], campo: 'cor' | 'borda', mudar: (c: Campo
     atual: atuais.length === 1 && atuais[0] === c,
     conteudo: (
       <>
-        <span className="barra-bolinha" style={{ background: `var(--bloco-${c})` }} />
+        <span className="barra-bolinha" style={{ background: `var(--bloco-${c})`, boxShadow: `inset 0 0 0 1.5px var(--bloco-contorno-${c})` }} />
         <span className="barra-numero">{numeroDaCor(i)}</span>
       </>
     ),

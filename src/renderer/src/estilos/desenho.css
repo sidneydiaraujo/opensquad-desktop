@@ -16,8 +16,8 @@
   border-radius: 4px;
   background: color-mix(in srgb, var(--marca) 10%, transparent);
 }
-.camada-desenho-previa.previa-sticky { background: color-mix(in srgb, var(--bloco-amarelo) 35%, transparent); border-color: var(--bloco-amarelo); }
-.camada-desenho-previa.previa-forma { background: color-mix(in srgb, var(--bloco-azul) 30%, transparent); border-color: var(--bloco-azul); }
+.camada-desenho-previa.previa-sticky { background: color-mix(in srgb, var(--bloco-amarelo) 35%, transparent); border-color: var(--bloco-contorno-amarelo); }
+.camada-desenho-previa.previa-forma { background: color-mix(in srgb, var(--bloco-azul) 30%, transparent); border-color: var(--bloco-contorno-azul); }
 .camada-desenho-previa.previa-frame { border-radius: 20px; background: color-mix(in srgb, var(--papel) 50%, transparent); }
 
 .camada-desenho-dica {

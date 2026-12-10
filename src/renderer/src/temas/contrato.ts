@@ -33,11 +33,20 @@
 // --cabecalho-texto, --acao-ampliar, --acao-fechar. Tambem mantem o nome, mas o valor do prototipo
 // muda com o tema: --ok. Raios (--raio-p/m/g, --raio), fontes e movimento ficam em estilos/tokens.css.
 
+import { CORES, type Cor } from '../../../shared/blocos'
+
 export const TEMAS_NOMES = ['claro', 'escuro'] as const
 export type NomeTema = (typeof TEMAS_NOMES)[number]
 
+/** Cores dos blocos (F18a): `bloco-<cor>` e o fundo; `bloco-contorno-<cor>` e o contorno da forma e da amostra. */
+export type TokenBloco = `bloco-${Cor}` | `bloco-contorno-${Cor}`
+export const TOKENS_BLOCO: readonly TokenBloco[] = [
+  ...CORES.map((c) => `bloco-${c}` as const),
+  ...CORES.map((c) => `bloco-contorno-${c}` as const),
+]
+
 /** Cores. O nome do token CSS e `--<nome>`. */
-export const TOKENS_COR = [
+const TOKENS_COR_BASE = [
   // chao e papeis
   'chao', 'ponto', 'papel', 'papel-2', 'papel-3', 'linha', 'linha-forte',
   // tinta (texto)
@@ -54,7 +63,8 @@ export const TOKENS_COR = [
   'time-1', 'time-2', 'time-3', 'time-4', 'time-5',
   'cabecalho-texto', 'acao-ampliar', 'acao-fechar',
 ] as const
-export type TokenCor = (typeof TOKENS_COR)[number]
+export type TokenCor = (typeof TOKENS_COR_BASE)[number] | TokenBloco
+export const TOKENS_COR: readonly TokenCor[] = [...TOKENS_COR_BASE, ...TOKENS_BLOCO]
 
 /** Sombras (`box-shadow` inteiro): ilha/cartao e o que flutua sobre a lousa. */
 export const TOKENS_SOMBRA = ['sombra-1', 'sombra-2'] as const
@@ -142,5 +152,11 @@ export const PARES_CONTRASTE: readonly ParContraste[] = [
   // pasta (icone) e cores de time (linhas entre quadros)
   c('pasta', 'papel'),
   c('pasta', 'papel-2'),
+  // blocos (F18a): texto do sticky (`--bloco-tinta` = `nota-tx`) sobre cada fundo; contorno contra o papel e o chao
+  ...CORES.flatMap((cor) => [
+    t('nota-tx', `bloco-${cor}`),
+    c(`bloco-contorno-${cor}`, 'papel'),
+    c(`bloco-contorno-${cor}`, 'chao'),
+  ]),
   ...(['time-1', 'time-2', 'time-3', 'time-4', 'time-5'] as const).flatMap((tm) => [c(tm, 'chao'), c(tm, 'papel')]),
 ]
