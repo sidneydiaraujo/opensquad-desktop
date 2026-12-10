@@ -3,9 +3,11 @@ import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type JS
 import { fonteDoBloco, type Bloco } from '../../../../shared/blocos'
 import '../../estilos/blocos.css'
 import '../../estilos/alca-bloco.css'
+import '../../estilos/alinhar.css'
 import '../../estilos/fontes.css'
 import { renderizarMarkdown } from '../../leitor/markdown'
 import { AlcasBloco } from './AlcasBloco'
+import { estiloDoCampo, estiloDoTexto } from './alinhar'
 import { useTextoSalvo } from '../useTextoSalvo'
 import { BlocoForma } from './BlocoForma'
 import type { AcoesBloco, BlocoNo } from './nosDeBlocos'
@@ -48,7 +50,7 @@ function useCampo(bloco: Bloco, acoes: AcoesBloco, texto: string) {
   return { id: bloco.id, atual, setTexto, editando, setEditando, parar }
 }
 
-function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe: string; no: EstadoNo }): JSX.Element {
+function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe: string; no: EstadoNo; estilo?: CSSProperties }): JSX.Element {
   const { c } = p
   const campo = useRef<HTMLTextAreaElement>(null)
   const clique = useCliqueEdita(p.no.selecionado, () => c.setEditando(true))
@@ -65,6 +67,7 @@ function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe:
       ref={campo}
       className={`${p.classe} bloco-campo nodrag nowheel`}
       value={c.atual}
+      style={estiloDoCampo(p.estilo)}
       autoFocus
       placeholder={p.placeholder}
       onChange={(e) => c.setTexto(e.target.value)}
@@ -72,7 +75,7 @@ function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe:
       onKeyDown={(e) => e.key === 'Escape' && c.parar()}
     />
   ) : (
-    <div className={`${p.classe} bloco-leitura`} title="Clique de novo para escrever" onDoubleClick={() => c.setEditando(true)} {...clique}>
+    <div className={`${p.classe} bloco-leitura`} title="Clique de novo para escrever" style={p.estilo} onDoubleClick={() => c.setEditando(true)} {...clique}>
       {c.atual}
     </div>
   )
@@ -82,7 +85,7 @@ function Sticky({ bloco, acoes, selecionado, arrastando }: PropsConteudo<Extract
   const c = useCampo(bloco, acoes, bloco.texto)
   return (
     <div className={`bloco bloco-sticky cor-${bloco.cor}${classeFonte(bloco)}`}>
-      <Campo c={c} classe="bloco-texto" placeholder="Escreva aqui" no={{ selecionado, arrastando }} />
+      <Campo c={c} classe="bloco-texto" placeholder="Escreva aqui" no={{ selecionado, arrastando }} estilo={estiloDoTexto(bloco)} />
     </div>
   )
 }
@@ -91,7 +94,7 @@ function Forma({ bloco, acoes, largura, altura, selecionado, arrastando }: Props
   const c = useCampo(bloco, acoes, bloco.texto)
   return (
     <BlocoForma bloco={bloco} largura={largura} altura={altura} classeFonte={classeFonte(bloco).trim()}>
-      <Campo c={c} classe="bloco-texto bloco-centro" placeholder="Texto" no={{ selecionado, arrastando }} />
+      <Campo c={c} classe="bloco-texto bloco-centro" placeholder="Texto" no={{ selecionado, arrastando }} estilo={estiloDoTexto(bloco)} />
     </BlocoForma>
   )
 }
@@ -105,19 +108,22 @@ function Texto({ bloco, acoes, selecionado, arrastando, largura, noCanto }: Prop
   return (
     <div className={`bloco bloco-livre tamanho-${bloco.tamanho}${classeFonte(bloco)}`} style={{ '--escala': escala } as CSSProperties}>
       {c.editando ? (
-        <Campo c={c} classe="bloco-texto" placeholder="Escreva em markdown" no={{ selecionado, arrastando }} />
+        <Campo c={c} classe="bloco-texto" placeholder="Escreva em markdown" no={{ selecionado, arrastando }} estilo={estiloDoTexto(bloco)} />
       ) : (
         <div
           className="bloco-md nowheel"
           title="Clique de novo para escrever"
+          style={estiloDoTexto(bloco)}
           onDoubleClick={() => c.setEditando(true)}
           onPointerDown={clique.onPointerDown}
           onClick={(e) => {
             if ((e.target as Element).closest('a')) e.preventDefault()
             clique.onClick(e)
           }}
-          dangerouslySetInnerHTML={{ __html: html || '<p class="bloco-vazio">Duplo clique para escrever</p>' }}
-        />
+        >
+          {/* o miolo e quem tem o markdown: o bloco-md alinha (coluna em flex) sem mexer nas margens de dentro */}
+          <div className="bloco-md-int" dangerouslySetInnerHTML={{ __html: html || '<p class="bloco-vazio">Duplo clique para escrever</p>' }} />
+        </div>
       )}
     </div>
   )

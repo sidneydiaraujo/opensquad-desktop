@@ -1,8 +1,10 @@
 // Operacoes sobre o documento de blocos (T37.1): funcao pura, sem mutar nada. O main aplica e valida;
 // a inversa volta na resposta para a tela montar o desfazer (F2).
 import {
+  ALINHAR_PADRAO,
   LIMITES_BLOCOS,
   fonteDoBloco,
+  type Alinhamento,
   type Bloco,
   type Caixa,
   type Conector,
@@ -22,6 +24,7 @@ export interface CamposConteudo {
   titulo?: string
   fonte?: Fonte
   escala?: number
+  alinhar?: Alinhamento
 }
 
 /** Campos da linha que a barra muda (T39.1). `rotulo: ''` apaga o rotulo. */
@@ -51,10 +54,10 @@ export interface Recusa {
 type Chave = keyof CamposConteudo
 /** Que campos de conteudo cada tipo de bloco tem. */
 export const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
-  sticky: ['texto', 'cor', 'fonte'],
-  forma: ['texto', 'cor', 'forma', 'borda', 'fonte'],
-  texto: ['texto', 'tamanho', 'fonte', 'escala'],
-  frame: ['titulo', 'cor'],
+  sticky: ['texto', 'cor', 'fonte', 'alinhar'],
+  forma: ['texto', 'cor', 'forma', 'borda', 'fonte', 'alinhar'],
+  texto: ['texto', 'tamanho', 'fonte', 'escala', 'alinhar'],
+  frame: ['titulo', 'cor', 'alinhar'],
 }
 
 interface Passo {
@@ -72,6 +75,16 @@ function criar(doc: DocumentoBlocos, bloco: Bloco): Passo {
   return { doc: { ...doc, blocos: [...doc.blocos, bloco] }, inversas: [{ op: 'remover', ids: [bloco.id] }] }
 }
 
+/** Valor simples por igualdade; o alinhamento (objeto) pelos dois eixos. */
+function iguais(a: unknown, b: unknown): boolean {
+  if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {
+    const x = a as Record<string, unknown>
+    const y = b as Record<string, unknown>
+    return x.h === y.h && x.v === y.v
+  }
+  return a === b
+}
+
 function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: CamposConteudo): Passo {
   const atual = doc.blocos.find((b) => b.id === id)
   if (!atual) return { doc, inversas: [], recusa: { motivo: 'nao-existe' } }
@@ -81,9 +94,13 @@ function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: Ca
   const registro = atual as unknown as Record<string, unknown>
   for (const chave of CAMPOS_DO_TIPO[atual.tipo]) {
     const valor = campos[chave]
-    // fonte e escala ausentes valem a padrao: a inversa leva o valor explicito (um `undefined` seria ignorado)
-    const antes = chave === 'fonte' ? fonteDoBloco(atual) : chave === 'escala' ? (registro.escala ?? 1) : registro[chave]
-    if (valor === undefined || antes === valor) continue
+    // fonte, escala e alinhar ausentes valem a padrao: a inversa leva o valor explicito (um `undefined` seria ignorado)
+    const antes =
+      chave === 'fonte' ? fonteDoBloco(atual)
+      : chave === 'escala' ? (registro.escala ?? 1)
+      : chave === 'alinhar' ? (atual.alinhar ?? ALINHAR_PADRAO[atual.tipo])
+      : registro[chave]
+    if (valor === undefined || iguais(antes, valor)) continue
     velho[chave] = antes
     novo[chave] = valor
   }

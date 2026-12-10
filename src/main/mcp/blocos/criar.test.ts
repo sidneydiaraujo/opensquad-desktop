@@ -3,6 +3,7 @@ import type { Bloco, Caixa, Conector, DocumentoBlocos, OrigemBloco } from '../..
 import { conectorPadrao } from '../../../shared/blocos/conector'
 import { contem } from '../../../shared/blocos/geometria'
 import { aplicarOps, type Op } from '../../../shared/blocos/ops'
+import { SchemaBloco } from '../../blocos/esquema'
 import { LIMITES_CRIAR, MARGEM_FRAME, planejarCriacao, type BlocoPedido, type PedidoCriar } from './criar'
 import { cruzam } from './lugar'
 
@@ -160,5 +161,28 @@ describe('planejarCriacao: regras', () => {
     const [, a, f] = criados(r.ops)
     expect(a?.tipo === 'sticky' && a.texto).toBe('oi[2Jfim')
     expect(f).toMatchObject({ tipo: 'forma', forma: 'retangulo', cor: 'azul', caixa: { largura: 220, altura: 140 } })
+  })
+})
+
+describe('planejarCriacao: alinhar (T43.1)', () => {
+  it('o campo vai para o bloco de cada tipo; sem ele, o bloco nasce sem o campo', () => {
+    const lado = { h: 'direita', v: 'baixo' } as const
+    const r = ok(doc(), pedido({
+      blocos: [
+        s('a', 0, 0, { alinhar: lado }),
+        { ref: 'f', tipo: 'forma', texto: 'f', x: 260, y: 0, alinhar: { h: 'esquerda', v: 'cima' } },
+        { ref: 't', tipo: 'texto', texto: 't', x: 0, y: 260, alinhar: { h: 'centro', v: 'meio' } },
+        { ref: 'r', tipo: 'frame', titulo: 'r', x: 260, y: 260, alinhar: lado },
+        s('sem', 520, 0),
+      ],
+    }))
+    const por = (tipo: string, texto: string): Bloco | undefined => criados(r.ops).find((x) => x.tipo === tipo && (x.tipo === 'frame' ? x.titulo : x.texto) === texto)
+    expect(por('sticky', 'a')).toMatchObject({ alinhar: lado })
+    expect(por('forma', 'f')).toMatchObject({ alinhar: { h: 'esquerda', v: 'cima' } })
+    expect(por('texto', 't')).toMatchObject({ alinhar: { h: 'centro', v: 'meio' } })
+    expect(por('frame', 'r')).toMatchObject({ alinhar: lado })
+    expect(por('sticky', 'sem')).not.toHaveProperty('alinhar')
+    // o que o agente cria precisa passar no formato do disco
+    for (const b of criados(r.ops)) expect(SchemaBloco.safeParse(b).success).toBe(true)
   })
 })

@@ -2,12 +2,14 @@
 import {
   CORES,
   fonteDoBloco,
+  type Alinhamento,
   type Bloco,
   type Cor,
   type Fonte,
   type TamanhoTexto,
   type TipoForma,
 } from '../../../../shared/blocos'
+import { alinhamentosDe } from './alinhar'
 
 /** Cada controle traz os valores diferentes da selecao, na ordem em que aparecem; null = o controle nao aparece. */
 export interface ResumoBarra {
@@ -16,6 +18,8 @@ export interface ResumoBarra {
   formas: TipoForma[] | null
   fontes: Fonte[] | null
   tamanhos: TamanhoTexto[] | null
+  /** Onde o texto fica (todo bloco tem): um so = a selecao toda igual; o botao marca a celula so nesse caso. */
+  alinhamentos: Alinhamento[] | null
 }
 
 function distintos<T>(valores: T[]): T[] | null {
@@ -46,6 +50,7 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
     formas: todos('forma') ? distintos(formas) : null,
     fontes: distintos(fontes),
     tamanhos: todos('texto') ? distintos(tamanhos) : null,
+    alinhamentos: blocos.length > 0 ? alinhamentosDe(blocos) : null,
   }
 }
 

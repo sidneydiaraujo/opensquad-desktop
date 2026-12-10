@@ -102,3 +102,16 @@ describe('planejarAtualizacao', () => {
     expect(texto.endsWith('A lousa está só de leitura.')).toBe(true)
   })
 })
+
+describe('planejarAtualizacao: alinhar (T43.1)', () => {
+  it('o agente alinha o texto de um bloco dele; a inversa leva o padrao do tipo', () => {
+    const { texto, depois } = rodar([{ id: 'b_meu', rev: 3, alinhar: { h: 'centro', v: 'baixo' } }])
+    expect(texto).toContain('b_meu: ok (rev 4)')
+    expect(depois.blocos.find((b) => b.id === 'b_meu')).toMatchObject({ alinhar: { h: 'centro', v: 'baixo' } })
+    const p = planejarAtualizacao(DOC, 'a1', [{ id: 'b_meu', rev: 3, alinhar: { h: 'centro', v: 'baixo' } }])
+    if (!p.ok) throw new Error(p.erro)
+    expect(aplicarOps(DOC, p.ops).inversas).toEqual([
+      { op: 'atualizar', id: 'b_meu', revBase: 4, campos: { alinhar: { h: 'esquerda', v: 'cima' } } },
+    ])
+  })
+})

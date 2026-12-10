@@ -100,3 +100,37 @@ describe('SchemaOps: ajustarConector (T39.1)', () => {
     expect(r[0]).toMatchObject({ campos: { rotulo: 'ab' } })
   })
 })
+
+describe('alinhar: a posicao do texto (T43.1)', () => {
+  const lado = { h: 'direita', v: 'baixo' }
+  it('um documento com alinhar passa e o campo fica; sem o campo continua valido', () => {
+    const r = lerBlocos({ versao: 1, blocos: [sticky('a', { alinhar: lado }), sticky('b')], conectores: [] })
+    expect(r.descartados).toBe(0)
+    expect(r.doc.blocos[0]).toMatchObject({ alinhar: lado })
+    expect(r.doc.blocos[1]).not.toHaveProperty('alinhar')
+  })
+  it('vale em todo tipo com texto, inclusive o titulo do frame', () => {
+    const caixa = { x: 0, y: 0, largura: 100, altura: 80 }
+    const comum = { caixa, z: 0, rev: 0, origem: { de: 'usuario' }, alinhar: lado }
+    const blocos = [
+      { ...comum, id: 'f', tipo: 'forma', forma: 'elipse', texto: '', cor: 'azul', borda: 'azul' },
+      { ...comum, id: 't', tipo: 'texto', texto: '', tamanho: 'm' },
+      { ...comum, id: 'r', tipo: 'frame', titulo: 'x', cor: 'cinza' },
+    ]
+    for (const b of blocos) expect(SchemaBloco.safeParse(b).success).toBe(true)
+  })
+  it('valor fora da lista ou campo a mais e recusado (o bloco ruim sai e o resto fica)', () => {
+    for (const ruim of [{ h: 'meio', v: 'baixo' }, { h: 'direita', v: 'esquerda' }, { h: 'direita' }, { h: 'direita', v: 'baixo', x: 1 }, 'direita']) {
+      expect(SchemaBloco.safeParse(sticky('a', { alinhar: ruim })).success).toBe(false)
+    }
+    const r = lerBlocos({ versao: 1, blocos: [sticky('a', { alinhar: { h: 'meio', v: 'baixo' } }), sticky('b')], conectores: [] })
+    expect(r.doc.blocos.map((b) => b.id)).toEqual(['b'])
+    expect(r.descartados).toBe(1)
+  })
+  it('o atualizar aceita o campo e recusa valor errado', () => {
+    const op = (alinhar: unknown) => [{ op: 'atualizar', id: 'a', revBase: 0, campos: { alinhar } }]
+    expect(SchemaOps.safeParse(op(lado)).success).toBe(true)
+    expect(SchemaOps.safeParse(op({ h: 'centro', v: 'cima' })).success).toBe(true)
+    expect(SchemaOps.safeParse(op({ h: 'centro', v: 'topo' })).success).toBe(false)
+  })
+})

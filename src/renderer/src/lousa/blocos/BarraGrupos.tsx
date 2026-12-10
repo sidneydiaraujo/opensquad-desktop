@@ -6,6 +6,7 @@ import type { JSX } from 'react'
 import { FORMAS } from '../../../../shared/blocos'
 import { Icone } from '../../componentes/Icone'
 import { NOME_FONTE, NOME_FORMA, NOME_TAMANHO, ORDEM_FONTES, TAMANHOS, corDaTecla } from './barra'
+import { GradeAlinhar, IconeAlinhar } from './GradeAlinhar'
 import { Bolinha, Controle, IconeForma, itensCor, MenuBarra, type Grupo } from './BarraPecas'
 
 /** Cor do bloco e, nas formas, cor da borda (anel). Teclas 1..9 e 0 com a fileira aberta. */
@@ -63,7 +64,7 @@ export function GrupoForma({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
   )
 }
 
-/** "T": abre o menu das fontes (nome escrito na propria fonte). So com textos, o tamanho vem ao lado. */
+/** "T": abre o menu das fontes (nome escrito na propria fonte). So com textos, o tamanho vem ao lado; depois, a posicao do texto. */
 export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Element {
   const unica = <T,>(v: T[] | null): T | null => (v?.length === 1 ? (v[0] ?? null) : null)
   const fonte = unica(r.fontes)
@@ -83,6 +84,8 @@ export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
     escolher: () => mudar({ tamanho: t }),
   }))
   const comum = { aberto, abrir }
+  const alinhamentos = r.alinhamentos ?? []
+  const alinhamento = alinhamentos[0]
   return (
     <>
       {r.fontes && (
@@ -100,6 +103,15 @@ export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
             menu={<MenuBarra classe="barra-menu-fontes" itens={itensTamanho} fechar={fechar} />}
           >
             <span className="barra-fonte-nome">{tamanho ? NOME_TAMANHO[tamanho] : '—'}</span>
+          </Controle>
+        </span>
+      )}
+      {alinhamento && (
+        <span data-menu="alinhar">
+          <Controle nome="alinhar" titulo="Posição do texto" {...comum}
+            menu={<GradeAlinhar atual={alinhamentos.length === 1 ? alinhamento : null} escolher={(a) => mudar({ alinhar: a })} fechar={fechar} />}
+          >
+            <IconeAlinhar a={alinhamento} />
           </Controle>
         </span>
       )}

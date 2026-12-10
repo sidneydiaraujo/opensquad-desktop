@@ -20,6 +20,7 @@ const Forma = z.enum(['retangulo', 'arredondado', 'elipse', 'losango', 'cilindro
 const Tamanho = z.enum(['p', 'm', 'g', 'titulo'])
 const Fonte = z.enum(['arial', 'leitura', 'serifa', 'titulo', 'mono', 'manuscrita', 'condensada', 'arredondada'])
 const Lado = z.enum(['cima', 'baixo', 'esquerda', 'direita'])
+const Alinhar = z.object({ h: z.enum(['esquerda', 'centro', 'direita']), v: z.enum(['cima', 'meio', 'baixo']) }).strict()
 const Origem = z.union([
   z.object({ de: z.literal('usuario') }),
   z.object({ de: z.literal('agente'), quadroId: Id, lote: Id }),
@@ -29,10 +30,10 @@ const Origem = z.union([
 const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem }
 
 export const SchemaBloco = z.discriminatedUnion('tipo', [
-  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, fonte: Fonte.optional() }),
-  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, fonte: Fonte.optional() }),
-  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, fonte: Fonte.optional(), escala: Escala.optional() }),
-  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor }),
+  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, fonte: Fonte.optional(), alinhar: Alinhar.optional() }),
+  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, fonte: Fonte.optional(), alinhar: Alinhar.optional() }),
+  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, fonte: Fonte.optional(), escala: Escala.optional(), alinhar: Alinhar.optional() }),
+  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor, alinhar: Alinhar.optional() }),
 ])
 
 const Estilo = z.enum(['reto', 'curvo', 'cotovelo'])
@@ -60,6 +61,7 @@ const Campos = z.object({
   titulo: texto(letras.frame).optional(),
   fonte: Fonte.optional(),
   escala: Escala.optional(),
+  alinhar: Alinhar.optional(),
 })
 
 /** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */

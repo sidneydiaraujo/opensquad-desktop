@@ -1,0 +1,33 @@
+/* Posicao do texto nos blocos (T43.1): a mini grade 3x3 da barra da selecao e o miolo do texto em markdown. */
+
+/* o markdown ganha um miolo: o bloco-md vira a coluna que alinha, e as margens de dentro seguem se juntando */
+.bloco-md-int > :first-child { margin-top: 0; }
+.bloco-md-int > :last-child { margin-bottom: 0; }
+
+/* a grade: 3 x 3 quadradinhos com um ponto; a celula do alinhamento atual leva o anel da marca */
+.barra-menu-alinhar {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  gap: 4px;
+}
+.barra-menu-alinhar button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--raio-m);
+}
+.alinhar-ponto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+.barra-menu-alinhar button:hover .alinhar-ponto,
+.barra-menu-alinhar button.atual .alinhar-ponto {
+  opacity: 1;
+}
+.barra-menu-alinhar button.atual {
+  color: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--marca);
+}

@@ -18,6 +18,7 @@ const Cor = z.enum(CORES as readonly [TCor, ...TCor[]])
 const Forma = z.enum(FORMAS as readonly [TipoForma, ...TipoForma[]])
 const Fonte = z.enum(FONTES as readonly [TFonte, ...TFonte[]])
 const Tamanho = z.enum(['p', 'm', 'g', 'titulo'])
+const Alinhar = z.object({ h: z.enum(['esquerda', 'centro', 'direita']), v: z.enum(['cima', 'meio', 'baixo']) })
 
 const conteudo = {
   texto: z.string().max(letras.texto).optional().describe('Texto do sticky, da forma ou do texto (até 1000 letras no sticky).'),
@@ -27,6 +28,9 @@ const conteudo = {
   borda: Cor.optional().describe('Cor da borda (só forma).'),
   fonte: Fonte.optional(),
   tamanho: Tamanho.optional().describe('Só texto: p, m, g ou titulo.'),
+  alinhar: Alinhar.optional().describe(
+    'Onde o texto fica na caixa: h (esquerda, centro, direita) e v (cima, meio, baixo). No frame, posiciona o título. Sem isso, cada tipo mantém o seu jeito (a forma centra).',
+  ),
 }
 
 export const ArgumentosLer = z.object({
@@ -104,7 +108,7 @@ const DESCRICAO_CRIAR =
   'ou quadro na lousa.'
 
 const DESCRICAO_ATUALIZAR =
-  'Muda texto, cor, forma, fonte, tamanho ou caixa (coordenadas absolutas) de blocos que VOCÊ criou na lousa do ' +
+  'Muda texto, cor, forma, fonte, tamanho, alinhamento do texto ou caixa (coordenadas absolutas) de blocos que VOCÊ criou na lousa do ' +
   'Mãozinha. Blocos do usuário ou de outro agente são recusados: crie um bloco novo ligado a eles. Mande a rev ' +
   `que leu; se o bloco mudou depois, a resposta traz o texto atual. Até ${LIMITE_ATUALIZAR} blocos por chamada. ` +
   'Não apaga blocos: o usuário apaga.'

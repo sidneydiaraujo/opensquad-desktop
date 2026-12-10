@@ -29,7 +29,7 @@ export interface PlanoAtualizacao {
 
 export type Atualizacao = ({ ok: true } & PlanoAtualizacao) | { ok: false; erro: string }
 
-const CHAVES: ReadonlyArray<keyof CamposConteudo> = ['texto', 'titulo', 'cor', 'forma', 'borda', 'fonte', 'tamanho']
+const CHAVES: ReadonlyArray<keyof CamposConteudo> = ['texto', 'titulo', 'cor', 'forma', 'borda', 'fonte', 'tamanho', 'alinhar']
 const L = LIMITES_BLOCOS.letras
 
 const conteudoDe = (b: Bloco): string => (b.tipo === 'frame' ? `o título atual é ${JSON.stringify(b.titulo)}` : `o texto atual é ${JSON.stringify(b.texto)}`)

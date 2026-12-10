@@ -105,6 +105,43 @@ describe('aplicarOps: fonte', () => {
   })
 })
 
+describe('aplicarOps: alinhar', () => {
+  const baixoDireita = { h: 'direita', v: 'baixo' } as const
+  it('sticky sem o campo: a inversa leva o padrao do tipo, explicito, e o desfazer volta', () => {
+    const ida = aplicarOps(base(), [{ op: 'atualizar', id: 'a', revBase: 0, campos: { alinhar: baixoDireita } }])
+    expect(ida.doc.blocos[0]).toMatchObject({ alinhar: baixoDireita, rev: 1 })
+    expect(ida.inversas).toEqual([{ op: 'atualizar', id: 'a', revBase: 1, campos: { alinhar: { h: 'esquerda', v: 'cima' } } }])
+    const volta = aplicarOps(ida.doc, ida.inversas)
+    expect(volta.recusadas).toEqual([])
+    expect(volta.doc.blocos[0]).toMatchObject({ alinhar: { h: 'esquerda', v: 'cima' }, rev: 2 })
+  })
+  it('forma volta para o centro e o meio; bloco ja alinhado volta para o dele', () => {
+    const f = aplicarOps(base(), [{ op: 'atualizar', id: 'c', revBase: 0, campos: { alinhar: baixoDireita } }])
+    expect(f.inversas[0]).toMatchObject({ campos: { alinhar: { h: 'centro', v: 'meio' } } })
+    const de = aplicarOps(f.doc, [{ op: 'atualizar', id: 'c', revBase: 1, campos: { alinhar: { h: 'centro', v: 'cima' } } }])
+    expect(de.inversas[0]).toMatchObject({ campos: { alinhar: baixoDireita } })
+  })
+  it('pedir o alinhamento que o bloco ja tem (gravado ou padrao) nao muda nada', () => {
+    const padrao = aplicarOps(base(), [{ op: 'atualizar', id: 'c', revBase: 0, campos: { alinhar: { h: 'centro', v: 'meio' } } }])
+    expect(padrao.inversas).toEqual([])
+    expect(padrao.doc.blocos[2]?.rev).toBe(0)
+  })
+  it('um bloco de cada tipo aceita o campo (o frame posiciona o titulo)', () => {
+    const doc: DocumentoBlocos = {
+      versao: 1,
+      blocos: [
+        sticky('a'),
+        { id: 't', tipo: 'texto', caixa: caixa(0), z: 0, rev: 0, origem: { de: 'usuario' }, texto: '', tamanho: 'm' },
+        { id: 'r', tipo: 'frame', caixa: caixa(0), z: 0, rev: 0, origem: { de: 'usuario' }, titulo: 'x', cor: 'cinza' },
+      ],
+      conectores: [],
+    }
+    const r = aplicarOps(doc, ['a', 't', 'r'].map((id): Op => ({ op: 'atualizar', id, revBase: 0, campos: { alinhar: baixoDireita } })))
+    expect(r.recusadas).toEqual([])
+    expect(r.doc.blocos.every((b) => b.alinhar?.h === 'direita')).toBe(true)
+  })
+})
+
 describe('aplicarOps: regras', () => {
   it('rev sobe so com conteudo; mover e ordem nao sobem', () => {
     const r = aplicarOps(base(), [

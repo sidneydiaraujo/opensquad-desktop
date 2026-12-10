@@ -8,6 +8,13 @@ export type Cor = 'amarelo' | 'laranja' | 'vermelho' | 'rosa' | 'roxo' | 'azul' 
 export type TipoForma = 'retangulo' | 'arredondado' | 'elipse' | 'losango' | 'cilindro' | 'hexagono' | 'paralelogramo'
 export type Lado = 'cima' | 'baixo' | 'esquerda' | 'direita'
 export type TamanhoTexto = 'p' | 'm' | 'g' | 'titulo'
+/** Onde o texto fica na caixa do bloco: a grade 3x3 da barra da selecao (T43.1). */
+export interface Alinhamento {
+  h: 'esquerda' | 'centro' | 'direita'
+  v: 'cima' | 'meio' | 'baixo'
+}
+export const ALINHAR_H: readonly Alinhamento['h'][] = ['esquerda', 'centro', 'direita']
+export const ALINHAR_V: readonly Alinhamento['v'][] = ['cima', 'meio', 'baixo']
 /** Papel da fonte, nao o nome: trocar a fonte escolhida nao exige migrar dados. */
 export type Fonte = 'arial' | 'leitura' | 'serifa' | 'titulo' | 'mono' | 'manuscrita' | 'condensada' | 'arredondada'
 
@@ -30,11 +37,13 @@ interface BlocoBase {
 }
 
 // `fonte` ausente = padrao do tipo (FONTE_PADRAO): o blocos.json da F1 continua valido sem migracao
-export type BlocoSticky = BlocoBase & { tipo: 'sticky'; texto: string; cor: Cor; fonte?: Fonte }
-export type BlocoForma = BlocoBase & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; fonte?: Fonte }
+// `alinhar` ausente = o jeito de cada tipo (ALINHAR_PADRAO): idem, sem migracao
+export type BlocoSticky = BlocoBase & { tipo: 'sticky'; texto: string; cor: Cor; fonte?: Fonte; alinhar?: Alinhamento }
+export type BlocoForma = BlocoBase & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; fonte?: Fonte; alinhar?: Alinhamento }
 // `escala` ausente = 1: o canto da caixa de texto aumenta a letra junto (09/12); a lateral so muda a largura
-export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto; fonte?: Fonte; escala?: number }
-export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor }
+export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto; fonte?: Fonte; escala?: number; alinhar?: Alinhamento }
+/** No frame, `alinhar` posiciona o titulo: h ao longo da borda de cima; v: cima = fora, acima da borda; meio = em cima da borda; baixo = fora, abaixo da caixa. */
+export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor; alinhar?: Alinhamento }
 export type Bloco = BlocoSticky | BlocoForma | BlocoTexto | BlocoFrame
 export type TipoBloco = Bloco['tipo']
 
@@ -48,6 +57,14 @@ export const TAMANHO_NOVO: Record<TipoBloco, { largura: number; altura: number }
 
 /** Fonte de quem nao tem `fonte` gravada. Frame nao tem fonte. */
 export const FONTE_PADRAO: Record<'sticky' | 'forma' | 'texto', Fonte> = { sticky: 'manuscrita', forma: 'leitura', texto: 'leitura' }
+
+/** Onde o texto fica em quem nao tem `alinhar` gravado: o que cada tipo fazia antes do campo existir. */
+export const ALINHAR_PADRAO: Record<TipoBloco, Alinhamento> = {
+  sticky: { h: 'esquerda', v: 'cima' },
+  texto: { h: 'esquerda', v: 'cima' },
+  forma: { h: 'centro', v: 'meio' },
+  frame: { h: 'esquerda', v: 'cima' },
+}
 
 /** A fonte que o bloco usa de fato (a gravada ou a padrao do tipo); null para frame. */
 export function fonteDoBloco(b: Bloco): Fonte | null {

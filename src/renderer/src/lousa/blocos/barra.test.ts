@@ -14,6 +14,7 @@ describe('resumoBarra', () => {
   it('2 stickies da mesma cor: uma cor, fonte manuscrita, sem forma, borda nem tamanho', () => {
     expect(resumoBarra([sticky('a'), sticky('b')])).toEqual({
       cores: ['amarelo'], bordas: null, formas: null, fontes: ['manuscrita'], tamanhos: null,
+      alinhamentos: [{ h: 'esquerda', v: 'cima' }],
     })
   })
   it('cores diferentes: as duas, na ordem (vira bolinha mista)', () => {
@@ -43,7 +44,7 @@ describe('resumoBarra', () => {
   })
   it('frame tem cor e nao tem fonte; vazio nao mostra nada', () => {
     expect(resumoBarra([frame('a')])).toMatchObject({ cores: ['cinza'], fontes: null })
-    expect(resumoBarra([])).toEqual({ cores: null, bordas: null, formas: null, fontes: null, tamanhos: null })
+    expect(resumoBarra([])).toEqual({ cores: null, bordas: null, formas: null, fontes: null, tamanhos: null, alinhamentos: null })
   })
 })
 
@@ -85,5 +86,18 @@ describe('propsDaBarra', () => {
   })
   it('arrastando um selecionado esconde a barra', () => {
     expect(propsDaBarra([{ id: 'a', type: 'bloco', selected: true, dragging: true }], blocos).arrastando).toBe(true)
+  })
+})
+
+describe('resumoBarra: alinhamentos', () => {
+  const alinhado = (b: Bloco, alinhar: { h: 'direita'; v: 'baixo' }): Bloco => ({ ...b, alinhar }) as Bloco
+  it('todos no padrao do tipo: um so (a barra marca a celula)', () => {
+    expect(resumoBarra([sticky('a'), texto('b')]).alinhamentos).toEqual([{ h: 'esquerda', v: 'cima' }])
+  })
+  it('tipos com padroes diferentes: dois (a barra nao marca nenhuma)', () => {
+    expect(resumoBarra([sticky('a'), forma('b')]).alinhamentos).toEqual([{ h: 'esquerda', v: 'cima' }, { h: 'centro', v: 'meio' }])
+  })
+  it('o campo gravado vence o padrao, tambem no frame', () => {
+    expect(resumoBarra([alinhado(frame('a'), { h: 'direita', v: 'baixo' })]).alinhamentos).toEqual([{ h: 'direita', v: 'baixo' }])
   })
 })

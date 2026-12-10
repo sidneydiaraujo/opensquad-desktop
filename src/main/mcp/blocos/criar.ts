@@ -3,6 +3,7 @@
 import {
   LIMITES_BLOCOS,
   TAMANHO_NOVO,
+  type Alinhamento,
   type Bloco,
   type Caixa,
   type Conector,
@@ -41,6 +42,7 @@ export interface BlocoPedido {
   borda?: Cor
   fonte?: Fonte
   tamanho?: TamanhoTexto
+  alinhar?: Alinhamento
   x: number
   y: number
   largura?: number
@@ -114,15 +116,16 @@ function caixaDo(p: BlocoPedido, zero: { x: number; y: number }): Caixa {
 
 type Base = Pick<Bloco, 'id' | 'caixa' | 'z' | 'rev' | 'origem'>
 const fonteDe = (p: BlocoPedido): { fonte?: Fonte } => (p.fonte ? { fonte: p.fonte } : {})
+const alinharDe = (p: BlocoPedido): { alinhar?: Alinhamento } => (p.alinhar ? { alinhar: { h: p.alinhar.h, v: p.alinhar.v } } : {})
 
 /** Cada tipo com os padroes dele (os mesmos de quem cria pela tela). */
 const FAZER: { [T in TipoBloco]: (base: Base, p: BlocoPedido) => Bloco } = {
-  sticky: (base, p) => ({ ...base, tipo: 'sticky', texto: texto(p.texto, L.sticky), cor: p.cor ?? 'amarelo', ...fonteDe(p) }),
+  sticky: (base, p) => ({ ...base, tipo: 'sticky', texto: texto(p.texto, L.sticky), cor: p.cor ?? 'amarelo', ...fonteDe(p), ...alinharDe(p) }),
   forma: (base, p) => ({
-    ...base, tipo: 'forma', forma: p.forma ?? 'retangulo', texto: texto(p.texto, L.forma), cor: p.cor ?? 'azul', borda: p.borda ?? p.cor ?? 'azul', ...fonteDe(p),
+    ...base, tipo: 'forma', forma: p.forma ?? 'retangulo', texto: texto(p.texto, L.forma), cor: p.cor ?? 'azul', borda: p.borda ?? p.cor ?? 'azul', ...fonteDe(p), ...alinharDe(p),
   }),
-  texto: (base, p) => ({ ...base, tipo: 'texto', texto: texto(p.texto, L.texto), tamanho: p.tamanho ?? 'm', ...fonteDe(p) }),
-  frame: (base, p) => ({ ...base, tipo: 'frame', titulo: texto(p.titulo ?? p.texto, L.frame), cor: p.cor ?? 'cinza' }),
+  texto: (base, p) => ({ ...base, tipo: 'texto', texto: texto(p.texto, L.texto), tamanho: p.tamanho ?? 'm', ...fonteDe(p), ...alinharDe(p) }),
+  frame: (base, p) => ({ ...base, tipo: 'frame', titulo: texto(p.titulo ?? p.texto, L.frame), cor: p.cor ?? 'cinza', ...alinharDe(p) }),
 }
 
 /** Tamanho do frame que cabe todos os blocos do pedido (posicoes relativas), com a margem. */
