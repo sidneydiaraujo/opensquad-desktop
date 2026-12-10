@@ -211,7 +211,7 @@ export interface EstadoSalvo {        // %APPDATA%\lousa-ia\estado.json
 }
 
 // Quadro de site (CG-D, D91): um site de IA numa janela do main. Nao e um `Quadro`: sem pasta, conta de CLI, terminal, MCP nem time.
-export const SITE_IDS = ['chatgpt', 'deepseek', 'gemini'] as const
+export const SITE_IDS = ['chatgpt', 'deepseek', 'gemini', 'claude', 'copilot', 'perplexity', 'grok', 'lechat', 'qwen'] as const
 export type SiteId = (typeof SITE_IDS)[number]
 export interface QuadroSite {
   id: string

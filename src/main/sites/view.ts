@@ -119,6 +119,11 @@ export class ViewReal implements ViewDeSite {
       return
     }
     this.ultimoForaMs = agora
+    // em prova nunca abre o navegador de verdade (a prova so confere o evento `fora-da-lista`)
+    if (this.opcoes.extra) {
+      log('info', 'site: abriria fora (prova)', link)
+      return
+    }
     shell.openExternal(link).catch((erro: unknown) => log('warn', 'site: nao abriu o link fora', erro))
   }
 

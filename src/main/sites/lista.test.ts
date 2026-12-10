@@ -21,6 +21,90 @@ describe('SITES: a lista fechada', () => {
     expect(SITES.deepseek.inicio).toBe('https://chat.deepseek.com/')
     expect(SITES.gemini.inicio).toBe('https://gemini.google.com/')
   })
+
+  it('sao exatamente os 9 sites, cada um com o inicio combinado', () => {
+    expect([...SITE_IDS].sort()).toEqual(
+      ['chatgpt', 'claude', 'copilot', 'deepseek', 'gemini', 'grok', 'lechat', 'perplexity', 'qwen'].sort(),
+    )
+    expect(SITES.claude.inicio).toBe('https://claude.ai/')
+    expect(SITES.copilot.inicio).toBe('https://copilot.microsoft.com/')
+    expect(SITES.perplexity.inicio).toBe('https://www.perplexity.ai/')
+    expect(SITES.grok.inicio).toBe('https://grok.com/')
+    expect(SITES.lechat.inicio).toBe('https://chat.mistral.ai/')
+    expect(SITES.qwen.inicio).toBe('https://chat.qwen.ai/')
+  })
+
+  it('nenhum dominio tem protocolo, barra, porta, espaco ou maiuscula', () => {
+    for (const qual of SITE_IDS) {
+      for (const d of SITES[qual].dominios) {
+        expect(d, `${qual}: ${d}`).toMatch(/^[a-z0-9]+(?:[.-][a-z0-9]+)*\.[a-z]{2,}$/)
+        expect(d).not.toMatch(/http|[/:\sA-Z]/)
+      }
+    }
+  })
+
+  it('nunca o dominio inteiro do Google, Microsoft, Apple, Live ou X', () => {
+    const inteiros = ['google.com', 'microsoft.com', 'live.com', 'apple.com', 'x.com', 'youtube.com', 'google.com.br']
+    for (const qual of SITE_IDS) {
+      for (const d of inteiros) expect(SITES[qual].dominios, `${qual}: ${d}`).not.toContain(d)
+    }
+  })
+})
+
+describe('login com Google, Microsoft e Apple', () => {
+  it('o login do Google vale no ChatGPT e no DeepSeek (e nos outros que o oferecem)', () => {
+    for (const qual of ['chatgpt', 'deepseek', 'gemini', 'claude', 'copilot', 'perplexity', 'grok', 'lechat', 'qwen'] as const) {
+      expect(urlPermitida('https://accounts.google.com/o/oauth2/auth', qual), qual).toBe(true)
+      expect(urlPermitida('https://accounts.google.com.br/signin', qual), qual).toBe(true)
+      expect(urlPermitida('https://accounts.youtube.com/accounts/SetSID', qual), qual).toBe(true)
+      expect(urlPermitida('https://consent.google.com/ml', qual), qual).toBe(true)
+    }
+  })
+
+  it('login.live.com vale no Copilot e nao no DeepSeek', () => {
+    expect(urlPermitida('https://login.live.com/oauth20_authorize.srf', 'copilot')).toBe(true)
+    expect(urlPermitida('https://login.microsoftonline.com/common', 'copilot')).toBe(true)
+    expect(urlPermitida('https://login.live.com/', 'chatgpt')).toBe(true)
+    expect(urlPermitida('https://login.live.com/', 'lechat')).toBe(true)
+    expect(urlPermitida('https://login.live.com/', 'deepseek')).toBe(false)
+    expect(urlPermitida('https://login.live.com/', 'gemini')).toBe(false)
+    expect(urlPermitida('https://login.live.com/', 'claude')).toBe(false)
+  })
+
+  it('o login da Apple so nos sites que o oferecem', () => {
+    expect(urlPermitida('https://appleid.apple.com/auth/authorize', 'chatgpt')).toBe(true)
+    expect(urlPermitida('https://appleid.apple.com/auth/authorize', 'copilot')).toBe(true)
+    expect(urlPermitida('https://appleid.apple.com/auth/authorize', 'perplexity')).toBe(true)
+    expect(urlPermitida('https://appleid.apple.com/auth/authorize', 'grok')).toBe(true)
+    expect(urlPermitida('https://appleid.apple.com/auth/authorize', 'deepseek')).toBe(false)
+    expect(urlPermitida('https://appleid.apple.com/auth/authorize', 'lechat')).toBe(false)
+    expect(urlPermitida('https://www.apple.com/', 'chatgpt')).toBe(false)
+  })
+
+  it('o dominio inteiro e os parecidos nao valem em nenhum site', () => {
+    const recusadas = [
+      'https://www.google.com/',
+      'https://google.com/',
+      'https://accounts.google.com.evil.io/',
+      'https://evilaccounts.google.com/',
+      'https://mail.google.com/',
+      'http://accounts.google.com/',
+      'https://www.microsoft.com/',
+      'https://live.com/',
+      'https://x.com/',
+    ]
+    for (const qual of SITE_IDS) {
+      for (const url of recusadas) {
+        // gemini.google.com e o proprio site do Gemini: o resto de google.com continua fora
+        expect(urlPermitida(url, qual), `${qual}: ${url}`).toBe(false)
+      }
+    }
+  })
+
+  it('x.ai vale no Grok, mas x.com nao', () => {
+    expect(urlPermitida('https://accounts.x.ai/sign-in', 'grok')).toBe(true)
+    expect(urlPermitida('https://x.com/i/oauth2/authorize', 'grok')).toBe(false)
+  })
 })
 
 describe('urlPermitida', () => {
@@ -34,7 +118,7 @@ describe('urlPermitida', () => {
 
   it('o dominio de um site nao vale para o quadro de outro', () => {
     expect(urlPermitida('https://chatgpt.com/', 'deepseek')).toBe(false)
-    expect(urlPermitida('https://accounts.google.com/', 'chatgpt')).toBe(false)
+    expect(urlPermitida('https://gemini.google.com/', 'chatgpt')).toBe(false)
     expect(urlPermitida('https://google.com/', 'gemini')).toBe(false)
   })
 

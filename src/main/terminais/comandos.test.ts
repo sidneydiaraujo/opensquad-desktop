@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comandoAgente, nomeNoCelular } from './comandos'
+import { comandoAgente, MARCADOR_SEM_PROGRAMA, nomeNoCelular, shellLogin } from './comandos'
 
 const SESSAO = '6d6af6e2-54e2-4c60-905c-497cd36f8073'
 
@@ -37,5 +37,38 @@ describe('comandoAgente: celular (A33, D71)', () => {
 
   it('o Codex nao tem a opcao', () => {
     expect(comandoAgente('codex', undefined, { celular: 'app' })).toBe('codex\r')
+  })
+})
+
+describe('shellLogin: confere o programa antes de entrar', () => {
+  const comando = (p: 'claude' | 'codex'): string => shellLogin(p).args.at(-1) ?? ''
+
+  it('roda no PowerShell sem perfil, com o comando como ultimo argumento', () => {
+    const { arquivo, args } = shellLogin('codex')
+    expect(arquivo).toBe('powershell.exe')
+    expect(args.slice(0, 3)).toEqual(['-NoLogo', '-NoProfile', '-Command'])
+  })
+
+  it('Codex: confere `codex`, entra com `codex login` e sai com o codigo dele', () => {
+    expect(comando('codex')).toContain('if (Get-Command codex -ErrorAction SilentlyContinue) { codex login; exit $LASTEXITCODE }')
+  })
+
+  it('Claude: confere `claude`, entra com `claude auth login` e sai com o codigo dele', () => {
+    expect(comando('claude')).toContain(
+      'if (Get-Command claude -ErrorAction SilentlyContinue) { claude auth login; exit $LASTEXITCODE }',
+    )
+  })
+
+  it('sem o programa: escreve o marcador e sai com 127 (nunca com 0)', () => {
+    for (const p of ['claude', 'codex'] as const) {
+      expect(comando(p)).toContain('else { Write-Output (')
+      expect(comando(p)).toContain('exit 127 }')
+    }
+  })
+
+  it('o marcador vai montado por concatenacao: o texto inteiro nao esta no comando (nao ecoa)', () => {
+    expect(MARCADOR_SEM_PROGRAMA).toBe('LOUSA-SEM-PROGRAMA')
+    expect(comando('codex')).not.toContain(MARCADOR_SEM_PROGRAMA)
+    expect(comando('codex')).toContain("('LOUSA-SEM-' + 'PROGRAMA')")
   })
 })

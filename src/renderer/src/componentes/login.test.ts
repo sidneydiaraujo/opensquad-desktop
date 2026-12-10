@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extrairLink, limparTerminal, ultimasLinhas, viuNavegador } from './login'
+import { extrairLink, faltaPrograma, limparTerminal, ultimasLinhas, viuNavegador } from './login'
 
 const ESC = '\u001b'
 const LINK =
@@ -42,5 +42,20 @@ describe('viuNavegador e ultimasLinhas', () => {
 
   it('ultimas linhas com texto, sem cores', () => {
     expect(ultimasLinhas(`a\r\n\r\n${ESC}[31mErro: falhou${ESC}[0m\r\n`, 2)).toBe('a\nErro: falhou')
+  })
+})
+
+describe('faltaPrograma', () => {
+  it('acha o marcador na saida, mesmo com cores e quebras de linha', () => {
+    expect(faltaPrograma('LOUSA-SEM-PROGRAMA\r\n')).toBe(true)
+    expect(faltaPrograma(`${ESC}[31mLOUSA-SEM-PROGRAMA${ESC}[0m\r\n`)).toBe(true)
+    expect(faltaPrograma(`${ESC}]0;titulo${ESC}\\\r\nLOUSA-SEM-PROGRAMA`)).toBe(true)
+  })
+
+  it('outra saida nao conta: login normal, erro do CLI e saida vazia', () => {
+    expect(faltaPrograma('')).toBe(false)
+    expect(faltaPrograma(SAIDA)).toBe(false)
+    expect(faltaPrograma('codex : O termo codex nao e reconhecido')).toBe(false)
+    expect(faltaPrograma("('LOUSA-SEM-' + 'PROGRAMA')")).toBe(false)
   })
 })

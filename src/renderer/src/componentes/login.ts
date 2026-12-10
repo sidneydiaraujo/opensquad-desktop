@@ -43,3 +43,11 @@ export function ultimasLinhas(bruto: string, quantas = 12): string {
     .slice(-quantas)
     .join('\n')
 }
+
+/** O que o comando de login escreve quando o programa nao esta instalado (o main monta o mesmo texto em comandos.ts). */
+const MARCADOR_SEM_PROGRAMA = 'LOUSA-SEM-PROGRAMA'
+
+/** O login avisou que o `claude` ou o `codex` nao esta instalado neste PC. */
+export function faltaPrograma(bruto: string): boolean {
+  return limparTerminal(bruto).includes(MARCADOR_SEM_PROGRAMA)
+}

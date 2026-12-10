@@ -10,14 +10,46 @@ export interface InfoSite {
   dominios: string[]
 }
 
+// Dominios de login por provedor (decisao do Sidney: liberar o login Google). Sempre os hosts de login, nunca
+// `google.com`, `microsoft.com`, `live.com`, `apple.com` ou `x.com` inteiros (abririam o dominio todo).
+const LOGIN_GOOGLE = ['accounts.google.com', 'accounts.google.com.br', 'accounts.youtube.com', 'consent.google.com']
+const LOGIN_MICROSOFT = ['login.live.com', 'login.microsoftonline.com', 'account.live.com']
+const LOGIN_APPLE = ['appleid.apple.com']
+
 export const SITES: Record<SiteId, InfoSite> = {
-  chatgpt: { nome: 'ChatGPT', inicio: 'https://chatgpt.com/', dominios: ['chatgpt.com', 'openai.com'] },
-  deepseek: { nome: 'DeepSeek', inicio: 'https://chat.deepseek.com/', dominios: ['deepseek.com'] },
+  chatgpt: {
+    nome: 'ChatGPT',
+    inicio: 'https://chatgpt.com/',
+    dominios: ['chatgpt.com', 'openai.com', ...LOGIN_GOOGLE, ...LOGIN_MICROSOFT, ...LOGIN_APPLE],
+  },
+  deepseek: {
+    nome: 'DeepSeek',
+    inicio: 'https://chat.deepseek.com/',
+    dominios: ['deepseek.com', ...LOGIN_GOOGLE],
+  },
   gemini: {
     nome: 'Gemini',
     inicio: 'https://gemini.google.com/',
-    dominios: ['gemini.google.com', 'accounts.google.com'],
+    dominios: ['gemini.google.com', ...LOGIN_GOOGLE],
   },
+  claude: { nome: 'Claude', inicio: 'https://claude.ai/', dominios: ['claude.ai', ...LOGIN_GOOGLE] },
+  copilot: {
+    nome: 'Copilot',
+    inicio: 'https://copilot.microsoft.com/',
+    dominios: ['copilot.microsoft.com', ...LOGIN_MICROSOFT, ...LOGIN_GOOGLE, ...LOGIN_APPLE],
+  },
+  perplexity: {
+    nome: 'Perplexity',
+    inicio: 'https://www.perplexity.ai/',
+    dominios: ['perplexity.ai', ...LOGIN_GOOGLE, ...LOGIN_APPLE],
+  },
+  grok: { nome: 'Grok', inicio: 'https://grok.com/', dominios: ['grok.com', 'x.ai', ...LOGIN_GOOGLE, ...LOGIN_APPLE] },
+  lechat: {
+    nome: 'Le Chat',
+    inicio: 'https://chat.mistral.ai/',
+    dominios: ['mistral.ai', ...LOGIN_GOOGLE, ...LOGIN_MICROSOFT],
+  },
+  qwen: { nome: 'Qwen', inicio: 'https://chat.qwen.ai/', dominios: ['qwen.ai', ...LOGIN_GOOGLE] },
 }
 
 const TAMANHO_MAXIMO_URL = 4096

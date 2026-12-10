@@ -52,14 +52,13 @@ describe('resolverAlvo: login', () => {
     const r = resolverAlvo({ tipo: 'login', perfilId: 'principal' }, deps)
     expect(r).toMatchObject({ terminalId: 'login:principal', cwd: 'C:\\Users\\x' })
     expect(r.comandoInicial).toBeUndefined()
-    expect(r.shell).toEqual({
-      arquivo: 'powershell.exe',
-      args: ['-NoLogo', '-NoProfile', '-Command', 'claude auth login; exit $LASTEXITCODE'],
-    })
+    expect(r.shell?.arquivo).toBe('powershell.exe')
+    expect(r.shell?.args.slice(0, 3)).toEqual(['-NoLogo', '-NoProfile', '-Command'])
+    expect(r.shell?.args.at(-1)).toContain('claude auth login; exit $LASTEXITCODE')
   })
 
   it('conta Codex usa o comando do Codex', () => {
-    expect(resolverAlvo({ tipo: 'login', perfilId: 'cx:x' }, deps).shell?.args.at(-1)).toBe(
+    expect(resolverAlvo({ tipo: 'login', perfilId: 'cx:x' }, deps).shell?.args.at(-1)).toContain(
       'codex login; exit $LASTEXITCODE',
     )
   })

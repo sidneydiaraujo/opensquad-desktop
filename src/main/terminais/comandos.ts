@@ -90,12 +90,23 @@ export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras:
   return sessao.existe ? `${base} --resume ${sessao.id}\r` : `${base} --session-id ${sessao.id}\r`
 }
 
+/** Marcador que o login escreve quando o programa (claude ou codex) nao esta instalado; a tela procura por ele. */
+export const MARCADOR_SEM_PROGRAMA = 'LOUSA-SEM-PROGRAMA'
+
 /**
  * O login roda direto no PowerShell (-Command), sem prompt nem eco do comando, e o shell
  * sai junto com ele (T6.4): a janela de login nao mostra o terminal, entao o codigo de
  * saida diz se deu certo e o "ver detalhes" mostra so o que o CLI escreveu.
+ * Antes confere se o programa existe: sem ele o PowerShell daria erro, `$LASTEXITCODE` ficaria vazio e o
+ * terminal sairia com 0. Sem o programa, escreve o marcador (montado por concatenacao, para nao aparecer no
+ * eco do proprio comando) e sai com 127.
  */
 export function shellLogin(provedor: Provedor): { arquivo: string; args: string[] } {
-  const comando = provedor === 'claude' ? 'claude auth login' : 'codex login'
-  return { arquivo: 'powershell.exe', args: ['-NoLogo', '-NoProfile', '-Command', `${comando}; exit $LASTEXITCODE`] }
+  const programa = provedor === 'claude' ? 'claude' : 'codex'
+  const entrar = provedor === 'claude' ? 'claude auth login' : 'codex login'
+  const marcador = `('${MARCADOR_SEM_PROGRAMA.slice(0, 10)}' + '${MARCADOR_SEM_PROGRAMA.slice(10)}')`
+  const comando =
+    `if (Get-Command ${programa} -ErrorAction SilentlyContinue) { ${entrar}; exit $LASTEXITCODE } ` +
+    `else { Write-Output ${marcador}; exit 127 }`
+  return { arquivo: 'powershell.exe', args: ['-NoLogo', '-NoProfile', '-Command', comando] }
 }

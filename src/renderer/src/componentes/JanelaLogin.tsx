@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PerfilComConta, StatusConta } from '../../../shared/model'
-import { Animacao, OutraConta, TEXTOS } from './PassosLogin'
+import type { PerfilComConta, Provedor, StatusConta } from '../../../shared/model'
+import { Animacao, InstalarPrograma, OutraConta, textoDaFase } from './PassosLogin'
 import '../estilos/login.css'
 import { useLogin } from './useLogin'
 
@@ -38,8 +38,9 @@ function AvisoContaPadrao({ nome, aoConfirmar }: { nome: string; aoConfirmar(): 
   )
 }
 
-function Andamento({ login, aviso }: { login: ReturnType<typeof useLogin>; aviso?: string }): React.JSX.Element {
-  const texto = TEXTOS[login.fase]
+function Andamento(p: { login: ReturnType<typeof useLogin>; provedor: Provedor; aviso?: string }): React.JSX.Element {
+  const { login, aviso } = p
+  const texto = textoDaFase(login.fase, p.provedor)
   return (
     <div className={`login-andamento login-fase-${login.fase}`} aria-live="polite">
       <Animacao fase={login.fase} />
@@ -57,6 +58,7 @@ function Andamento({ login, aviso }: { login: ReturnType<typeof useLogin>; aviso
           {aviso}
         </p>
       )}
+      {login.fase === 'sem-programa' && <InstalarPrograma provedor={p.provedor} />}
       {login.fase === 'navegador' && <OutraConta link={login.link} aoEnviarCodigo={login.enviarCodigo} />}
       {login.fase === 'falhou' && login.detalhe && (
         <details className="login-detalhe">
@@ -147,7 +149,7 @@ export function JanelaLogin({ perfil, aoConcluir, conferirEmail, aoFechar }: Pro
         ) : !confirmado ? (
           <AvisoContaPadrao nome={perfil.nome} aoConfirmar={() => setConfirmado(true)} />
         ) : (
-          <Andamento login={login} aviso={aviso} />
+          <Andamento login={login} provedor={perfil.provedor} aviso={aviso} />
         )}
         <Botoes
           pronto={login.fase === 'pronto'}

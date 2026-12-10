@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { StatusConta } from '../../../shared/model'
-import { extrairLink, ultimasLinhas, viuNavegador } from './login'
+import { extrairLink, faltaPrograma, ultimasLinhas, viuNavegador } from './login'
 
-/** abrindo -> navegador -> conferindo -> pronto | falhou. */
-export type FaseLogin = 'abrindo' | 'navegador' | 'conferindo' | 'pronto' | 'falhou'
+/** abrindo -> navegador -> conferindo -> pronto | falhou | sem-programa (o claude/codex nao esta instalado). */
+export type FaseLogin = 'abrindo' | 'navegador' | 'conferindo' | 'pronto' | 'falhou' | 'sem-programa'
 
 export interface EstadoLogin {
   fase: FaseLogin
@@ -16,6 +16,7 @@ export interface EstadoLogin {
 const COLUNAS = 500
 const LINHAS = 40
 const LIMITE_SAIDA = 50_000
+const ESPERA_SAIDA_MS = 500
 const INICIAL: EstadoLogin = { fase: 'abrindo', link: null, conta: null, detalhe: '' }
 
 /**
@@ -45,22 +46,31 @@ export function useLogin(perfilId: string, ativo: boolean, aoConcluir: (conta: S
     const cancelarSaida = window.lousa.terminais.aoSair((id, codigo) => {
       if (!vivo || id !== terminalId) return
       setEstado((e) => ({ ...e, fase: 'conferindo' }))
-      window.lousa.perfis
-        .atualizarConta(perfilId)
-        .then((conta) => {
-          if (!vivo) return
-          const deuCerto = codigo === 0 && conta.logado
-          setEstado((e) => ({
-            ...e,
-            conta,
-            fase: deuCerto ? 'pronto' : 'falhou',
-            detalhe: ultimasLinhas(saida.current),
-          }))
-          aoConcluirAtual.current(conta)
-        })
-        .catch((e: unknown) => {
-          if (vivo) setEstado((s) => ({ ...s, fase: 'falhou', detalhe: e instanceof Error ? e.message : String(e) }))
-        })
+      // 127 = "programa nao encontrado": parte da saida (o marcador) pode chegar depois do onExit
+      const espera = codigo === 127 ? new Promise<void>((ok) => setTimeout(ok, ESPERA_SAIDA_MS)) : Promise.resolve()
+      void espera.then(() => {
+        if (!vivo) return
+        if (faltaPrograma(saida.current)) {
+          setEstado((e) => ({ ...e, fase: 'sem-programa', detalhe: '' }))
+          return
+        }
+        window.lousa.perfis
+          .atualizarConta(perfilId)
+          .then((conta) => {
+            if (!vivo) return
+            const deuCerto = codigo === 0 && conta.logado
+            setEstado((e) => ({
+              ...e,
+              conta,
+              fase: deuCerto ? 'pronto' : 'falhou',
+              detalhe: ultimasLinhas(saida.current),
+            }))
+            aoConcluirAtual.current(conta)
+          })
+          .catch((e: unknown) => {
+            if (vivo) setEstado((s) => ({ ...s, fase: 'falhou', detalhe: e instanceof Error ? e.message : String(e) }))
+          })
+      })
     })
     window.lousa.terminais
       .fecharLogin(perfilId)

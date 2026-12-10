@@ -186,6 +186,28 @@
   margin-top: 6px;
 }
 
+/* Programa nao instalado: o comando para copiar, numa linha so, com o botao ao lado */
+.login-instalar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.login-instalar code {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--tinta);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+}
+
 .login-detalhe {
   width: 100%;
   margin-top: 10px;
