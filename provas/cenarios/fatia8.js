@@ -226,12 +226,12 @@
 
   await passo('9 abrir pasta de registros', async () => {
     await abrirAjustes('Contas')
-    const botao = [...document.querySelectorAll('.painel-contas-rodape button')].find((b) => b.innerText.includes('registros'))
+    const botao = [...document.querySelectorAll('.config-janela button')].find((b) => b.innerText.includes('registros'))
     r.botaoRegistros = !!botao
     botao.click()
     await espera(800)
     // no smoke nao ha pasta de registros: o certo e mostrar o erro sem abrir nada
-    r.registros = q('.painel-contas-rodape .erro')?.innerText ?? 'abriu'
+    r.registros = q('.config-janela .config-controle .erro')?.innerText ?? 'abriu'
     await prova.foto('i-registros')
     await fecharAjustes()
   })

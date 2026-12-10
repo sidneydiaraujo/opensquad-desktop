@@ -19,17 +19,17 @@ export const SECOES: Secao[] = [
   {
     id: 'contas',
     titulo: 'Contas',
-    palavras: ['conta', 'claude', 'codex', 'chatgpt', 'login', 'entrar', 'git', 'github', 'pasta', 'nova conta', 'registros', 'log'],
+    palavras: ['conta', 'contas', 'claude', 'codex', 'chatgpt', 'login', 'entrar', 'sair', 'git', 'github', 'pasta', 'pasta livre', 'nova conta', 'renomear', 'nome', 'cor', 'plano', 'compartilhado', 'repositorio', 'registros', 'log'],
   },
   {
     id: 'terminal',
     titulo: 'Terminal',
-    palavras: ['fonte', 'letra', 'tamanho', 'entrelinha', 'paleta', 'abyss', 'xterm', 'console'],
+    palavras: ['fonte', 'letra', 'tamanho', 'entrelinha', 'paleta', 'cor', 'cores', 'abyss', 'cascadia', 'consolas', 'xterm', 'console', 'voltar ao padrao'],
   },
   {
     id: 'agentes',
     titulo: 'Agentes e times',
-    palavras: ['agente', 'time', 'colegas', 'contexto', 'anel', 'compactar', 'uso', 'barrinhas', 'limite', 'conversa'],
+    palavras: ['agente', 'agentes', 'time', 'times', 'colegas', 'juntar', 'juntar o time', 'contexto', 'anel', 'ambar', 'vermelho', 'limiar', 'compactar', 'uso', 'barrinhas', 'limite', 'conversa'],
   },
   {
     id: 'atalhos',

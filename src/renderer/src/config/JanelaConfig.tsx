@@ -1,19 +1,19 @@
 // Janela de Configuracoes (F9a, fotos ajustes*.png): no centro, por cima da lousa, com a navegacao a esquerda,
 // a busca no alto e uma secao por vez a direita. Esc e clique fora fecham; o Tab fica preso na janela.
-// Contas, Terminal e Agentes mostram o conteudo que ja existia (redesenho na F9b).
+// Contas, Terminal e Agentes e times: redesenhadas na F9b (SecaoContas, SecaoTerminal, SecaoAgentes).
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Icone } from '../componentes/Icone'
 import type { NomeIcone } from '../componentes/icones'
-import { ContextoConfig } from '../topo/ContextoConfig'
-import { Aparencia } from '../topo/Aparencia'
-import { ConteudoContas, Registros } from '../topo/PainelContas'
-import { UsoConfig } from '../topo/UsoConfig'
 import type { Contas } from '../topo/useContas'
 import './config.css'
 import './config-secoes.css'
+import './config-ajustes.css'
+import { SecaoAgentes } from './SecaoAgentes'
 import { SecaoAparencia } from './SecaoAparencia'
 import { SecaoAtalhos } from './SecaoAtalhos'
 import { SecaoAtualizacao } from './SecaoAtualizacao'
+import { SecaoContas } from './SecaoContas'
+import { SecaoTerminal } from './SecaoTerminal'
 import { buscarSecoes, secaoAberta, SECOES, type IdSecao } from './secoes'
 
 interface Props {
@@ -50,21 +50,11 @@ function Conteudo({ id, contas, versao }: { id: IdSecao; contas: Contas; versao:
     case 'aparencia':
       return <SecaoAparencia />
     case 'contas':
-      return (
-        <div className="config-contas">
-          <ConteudoContas contas={contas} />
-          <Registros />
-        </div>
-      )
+      return <SecaoContas contas={contas} />
     case 'terminal':
-      return <Aparencia aberto semTema />
+      return <SecaoTerminal />
     case 'agentes':
-      return (
-        <>
-          <ContextoConfig aberto />
-          <UsoConfig aberto />
-        </>
-      )
+      return <SecaoAgentes />
     case 'atalhos':
       return <SecaoAtalhos />
     case 'atualizacao':

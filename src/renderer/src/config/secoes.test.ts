@@ -25,6 +25,18 @@ describe('buscarSecoes', () => {
     ['fonte', 'terminal'],
     ['codex', 'contas'],
     ['compactar', 'agentes'],
+    ['juntar', 'agentes'],
+    ['time', 'agentes'],
+    ['limiar', 'agentes'],
+    ['ambar', 'agentes'],
+    ['login', 'contas'],
+    ['renomear', 'contas'],
+    ['nova conta', 'contas'],
+    ['cascadia', 'terminal'],
+    ['paleta', 'terminal'],
+    ['tamanho', 'terminal'],
+    ['cor', 'terminal'],
+    ['cor', 'contas'],
   ])('"%s" leva a %s', (busca, id) => {
     expect(ids(busca)).toContain(id)
   })
@@ -32,6 +44,12 @@ describe('buscarSecoes', () => {
   it('casa pelo titulo e por pedaco de palavra', () => {
     expect(ids('aparen')).toEqual(['aparencia'])
     expect(ids('times')).toEqual(['agentes'])
+  })
+
+  it('"Juntar o time" e a pasta livre levam a uma secao so', () => {
+    expect(ids('juntar o time')).toEqual(['agentes'])
+    expect(ids('pasta livre')).toEqual(['contas'])
+    expect(ids('entrelinha')).toEqual(['terminal'])
   })
 
   it('varios termos precisam casar todos', () => {

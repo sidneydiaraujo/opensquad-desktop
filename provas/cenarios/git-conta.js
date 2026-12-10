@@ -47,6 +47,9 @@
 
   await passo('1 formulario', async () => {
     await abrirAjustes('Contas')
+    await ate(() => q('.config-conta-editar'), 120)
+    // F9b: Git e repositorio compartilhado ficam no "Editar" de cada conta
+    for (const b of document.querySelectorAll('.config-conta-editar[aria-expanded="false"]')) b.click()
     await ate(() => q('.config-janela [data-git="pessoal"]'), 120)
     const secao = q('.config-janela [data-git="pessoal"]')
     secao.open = true

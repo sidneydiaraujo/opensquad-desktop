@@ -1,0 +1,359 @@
+/*
+ * Secoes Contas, Terminal e Agentes e times da janela de Configuracoes (F9b, fotos ajustes-contas/terminal/agentes.png).
+ * A linha (.config-linha), os segmentos e os botoes ficam em config-secoes.css; aqui o que as tres secoes
+ * acrescentam: chave, valor com - e +, paletas, cartao de conta. So tokens do tema.
+ */
+
+.config-controle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.config-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.config-campo {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--tinta-2);
+}
+
+/* valor com - e +: o chip numerico da foto */
+.config-passo {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: var(--papel-2);
+  border-radius: var(--r-interno);
+}
+
+.config-passo output {
+  min-width: 56px;
+  padding: 0 6px;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.config-passo button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.config-passo button:hover:not(:disabled) {
+  background: var(--papel-3);
+}
+
+.config-passo button:disabled {
+  color: var(--tinta-3);
+  cursor: default;
+}
+
+/* chave liga/desliga */
+.config-chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.config-chave-trilho {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  background: var(--tinta-3);
+  border-radius: var(--r-pilula);
+}
+
+.config-chave-bolinha {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: var(--papel);
+  border-radius: 50%;
+}
+
+.config-chave[aria-checked='true'] .config-chave-trilho {
+  background: var(--marca);
+}
+
+.config-chave[aria-checked='true'] .config-chave-bolinha {
+  background: var(--marca-tx);
+  transform: translateX(18px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .config-chave-trilho {
+    transition: background 0.16s ease-out;
+  }
+  .config-chave-bolinha {
+    transition: transform 0.16s ease-out;
+  }
+}
+
+.config-chave:focus-visible,
+.config-passo button:focus-visible,
+.config-paleta:focus-visible,
+.config-conta-editar:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* previa do anel */
+.config-previa {
+  align-items: center;
+}
+
+.config-previa .anel {
+  width: 40px;
+  height: 40px;
+}
+
+/* terminal: as duas paletas */
+.config-paletas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: min(520px, 100%);
+}
+
+.config-paleta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  text-align: left;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-interno);
+  cursor: pointer;
+}
+
+.config-paleta:hover {
+  background: var(--papel-2);
+}
+
+.config-paleta[aria-checked='true'] {
+  border-color: var(--marca);
+  box-shadow: inset 0 0 0 1px var(--marca);
+}
+
+.config-paleta small {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.config-amostra {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  font: 11px var(--f-mono);
+  border-radius: var(--raio);
+}
+
+.config-amostra-cores {
+  display: flex;
+  gap: 3px;
+}
+
+.config-amostra-cores i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* fim da secao: "Voltar ao padrao" e a dica */
+.config-rodape-secao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--linha);
+}
+
+.config-rodape-secao .config-dica {
+  margin: 0;
+}
+
+/* contas: o cartao */
+.config-conta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-objeto);
+}
+
+.config-conta > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.config-conta-mono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font: 700 14px var(--f-titulo);
+  color: var(--papel);
+  background: var(--tinta);
+  border-radius: 50%;
+}
+
+.config-conta-mono-vazia {
+  color: var(--tinta);
+  background: none;
+  box-shadow: inset 0 0 0 1.6px var(--tinta);
+}
+
+.config-conta-nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.config-conta-nome strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.config-conta-nome small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--tinta-2);
+  overflow-wrap: anywhere;
+}
+
+.config-selo {
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
+}
+
+/* a cor da conta: so um pontinho antes do tipo (Claude ou Codex) */
+.config-selo-provedor::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  background: var(--cor, var(--tinta-3));
+  border-radius: 50%;
+}
+
+.config-conta-resumo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  margin: 0;
+  padding-top: 12px;
+  font-size: 12px;
+  border-top: 1px dashed var(--linha-forte);
+}
+
+.config-conta-resumo > div {
+  min-width: 0;
+}
+
+.config-conta-resumo dt {
+  margin-bottom: 3px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.config-conta-resumo dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.config-conta-edicao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--papel-2);
+  border-radius: var(--r-interno);
+}
+
+.config-campo-texto {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.config-campo-texto label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.config-campo-texto input {
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-interno);
+}
+
+.config-campo-texto input:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.config-nova-conta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 2px 0 8px;
+}

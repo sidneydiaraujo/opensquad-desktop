@@ -1,7 +1,7 @@
 // estado: demo
 // F0 do front novo (D84): fotografa as telas que a Proposta C redesenha, para comparar antes e depois
 // com docs/discovery/front-novo/proposta-c/referencias/. Fotos (janela inteira; o topo aparece em todas): 1-lousa,
-// 2-lateral, 3-paleta, 4-novo-quadro, 5-leitor, 7-ilha, 8-gaveta-quadros, 9-gaveta-historico, 10-varios, 6-quadro-ampliado (por ultimo). Opcao `escuro`: as mesmas fotos no tema escuro,
+// 2-lateral, 3-paleta, 4-novo-quadro, 5-leitor, 7-ilha, 8-gaveta-quadros, 9-gaveta-historico, 10-varios, 11-ajustes, 12 a 14 (secoes Contas, Terminal, Agentes), 6-quadro-ampliado (por ultimo). Opcao `escuro`: as mesmas fotos no tema escuro,
 // escolhido do jeito oficial (engrenagem > Aparencia > Tema da tela > Escuro; F1b), que tambem prova o canal
 // `app:aparenciaJanela`. Sem a opcao, o app abre no tema claro (padrao).
 // Opcao `roxo` (F2): troca a cor de destaque para roxo e confere que so a marca mudou (as quatro cores de estado
@@ -202,6 +202,11 @@
     await abrirAjustes('Aparência')
     r.ajustes = !!q('.config-janela')
     await foto('11-ajustes')
+    // F9b: as secoes redesenhadas (fotos ajustes-contas/terminal/agentes.png)
+    for (const [secao, nome] of [['Contas', '12-ajustes-contas'], ['Terminal', '13-ajustes-terminal'], ['Agentes', '14-ajustes-agentes']]) {
+      await abrirAjustes(secao)
+      await foto(nome)
+    }
     await fecharAjustes()
   })
 
@@ -214,6 +219,6 @@
   })
 
   const roxoOk = !prova.dados.opcoes.includes('roxo') || (r.destaque === 'roxo' && r.destaqueGuardado === 'roxo' && r.marca === r.marcaEsperada && r.marcaTx === r.marcaTxEsperada && r.estadosIguais === true)
-  r.ok = r.erros.length === 0 && roxoOk && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 11 && r.ajustes && r.ilha && r.varios && r.paleta && r.novoQuadro && r.leitor
+  r.ok = r.erros.length === 0 && roxoOk && (!prova.dados.opcoes.includes('escuro') || (r.tema === 'escuro' && r.temaGuardado === 'escuro')) && r.fotos.length === 14 && r.ajustes && r.ilha && r.varios && r.paleta && r.novoQuadro && r.leitor
   return r
 })()

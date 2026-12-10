@@ -14,8 +14,7 @@
 }
 
 .topo .ilha,
-.topo-ilha-caixa,
-.topo .painel-contas {
+.topo-ilha-caixa {
   pointer-events: auto;
 }
 
@@ -181,60 +180,6 @@
 .balao-conta .cartao {
   box-sizing: border-box;
   width: 100%;
-}
-
-/* Painel da engrenagem: todas as contas e "+ Nova conta". */
-.painel-contas {
-  position: fixed;
-  z-index: 35;
-  top: 66px;
-  right: 14px;
-  display: flex;
-  flex-direction: column;
-  width: 320px;
-  max-height: calc(100% - 80px);
-  background: var(--vidro);
-  backdrop-filter: var(--vidro-filtro);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-g);
-  box-shadow: var(--sombra-2);
-}
-
-.painel-contas-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-right: 8px;
-}
-
-.painel-contas-rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  font-size: 11px;
-  border-top: 1px solid var(--linha);
-}
-
-.painel-contas-rodape .erro {
-  margin: 0;
-}
-
-.botao-nova-conta {
-  padding: 10px;
-  font: inherit;
-  font-size: 13px;
-  color: var(--tinta-2);
-  background: transparent;
-  border: 1px dashed var(--linha);
-  border-radius: var(--raio);
-  cursor: pointer;
-}
-
-.botao-nova-conta:hover {
-  color: var(--tinta);
-  border-color: var(--tinta-2);
 }
 
 .nova-conta {

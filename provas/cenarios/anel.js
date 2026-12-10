@@ -57,13 +57,12 @@
   await painel(30)
   r.padrao30Escondido = !anel()
 
-  // engrenagem: "Contexto da conversa" -> Sempre
+  // Configuracoes > Agentes: "Mostrar o anel" -> Sempre (F9b)
   await abrirAjustes('Agentes')
-  const secao = [...document.querySelectorAll('details.aparencia')].find((d) => d.textContent.includes('Contexto da conversa'))
-  secao.open = true
+  const secao = q('.config-janela')
   await espera(400)
-  r.previa = [...secao.querySelectorAll('.contexto-previa .anel')].map((a) => a.getAttribute('class'))
-  ;[...secao.querySelectorAll('[role="radio"]')].find((b) => b.textContent === 'Sempre').click()
+  r.previa = [...secao.querySelectorAll('.config-previa .anel')].map((a) => a.getAttribute('class'))
+  ;[...secao.querySelectorAll('[aria-label="Mostrar o anel"] [role="radio"]')].find((b) => b.textContent === 'Sempre').click()
   await espera(400)
   r.guardado = JSON.parse(localStorage.getItem('lousa.contexto') ?? 'null')
   await fecharAjustes()

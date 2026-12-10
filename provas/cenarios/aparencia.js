@@ -27,10 +27,9 @@
   const opcao = (grupo, nome) =>
     [...document.querySelectorAll(`[aria-label="${grupo}"] [role="radio"]`)].find((b) => b.textContent.includes(nome))
   const voltarAoPadrao = () =>
-    [...document.querySelectorAll('.aparencia button')].find((b) => b.textContent === 'Voltar ao padrão')?.click()
+    [...document.querySelectorAll('.config-rodape-secao button')].find((b) => b.textContent === 'Voltar ao padrão')?.click()
   const abrirAparencia = async () => {
     await abrirAjustes('Terminal')
-    q('.aparencia').open = true
     await espera(400)
   }
 
@@ -53,7 +52,6 @@
     r.desenhos = [desenho('t1'), desenho('t2')]
     r.antes = olhar()
     await abrirAparencia()
-    r.resumo = q('.aparencia summary')?.innerText.replace(/\n/g, ' ')
     await prova.foto('a-lousa')
 
     opcao('Cores', 'Abyss').click()

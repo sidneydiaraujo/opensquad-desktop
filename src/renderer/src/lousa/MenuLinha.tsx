@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Ligacao, ModoLigacao } from '../../../shared/model'
+import { juntarTimeLigado } from '../config/juntarTime'
 
 export interface PedidoMenuLinha {
   ligacao: Ligacao
@@ -34,6 +35,8 @@ export function MenuLinha({ ligacao, mesmaPasta, x, y, aoAjustar, aoRemover, aoS
     }
   }, [aoFechar])
   const automatico = ligacao.modo === 'automatico'
+  // a chave "Juntar o time" da janela de Configuracoes (F9b); o menu abre de novo a cada clique, entao le na hora
+  const comJuntarTime = juntarTimeLigado()
   return (
     <div ref={caixa} className="conta-menu menu-linha" role="menu" style={{ left: x, top: y }}>
       <p className="conta-menu-titulo">Quando um termina, o próximo…</p>
@@ -54,14 +57,16 @@ export function MenuLinha({ ligacao, mesmaPasta, x, y, aoAjustar, aoRemover, aoS
           ⑂ Abrir o colega numa cópia
         </button>
       )}
-      <button
-        className="conta-menu-item"
-        role="menuitem"
-        title="As cópias do time voltam para a pasta original, na ordem de entrega (T31.1)"
-        onClick={aoJuntarTime}
-      >
-        ⇢ Juntar o time
-      </button>
+      {comJuntarTime && (
+        <button
+          className="conta-menu-item"
+          role="menuitem"
+          title="As cópias do time voltam para a pasta original, na ordem de entrega (T31.1)"
+          onClick={aoJuntarTime}
+        >
+          ⇢ Juntar o time
+        </button>
+      )}
       <button className="conta-menu-item" role="menuitem" onClick={() => aoAjustar({ pausada: !ligacao.pausada })}>
         {ligacao.pausada ? '▶ Retomar' : '⏸ Pausar'}
       </button>
