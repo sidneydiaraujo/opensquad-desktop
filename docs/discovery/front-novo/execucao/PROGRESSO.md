@@ -3,8 +3,8 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 12 (CG-B; o Sidney pediu também o Gemini CLI e outras IAs de terminal grátis: cada uma só com teste à mão e o ok dele para instalar)
-- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 11 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
+- **Próximo pedido:** 13 (F19). Antes, se o Sidney der o ok para instalar: teste à mão do Gemini CLI (onde guarda o login, se troca de pasta por variável) e, se passar, uma fatia CG-E (provedor Gemini) sobre a lista `PROVEDORES`
+- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 12 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
 
 ## Fatias
 
@@ -35,7 +35,7 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 | CG-A Selo GRÁTIS / PAGO | feita | `e415ace` | campo `tipoPlano` no perfil (Ajustes e Nova conta); no Claude vem do `subscriptionType`; só o grátis ganha selo: aba e menu do quadro, gaveta Quadros, Novo quadro, cartão nos Ajustes (D90) |
 | CG-D1 Quadro de site (main) | feita | `483078f` | `WebContentsView` sem preload, partição `persist:site-<qual>-<apelido>`, lista fechada, nega permissões e downloads, canais `site:*`, gancho `--site-de-prova` (D91). Revisão de segurança: nenhum achado importante; o médio (link para fora sem limite) e um menor (view sem janela) corrigidos antes do commit |
 | CG-D2 Quadro de site (tela) | feita | ver histórico | Aba "Chat de IA" no Novo quadro com 9 IAs (ChatGPT, DeepSeek, Gemini, Claude, Copilot, Perplexity, Grok, Le Chat, Qwen) e apelido do login; login Google/Microsoft/Apple liberado só nos hosts de login; nó `site` na lousa que acompanha a vista e esconde a página sob menus e flutuantes (`data-sobre-lousa`); login diz "programa não instalado" com o comando para copiar. Revisão de segurança sem achado |
-| CG-B Provedor OpenCode | a fazer | | teste à mão feito: 4 variáveis XDG, roda sem login |
+| CG-B Provedor OpenCode | feita | ver histórico | Lista `PROVEDORES` num lugar só; conta extra com as 4 XDG, padrão sem nenhuma; sem login; extras do Claude desligados; todo terminal OpenCode recebe `OPENCODE_DISABLE_CLAUDE_CODE=1` (o OpenCode lia as regras e skills de `~\.claude`); pastas XDG da conta padrão protegidas; contas padrão do Codex e do OpenCode chamam-se pelo nome da IA (não "Principal") (D92) |
 | CG-C Provedor Antigravity | bloqueada | | `agy` não instalado (teste à mão de 08/12); não trava a fila |
 | F19 Conferência final e roteiro de aceite | a fazer | | |
 
@@ -94,6 +94,8 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 
 - CG-D2: a página do site é nativa e fica por cima de todo o HTML; por isso ela some (e o corpo mostra um aviso) com menu aberto, quadro encostando num flutuante ou fora da área, e zoom abaixo de 50%. Outro quadro ou bloco arrastado por cima de um site fica por baixo da página; dica (`role=tooltip`) não esconde. A prova não clica na página (o clique da prova vai ao HTML): a página de teste clica no próprio link. A foto não mostra a página nativa. O site conta para a lousa não estar vazia (senão o convite ficava por baixo). Templates podem nascer em cima de um site. Login federado de empresa (ADFS) e "Entrar com X" no Grok ficam barrados pela lista fechada. O login Google dentro do quadro não foi testado de verdade.
 
+- CG-B: o `provedor-novo` suja o ambiente do processo do `rodar.mjs` antes do build (o build herda o HOME falso; não toca o HOME real) e usa a pasta fixa `~\.opencode-prova-oc` (duas cópias rodando a prova juntas podem tropeçar; pasta vazia, apagada no fim). Mandar ao agente no OpenCode usa a mesma digitação do Codex, provada só com o falso. A conta padrão do OpenCode aparece sozinha quando o `opencode` está no PATH.
+
 ## Bloqueios
 
 - Provas que já falham no código anterior (não são do front): `escrevendo` e `kanban`
@@ -117,6 +119,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
 | 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
 | 3 | 08–09/12/2026 | F2, F5a, F5b | feitas; fotos conferidas com `inicio.png`, `cor-roxo.png`, `dormindo.png`; provas `modelo`, `time`, `conectores` ajustadas à altura nova do quadro |
+| 12 | 10/12/2026 | CG-B | feita; fotos conferidas (Nova conta com OpenCode, Novo quadro com a conta OpenCode); provas verdes: `provedor-novo` (nova, com OpenCode falso e ambiente sujo), `git-conta`, `fantasmas`, `cabecalho`, `front-fotos` (claro e escuro), `templates`, `quadro-site`, `lateral`; revisão de segurança sem achado importante: os 3 menores viraram a proteção das pastas XDG (feita) e 2 notas da prova (ver Bloqueios); o Opus achou no `opencode.exe` que ele lê `~\.claude` e ligou o `OPENCODE_DISABLE_CLAUDE_CODE` |
 | 11 | 10/12/2026 | CG-D2a, CG-D2b, CG-D2c | feitas; CG-D2c depois do teste à mão do Sidney com 6 sites: o main lia o `estado.json` inteiro a cada `site:mostrar` (a cada quadro do pan, por site) e travava, e a página nativa chegava atrasada e "vazava" do quadro; agora o disco só é lido ao criar ou acordar, e a página some durante o movimento e volta 150 ms depois de parar (prova: um pan = um esconder + um mostrar). Le Chat recusa o navegador embutido (403 do anti-robô da Mistral), DeepSeek e Grok pedem conta, Qwen é lento por raciocinar; fotos conferidas (Novo quadro na aba Chat, claro e escuro; quadro de site na lousa); provas verdes: `quadro-site` (nova), `cabecalho`, `lateral`, `templates`, `front-fotos` (claro e escuro), `lousa-vazia`, `minimapa`, `paleta`; revisão de segurança sem achado; o Codex foi instalado no PC (0.175.0) |
 | 10 | 10/12/2026 | CG-A, CG-D1 | feitas; fotos do selo conferidas (aba e menu do quadro, gaveta, Novo quadro, Ajustes) com uma prova temporária que marca as contas como grátis; provas verdes: `cabecalho`, `lateral` (6/6 com a correção da gaveta), `templates`, `front-fotos` (claro e escuro); revisão de segurança da CG-D1 sem achado importante; o quadro de site ainda não aparece na tela (CG-D2) |
 | 9 | 10/12/2026 | F18a, F18b1, F18b2 | feitas; fotos conferidas (`alinhar-texto`, `escolher-forma`, cores em `bloco-agente`); provas verdes: `alinhar-texto` e `escolher-forma` (novas), `ferramentas`, `mexer-blocos`, `conectores`, `menu-conector`, `selecao`, `agente-escreve sem-claude`; `blocos nota` e `bloco-agente` falham como antes (ver Bloqueios); antes, correção da luva (`6acf31c`): gira com a lousa vazia e já na abertura |
