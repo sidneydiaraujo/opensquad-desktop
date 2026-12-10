@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { PerfilComConta, Quadro, Repo, TipoQuadro } from '../../../shared/model'
-import { BotoesAbrir, TituloDoBloco } from './BotoesNovo'
+import { CabecaNovo, RodapeNovo } from './BotoesNovo'
 import { sugerirSeparado } from './copia'
-import { PastasRecentes } from './PastasRecentes'
-import { AvisoPastaAmpla } from './PastaAmpla'
+import { CartoesConta } from './NovoConta'
+import { PastaNovo } from './NovoPasta'
+import { PassoNovo } from './NovoPasso'
+import { estadoDoPasso, iaDaConta } from './NovoRegras'
+import { TipoNovo } from './NovoTipo'
 
 interface Props {
   perfis: PerfilComConta[]
@@ -16,7 +19,7 @@ interface Props {
   repoInicial?: string
   /** "Abrir agente" de um bloco (T40.4): so agente; a conta fica a vista para o usuario conferir. */
   doBloco?: boolean
-  /** Onde a janelinha aparece, em pixels da tela. */
+  /** Onde o pedido nasceu, em pixels da tela. Desde o pedido 7 a janela abre no centro e nao usa isto. */
   tela: { x: number; y: number }
   aoCriar(repoId: string, tipo: TipoQuadro, perfilId: string, opcoes: { separado: boolean; kanban: boolean }): Promise<void>
   /** Quadro livre (D65): na pasta livre da conta, que o main acha. */
@@ -26,32 +29,10 @@ interface Props {
   aoCancelar(): void
 }
 
-const LARGURA = 340
-const ALTURA_MAX = 460
-
 /** Pasta onde esta conta trabalhou por ultimo; senao a pasta mais recente. */
 function pastaSugerida(repos: Repo[], perfilId: string): string | null {
   const daConta = [...repos].reverse().find((r) => r.perfilPadraoId === perfilId)
   return daConta?.id ?? repos[repos.length - 1]?.id ?? null
-}
-
-function ChipsConta(p: { perfis: PerfilComConta[]; marcada: string; aoMarcar(id: string): void }): React.JSX.Element {
-  return (
-    <div className="novo-opcoes" role="radiogroup" aria-label="Conta">
-      {p.perfis.map((perfil) => (
-        <button
-          key={perfil.id}
-          role="radio"
-          aria-checked={perfil.id === p.marcada}
-          className="chip-escolha"
-          style={{ '--cor': perfil.cor } as React.CSSProperties}
-          onClick={() => p.aoMarcar(perfil.id)}
-        >
-          {perfil.nome}
-        </button>
-      ))}
-    </div>
-  )
 }
 
 /**
@@ -90,33 +71,6 @@ function useLivre(perfilId: string, pastaPedida: boolean) {
   return { livre: pastaLivre !== null && (escolhido ?? true), pastaLivre, setLivre }
 }
 
-/** "Livre" (D65): sem escolher pasta; o projeto em que o agente mexer aparece sozinho na lateral. */
-function OpcaoLivre(p: { pasta: string; marcada: boolean; aoMarcar(): void }): React.JSX.Element {
-  return (
-    <div className="novo-pastas novo-livre" role="radiogroup" aria-label="Quadro livre">
-      <button role="radio" aria-checked={p.marcada} className="pasta-escolha" title={p.pasta} onClick={p.aoMarcar}>
-        <strong>✦ Livre, sem projeto</strong>
-        <span>{p.pasta} · o projeto aparece sozinho na lateral</span>
-      </button>
-    </div>
-  )
-}
-
-/** "Cópia separada" (T10.4, D18): branch e pasta proprias para o quadro novo. */
-function CaixaCopia(p: { marcada: boolean; sugerida: boolean; aceita: boolean; aoMudar(v: boolean): void }): React.JSX.Element {
-  return (
-    <label className="novo-copia" title="Uma cópia do repositório (git worktree) com uma branch só deste quadro">
-      <input type="checkbox" checked={p.marcada} disabled={!p.aceita} onChange={(e) => p.aoMudar(e.target.checked)} />
-      <span>
-        Cópia separada (branch própria)
-        {/* R1.5: antes a caixa vinha marcada em pasta sem git e o Criar era recusado */}
-        {!p.aceita && <small>Só na pasta principal de um repositório git; esta não é.</small>}
-        {p.aceita && p.sugerida && <small>Já tem um quadro nesta pasta: assim um não mexe no trabalho do outro.</small>}
-      </span>
-    </label>
-  )
-}
-
 /** A pasta marcada aceita copia separada? Enquanto o main nao respondeu, sim (como antes). */
 function useAceitaCopia(repoId: string | null): boolean {
   const [resposta, setResposta] = useState<{ repoId: string; sim: boolean } | null>(null)
@@ -132,26 +86,6 @@ function useAceitaCopia(repoId: string | null): boolean {
     }
   }, [repoId])
   return resposta?.repoId !== repoId || resposta.sim
-}
-
-/**
- * "Kanban do projeto" (A22): o agente segue o KANBAN.md do projeto. Ja vem marcada quando o projeto
- * tem um (o mesmo para todos os agentes dele); desmarcada, o agente abre sem kanban.
- */
-function CaixaKanban(p: { marcada: boolean; existe: boolean; aoMudar(v: boolean): void }): React.JSX.Element {
-  return (
-    <label className="novo-copia novo-kanban" title="Um KANBAN.md por projeto, fora do git, que os agentes atualizam a cada etapa">
-      <input type="checkbox" checked={p.marcada} onChange={(e) => p.aoMudar(e.target.checked)} />
-      <span>
-        Kanban do projeto (só agente)
-        <small>
-          {p.existe
-            ? 'Este projeto já tem um KANBAN.md: o agente usa o mesmo.'
-            : 'O agente cria um KANBAN.md e anota nele o andamento das tarefas.'}
-        </small>
-      </span>
-    </label>
-  )
 }
 
 /** O projeto da pasta marcada ja tem kanban? (o main procura; a tela so manda o id) */
@@ -171,10 +105,6 @@ function useKanbanDaPasta(repoId: string | null): boolean {
   return existe?.repoId === repoId && existe.sim
 }
 
-/**
- * "Novo quadro" (T5.3, D14): conta + pasta no mesmo gesto. Unica forma de abrir um quadro;
- * chega pelo duplo clique na lousa, arrastando o cartao da conta ou pelo Ctrl+K (sem botao desde a A35).
- */
 /** Conta, pasta e copia marcadas na janelinha, com as sugestoes de cada uma. */
 function useEscolhas({ perfis, repos, quadros, perfilInicial, repoInicial }: Props) {
   const inicial = repos.find((r) => r.id === repoInicial)
@@ -220,20 +150,107 @@ function useEscolhas({ perfis, repos, quadros, perfilInicial, repoInicial }: Pro
   }
 }
 
-/** A janelinha onde foi pedida, sem sair da tela. */
-const posicaoDaJanela = (tela: { x: number; y: number }) => ({
-  left: Math.max(8, Math.min(tela.x, window.innerWidth - LARGURA - 8)),
-  top: Math.max(8, Math.min(tela.y, window.innerHeight - ALTURA_MAX - 8)),
-})
+type Escolhas = ReturnType<typeof useEscolhas>
 
+/** Esc cancela; Enter abre (menos quando o foco esta num botao: ali o Enter e dele). */
+function useTeclasNovo(aoCancelar: () => void, abrir: () => void): void {
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') aoCancelar()
+      if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) abrir()
+    }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  })
+}
+
+interface PassosProps {
+  props: Props
+  escolhas: Escolhas
+  passo: number
+  tipo: TipoQuadro
+  aoTipo(t: TipoQuadro): void
+  aoPasso(n: number): void
+  aoErro(e: unknown): void
+  aoOutraPasta(): void
+}
+
+/** Os tres passos: conta, pasta e tipo. O passo "da vez" anda conforme o usuario escolhe. */
+function PassosNovo({ props, escolhas, passo, tipo, aoTipo, aoPasso, aoErro, aoOutraPasta }: PassosProps): React.JSX.Element {
+  const { repoId, marcarPasta } = escolhas
+  const doPerfil = props.perfis.find((p) => p.id === escolhas.perfilId)
+  const caminho = escolhas.livre ? escolhas.pastaLivre : (props.repos.find((r) => r.id === repoId)?.caminho ?? null)
+  return (
+    <>
+      <PassoNovo n={1} estado={estadoDoPasso(1, passo)} titulo="Conta">
+        <CartoesConta
+          perfis={props.perfis}
+          marcada={escolhas.perfilId}
+          aoMarcar={(id) => {
+            escolhas.setPerfilId(id)
+            aoPasso(2)
+          }}
+        />
+      </PassoNovo>
+      <PassoNovo n={2} estado={estadoDoPasso(2, passo)} titulo="Pasta">
+        <PastaNovo
+          repos={props.repos}
+          repoId={repoId}
+          caminho={caminho}
+          livre={escolhas.livre}
+          pastaLivre={escolhas.pastaLivre}
+          aoMarcarPasta={(id) => {
+            marcarPasta(id)
+            aoPasso(3)
+          }}
+          aoMarcarLivre={() => {
+            escolhas.marcarLivre()
+            aoPasso(3)
+          }}
+          aoTirar={(id) => props.aoTirarPasta(id).catch(aoErro)}
+          aoOutraPasta={aoOutraPasta}
+        />
+      </PassoNovo>
+      <PassoNovo n={3} estado={estadoDoPasso(3, passo)} titulo="Tipo">
+        <TipoNovo
+          doBloco={props.doBloco}
+          ia={iaDaConta(doPerfil?.provedor)}
+          tipo={tipo}
+          aoTipo={aoTipo}
+          ramo={
+            repoId && !escolhas.livre
+              ? { marcado: escolhas.separado, sugerido: escolhas.sugerida, aceita: escolhas.aceitaCopia, aoMudar: escolhas.setSeparado }
+              : null
+          }
+          kanban={
+            escolhas.temDestino
+              ? { marcado: escolhas.kanban, existe: !escolhas.livre && escolhas.kanbanExiste, aoMudar: escolhas.setKanban }
+              : null
+          }
+        />
+      </PassoNovo>
+    </>
+  )
+}
+
+/**
+ * "Novo quadro" (T5.3, D14): conta + pasta no mesmo gesto. Unica forma de abrir um quadro;
+ * chega pelo duplo clique na lousa, arrastando o cartao da conta ou pelo Ctrl+K (sem botao desde a A35).
+ * Pedido 7: janela no centro, em tres passos (conta, pasta, tipo) e um so botao "Abrir quadro".
+ */
 export function NovoQuadro(props: Props): React.JSX.Element {
-  const { perfis, repos, perfilInicial, tela, aoCriar, aoNovaPasta, aoTirarPasta, aoCancelar } = props
+  const { aoCriar, aoNovaPasta, aoCancelar } = props
   const escolhas = useEscolhas(props)
-  const { perfilId, setPerfilId, repoId, marcarPasta, sugerida, separado, setSeparado } = escolhas
+  const { perfilId, repoId, separado } = escolhas
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  // Agente ou terminal (do bloco: so agente). O passo "da vez" comeca na pasta: a conta ja vem marcada.
+  const [tipoEscolhido, setTipo] = useState<TipoQuadro>('agente')
+  const [passo, setPasso] = useState(2)
+  const tipo: TipoQuadro = props.doBloco ? 'agente' : tipoEscolhido
+  const mostrarErro = (e: unknown): void => setErro(e instanceof Error ? e.message : String(e))
 
-  async function abrir(tipo: TipoQuadro): Promise<void> {
+  async function abrir(): Promise<void> {
     if (!escolhas.temDestino || ocupado) return
     setOcupado(true)
     setErro(null)
@@ -242,7 +259,7 @@ export function NovoQuadro(props: Props): React.JSX.Element {
         ? props.aoCriarLivre(tipo, perfilId, { kanban: escolhas.kanban })
         : aoCriar(repoId, tipo, perfilId, { separado, kanban: escolhas.kanban }))
     } catch (e) {
-      setErro(e instanceof Error ? e.message : String(e))
+      mostrarErro(e)
       setOcupado(false)
     }
   }
@@ -252,57 +269,40 @@ export function NovoQuadro(props: Props): React.JSX.Element {
     try {
       const escolha = await window.lousa.repos.escolherPasta()
       if (!escolha) return
-      const conta = perfilInicial ?? escolha.sugestaoPerfilId ?? perfilId
+      const conta = props.perfilInicial ?? escolha.sugestaoPerfilId ?? perfilId
       const repo = await window.lousa.repos.adicionar(escolha.ficha, conta)
       aoNovaPasta(repo)
-      setPerfilId(conta)
-      marcarPasta(repo.id)
+      escolhas.setPerfilId(conta)
+      escolhas.marcarPasta(repo.id)
+      setPasso(3)
     } catch (e) {
-      setErro(e instanceof Error ? e.message : String(e))
+      mostrarErro(e)
     }
   }
 
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') aoCancelar()
-      if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) void abrir('agente')
-    }
-    window.addEventListener('keydown', tecla)
-    return () => window.removeEventListener('keydown', tecla)
-  })
+  useTeclasNovo(aoCancelar, () => void abrir())
 
-  const { left, top } = posicaoDaJanela(tela)
   return (
     <>
       <div className="novo-fundo" onMouseDown={aoCancelar} />
-      <div className="novo-quadro" role="dialog" aria-label="Novo quadro" style={{ left, top, width: LARGURA }}>
-        <TituloDoBloco doBloco={props.doBloco} />
-        <p className="novo-rotulo">Conta · quem paga</p>
-        <ChipsConta perfis={perfis} marcada={perfilId} aoMarcar={setPerfilId} />
-        <p className="novo-rotulo">Pasta · onde o trabalho fica</p>
-        {escolhas.pastaLivre && <OpcaoLivre pasta={escolhas.pastaLivre} marcada={escolhas.livre} aoMarcar={escolhas.marcarLivre} />}
-        {repos.length > 0 && (
-          <PastasRecentes
-            repos={repos}
-            marcada={escolhas.livre ? null : repoId}
-            aoMarcar={marcarPasta}
-            aoTirar={(id) =>
-              aoTirarPasta(id).catch((e: unknown) => setErro(e instanceof Error ? e.message : String(e)))
-            }
-          />
+      <div className="novo-quadro" role="dialog" aria-modal="true" aria-label="Novo quadro">
+        <CabecaNovo doBloco={props.doBloco} aoFechar={aoCancelar} />
+        <PassosNovo
+          props={props}
+          escolhas={escolhas}
+          passo={passo}
+          tipo={tipo}
+          aoTipo={setTipo}
+          aoPasso={setPasso}
+          aoErro={mostrarErro}
+          aoOutraPasta={() => void outraPasta()}
+        />
+        {erro && (
+          <p className="erro" role="alert">
+            {erro}
+          </p>
         )}
-        <button className="botao-pequeno" onClick={() => void outraPasta()}>
-          {repos.length > 0 ? 'Outra pasta…' : 'Escolher pasta…'}
-        </button>
-        <AvisoPastaAmpla repoId={escolhas.livre ? null : repoId} />
-        {repoId && !escolhas.livre && (
-          <CaixaCopia marcada={separado} sugerida={sugerida} aceita={escolhas.aceitaCopia} aoMudar={setSeparado} />
-        )}
-        {escolhas.temDestino && (
-          <CaixaKanban marcada={escolhas.kanban} existe={!escolhas.livre && escolhas.kanbanExiste} aoMudar={escolhas.setKanban} />
-        )}
-        {erro && <p className="erro" role="alert">{erro}</p>}
-        <BotoesAbrir desligado={!escolhas.temDestino || ocupado} doBloco={props.doBloco} aoAbrir={(tipo) => void abrir(tipo)} />
+        <RodapeNovo desligado={!escolhas.temDestino || ocupado} doBloco={props.doBloco} aoCancelar={aoCancelar} aoAbrir={() => void abrir()} />
       </div>
     </>
   )

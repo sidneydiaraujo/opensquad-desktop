@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Repo } from '../../../shared/model'
 
 interface Props {
@@ -7,13 +7,17 @@ interface Props {
   aoMarcar(repoId: string): void
   /** Tira a pasta da lista: fecha os quadros dela, nunca apaga arquivos. */
   aoTirar(repoId: string): Promise<void>
+  /** Pilulas que vem antes das pastas, no mesmo grupo (o "Livre", D65). */
+  antes?: ReactNode
 }
 
 /** Pastas recentes do "Novo quadro" (D14): escolher e tirar ficam no mesmo lugar. */
-export function PastasRecentes({ repos, marcada, aoMarcar, aoTirar }: Props): React.JSX.Element {
+export function PastasRecentes({ repos, marcada, aoMarcar, aoTirar, antes }: Props): React.JSX.Element | null {
   const [confirmando, setConfirmando] = useState<string | null>(null)
+  if (repos.length === 0 && !antes) return null
   return (
     <div className="novo-pastas" role="radiogroup" aria-label="Pasta">
+      {antes}
       {[...repos].reverse().map((r) =>
         confirmando === r.id ? (
           <div key={r.id} className="pasta-confirma">
@@ -43,7 +47,6 @@ export function PastasRecentes({ repos, marcada, aoMarcar, aoTirar }: Props): Re
               onClick={() => aoMarcar(r.id)}
             >
               <strong>{r.nome}</strong>
-              <span>{r.caminho}</span>
             </button>
             <button
               className="botao-fechar"

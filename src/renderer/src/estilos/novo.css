@@ -1,142 +1,409 @@
-/* Janela do novo quadro (T6.2): pasta, conta, tipo e a copia separada (T10.4). */
+/* Janela do novo quadro (T6.2, pedido 7 F14a): tres passos (conta, pasta, tipo) no centro, sobre um veu claro.
+   A base .janela de contas.css e da F14b: aqui so o que e do Novo quadro. */
 .novo-fundo {
   position: fixed;
   inset: 0;
   z-index: 20;
+  /* o app continua visivel atras: veu do tom da lousa (claro no claro, escuro no escuro) */
+  background: color-mix(in srgb, var(--chao) 62%, transparent);
+}
+
+@media (prefers-reduced-transparency: no-preference) {
+  .novo-fundo {
+    backdrop-filter: blur(3px);
+  }
 }
 
 .novo-quadro {
   position: fixed;
+  inset: 0;
   z-index: 21;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
+  gap: 16px;
+  width: min(560px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  padding: 20px 22px;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--papel);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-g);
+  border: 1px solid color-mix(in srgb, var(--linha) 60%, transparent);
+  border-radius: 22px;
   box-shadow: var(--sombra-2);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .novo-quadro {
+    animation: novo-entra 140ms ease-out;
+  }
+}
+
+@keyframes novo-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Cabecalho: titulo e o "x" cinza, sem borda */
+.novo-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .novo-titulo {
-  margin: 0 0 2px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--cor);
-}
-
-.novo-rotulo {
+  flex: 1;
   margin: 0;
-  font-size: 12px;
+  font: 600 18px var(--f-titulo);
+  color: var(--tinta);
+}
+
+.novo-cabeca .botao-fechar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--tinta-3);
+  border-radius: 8px;
+}
+
+.novo-cabeca .botao-fechar:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+/* Passos numerados: o da vez e cheio, os outros so o contorno, o resolvido ganha o ✓ */
+.novo-passo {
+  display: flex;
+  gap: 12px;
+}
+
+.novo-passo-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: 700 11px var(--f-titulo);
   color: var(--tinta-2);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--linha-forte);
 }
 
-.novo-opcoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip-escolha {
-  padding: 6px 12px;
-  color: var(--cor);
-  background: transparent;
-  border: 1px solid var(--cor);
-  border-radius: var(--r-pilula);
-  cursor: pointer;
-}
-
-.chip-escolha[aria-checked='true'] {
+.novo-passo-vez .novo-passo-n {
   color: var(--marca-tx);
-  background: var(--cor);
-  font-weight: 600;
+  background: var(--marca);
+  box-shadow: none;
 }
 
-.novo-pastas {
+.novo-passo-feito .novo-passo-n {
+  color: var(--ok);
+  background: var(--ok-bg);
+  box-shadow: none;
+}
+
+.novo-passo-corpo {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 4px;
-  max-height: 200px;
-  overflow-y: auto;
+  gap: 8px;
+  min-width: 0;
 }
 
-.pasta-escolha {
+.novo-passo-corpo > b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+/* Escolhas em cartao: conta, tipo, ramo (tres lado a lado) */
+.novo-opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Agente e Terminal ficam no grupo de radio, mas se encaixam na mesma grade do ramo */
+.novo-grupo {
+  display: contents;
+}
+
+.novo-cartao {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 6px 10px;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
   color: var(--tinta);
   text-align: left;
-  background: var(--papel-2);
+  background: var(--papel);
   border: 1px solid var(--linha);
-  border-radius: var(--raio-m);
+  border-radius: 12px;
   cursor: pointer;
 }
 
-.pasta-escolha span {
-  max-width: 100%;
+.novo-cartao:hover {
+  border-color: var(--linha-forte);
+}
+
+.novo-cartao strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.novo-cartao small {
+  display: block;
   font-size: 11px;
+  line-height: 1.35;
   color: var(--tinta-2);
+}
+
+.novo-cartao-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* o escolhido: contorno de 2px (1px de borda + 1px de sombra, sem mexer no tamanho) e fundo bem claro */
+.novo-cartao[aria-checked='true'],
+.novo-cartao:has(input:checked) {
+  background: color-mix(in srgb, var(--marca) 8%, var(--papel));
+  border-color: var(--marca);
+  box-shadow: 0 0 0 1px var(--marca);
+}
+
+.novo-cartao:focus-visible,
+.novo-cartao:has(input:focus-visible) {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* ramo e kanban ligam e desligam: a caixa de marcar cobre o cartao (e continua sendo um input de verdade) */
+.novo-cartao input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.novo-cartao:has(input:checked)::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--marca);
+}
+
+.novo-cartao:has(input:disabled) {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.novo-kanban {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Passo 2: o campo com o caminho e as pilulas */
+.novo-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  text-align: left;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.novo-campo .icone {
+  flex: none;
+  color: var(--tinta-2);
+}
+
+.novo-passo-vez .novo-campo,
+.novo-campo:focus-visible {
+  border-color: var(--marca);
+  box-shadow: 0 0 0 1px var(--marca);
+  outline: none;
+}
+
+.novo-campo-caminho {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pasta-escolha[aria-checked='true'] {
-  border-color: var(--marca);
-  box-shadow: inset 3px 0 0 var(--marca);
+.novo-campo-acao {
+  flex: none;
+  font-size: 12px;
+  color: var(--tinta-2);
 }
 
-.novo-botoes {
+.novo-pastas {
   display: flex;
-  gap: 8px;
-  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 92px;
+  /* folga para o contorno e para o "x" do canto nao serem cortados pelo scroll */
+  padding: 8px 6px 3px;
+  margin: -8px -6px -3px;
+  overflow-y: auto;
 }
 
-.quadro-conta:hover {
-  background: color-mix(in srgb, var(--cor) 15%, transparent);
-}
-
+.novo-livre,
 .pasta-linha {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  max-width: 100%;
 }
 
-.pasta-linha .pasta-escolha {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Cópia separada (T10.4, D18) */
-.novo-copia {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 13px;
+.pasta-escolha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
   cursor: pointer;
 }
 
-.novo-copia small {
-  display: block;
-  margin-top: 2px;
-  color: var(--tinta-2);
+.pasta-escolha:hover {
+  border-color: var(--linha-forte);
+}
+
+.pasta-escolha strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pasta-escolha small {
   font-size: 11px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+
+.pasta-escolha[aria-checked='true'] {
+  background: color-mix(in srgb, var(--marca) 8%, var(--papel));
+  border-color: var(--marca);
+  box-shadow: 0 0 0 1px var(--marca);
+}
+
+.pasta-escolha:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* tirar a pasta da lista: um "x" pequeno no canto da pilula, so ao passar o mouse ou focar */
+.pasta-linha .botao-fechar {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: 12px;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.pasta-linha:hover .botao-fechar,
+.pasta-linha:focus-within .botao-fechar {
+  opacity: 1;
+}
+
+.novo-pastas .pasta-confirma {
+  flex: 1 1 100%;
 }
 
 /* R2.10: pasta do usuario (ou acima dela): o agente enxerga as pastas das contas */
 .novo-aviso-ampla {
-  margin: 6px 0 2px;
-  padding: 6px 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
   font-size: 12px;
-  line-height: 1.35;
-  color: var(--esp);
-  background: color-mix(in srgb, var(--esp) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--esp) 45%, transparent);
-  border-radius: 6px;
+  line-height: 1.45;
+  color: var(--tinta);
+  background: var(--esp-bg);
+  border-radius: 10px;
 }
 
-/* D65: o quadro livre vem antes das pastas, separado delas */
-.novo-livre {
-  margin-bottom: 6px;
+.novo-aviso-ampla .icone {
+  flex: none;
+  margin-top: 1px;
+  color: var(--esp);
+}
+
+/* Rodape: a dica a esquerda; Cancelar e a acao principal a direita */
+.novo-rodape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.novo-dica {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.novo-quadro .novo-botoes {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.novo-quadro .novo-botoes button {
+  width: auto;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.novo-quadro .novo-botoes .botao-pequeno {
+  border-color: var(--linha-forte);
+}
+
+.quadro-conta:hover {
+  background: color-mix(in srgb, var(--cor) 15%, transparent);
 }

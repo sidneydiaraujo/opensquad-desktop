@@ -2,6 +2,7 @@
 // contas. Quem responde e o main (a tela nao sabe qual e a pasta do usuario); a resposta fica guardada
 // por pasta, porque cada quadro pergunta ao montar.
 import { useEffect, useState } from 'react'
+import { Icone } from '../componentes/Icone'
 
 const respostas = new Map<string, Promise<boolean>>()
 
@@ -36,7 +37,8 @@ export function AvisoPastaAmpla({ repoId }: { repoId: string | null }): React.JS
   if (!usePastaAmpla(repoId)) return null
   return (
     <p className="novo-aviso-ampla" role="note">
-      ⚠ {AVISO}
+      <Icone nome="alerta" tamanho={16} />
+      <span>{AVISO}</span>
     </p>
   )
 }

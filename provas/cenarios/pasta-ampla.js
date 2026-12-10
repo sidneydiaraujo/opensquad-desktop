@@ -37,7 +37,9 @@
   marcar('casa')
   await espera(500)
   const antes = todos('[data-quadro]').length
-  todos('.novo-botoes button').find((e) => e.textContent.includes('Abrir terminal'))?.click()
+  todos('.novo-tipo').find((e) => e.textContent.includes('Terminal'))?.click()
+  await espera(150)
+  q('.novo-botoes .botao-principal')?.click()
   await ate(() => todos('[data-quadro]').length > antes)
   await espera(800)
   r.terminalSemSinal = !q('.quadro-pasta-ampla')

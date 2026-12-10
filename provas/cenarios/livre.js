@@ -33,11 +33,11 @@
     // 1. Novo quadro: "Livre" ja vem marcado
     duploCliqueNaLousa()
     await ate(() => q('.novo-quadro'))
-    todos('.chip-escolha').find((e) => e.textContent === 'Pessoal')?.click()
+    todos('.chip-escolha').find((e) => e.querySelector('strong')?.textContent === 'Pessoal')?.click()
     r.livreMarcado = await ate(() => q('.novo-livre [role="radio"]')?.getAttribute('aria-checked') === 'true')
     r.semCopia = !q('.novo-copia input[type="checkbox"]:not(.novo-kanban input)') || !todos('.novo-copia').some((e) => /Cópia separada/.test(e.textContent))
     await prova.foto('1-novo')
-    todos('.novo-botoes button').find((e) => e.textContent.includes('Abrir agente'))?.click()
+    q('.novo-botoes .botao-principal')?.click()
     r.nasceu = await ate(() => todos('[data-quadro]').length === 1, 60)
     const id = q('[data-quadro]')?.getAttribute('data-quadro') ?? ''
     const estado1 = await window.lousa.lousa.carregar()

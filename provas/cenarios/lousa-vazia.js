@@ -35,13 +35,13 @@
     r.texto = recado()?.textContent ?? ''
     // fora do ReactFlow ele ficava escondido atras do fundo da lousa (visto na foto, nao no DOM)
     r.recadoDentroDaLousa = !!recado()?.closest('.react-flow') && getComputedStyle(recado()).visibility === 'visible'
-    r.botoes = todos('.lousa-vazia button').map((b) => b.textContent.trim())
+    r.botoes = todos('.lousa-vazia-acoes button').map((b) => b.textContent.trim())
     r.semBotaoNota = !q('.botao-nova-nota')
     await prova.foto('1-vazia')
   })
 
   await passo('2 botao e duplo clique no recado', async () => {
-    todos('.lousa-vazia button').find((b) => b.textContent.includes('Novo quadro'))?.click()
+    todos('.lousa-vazia-acoes button').find((b) => b.textContent.includes('Novo quadro'))?.click()
     r.botaoAbriu = await ate(() => !!q('.novo-quadro'))
     await prova.eventos([
       { type: 'keyDown', keyCode: 'Escape' },
@@ -84,9 +84,11 @@
     const pano = q('.react-flow__pane').getBoundingClientRect()
     await duploClique(Math.round(pano.left + 160), Math.round(pano.bottom - 160))
     await ate(() => !!q('.novo-quadro'))
-    todos('.chip-escolha').find((e) => e.textContent === 'Pessoal')?.click()
+    todos('.chip-escolha').find((e) => e.querySelector('strong')?.textContent === 'Pessoal')?.click()
     await espera(300)
-    todos('.novo-botoes button').find((e) => e.textContent.includes('Abrir terminal'))?.click()
+    todos('.novo-tipo').find((e) => e.textContent.includes('Terminal'))?.click()
+    await espera(150)
+    q('.novo-botoes .botao-principal')?.click()
     r.nasceu = await ate(() => todos('[data-quadro]').length === 1, 60)
     r.recadoSumiu = await ate(() => !recado())
     await prova.foto('4-com-quadro')

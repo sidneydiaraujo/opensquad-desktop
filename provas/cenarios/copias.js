@@ -38,7 +38,9 @@
     await espera(300)
     const janelinha = { marcada: q('.novo-copia input')?.checked, dica: q('.novo-copia small')?.textContent ?? null }
     if (foto) await prova.foto(foto)
-    clicarTexto('.novo-botoes button', 'Abrir terminal')
+    clicarTexto('.novo-tipo', 'Terminal')
+    await espera(150)
+    q('.novo-botoes .botao-principal')?.click()
     await ate(() => ids().length > antes.length)
     const id = ids().find((i) => !antes.includes(i))
     const pasta = q(`[data-quadro="${id}"] .quadro-pasta`)
