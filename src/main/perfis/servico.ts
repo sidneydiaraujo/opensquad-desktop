@@ -1,7 +1,7 @@
 // Regra das contas: junta o que foi detectado no PC com o que o usuario ajustou
 // (nome) e com o status de login lido de cada uma (T1.6).
 import { join } from 'node:path'
-import type { EstadoSalvo, GitDaConta, Perfil, PerfilComConta, PerfilId, Provedor, StatusConta } from '../../shared/model'
+import type { EstadoSalvo, GitDaConta, Perfil, PerfilComConta, PerfilId, PlanoConta, Provedor, StatusConta } from '../../shared/model'
 import type { Armazem } from '../estado/armazem'
 import { normalizarGit } from './git'
 import { slugConta } from './slug'
@@ -78,6 +78,17 @@ export class ServicoPerfis {
     return { ...perfil, conta: await this.conta(perfil) }
   }
 
+  /** Plano informado pelo usuario (D90); null apaga e volta a "nao informado". */
+  async definirPlano(perfilId: PerfilId, plano: PlanoConta | null): Promise<PerfilComConta> {
+    this.obter(perfilId)
+    const estado = this.deps.armazem.carregar()
+    const { tipoPlano: _antigo, ...resto } = estado.perfis[perfilId] ?? {}
+    estado.perfis[perfilId] = plano ? { ...resto, tipoPlano: plano } : resto
+    this.deps.armazem.salvar(estado)
+    const perfil = this.obter(perfilId)
+    return { ...perfil, conta: await this.conta(perfil) }
+  }
+
   /** Pasta do quadro livre da conta (D65); null tira. Quem confere que a pasta existe e o handler. */
   async definirPastaLivre(perfilId: PerfilId, caminho: string | null): Promise<PerfilComConta> {
     this.obter(perfilId)
@@ -90,7 +101,7 @@ export class ServicoPerfis {
   }
 
   /** T1.8: cria a pasta vazia da conta e marca `criada`, para ela ser detectada antes do login. */
-  async criar(provedor: Provedor, nome: string): Promise<PerfilComConta> {
+  async criar(provedor: Provedor, nome: string, plano?: PlanoConta): Promise<PerfilComConta> {
     const slug = slugConta(nome)
     if (slug === '') throw new Error('Nome inválido')
     if (slug === RESERVADOS[provedor]) throw new Error('Nome reservado')
@@ -98,7 +109,7 @@ export class ServicoPerfis {
     if (this.perfis().some((p) => p.id === id)) throw new Error('Já existe uma conta com esse nome')
     this.deps.criarPasta(join(this.deps.home, provedor === 'claude' ? `.claude-${slug}` : `.codex-${slug}`))
     const estado = this.deps.armazem.carregar()
-    estado.perfis[id] = { ...estado.perfis[id], nome: nome.trim(), provedor, criada: true }
+    estado.perfis[id] = { ...estado.perfis[id], nome: nome.trim(), provedor, criada: true, ...(plano ? { tipoPlano: plano } : {}) }
     this.deps.armazem.salvar(estado)
     const perfil = this.obter(id)
     return { ...perfil, conta: await this.conta(perfil) }

@@ -2,13 +2,14 @@
 // O main cria a pasta vazia da conta; o login e feito depois, no primeiro quadro. Abre de dentro de Configuracoes,
 // Contas: o veu cobre a tela e o Esc / "Cancelar" volta para a lista.
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import type { Provedor } from '../../../shared/model'
+import type { PlanoConta, Provedor } from '../../../shared/model'
+import { EscolhaPlano } from '../config/PlanoDaConta'
 import { Icone } from './Icone'
 import { mensagemDe } from './erro'
 import { pastaDaConta, seloDaConta } from './pastaDaConta'
 
 interface Props {
-  aoCriar(provedor: Provedor, nome: string): Promise<void>
+  aoCriar(provedor: Provedor, nome: string, plano?: PlanoConta): Promise<void>
   aoCancelar(): void
 }
 
@@ -30,13 +31,15 @@ function Bolinha({ numero, atual }: { numero: number; atual: number }): React.JS
 interface PassosProps {
   provedor: Provedor
   nome: string
+  plano: PlanoConta | null
   atual: number
   aoEscolher(provedor: Provedor): void
   aoDigitar(nome: string): void
+  aoPlano(plano: PlanoConta | null): void
 }
 
 /** Os tres passos: 1 qual IA, 2 nome, 3 pasta da conta (so mostra onde a pasta vai nascer). */
-function Passos({ provedor, nome, atual, aoEscolher, aoDigitar }: PassosProps): React.JSX.Element {
+function Passos({ provedor, nome, plano, atual, aoEscolher, aoDigitar, aoPlano }: PassosProps): React.JSX.Element {
   const selo = seloDaConta(nome)
   return (
     <div className="nova-conta-passos">
@@ -86,6 +89,13 @@ function Passos({ provedor, nome, atual, aoEscolher, aoDigitar }: PassosProps): 
           <p className="nova-conta-ajuda">
             {selo ? `A letra ${selo} vira o selo dos quadros desta conta.` : 'A primeira letra vira o selo dos quadros desta conta.'}
           </p>
+          <span className="nova-conta-rotulo">Plano</span>
+          <EscolhaPlano valor={plano} rotuloNulo="Não sei" aoEscolher={aoPlano} />
+          <p className="nova-conta-ajuda">
+            {provedor === 'claude'
+              ? 'No Claude o Mãozinha descobre sozinho depois do login.'
+              : 'Conta grátis ganha o selo GRÁTIS nos quadros, para você lembrar do limite curto.'}
+          </p>
         </div>
       </div>
 
@@ -105,6 +115,7 @@ export function NovaConta({ aoCriar, aoCancelar }: Props): React.JSX.Element {
   const [provedor, setProvedor] = useState<Provedor>('claude')
   const [escolheu, setEscolheu] = useState(false)
   const [nome, setNome] = useState('')
+  const [plano, setPlano] = useState<PlanoConta | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [criando, setCriando] = useState(false)
   const vazio = nome.trim() === ''
@@ -117,7 +128,7 @@ export function NovaConta({ aoCriar, aoCancelar }: Props): React.JSX.Element {
     setCriando(true)
     setErro(null)
     try {
-      await aoCriar(provedor, nome.trim())
+      await aoCriar(provedor, nome.trim(), plano ?? undefined)
     } catch (falha) {
       setErro(mensagemDe(falha))
       setCriando(false)
@@ -152,12 +163,14 @@ export function NovaConta({ aoCriar, aoCancelar }: Props): React.JSX.Element {
         <Passos
           provedor={provedor}
           nome={nome}
+          plano={plano}
           atual={atual}
           aoEscolher={(p) => {
             setProvedor(p)
             setEscolheu(true)
           }}
           aoDigitar={setNome}
+          aoPlano={setPlano}
         />
 
         {erro && (

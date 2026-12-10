@@ -1,4 +1,5 @@
 import type { PerfilComConta } from '../../../shared/model'
+import { SeloPlano } from '../componentes/SeloPlano'
 import { useUsoConta } from '../topo/UsoConta'
 import { classeDaBolinha } from '../topo/IconeConta'
 import { abaDaConta } from './abaDaConta'
@@ -22,7 +23,8 @@ function CartaoConta(p: { perfil: PerfilComConta; marcada: boolean; aoMarcar(): 
     >
       <span className="novo-cartao-nome">
         <span className={classeDaBolinha(aba.cheia)} data-letra={aba.letra} aria-hidden="true" />
-        <strong>{aba.nome}</strong>
+        <strong className="novo-cartao-titulo">{aba.nome}</strong>
+        <SeloPlano perfil={perfil} />
       </span>
       <small>{detalhe}</small>
     </button>

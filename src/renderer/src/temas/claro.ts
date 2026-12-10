@@ -53,6 +53,8 @@ export const CLARO: Tema = {
   'cabecalho-texto': '#1F2128',
   'acao-ampliar': '#1D5FC4',
   'acao-fechar': '#C62F22',
+  'selo-gratis-fundo': '#E3EAE5',
+  'selo-gratis-tinta': '#38483E',
 
   // blocos (F18a): fundo e contorno de cada cor; valores `--b-*` e `--bt-*` do prototipo (giz: sem par no prototipo; areia de ΔE2000 10,6 contra o laranja)
   'bloco-amarelo': '#FFF2A8',

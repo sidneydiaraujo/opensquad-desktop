@@ -24,6 +24,7 @@ import type {
   PainelAgente,
   OndeEscreve,
   PerfilComConta,
+  PlanoConta,
   PrefCompactar,
   Posicao,
   Provedor,
@@ -58,6 +59,7 @@ export const IPC = {
   perfisAtualizarConta: 'perfis:atualizarConta',
   perfisCriar: 'perfis:criar',
   perfisDefinirGit: 'perfis:definirGit',
+  perfisDefinirPlano: 'perfis:definirPlano', // selo GRATIS/PAGO informado pelo usuario (D90)
   perfisDefinirPastaLivre: 'perfis:definirPastaLivre', // onde nasce o quadro livre da conta (D65)
   perfisUso: 'perfis:uso',
   perfisUsoMudou: 'perfis:usoMudou', // evento main -> tela (uso da conta, T20.1)
@@ -174,9 +176,11 @@ export interface LousaApi {
     renomear(perfilId: string, nome: string): Promise<PerfilComConta>
     atualizarConta(perfilId: string): Promise<StatusConta>
     /** Cria a pasta vazia da conta nova (T1.8); o login vem depois, pelo cartao. */
-    criar(provedor: Provedor, nome: string): Promise<PerfilComConta>
+    criar(provedor: Provedor, nome: string, plano?: PlanoConta): Promise<PerfilComConta>
     /** Nome, e-mail e GitHub proprio da conta (C1, D42); null = usa o git do PC. */
     definirGit(perfilId: string, git: GitDaConta | null): Promise<PerfilComConta>
+    /** Plano da conta informado pelo usuario (D90); null apaga (volta a "nao informado"). */
+    definirPlano(perfilId: string, plano: PlanoConta | null): Promise<PerfilComConta>
     /** Pasta do quadro livre da conta (D65): a `ficha` do seletor de pasta; null tira. */
     definirPastaLivre(perfilId: string, ficha: string | null): Promise<PerfilComConta>
     /** Uso de cada conta Claude que ja teve um agente falando (T20.1); so em memoria. */

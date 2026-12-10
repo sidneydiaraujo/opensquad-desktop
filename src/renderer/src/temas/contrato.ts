@@ -62,6 +62,8 @@ const TOKENS_COR_BASE = [
   'pasta', 'diff-mais', 'diff-mais-fundo', 'diff-menos', 'diff-menos-fundo',
   'time-1', 'time-2', 'time-3', 'time-4', 'time-5',
   'cabecalho-texto', 'acao-ampliar', 'acao-fechar',
+  // selo GRATIS da conta (D90): cinza-esverdeado neutro, nunca coral nem laranja
+  'selo-gratis-fundo', 'selo-gratis-tinta',
 ] as const
 export type TokenCor = (typeof TOKENS_COR_BASE)[number] | TokenBloco
 export const TOKENS_COR: readonly TokenCor[] = [...TOKENS_COR_BASE, ...TOKENS_BLOCO]
@@ -144,6 +146,8 @@ export const PARES_CONTRASTE: readonly ParContraste[] = [
   t('acao-fechar', 'papel-2'),
   t('cabecalho-texto', 'papel'),
   t('cabecalho-texto', 'papel-2'),
+  // selo GRATIS (D90): texto sobre o proprio fundo opaco
+  t('selo-gratis-tinta', 'selo-gratis-fundo'),
   // nota
   t('nota-tx', 'nota'),
   // diff (linhas sobre o fundo de terminal)

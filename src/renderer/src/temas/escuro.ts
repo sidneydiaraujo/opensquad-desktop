@@ -53,6 +53,8 @@ export const ESCURO: Tema = {
   'cabecalho-texto': '#F4F2EC',
   'acao-ampliar': '#6FB8FF',
   'acao-fechar': '#FF6B5E',
+  'selo-gratis-fundo': '#2F3A33',
+  'selo-gratis-tinta': '#B7CABD',
 
   // blocos (F18a): fundo e contorno de cada cor; valores `--b-*` e `--bt-*` do prototipo (giz: sem par no prototipo; tom de terra de ΔE2000 11,0 contra o amarelo)
   'bloco-amarelo': '#4A4224',

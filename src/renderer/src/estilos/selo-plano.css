@@ -1,0 +1,53 @@
+/* Selo GRATIS da conta (D90): pilula pequena, cinza-esverdeada, nunca coral nem laranja.
+   Nao encolhe: quem cede espaco e o nome da conta (reticencias). */
+.selo-plano {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: var(--r-pilula, 999px);
+  background: var(--selo-gratis-fundo);
+  color: var(--selo-gratis-tinta);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* Onde o selo divide a linha com o nome da conta (aba do quadro e lista do menu), o nome encolhe
+   com reticencias e o selo fica inteiro. */
+.aba-nome,
+.novo-cartao-titulo,
+.conta-menu-nome strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conta-menu-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.conta-menu-item > span:nth-child(2) {
+  min-width: 0;
+}
+
+/* Campo "Plano" do cartao da conta nos Ajustes (config/PlanoDaConta.tsx) */
+.config-plano-conta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.config-plano-rotulo {
+  color: var(--tinta-2);
+}

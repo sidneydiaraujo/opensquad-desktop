@@ -31,7 +31,7 @@ const completo: EstadoSalvo = {
   ...estado,
   perfis: {
     ...estado.perfis,
-    pessoal: { nome: 'Pessoal', cor: '#22c55e', raizes: ['C:\\p'], git: { nome: 'S', email: 's@x', githubProprio: true } },
+    pessoal: { nome: 'Pessoal', cor: '#22c55e', raizes: ['C:\\p'], git: { nome: 'S', email: 's@x', githubProprio: true }, tipoPlano: 'gratis' },
   },
   quadros: [
     {
@@ -118,6 +118,19 @@ describe('criarArmazem: item ruim nao apaga a lousa (R1.2)', () => {
     expect(Object.keys(lido.perfis)).not.toContain('ruim')
     expect(lido.viewport).toEqual({ x: 0, y: 0, zoom: 1 })
     expect(lido.quadros).toHaveLength(2)
+  })
+
+  it('perfil antigo sem o campo passa; valor estranho some sem derrubar o perfil', () => {
+    const perfis = {
+      antigo: { nome: 'Antigo' },
+      estranho: { nome: 'Estranho', cor: '#22c55e', tipoPlano: 'platina' },
+      certo: { nome: 'Certo', tipoPlano: 'pago' },
+    }
+    const { arquivo } = gravar({ ...completo, perfis })
+    const lido = criarArmazem(arquivo).carregar()
+    expect(lido.perfis.antigo).toEqual({ nome: 'Antigo' })
+    expect(lido.perfis.estranho).toEqual({ nome: 'Estranho', cor: '#22c55e' })
+    expect(lido.perfis.certo).toEqual({ nome: 'Certo', tipoPlano: 'pago' })
   })
 })
 

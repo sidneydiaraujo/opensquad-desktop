@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState, type JSX } from 'react'
 import type { PerfilComConta, Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
+import { SeloPlano } from '../componentes/SeloPlano'
 import '../estilos/gaveta-quadros.css'
 import { aoPedirFoco, aoPedirMostrar, pedirFoco, pedirNovoQuadro } from '../lousa/foco'
 import { useMapaAtencao } from '../lousa/useAtencao'
@@ -39,7 +40,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
   )
 }
 
-function LinhaQuadro({ item, emFoco }: { item: ItemQuadro; emFoco: boolean }): JSX.Element {
+function LinhaQuadro({ item, emFoco, perfil }: { item: ItemQuadro; emFoco: boolean; perfil?: PerfilComConta }): JSX.Element {
   return (
     <li>
       <button
@@ -52,6 +53,7 @@ function LinhaQuadro({ item, emFoco }: { item: ItemQuadro; emFoco: boolean }): J
       >
         <span className={`gq-bola gq-bola-${item.tom}`} aria-hidden />
         <span className="gq-nome">{item.nome}</span>
+        {perfil && <SeloPlano perfil={perfil} />}
         <small className="gq-lado" title={item.conta}>
           {item.sigla}
         </small>
@@ -117,6 +119,8 @@ export function GavetaQuadros({ repos, quadros, perfis, oculto, aoRecolher }: Pr
   const emFoco = useQuadroEmFoco()
   const listas = useMemo(() => listasDaGaveta({ quadros, repos, perfis, mapa, termo }), [quadros, repos, perfis, mapa, termo])
   const buscando = termo.trim() !== ''
+  const perfilDoQuadro = (quadroId: string): PerfilComConta | undefined =>
+    perfis.find((p) => p.id === quadros.find((q) => q.id === quadroId)?.perfilId)
   return (
     <CascaGaveta
       nome="quadros"
@@ -132,7 +136,7 @@ export function GavetaQuadros({ repos, quadros, perfis, oculto, aoRecolher }: Pr
           <Secao titulo="Por conta">
             <ul>
               {listas.porConta.map((i) => (
-                <LinhaQuadro key={i.quadroId} item={i} emFoco={i.quadroId === emFoco} />
+                <LinhaQuadro key={i.quadroId} item={i} emFoco={i.quadroId === emFoco} perfil={perfilDoQuadro(i.quadroId)} />
               ))}
             </ul>
           </Secao>

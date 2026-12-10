@@ -32,7 +32,12 @@ function montar() {
   const servico = new ServicoPerfis({
     armazem,
     // o detectar falso aplica o nome ajustado, como o real
-    detectar: (ajustes) => [...PERFIS, ...criadas(ajustes)].map((p) => ({ ...p, nome: ajustes[p.id]?.nome ?? p.nome })),
+    detectar: (ajustes) =>
+      [...PERFIS, ...criadas(ajustes)].map((p) => ({
+        ...p,
+        nome: ajustes[p.id]?.nome ?? p.nome,
+        ...(ajustes[p.id]?.tipoPlano ? { tipoPlano: ajustes[p.id]?.tipoPlano } : {}),
+      })),
     lerConta: async (perfil): Promise<StatusConta> => {
       leituras.push(perfil.id)
       return { logado: true, email: `${perfil.id}@exemplo.com`, plano: 'pro', erro: null }
@@ -136,6 +141,28 @@ describe('ServicoPerfis', () => {
     await servico.definirPastaLivre('pessoal', null)
     expect(estado().perfis.pessoal).toEqual({ nome: 'Casa' })
     await expect(servico.definirPastaLivre('nada', null)).rejects.toThrow('Conta não encontrada')
+  })
+
+  it('definirPlano guarda o plano, mantem o resto e null apaga (D90)', async () => {
+    const { servico, estado } = montar()
+    await servico.renomear('pessoal', 'Casa')
+    const grat = await servico.definirPlano('pessoal', 'gratis')
+    expect(grat.tipoPlano).toBe('gratis')
+    expect(estado().perfis.pessoal).toEqual({ nome: 'Casa', tipoPlano: 'gratis' })
+    await servico.definirPlano('pessoal', 'pago')
+    expect(estado().perfis.pessoal).toEqual({ nome: 'Casa', tipoPlano: 'pago' })
+    const sem = await servico.definirPlano('pessoal', null)
+    expect(sem.tipoPlano).toBeUndefined()
+    expect(estado().perfis.pessoal).toEqual({ nome: 'Casa' })
+    await expect(servico.definirPlano('nada', 'pago')).rejects.toThrow('Conta não encontrada')
+  })
+
+  it('criar com plano grava o tipoPlano; sem plano nao grava o campo (D90)', async () => {
+    const { servico, estado } = montar()
+    await servico.criar('codex', 'Gratis', 'gratis')
+    expect(estado().perfis['cx:gratis']).toEqual({ nome: 'Gratis', provedor: 'codex', criada: true, tipoPlano: 'gratis' })
+    await servico.criar('codex', 'Outra')
+    expect(estado().perfis['cx:outra']).toEqual({ nome: 'Outra', provedor: 'codex', criada: true })
   })
 
   it('definirGit recusa conta desconhecida e e-mail invalido sem gravar', async () => {

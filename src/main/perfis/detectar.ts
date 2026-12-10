@@ -75,9 +75,14 @@ function perfisDaFamilia(deps: DepsDeteccao, ajustes: Ajustes, familia: Familia)
 }
 
 /** Os ajustes opcionais que so entram quando existem (git D42, pasta livre D65, compartilhado D68). */
-function opcionais(ajuste: Ajustes[string] | undefined): Pick<Perfil, 'git' | 'pastaLivre' | 'compartilhado'> {
-  const { git, pastaLivre, compartilhado } = ajuste ?? {}
-  return { ...(git ? { git } : {}), ...(pastaLivre ? { pastaLivre } : {}), ...(compartilhado ? { compartilhado } : {}) }
+function opcionais(ajuste: Ajustes[string] | undefined): Pick<Perfil, 'git' | 'pastaLivre' | 'compartilhado' | 'tipoPlano'> {
+  const { git, pastaLivre, compartilhado, tipoPlano } = ajuste ?? {}
+  return {
+    ...(git ? { git } : {}),
+    ...(pastaLivre ? { pastaLivre } : {}),
+    ...(compartilhado ? { compartilhado } : {}),
+    ...(tipoPlano ? { tipoPlano } : {}),
+  }
 }
 
 export function detectarPerfis(deps: DepsDeteccao, ajustes: Ajustes): Perfil[] {

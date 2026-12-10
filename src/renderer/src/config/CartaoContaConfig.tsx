@@ -6,12 +6,14 @@ import type { PerfilComConta } from '../../../shared/model'
 import { GitDaContaSecao } from '../componentes/GitDaConta'
 import { JanelaLogin } from '../componentes/JanelaLogin'
 import { PastaLivreSecao } from '../componentes/PastaLivre'
+import { SeloPlano } from '../componentes/SeloPlano'
 import { RepoCompartilhadoSecao } from '../componentes/RepoCompartilhado'
 import { mensagemDe } from '../componentes/erro'
 import { abaDaConta } from '../lousa/abaDaConta'
 import { useUsoConta } from '../topo/UsoConta'
 import { avisoDeEmail, type Contas } from '../topo/useContas'
 import { linhaDaConta, resumoDoGit } from './contaResumo'
+import { PlanoDaContaSecao } from './PlanoDaConta'
 
 const NOME_DO_PROVEDOR = { claude: 'Claude', codex: 'Codex' } as const
 
@@ -130,6 +132,7 @@ export function CartaoContaConfig({ perfil, contas, todos }: Props): React.JSX.E
         <div className="config-conta-nome">
           <strong>
             {perfil.nome}
+            <SeloPlano perfil={perfil} />
             <span className="config-selo config-selo-provedor">{NOME_DO_PROVEDOR[perfil.provedor]}</span>
             {perfil.ehPadrao && (
               <span className="config-selo" title="Mesma conta do VSCode e dos terminais fora da Mãozinha">
@@ -162,6 +165,7 @@ export function CartaoContaConfig({ perfil, contas, todos }: Props): React.JSX.E
       {editando && (
         <div className="config-conta-edicao">
           <EdicaoBasica perfil={perfil} contas={contas} aoEntrar={() => setEntrando(true)} />
+          <PlanoDaContaSecao perfil={perfil} aoSalvar={(plano) => contas.definirPlano(perfil, plano)} />
           <PastaLivreSecao perfil={perfil} aoSalvar={(ficha) => contas.definirPastaLivre(perfil, ficha)} />
           <GitDaContaSecao perfil={perfil} aoSalvar={(git) => contas.definirGit(perfil, git)} />
           <RepoCompartilhadoSecao

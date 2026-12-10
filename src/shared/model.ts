@@ -7,6 +7,9 @@ export type PerfilId = string
 // claude: 'principal' para ~/.claude; o sufixo em minúsculas de ~/.claude-<sufixo>
 // codex:  'cx:padrao' para ~/.codex; 'cx:<sufixo>' para ~/.codex-<sufixo>
 
+// Plano da conta (D90): informado pelo usuário; no Claude o app também lê o `subscriptionType`.
+export type PlanoConta = 'gratis' | 'pago'
+
 export interface Perfil {
   id: PerfilId
   provedor: Provedor
@@ -18,6 +21,7 @@ export interface Perfil {
   git?: GitDaConta    // ausente = o terminal usa o git e o GitHub do PC (C1, D42)
   pastaLivre?: string // onde nasce o quadro livre desta conta (D65); ausente = a conta nao tem quadro livre
   compartilhado?: RepoCompartilhado // repositório compartilhado da conta (D68); ausente = nenhum
+  tipoPlano?: PlanoConta // informado pelo usuário (D90); ausente = não informado
 }
 
 // Repositório compartilhado da conta (D68): o endereço https e a cópia local que o Mãozinha mantém.
@@ -194,7 +198,7 @@ export interface UsoConta {
 
 export interface EstadoSalvo {        // %APPDATA%\lousa-ia\estado.json
   versao: 2           // 1 = lousa com molduras, migrada ao carregar (estado/migrar.ts)
-  perfis: Record<PerfilId, { nome?: string; cor?: string; raizes?: string[]; provedor?: Provedor; criada?: boolean; git?: GitDaConta; pastaLivre?: string; compartilhado?: RepoCompartilhado }>
+  perfis: Record<PerfilId, { nome?: string; cor?: string; raizes?: string[]; provedor?: Provedor; criada?: boolean; git?: GitDaConta; pastaLivre?: string; compartilhado?: RepoCompartilhado; tipoPlano?: PlanoConta }>
   // só o que o usuário mudou; criada = conta criada pelo app (a pasta pode estar vazia)
   repos: Repo[]
   quadros: Quadro[]

@@ -50,8 +50,8 @@ export function SecaoContas({ contas }: { contas: Contas }): React.JSX.Element {
       </div>
       {criando ? (
         <NovaConta
-          aoCriar={async (provedor, nome) => {
-            await contas.criar(provedor, nome)
+          aoCriar={async (provedor, nome, plano) => {
+            await contas.criar(provedor, nome, plano)
             setCriando(false)
           }}
           aoCancelar={() => setCriando(false)}

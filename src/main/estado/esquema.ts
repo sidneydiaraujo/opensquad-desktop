@@ -20,6 +20,7 @@ const Perfil = z.object({
     .optional()
     .catch(undefined),
   compartilhado: z.object({ url: z.string(), pasta: z.string() }).optional().catch(undefined),
+  tipoPlano: z.enum(['gratis', 'pago']).optional().catch(undefined),
 })
 
 const Repo = z.object({

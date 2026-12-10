@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PerfilComConta, TipoQuadro } from '../../../shared/model'
+import { SeloPlano } from '../componentes/SeloPlano'
 import { useFecharFora } from '../componentes/useFecharFora'
 import { abaDaConta } from './abaDaConta'
 
@@ -60,7 +61,10 @@ function ListaContas(p: {
         >
           <span className="bolinha" aria-hidden="true" />
           <span>
-            <strong>{c.nome}</strong>
+            <span className="conta-menu-nome">
+              <strong>{c.nome}</strong>
+              <SeloPlano perfil={c} />
+            </span>
             <small>{[c.conta.plano, c.conta.logado ? null : 'sem login'].filter(Boolean).join(' · ')}</small>
           </span>
           {c.id === p.atual && <span aria-label="atual">✓</span>}
@@ -114,7 +118,8 @@ export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.
         <span className={`aba-mono${aba.cheia ? '' : ' aba-mono-vazia'}`} aria-hidden="true">
           {aba.letra}
         </span>
-        {aba.nome}
+        <span className="aba-nome">{aba.nome}</span>
+        {perfil && <SeloPlano perfil={perfil} />}
         {aba.provedor && <span className="aba-provedor">{aba.provedor}</span>}
       </button>
       {lugar &&

@@ -1,6 +1,6 @@
 // Contas da barra de cima e do painel da engrenagem (T7.2): uma lista so, lida uma vez.
 import { useCallback, useEffect, useState } from 'react'
-import type { GitDaConta, PerfilComConta, Provedor, StatusConta } from '../../../shared/model'
+import type { GitDaConta, PerfilComConta, PlanoConta, Provedor, StatusConta } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
 
 export interface Contas {
@@ -12,12 +12,14 @@ export interface Contas {
   definirGit(perfil: PerfilComConta, git: GitDaConta | null): Promise<void>
   /** D65: a ficha do seletor de pasta; null tira. */
   definirPastaLivre(perfil: PerfilComConta, ficha: string | null): Promise<void>
+  /** D90: plano informado pelo usuario (selo GRATIS); null volta a "nao informado". */
+  definirPlano(perfil: PerfilComConta, plano: PlanoConta | null): Promise<void>
   entrou(perfil: PerfilComConta, conta: StatusConta): void
   /** Repositorio compartilhado (D68): baixa a copia e poe na lateral; desligar tira (arquivos ficam). */
   ligarCompartilhado(perfil: PerfilComConta, url: string, ficha: string | null): Promise<void>
   desligarCompartilhado(perfil: PerfilComConta): Promise<void>
   /** T1.8: lanca a mensagem do main ("Nome reservado"…) para a janela mostrar. */
-  criar(provedor: Provedor, nome: string): Promise<void>
+  criar(provedor: Provedor, nome: string, plano?: PlanoConta): Promise<void>
 }
 
 /** Duas contas com o mesmo e-mail quase sempre e o login ter caido na conta errada do navegador. */
@@ -73,6 +75,14 @@ export function useContas(aoMudar: () => void): Contas {
     [trocar],
   )
 
+  const definirPlano = useCallback(
+    async (perfil: PerfilComConta, plano: PlanoConta | null) => {
+      trocar(await window.lousa.perfis.definirPlano(perfil.id, plano))
+      aoMudar() // o selo tambem aparece nos quadros e na gaveta
+    },
+    [trocar, aoMudar],
+  )
+
   const entrou = useCallback(
     (perfil: PerfilComConta, conta: StatusConta) => {
       trocar({ ...perfil, conta })
@@ -82,8 +92,8 @@ export function useContas(aoMudar: () => void): Contas {
   )
 
   const criar = useCallback(
-    async (provedor: Provedor, nome: string) => {
-      const nova = await window.lousa.perfis.criar(provedor, nome)
+    async (provedor: Provedor, nome: string, plano?: PlanoConta) => {
+      const nova = await window.lousa.perfis.criar(provedor, nome, plano)
       setPerfis((atual) => [...(atual ?? []), nova])
       aoMudar()
     },
@@ -110,5 +120,5 @@ export function useContas(aoMudar: () => void): Contas {
     [reler],
   )
 
-  return { perfis, erro, renomear, atualizar, definirGit, definirPastaLivre, entrou, criar, ligarCompartilhado, desligarCompartilhado }
+  return { perfis, erro, renomear, atualizar, definirGit, definirPastaLivre, definirPlano, entrou, criar, ligarCompartilhado, desligarCompartilhado }
 }
