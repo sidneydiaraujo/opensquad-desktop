@@ -25,12 +25,7 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Próxima tarefa: front novo (Proposta C) com as contas grátis, um pedido por vez no main.** Plano:
-`docs/discovery/front-novo/execucao/PLANO-EXECUCAO.md`; onde parou e o próximo pedido:
-`execucao/PROGRESSO.md`; passo a passo de cada pedido: `execucao/roteiro-da-vez.md`. A Fatia 43 entrou como
-F18b. A 0.4.20 já está instalada; o aceite dela (156 a 161) segue com o Sidney. Push da 0.4.18 a 0.4.20 feito em 08/12.
-As 7 fontes do plano foram aprovadas por ele em 06/12. Plano de execução, time de cada fatia e portas:
-`docs/plano/lousa-planejamento.md`.
+**Próxima tarefa: aceite do front novo (Proposta C) e das contas grátis, itens 162 a 182 do roteiro, e depois soltar a versão com o ok do Sidney.** Os 13 pedidos estão feitos no main (F19 em 10/12: check, smoke e as provas sem Claude verdes; comparação em `docs/discovery/front-novo/execucao/COMPARACAO.md`). CG-C (`agy`) segue bloqueada e a CG-E (Gemini CLI) foi descartada: o Google desligou o CLI para conta pessoal. Abertos da F19: (1) um bloco criado pelo Ctrl+K ou pela barra nasce no centro da vista e fica atrás de um terminal que esteja lá (T43.3, não entrou); (2) o aviso da lousa ("Vista guardada") nasce sob a ilha do meio do topo; (3) lacunas de teste na ligação com o Electron: `src/main/sites/view.ts` (navegação, permissões, `webPreferences`) e o hook `useViewDoSite.ts`, que pedem extrair a decisão para função pura; (4) a prova `aparencia` segue falhando pela A14 (letra 11 px). A 0.4.20 já está instalada; o aceite dela (156 a 161) segue com o Sidney. Push da 0.4.18 a 0.4.20 feito em 08/12.
 A 0.4.18 leva também a D76 (o "Compactar sozinho" não compacta de novo depois de um /compact de fora). Até ela
 ser instalada, deixar essa caixa desmarcada na engrenagem (em 05/12 estava marcada com 40%: com a janela de 160 mil,
 isso compacta a 64 mil e, somado ao automático do Claude, deu compactação a cada 4–14 min). O anel já mostra os tokens

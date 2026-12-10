@@ -329,3 +329,30 @@ Na primeira abertura, as notas que você tinha viram blocos de texto (uma vez s�
 - [ ] 159. Assunto só: ligue três stickies em corrente (A → B → C) e ligue só o A a um agente Claude. Peça "o que tem nos cards ligados a você?": ele lê os três, na ordem das setas, como uma coisa só.
 - [ ] 160. Agente desenha: ligue um frame vazio a um agente Claude e peça "monte um fluxo de cadastro aqui". Ele desenha dentro do frame; embaixo aparece "Claude N criou X blocos · Desfazer". O Codex não lê nem desenha na lousa.
 - [ ] 161. Anel: num agente com conversa longa, compacte e mande uma mensagem curta. O anel mostra só o contexto atual (um arco só, sem trecho escuro).
+
+## Front novo (Proposta C, D84 a D89) e contas grátis (D90 a D92)
+
+Rode no app instalado da versão que trouxer o front novo. Compare com as fotos de
+`docs/discovery/front-novo/proposta-c/referencias/` e com `docs/discovery/front-novo/execucao/COMPARACAO.md`.
+
+- [ ] 162. Tema: Ajustes (ícone de controles no topo) → Aparência. Troque claro ↔ escuro: a lousa, os quadros, os menus e o terminal trocam juntos, sem reabrir. Troque a cor de destaque (turquesa, azul, roxo, rosa, verde, grafite): botões e seleção mudam; as cores de estado (trabalhando, esperando, erro) não mudam. Feche e abra: fica a escolha.
+- [ ] 163. Topo em três ilhas: à esquerda a luvinha e o nome; no meio os contadores (somem quando zerados); à direita os avisos e os ajustes. Com algum terminal acordado a luva fica aberta e gira (uma volta a cada ~7 s); com todos dormindo ela fecha. A tela "Abrindo a Mãozinha" some sozinha em até 4 s.
+- [ ] 164. Barra vertical da esquerda e gavetas: Arquivos, Histórico e Quadros abrem como gaveta por cima da lousa e começam fechadas. O alfinete fixa a gaveta aberta e empurra a lousa (os quadros não ficam por baixo); o zoom fica no canto de sempre.
+- [ ] 165. Quadro: aba da conta em cima, cabeçalho com pasta, modelo e esforço, faixa de estado quando o agente avisa algo. O "×" precisa ser segurado para fechar (um clique só não fecha). Quadro dormindo mostra a capa com "Acordar".
+- [ ] 166. Ampliar um quadro: ele cresce (a lousa não dá zoom), com véu em volta; vários selecionados ampliam lado a lado. Busca no terminal (lupa do cabeçalho) acha o texto e marca o achado.
+- [ ] 167. Configurações: a busca leva à seção certa; Contas em cartões com "Editar"; Terminal e Agentes com os controles novos. Nenhum popover antigo sobra no topo.
+- [ ] 168. Minimapa: cartão "Mapa" com as vistas salvas em pílulas e o "+" que guarda a vista atual; zoom com a porcentagem.
+- [ ] 169. Ctrl+K: a paleta mostra Comandos, Quadros e Arquivos agrupados; Enter vai no melhor resultado.
+- [ ] 170. Lousa vazia: aparece o convite "Por onde começamos?" com "Novo quadro" e os cartões de template.
+- [ ] 171. Janelas de criar: Novo quadro em 3 passos (conta, pasta, tipo); Nova conta; pedido de colegas lista papel × tarefa e o Enter não aceita sozinho (foco em "Agora não").
+- [ ] 172. Juntar diz quantos arquivos e commits; o botão do celular abre a janela com a chave; o menu do conector e a barra da seleção (com o "T" das 8 fontes, cada nome escrito na própria fonte) estão no desenho novo.
+- [ ] 173. Avisos: a lista fica atrás do ícone da bandeja; os cartões novos entram à direita (no máximo 3), somem em ~8 s e nunca aparecem do quadro em foco. Versão nova: cartão com "Depois" e "Reiniciar e atualizar".
+- [ ] 174. Cores dos blocos: sticky, forma e frame com as cores novas, com contorno visível nos dois temas; as 10 cores se distinguem bem entre si.
+- [ ] 175. Posição do texto (Fatia 43): selecione um sticky, abra a grade 3×3 ao lado do tamanho e da fonte e escolha "direita · baixo": o texto vai para o canto na hora. Com vários blocos selecionados, todos mudam; um Ctrl+Z volta todos.
+- [ ] 176. Forma antes de desenhar (Fatia 43): clique em "forma" na barra da esquerda: abre a caixinha com as 7 formas. Escolha o losango e arraste na lousa: nasce um losango. O botão passa a mostrar o losango; Esc ou clicar fora fecha a caixinha sem armar.
+- [ ] 177. Selo GRÁTIS (D90): em Ajustes → Contas → Editar, marque uma conta como "Grátis". O selo cinza-esverdeado "GRÁTIS" aparece na aba e no menu do quadro dessa conta, na gaveta Quadros, no Novo quadro e no cartão da conta. Conta paga não mostra selo.
+- [ ] 178. Chat de IA (D91): Novo quadro → aba "Chat de IA" → ChatGPT, com um apelido. O site abre dentro do quadro; entre com e-mail e senha e mande um "oi". Repita com o DeepSeek e com o Gemini (login Google). Feche e abra o Mãozinha: os dois continuam logados.
+- [ ] 179. Link para fora: dentro do quadro do ChatGPT, clique num link de outro site (ex.: uma fonte citada): ele abre no seu navegador, não dentro do quadro.
+- [ ] 180. Site na lousa: arraste a lousa com 3 ou mais sites abertos: o app não trava, e a página some durante o movimento e volta ~150 ms depois de parar, sem vazar do quadro. Abra um menu por cima do site: a página some enquanto o menu está aberto. Zoom abaixo de 50%: a página vira o aviso.
+- [ ] 181. OpenCode (D92): Ajustes → Contas → Nova conta → OpenCode → Criar conta: nasce sem janela de login. Abra um agente nessa conta e outro na conta "OpenCode" padrão; os dois respondem a um "oi". Nenhum dos dois deve citar as suas regras ou skills do Claude.
+- [ ] 182. Programa não instalado: numa conta de uma IA cujo programa não está no PC, "Entrar" mostra "programa não instalado" com o comando de instalar e o botão de copiar.
