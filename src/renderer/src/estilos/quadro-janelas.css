@@ -1,28 +1,54 @@
-/* Janela de juntar a copia separada (T11.2, D19). */
-.janela-juntar {
+/* Janela de juntar a copia separada (T11.2, D19; molde do pedido 7 na F15a, foto juntar.png). */
+.janela.janela-juntar {
+  align-items: stretch;
+  gap: 0;
   width: min(640px, 90vw);
+  padding: 22px 24px 20px;
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  box-shadow: var(--sombra-2);
+}
+
+.juntar-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.juntar-corpo p {
+  margin: 0;
+}
+
+.juntar-sub {
+  font-size: 12px;
+  color: var(--tinta-3);
 }
 
 .juntar-aviso {
   color: var(--esp);
 }
 
+/* os arquivos: o bloco cinza claro de cantos de 10px da foto, nome em mono cinza e o +n −n no fim */
 .juntar-arquivos {
   width: 100%;
   max-height: 240px;
   margin: 0;
-  padding: 6px 8px;
+  padding: 6px;
   overflow: auto;
-  font-family: Consolas, monospace;
+  font-family: var(--f-mono);
   font-size: 12px;
   list-style: none;
   background: var(--papel-2);
-  border-radius: var(--raio-m);
+  border-radius: 10px;
 }
 
 .juntar-arquivos li {
   display: flex;
   gap: 10px;
+  padding: 3px 8px;
+  color: var(--tinta-2);
 }
 
 .juntar-arquivos li span:first-child {
@@ -48,4 +74,22 @@
 
 .juntar-botoes .botao-principal {
   width: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .janela.janela-juntar {
+    animation: janela-juntar-entra 140ms ease-out;
+  }
+}
+
+@keyframes janela-juntar-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

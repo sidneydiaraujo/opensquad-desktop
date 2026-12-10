@@ -76,7 +76,6 @@
 
     // A22: "Novo quadro" traz a caixa do kanban, ja marcada no projeto que tem um; desmarcada, o
     // agente novo guarda a escolha e nenhum KANBAN.md a mais aparece
-    const clicarTexto = (seletor, alvo) => todos(seletor).find((e) => e.textContent.includes(alvo))?.click()
     duploCliqueNaLousa()
     await ate(() => !!q('.novo-quadro'))
     todos('.pasta-escolha').find((e) => e.querySelector('strong')?.textContent === 'app')?.click()
@@ -92,7 +91,7 @@
     await espera(200)
     r.desmarcou = q('.novo-kanban input')?.checked === false
     const antes = (await window.lousa.lousa.carregar()).quadros.map((x) => x.id)
-    clicarTexto('.novo-botoes button', 'Abrir agente')
+    q('.novo-botoes .botao-principal')?.click()
     await ate(() => todos('[data-quadro]').length > antes.length, 40)
     const novo = (await window.lousa.lousa.carregar()).quadros.find((x) => !antes.includes(x.id))
     r.novoSemKanban = novo?.tipo === 'agente' && novo.kanban === false
@@ -112,10 +111,15 @@
 
     // A33: o celular do a1 (sem Claude: reabre na hora e o PowerShell novo mostra o prompt)
     const celular = () => q('[data-quadro="a1"] .quadro-celular')
-    r.celularDesligado = celular()?.getAttribute('aria-pressed') === 'false'
-    saida = ''
+    // F15a: o botao abre a janela do celular; a chave dentro dela liga
+    const chave = () => q('.janela-celular [role="switch"]')
     celular()?.click()
-    r.celularLigou = await ate(() => celular()?.getAttribute('aria-pressed') === 'true', 20)
+    await ate(() => !!chave(), 20)
+    r.celularDesligado = chave()?.getAttribute('aria-checked') === 'false'
+    saida = ''
+    chave()?.click()
+    r.celularLigou = await ate(() => chave()?.getAttribute('aria-checked') === 'true', 20)
+    todos('.janela-celular button').find((b) => b.textContent.trim() === 'Pronto')?.click()
     r.celularSalvo = (await window.lousa.lousa.carregar()).quadros.find((x) => x.id === 'a1')?.celular === true
     // sem-claude nao digita o comando (a linha com --remote-control fica nos testes de alvo e comandos)
     r.reabriuComCelular = await ate(() => /app>/.test(limpo()), 80)

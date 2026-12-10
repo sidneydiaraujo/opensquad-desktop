@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ResultadoJuntarTime } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { Icone } from '../componentes/Icone'
 import '../estilos/juntar.css'
 import { enviarMensagem } from './escrever'
 import { frasesDoResultado } from './juntarTime'
+import { CabecaJanela, useEsc } from './PecasJanela'
 import { ehConflito, pedidoDeResolver } from './resolver'
 
 export interface CopiaDoTime {
@@ -49,32 +51,35 @@ export function JanelaJuntarTime({ ligacaoId, copias, aoFechar }: Props): React.
     }
   }
 
+  useEsc(aoFechar)
   return createPortal(
     <div className="janela-fundo" onMouseDown={(e) => e.target === e.currentTarget && aoFechar()}>
       <div className="janela janela-juntar janela-juntar-time" role="dialog" aria-label="Juntar o time">
-        <h2 className="janela-titulo">Juntar o time</h2>
-        {resultado ? (
-          <ul className="juntar-time-resultado">
-            {frasesDoResultado(resultado).map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-        ) : (
-          <>
-            <p>As cópias voltam para a pasta original nesta ordem, uma por vez (quem entrega antes):</p>
-            <ol className="juntar-time-lista">
-              {copias.map((c) => (
-                <li key={c.quadroId}>{c.apelido}</li>
+        <CabecaJanela icone="juntar" titulo="Juntar o time" aoFechar={aoFechar} />
+        <div className="juntar-corpo">
+          {resultado ? (
+            <ul className="juntar-time-resultado">
+              {frasesDoResultado(resultado).map((f) => (
+                <li key={f}>{f}</li>
               ))}
-            </ol>
-            <p className="apagado">Para no primeiro conflito. Cópia com alteração não salva fica de fora.</p>
-          </>
-        )}
-        {erro && (
-          <p className="erro" role="alert">
-            {erro}
-          </p>
-        )}
+            </ul>
+          ) : (
+            <>
+              <p>As cópias voltam para a pasta original nesta ordem, uma por vez (quem entrega antes):</p>
+              <ol className="juntar-time-lista">
+                {copias.map((c) => (
+                  <li key={c.quadroId}>{c.apelido}</li>
+                ))}
+              </ol>
+              <p className="apagado">Para no primeiro conflito. Cópia com alteração não salva fica de fora.</p>
+            </>
+          )}
+          {erro && (
+            <p className="erro" role="alert">
+              {erro}
+            </p>
+          )}
+        </div>
         <Botoes
           fase={fase}
           total={copias.length}
@@ -102,20 +107,24 @@ interface PropsBotoes {
 function Botoes(p: PropsBotoes): React.JSX.Element {
   const terminou = typeof p.fase === 'object'
   return (
-    <div className="juntar-botoes">
-      {p.resolverEm !== null && (
-        <button className="botao-principal" onClick={p.aoResolver} title="Escreve o pedido no agente desta cópia">
-          Pedir ao agente de {p.resolverEm} para resolver
+    <div className="rodape-janela">
+      <small className="rodape-dica">Nada é apagado agora: as cópias só saem quando você fecha os quadros.</small>
+      <div className="juntar-botoes rodape-botoes">
+        <button className="botao-pequeno" onClick={p.aoFechar}>
+          {terminou ? 'Fechar' : 'Cancelar'}
         </button>
-      )}
-      {!terminou && p.total > 0 && (
-        <button className="botao-principal" disabled={p.fase === 'juntando'} onClick={p.aoJuntar}>
-          {p.fase === 'juntando' ? 'Juntando…' : `Juntar ${p.total === 1 ? '1 cópia' : `${p.total} cópias`}`}
-        </button>
-      )}
-      <button className="botao-pequeno" onClick={p.aoFechar}>
-        {terminou ? 'Fechar' : 'Cancelar'}
-      </button>
+        {p.resolverEm !== null && (
+          <button className="botao-principal" autoFocus onClick={p.aoResolver} title="Escreve o pedido no agente desta cópia">
+            Pedir ao agente de {p.resolverEm} para resolver
+          </button>
+        )}
+        {!terminou && p.total > 0 && (
+          <button className="botao-principal" autoFocus disabled={p.fase === 'juntando'} onClick={p.aoJuntar}>
+            <Icone nome="juntar" tamanho={16} />
+            {p.fase === 'juntando' ? 'Juntando…' : `Juntar ${p.total === 1 ? '1 cópia' : `${p.total} cópias`}`}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

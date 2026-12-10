@@ -3,10 +3,11 @@
 .juntar-arquivos button {
   display: flex;
   gap: 10px;
-  width: 100%;
-  padding: 1px 4px;
+  width: calc(100% + 16px);
+  margin: -3px -8px;
+  padding: 3px 8px;
   border: 0;
-  border-radius: var(--raio-p);
+  border-radius: 6px;
   background: none;
   color: inherit;
   font: inherit;
@@ -25,7 +26,7 @@
   white-space: nowrap;
 }
 
-.janela-juntar:has(.diff) {
+.janela.janela-juntar:has(.diff) {
   width: min(960px, 94vw);
 }
 
@@ -44,43 +45,52 @@
 
 .diff-caminho {
   overflow: hidden;
-  font-family: Consolas, monospace;
+  font-family: var(--f-mono);
   font-size: 12px;
+  color: var(--tinta-3);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* o bloco cinza claro de cantos de 10px da foto: removida em rosa claro com "−", adicionada em verde claro com "+" */
 .diff-linhas {
   max-height: min(60vh, 520px);
   margin: 0;
-  padding: 6px 0;
+  padding: 4px 0;
   overflow: auto;
-  border-radius: var(--raio-m);
-  background: var(--term-bg);
-  font-family: Consolas, monospace;
+  border-radius: 10px;
+  background: var(--papel-2);
+  color: var(--tinta);
+  font-family: var(--f-mono);
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.6;
 }
 
 .diff-linhas > div {
-  padding: 0 10px 0 0;
+  padding: 0 12px 0 0;
   white-space: pre;
 }
 
 .diff-marca {
   display: inline-block;
-  width: 22px;
+  width: 26px;
   text-align: center;
   user-select: none;
 }
 
 .diff-mais {
   background: var(--diff-mais-fundo);
+}
+
+.diff-mais .diff-marca {
   color: var(--diff-mais);
 }
 
 .diff-menos {
   background: var(--diff-menos-fundo);
+}
+
+.diff-menos .diff-marca {
   color: var(--diff-menos);
 }
 
@@ -90,8 +100,98 @@
 
 .diff-trecho {
   margin: 4px 0;
-  padding-left: 22px;
-  color: var(--marca);
+  padding-left: 26px;
+  color: var(--tinta-3);
+}
+
+/* cabecalho das janelas Juntar e Celular (PecasJanela.tsx): icone de 16px, titulo de 17px e o x cinza sem borda */
+.cabeca-janela {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--tinta);
+}
+
+.cabeca-janela .janela-titulo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cabeca-janela-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -4px;
+  padding: 0;
+  color: var(--tinta-3);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.cabeca-janela-x:hover {
+  color: var(--tinta);
+  background: var(--papel-2);
+}
+
+/* rodape: a dica cinza a esquerda; Cancelar (contorno) e a acao principal (cheia, na cor da marca) a direita */
+.rodape-janela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.rodape-dica {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--tinta-3);
+}
+
+.rodape-janela .rodape-botoes {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  width: auto;
+  margin-left: auto;
+}
+
+.rodape-botoes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  margin: 0;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  border-radius: 10px;
+}
+
+.rodape-botoes .botao-pequeno {
+  font-weight: 500;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+}
+
+.rodape-botoes .botao-pequeno:hover:not(:disabled) {
+  background: var(--papel-2);
+  border-color: var(--linha-forte);
+}
+
+.rodape-botoes .botao-principal {
+  font-weight: 600;
 }
 
 /* Juntar o time (T31.1): o resultado ja traz o proprio sinal (✓) em cada linha */

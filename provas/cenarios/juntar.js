@@ -37,7 +37,9 @@
     await ate(() => q('.novo-quadro'))
     todos('.pasta-escolha').find((e) => e.querySelector('strong')?.textContent === 'app')?.click()
     await espera(300)
-    clicarTexto('.novo-botoes button', 'Abrir terminal')
+    clicarTexto('.novo-tipo', 'Terminal')
+    await espera(150)
+    q('.novo-botoes .botao-principal')?.click()
     await ate(() => ids().length > antes.length)
     const id = ids().find((i) => !antes.includes(i))
     const [caminho, linha2] = (q(`[data-quadro="${id}"] .quadro-pasta`)?.title ?? '').split('\n')
@@ -74,7 +76,7 @@
   await ate(() => q('.juntar-arquivos'), 20)
   r.diff.voltou = !!q('.juntar-arquivos')
 
-  clicarTexto('.juntar-botoes button', 'Juntar em main')
+  q('.juntar-botoes .botao-principal')?.click()
   await ate(() => todos('.juntar-botoes button').some((b) => b.textContent.includes('Fechar o quadro')), 40)
   r.depoisDeJuntar = janela()
   r.arquivoNaOriginal = await perguntar('q1', "Get-Content 'novo.txt'")
@@ -94,7 +96,7 @@
   await window.lousa.terminais.escrever('q1', "Set-Content -Path leia.md -Value original; git commit -qam 'lado original'\r")
   await perguntar('q1', "'pronto'")
   await abrirJuntar(k.id)
-  clicarTexto('.juntar-botoes button', 'Juntar em main')
+  q('.juntar-botoes .botao-principal')?.click()
   await ate(() => q('.janela-juntar .erro'), 40)
   r.conflito = {
     erro: q('.janela-juntar .erro')?.textContent ?? null,
@@ -110,7 +112,7 @@
   await perguntar(k.id, "'pronto'")
   await abrirJuntar(k.id)
   r.sujo = { aviso: q('.juntar-aviso')?.textContent ?? null }
-  clicarTexto('.juntar-botoes button', 'Juntar em main')
+  q('.juntar-botoes .botao-principal')?.click()
   await ate(() => q('.janela-juntar .erro'), 40)
   r.sujo.erro = q('.janela-juntar .erro')?.textContent ?? null
   r.sujo.leiaNaOriginal = await perguntar('q1', "Get-Content 'leia.md'")
