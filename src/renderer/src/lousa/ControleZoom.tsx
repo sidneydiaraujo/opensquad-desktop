@@ -20,7 +20,7 @@ export function ControleZoom(): JSX.Element {
   const maximo = useStore(noMaximo)
   const nomes = useStore((s) => s.ariaLabelConfig)
   return (
-    <Panel position="bottom-left" className="react-flow__controls controle-zoom" aria-label={nomes['controls.ariaLabel']}>
+    <Panel position="bottom-left" className="react-flow__controls controle-zoom" data-sobre-lousa aria-label={nomes['controls.ariaLabel']}>
       <button
         type="button"
         className="controle-zoom-botao react-flow__controls-zoomout"

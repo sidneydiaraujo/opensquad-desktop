@@ -6,6 +6,7 @@ import { ultimoQuadro } from './alvos'
 import { pedirAviso } from './foco'
 import { TIPO_ARRASTE_CONTA } from './nos'
 import type { NoLousa } from './nos'
+import { useCriarSite } from './sites/useCriarSite'
 
 /** Tamanho do quadro novo (igual ao do main): o "Novo quadro em <pasta>" do Ctrl+K centraliza o quadro na vista. */
 const METADE_QUADRO = { x: 320, y: 210 }
@@ -122,6 +123,8 @@ export function useNovoQuadro({ instancia, area, setEstado }: Opcoes) {
   const criarLivre = (tipo: TipoQuadro, perfilId: string, { kanban = false } = {}) =>
     entrou((posicao) => window.lousa.quadros.criarLivre(tipo, perfilId, { posicao, kanban, blocoOrigem: novo?.blocoOrigem }))
 
+  const criarSite = useCriarSite(novo, setEstado, () => setNovo(null))
+
   const pastaNova = useCallback(
     (repo: Repo) =>
       setEstado((e) => (e && !e.repos.some((r) => r.id === repo.id) ? { ...e, repos: [...e.repos, repo] } : e)),
@@ -138,6 +141,7 @@ export function useNovoQuadro({ instancia, area, setEstado }: Opcoes) {
     aoSoltar,
     criar,
     criarLivre,
+    criarSite,
     pastaNova,
   }
 }

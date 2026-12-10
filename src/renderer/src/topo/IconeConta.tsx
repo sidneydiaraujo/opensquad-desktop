@@ -79,7 +79,7 @@ export function IconeConta({ perfil, contas, aberto, aoAlternar, aoFechar }: Pro
       {uso && aVista && <MostradorUso conta={perfil.id} vista={uso} aoClicar={aoAlternar} />}
       {aberto &&
         createPortal(
-          <div ref={balao} className="balao-conta" style={{ ...posicao, width: LARGURA_BALAO }}>
+          <div ref={balao} className="balao-conta" data-sobre-lousa style={{ ...posicao, width: LARGURA_BALAO }}>
             {comUso && <UsoNoBalao vista={uso} />}
             <CartaoConta
               perfil={perfil}

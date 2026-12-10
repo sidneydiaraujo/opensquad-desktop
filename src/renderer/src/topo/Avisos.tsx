@@ -196,6 +196,7 @@ export function Avisos({ quadros, ligacoes, perfis, foco }: AvisosProps): React.
       {naPilha.length > 0 && (
         <div
           className="avisos-pilha"
+          data-sobre-lousa
           role="status"
           aria-live="polite"
           onMouseEnter={() => aoPassarMouse(true)}

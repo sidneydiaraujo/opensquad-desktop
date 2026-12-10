@@ -1,7 +1,7 @@
 import { Icone } from '../componentes/Icone'
 
 /** O rodape da janela "Novo quadro": a dica a esquerda, "Cancelar" e a acao principal a direita. */
-export function RodapeNovo(p: { desligado: boolean; doBloco?: boolean; aoCancelar(): void; aoAbrir(): void }): React.JSX.Element {
+export function RodapeNovo(p: { desligado: boolean; doBloco?: boolean; rotuloAbrir?: string; aoCancelar(): void; aoAbrir(): void }): React.JSX.Element {
   return (
     <footer className="novo-rodape">
       <span className="novo-dica">Enter abre · Esc cancela</span>
@@ -11,7 +11,7 @@ export function RodapeNovo(p: { desligado: boolean; doBloco?: boolean; aoCancela
         </button>
         {/* do bloco (T40.4): a janela so abre agente, e diz isso */}
         <button type="button" className="botao-principal" disabled={p.desligado} onClick={p.aoAbrir}>
-          {p.doBloco ? 'Abrir agente' : 'Abrir quadro'}
+          {p.rotuloAbrir ?? (p.doBloco ? 'Abrir agente' : 'Abrir quadro')}
         </button>
       </div>
     </footer>

@@ -34,6 +34,7 @@ function Mapa(): React.JSX.Element {
       maskStrokeWidth={1.5}
       nodeColor={(no) => {
         if (no.type === 'bloco') return corNoMapa(no.data.bloco)
+        if (no.type === 'site') return CINZA_DO_QUADRO // site de IA: sem conta de CLI, so o cinza do quadro
         if (chamaAtencao(mapa.get(no.id))) return 'color-mix(in srgb, var(--esp) 55%, transparent)'
         const cor = no.data.perfil?.cor
         return cor ? `color-mix(in srgb, ${cor} 45%, ${CINZA_DO_QUADRO})` : CINZA_DO_QUADRO
@@ -102,6 +103,7 @@ export function Minimapa(): React.JSX.Element {
     return (
       <button
         className="minimapa-bolinha"
+        data-sobre-lousa
         title="Mostrar o minimapa"
         aria-label="Mostrar o minimapa"
         onClick={() => mudar(false)}
@@ -111,7 +113,7 @@ export function Minimapa(): React.JSX.Element {
     )
   }
   return (
-    <div className="minimapa">
+    <div className="minimapa" data-sobre-lousa>
       <header className="minimapa-cabeca">
         <span className="minimapa-titulo">
           <Icone nome="mapa" tamanho={16} />

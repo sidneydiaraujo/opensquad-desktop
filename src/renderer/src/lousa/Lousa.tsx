@@ -10,7 +10,7 @@ import {
   type Viewport,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useCallback, useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { nomeNoTime } from '../../../shared/time'
 import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
@@ -26,9 +26,8 @@ import type { LotesDoAgente } from './blocos/useLotesDoAgente'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
 import { abrirGaveta, cliqueNaLousa } from '../lateral/gaveta'
 import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro, pedirTemplates } from './foco'
-import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './nos'
+import { algumQuadroVisivel, type NoLousa } from './nos'
 import { NovoQuadro } from './NovoQuadro'
-import { juntarComAtuais } from './juntarNos'
 import { dadosDaTela } from './linhas'
 import { ControleZoom } from './ControleZoom'
 import { Minimapa } from './Minimapa'
@@ -37,6 +36,9 @@ import { mostrarLousaVazia } from './quandoVazia'
 import { pedirTemplate } from './templates/pedidoDeTemplate'
 import { LinhaTime } from './LinhaTime'
 import { QuadroNode } from './QuadroNode'
+import { SiteNode } from './sites/SiteNode'
+import { useSites } from './sites/useSites'
+import { useMontarNos } from './useMontarNos'
 import { useEstadoLousa } from './useEstadoLousa'
 import { useNovoQuadro } from './useNovoQuadro'
 import { useVistasSalvas } from './useVistasSalvas'
@@ -51,7 +53,7 @@ import { vistaSemEsconder } from './vistaLivre'
 import { modoDeCorDoFluxo, useTema } from '../temas/useTema'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
-const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode }
+const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode, site: SiteNode }
 const edgeTypes = { time: LinhaTime, conector: ConectorEdge }
 const OPCOES_FIXAS = {
   minZoom: 0.2,
@@ -131,15 +133,6 @@ function useAlvos(nos: Node[]): string[] {
   return selecionados
 }
 
-/** Quadros viram os nos do React Flow sempre que o estado muda; o que nao mudou fica (R4.23). */
-function useMontarNos(estado: EstadoTela | null, quadros: AcoesLousa, setNos: Dispatch<SetStateAction<NoLousa[]>>): void {
-  useEffect(() => {
-    if (!estado) return
-    // os blocos tem o proprio efeito (useBlocos): aqui eles passam sem mudar
-    setNos((atuais) => [...juntarComAtuais(montarNos(estado, quadros), atuais), ...atuais.filter((n) => n.type === 'bloco')])
-  }, [estado, quadros, setNos])
-}
-
 /** Nome do agente para o aviso de lote (T42.5); quadro ja fechado vira "Um agente". */
 function useNomeDoAgente(estado: EstadoTela | null): (quadroId: string) => string {
   return useCallback(
@@ -163,12 +156,12 @@ function Avisos(p: PropsAvisos): React.JSX.Element {
     <>
       <AvisoLote avisos={lotes.avisos} nome={nome} aoDesfazer={lotes.desfazer} aoFechar={lotes.fechar} />
       {erro && (
-        <p className="lousa-erro" role="alert" title="Clique para fechar" onClick={p.aoFecharErro}>
+        <p className="lousa-erro" data-sobre-lousa role="alert" title="Clique para fechar" onClick={p.aoFecharErro}>
           {erro}
         </p>
       )}
       {!erro && aviso && (
-        <p className="lousa-aviso" role="status">
+        <p className="lousa-aviso" data-sobre-lousa role="status">
           {aviso}
         </p>
       )}
@@ -180,11 +173,13 @@ function Avisos(p: PropsAvisos): React.JSX.Element {
 function juntarMudancas(
   blocos: Pick<ReturnType<typeof useBlocos>, 'expandirMudancas' | 'aoMudarNos'>,
   aoMudar: (m: NodeChange<NoLousa>[]) => void,
+  aoMudarSites: (m: NodeChange<NoLousa>[]) => void,
 ): (m: NodeChange<NoLousa>[]) => void {
   return (m) => {
     const todas = blocos.expandirMudancas(m)
     aoMudar(todas)
     blocos.aoMudarNos(todas)
+    aoMudarSites(todas)
   }
 }
 
@@ -201,6 +196,7 @@ function VeuAmpliado({ aoVoltar }: { aoVoltar(): void }): React.JSX.Element {
   return (
     <ViewportPortal>
       <div
+        data-sobre-lousa
         className="veu-ampliado nopan"
         style={estilo as React.CSSProperties}
         title="Clique para voltar à lousa"
@@ -252,6 +248,8 @@ function JanelaNovo(p: {
       quadros={estado.quadros}
       perfilInicial={novo.novo.perfilId}
       repoInicial={novo.novo.repoId} doBloco={!!novo.novo.blocoOrigem}
+      sites={estado.sites ?? []}
+      aoCriarSite={novo.criarSite}
       tela={novo.novo.tela}
       aoCriar={novo.criar}
       aoCriarLivre={novo.criarLivre}
@@ -276,12 +274,13 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   const novo = useNovoQuadro({ instancia, area, setEstado })
   const blocos = useBlocos({ instancia, area, nos, setNos, avisar: setAviso, abrirAgente: novo.abrirDoBloco })
   const { aoMudar, aoMoverVista } = useSalvarLayout({ nos, aoMudarNos, viewportInicial: estado?.viewport, aoFalhar: falhou })
-  const aoMudarTudo = juntarMudancas(blocos, aoMudar)
+  const sites = useSites({ setEstado, nos, avisar: setAviso })
+  const aoMudarTudo = juntarMudancas(blocos, aoMudar, sites.aoMudarNos)
   const aoApertarMeio = usePanoMeio(instancia, aoMoverVista, ampliacao.esquecer)
   useCompensarEsquerda(instancia, area, aoMoverVista)
   usePedidos(ampliacao, novo.abrirNoCentro, setAviso)
   const selecionados = useAlvos(nos)
-  useMontarNos(estado, acoes, setNos)
+  useMontarNos(estado, acoes, sites.acoes, setNos)
   useVistasSalvas({ instancia, estado, setEstado, nos, setNos, aoMoverVista, avisar: setAviso })
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
   const modo = useModoLousa()
@@ -326,7 +325,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
           >
             <Background gap={22} size={2.2} />
             {/* dentro do ReactFlow, acima do fundo; some com quadro ou bloco (F13, foto cena-vazia.png) */}
-            {mostrarLousaVazia(estado.quadros.length, nos.filter((n) => n.type === 'bloco').length) && (
+            {mostrarLousaVazia(estado.quadros.length + (estado.sites?.length ?? 0), nos.filter((n) => n.type === 'bloco').length) && (
               <LousaVazia aoNovoQuadro={() => novo.abrirNoCentro()} aoTemplates={pedirTemplates} aoTemplate={pedirTemplate} aoRetomar={() => abrirGaveta('historico')} />
             )}
             <Ferramentas modo={modo} blocos={blocos} />

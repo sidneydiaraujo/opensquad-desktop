@@ -134,7 +134,7 @@ function useClasseQuadro(quadroId: string): { classe: string; chamando: boolean 
  * Redimensionar (A23): fora do `.quadro` (que corta o que passa da borda), sempre ligado: a borda
  * inteira responde ao mouse e os cantos aparecem ao passar por cima, nao so com o quadro escolhido.
  */
-function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
+export function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
   const estilo = { '--cor-alca': cor ?? '#8ab4ff' } as React.CSSProperties
   return (
     <NodeResizer

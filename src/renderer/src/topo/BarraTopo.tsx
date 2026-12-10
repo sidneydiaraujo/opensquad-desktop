@@ -61,7 +61,7 @@ export function BarraTopo({
 
   return (
     <header className="topo">
-      <div className="ilha topo-marca-ilha" title={motor}>
+      <div className="ilha topo-marca-ilha" title={motor} data-sobre-lousa>
         <LuvinhaDoApp quadros={quadros} tamanho={30} className="topo-luva" />
         <span className="topo-marca">Mãozinha</span>
         {/* o smoke procura "Sidi v<versao>" no texto da tela: fica para o leitor de tela, fora da vista */}
@@ -76,7 +76,7 @@ export function BarraTopo({
 
       <Ilha contas={contas} quadros={quadros} repos={repos} ligacoes={ligacoes} />
 
-      <div className="ilha topo-direita">
+      <div className="ilha topo-direita" data-sobre-lousa>
         <button className="topo-busca" onClick={aoAbrirPaleta} title="Buscar quadro, pasta, arquivo ou comando">
           <Icone nome="busca" tamanho={16} />
           Buscar ou comandar

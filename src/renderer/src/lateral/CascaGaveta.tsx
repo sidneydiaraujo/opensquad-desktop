@@ -27,7 +27,7 @@ export function CascaGaveta({ nome, classe, titulo, rotulo, oculto, aoRecolher, 
   const idBusca = useId()
   const fixa = useGavetaFixa()
   return (
-    <aside className={`gaveta gaveta-${nome}${classe ? ` ${classe}` : ''}`} aria-label={rotulo} hidden={oculto} data-gaveta={nome}>
+    <aside className={`gaveta gaveta-${nome}${classe ? ` ${classe}` : ''}`} aria-label={rotulo} hidden={oculto} data-gaveta={nome} data-sobre-lousa>
       <header className="gaveta-topo">
         <b className="gaveta-titulo">{titulo}</b>
         {acoes}

@@ -1,0 +1,87 @@
+/*
+ * Quadro de site na lousa (CG-D2b, D91): o cartao do quadro comum (quadro-moldura.css e cabecalho.css fazem a
+ * moldura e o cabecalho) com um corpo liso, onde a pagina de verdade (uma view do main) fica por cima. O corpo
+ * e uma moldura de 1 px com cantos quase retos: a view e retangular e nao acompanha curva.
+ */
+.site-cabecalho {
+  gap: 12px;
+}
+
+/* o monograma: as iniciais num circulo, com o tom da marca do tema (sem logotipo, sem cor de fora) */
+.site-mono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font: 700 12px var(--f-titulo);
+  letter-spacing: 0.02em;
+  color: var(--marca);
+  background: color-mix(in srgb, var(--marca) 12%, var(--papel));
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--marca) 30%, transparent);
+}
+
+.site-situacao {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-situacao-aviso {
+  font-weight: 600;
+  color: var(--esp);
+}
+
+.site-situacao-erro {
+  font-weight: 600;
+  color: var(--perigo);
+}
+
+/* a aba do apelido: so diz de quem e o login, nao e botao */
+.quadro-cartao > .quadro-conta.site-aba,
+.quadro-cartao > .quadro-conta.site-aba:hover {
+  cursor: default;
+}
+
+.site-moldura {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px 12px;
+  padding: 1px;
+  background: var(--linha-forte);
+  border-radius: 5px;
+}
+
+/* o corpo e o que a pagina cobre: o Mãozinha mede ESTA caixa */
+.site-corpo {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  place-items: center;
+  background: var(--papel-2);
+  border-radius: 4px;
+}
+
+.site-aviso {
+  max-width: 80%;
+  margin: 0;
+  padding: 8px 16px;
+  font: 500 13px var(--f-corpo);
+  color: var(--tinta-2);
+  text-align: center;
+  background: var(--papel);
+  border-radius: var(--r-pilula);
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.site-corpo .quadro-dormindo {
+  width: 100%;
+}
+
+.site-acordar {
+  padding: 0 16px;
+}

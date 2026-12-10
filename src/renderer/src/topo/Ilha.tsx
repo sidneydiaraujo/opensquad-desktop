@@ -184,7 +184,7 @@ export function Ilha({ contas, quadros, repos, ligacoes }: Props): React.JSX.Ele
   const temContador = contagens.trabalhando + contagens.esperando + contagens.prontos > 0
 
   return (
-    <div className="topo-ilha-caixa" ref={caixa}>
+    <div className="topo-ilha-caixa" ref={caixa} data-sobre-lousa>
       <div
         className="ilha topo-ilha"
         data-destaque={resumo.destaque ?? undefined}

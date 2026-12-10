@@ -2,6 +2,7 @@
 import type { Node } from '@xyflow/react'
 import type { Caixa, EstadoTela, PerfilComConta, QuandoAjusta, Quadro, Repo, TipoQuadro, Viewport } from '../../../shared/model'
 import type { BlocoNo } from './blocos/nosDeBlocos'
+import type { SiteNo } from './sites/nosDeSites'
 import { projetoDo } from './projeto'
 
 export interface AcoesLousa {
@@ -21,8 +22,8 @@ export interface AcoesLousa {
   ligarCelular(quadroId: string, ligado: boolean): Promise<QuandoAjusta>
 }
 
-/** Todo no da lousa: quadro (terminal ou agente) ou bloco do espaco de planejamento (a nota virou bloco, T38.7). */
-export type NoLousa = QuadroNo | BlocoNo
+/** Todo no da lousa: quadro (terminal ou agente), bloco do espaco de planejamento (a nota virou bloco, T38.7) ou quadro de site (CG-D). */
+export type NoLousa = QuadroNo | BlocoNo | SiteNo
 
 export type QuadroNo = Node<
   {

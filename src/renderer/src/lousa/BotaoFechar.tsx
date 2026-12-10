@@ -4,6 +4,8 @@ import { Icone } from '../componentes/Icone'
 interface Props {
   rotulo: string
   aoFechar(): void
+  /** O que a pergunta diz que vai acontecer (o quadro de site nao tem terminal). */
+  detalhe?: string
 }
 
 /** Quanto tempo segurar o x para fechar (o anel enche nesse tempo; prototipo: 700 ms). */
@@ -15,7 +17,7 @@ export const SEGURAR_PARA_FECHAR_MS = 700
  * Pelo teclado (Enter ou espaco no botao focado), a pergunta de antes: "Tem certeza?". Sem window.confirm: no
  * Electron, depois dele o teclado nao volta para o terminal. Esc cancela a pergunta.
  */
-export function BotaoFechar({ rotulo, aoFechar }: Props): React.JSX.Element {
+export function BotaoFechar({ rotulo, aoFechar, detalhe = 'O terminal deste quadro será encerrado.' }: Props): React.JSX.Element {
   const [perguntando, setPerguntando] = useState(false)
   const [segurando, setSegurando] = useState(false)
   const [dica, setDica] = useState(false)
@@ -85,7 +87,7 @@ export function BotaoFechar({ rotulo, aoFechar }: Props): React.JSX.Element {
       {perguntando && (
         <span className="fechar-pergunta nodrag" role="dialog" aria-label="Fechar o quadro">
           <span>Tem certeza que deseja fechar?</span>
-          <small className="apagado">O terminal deste quadro será encerrado.</small>
+          <small className="apagado">{detalhe}</small>
           <span className="fechar-botoes">
             <button className="botao-pequeno botao-perigo" onClick={aoFechar}>
               Fechar

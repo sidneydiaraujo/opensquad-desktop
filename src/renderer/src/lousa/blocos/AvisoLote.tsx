@@ -36,7 +36,7 @@ function Um({ aviso, nome, aoDesfazer, aoFechar }: Omit<Props, 'avisos'> & { avi
 export function AvisoLote({ avisos, ...resto }: Props): React.JSX.Element | null {
   if (avisos.length === 0) return null
   return (
-    <div className="lotes-avisos">
+    <div className="lotes-avisos" data-sobre-lousa>
       {avisos.map((a) => (
         <Um key={a.quadroId} aviso={a} {...resto} />
       ))}

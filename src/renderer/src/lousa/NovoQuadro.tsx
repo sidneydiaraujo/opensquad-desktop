@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import type { PerfilComConta, Quadro, Repo, TipoQuadro } from '../../../shared/model'
+import type { PerfilComConta, Quadro, QuadroSite, Repo, SiteId, TipoQuadro } from '../../../shared/model'
 import { CabecaNovo, RodapeNovo } from './BotoesNovo'
 import { sugerirSeparado } from './copia'
+import { AbasNovo, type AbaNovo } from './NovoAbas'
 import { CartoesConta } from './NovoConta'
 import { PastaNovo } from './NovoPasta'
 import { PassoNovo } from './NovoPasso'
 import { estadoDoPasso, iaDaConta } from './NovoRegras'
+import { NovoSite } from './NovoSite'
 import { TipoNovo } from './NovoTipo'
+import { useEscolhaSite } from './sites/useEscolhaSite'
 
 interface Props {
   perfis: PerfilComConta[]
@@ -24,6 +27,10 @@ interface Props {
   aoCriar(repoId: string, tipo: TipoQuadro, perfilId: string, opcoes: { separado: boolean; kanban: boolean }): Promise<void>
   /** Quadro livre (D65): na pasta livre da conta, que o main acha. */
   aoCriarLivre(tipo: TipoQuadro, perfilId: string, opcoes: { kanban: boolean }): Promise<void>
+  /** Quadros de site ja na lousa: os apelidos deles viram os chips do login. */
+  sites: QuadroSite[]
+  /** Chat de IA (D91): um site num quadro da lousa, com o apelido do login. */
+  aoCriarSite(qual: SiteId, apelido: string): Promise<void>
   aoNovaPasta(repo: Repo): void
   aoTirarPasta(repoId: string): Promise<void>
   aoCancelar(): void
@@ -247,17 +254,24 @@ export function NovoQuadro(props: Props): React.JSX.Element {
   // Agente ou terminal (do bloco: so agente). O passo "da vez" comeca na pasta: a conta ja vem marcada.
   const [tipoEscolhido, setTipo] = useState<TipoQuadro>('agente')
   const [passo, setPasso] = useState(2)
+  // Terminal de IA (o de sempre) ou Chat de IA (um site, D91); do bloco so ha a primeira, sem abas
+  const [aba, setAba] = useState<AbaNovo>('terminal')
   const tipo: TipoQuadro = props.doBloco ? 'agente' : tipoEscolhido
   const mostrarErro = (e: unknown): void => setErro(e instanceof Error ? e.message : String(e))
 
+  const chat = !props.doBloco && aba === 'chat'
+  const escolhaSite = useEscolhaSite(props.sites)
+
   async function abrir(): Promise<void> {
-    if (!escolhas.temDestino || ocupado) return
+    if (ocupado || (chat ? !escolhaSite.pronto : !escolhas.temDestino)) return
     setOcupado(true)
     setErro(null)
     try {
-      await (escolhas.livre || !repoId
-        ? props.aoCriarLivre(tipo, perfilId, { kanban: escolhas.kanban })
-        : aoCriar(repoId, tipo, perfilId, { separado, kanban: escolhas.kanban }))
+      if (chat && escolhaSite.qual) await props.aoCriarSite(escolhaSite.qual, escolhaSite.apelido)
+      else
+        await (escolhas.livre || !repoId
+          ? props.aoCriarLivre(tipo, perfilId, { kanban: escolhas.kanban })
+          : aoCriar(repoId, tipo, perfilId, { separado, kanban: escolhas.kanban }))
     } catch (e) {
       mostrarErro(e)
       setOcupado(false)
@@ -287,22 +301,33 @@ export function NovoQuadro(props: Props): React.JSX.Element {
       <div className="novo-fundo" onMouseDown={aoCancelar} />
       <div className="novo-quadro" role="dialog" aria-modal="true" aria-label="Novo quadro">
         <CabecaNovo doBloco={props.doBloco} aoFechar={aoCancelar} />
-        <PassosNovo
-          props={props}
-          escolhas={escolhas}
-          passo={passo}
-          tipo={tipo}
-          aoTipo={setTipo}
-          aoPasso={setPasso}
-          aoErro={mostrarErro}
-          aoOutraPasta={() => void outraPasta()}
-        />
+        {!props.doBloco && <AbasNovo aba={aba} aoMudar={setAba} />}
+        {chat ? (
+          <NovoSite escolha={escolhaSite} sites={props.sites} />
+        ) : (
+          <PassosNovo
+            props={props}
+            escolhas={escolhas}
+            passo={passo}
+            tipo={tipo}
+            aoTipo={setTipo}
+            aoPasso={setPasso}
+            aoErro={mostrarErro}
+            aoOutraPasta={() => void outraPasta()}
+          />
+        )}
         {erro && (
           <p className="erro" role="alert">
             {erro}
           </p>
         )}
-        <RodapeNovo desligado={!escolhas.temDestino || ocupado} doBloco={props.doBloco} aoCancelar={aoCancelar} aoAbrir={() => void abrir()} />
+        <RodapeNovo
+          desligado={ocupado || (chat ? !escolhaSite.pronto : !escolhas.temDestino)}
+          doBloco={props.doBloco}
+          rotuloAbrir={chat ? 'Abrir chat' : undefined}
+          aoCancelar={aoCancelar}
+          aoAbrir={() => void abrir()}
+        />
       </div>
     </>
   )

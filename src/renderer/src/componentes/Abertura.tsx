@@ -48,7 +48,7 @@ export function Abertura({ carregou, quadros }: Props): React.JSX.Element | null
 
   if (fase === 'fim') return null
   return (
-    <div className={fase === 'saindo' ? 'abertura abertura-saindo' : 'abertura'} role="status">
+    <div className={fase === 'saindo' ? 'abertura abertura-saindo' : 'abertura'} data-sobre-lousa role="status">
       <div>
         <Luvinha tamanho={96} forma="aberta" gira />
         <b className="abertura-titulo">Abrindo a Mãozinha</b>

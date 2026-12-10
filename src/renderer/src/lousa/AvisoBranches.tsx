@@ -44,7 +44,7 @@ export function AvisoBranches(): React.JSX.Element | null {
   }
   const n = atual.branches.length
   return (
-    <div className="aviso-branches" role="status">
+    <div className="aviso-branches" data-sobre-lousa role="status">
       <span>
         {n === 1 ? '1 branch de cópia antiga já juntada' : `${n} branches de cópias antigas já juntadas`} em{' '}
         <strong>{atual.nome}</strong>: <code>{descrever(atual.branches)}</code>

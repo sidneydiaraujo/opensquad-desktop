@@ -8,6 +8,7 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { RODADAS_GUARDADAS, limpar } from '../scripts/limpeza.mjs'
+import { iniciarSiteDeProva } from './apoio/site-de-prova.mjs'
 import { estadoDe, prepararPastas } from './estados.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
@@ -43,10 +44,18 @@ const extras = prepararPastas(tipoDeEstado, saida)
 const opcoes = resto.filter((o) => o !== '--sem-build')
 const estado = estadoDe(tipoDeEstado, { pastaDemo, casa: homedir(), ...extras }, opcoes)
 writeFileSync(join(dados, 'estado.json'), JSON.stringify(estado, null, 2))
-writeFileSync(join(saida, 'dados.json'), JSON.stringify({ pastaDemo, ...extras, apoio: join(AQUI, 'apoio'), opcoes }))
+// quadro-site (CG-D2b): uma pagina de teste local, so em 127.0.0.1; o app a recebe por --site-de-prova e o cenario conhece a origem
+const siteDeProva = nome === 'quadro-site' ? await iniciarSiteDeProva() : null
+writeFileSync(
+  join(saida, 'dados.json'),
+  JSON.stringify({ pastaDemo, ...extras, apoio: join(AQUI, 'apoio'), opcoes, ...(siteDeProva ? { siteDeProva: siteDeProva.origem } : {}) }),
+)
 
 const rodar = (comando) => spawnSync(comando, { cwd: RAIZ, stdio: 'inherit', shell: true, timeout: PRAZO_MS })
-if (!resto.includes('--sem-build') && rodar('npx electron-vite build').status !== 0) process.exit(1)
+if (!resto.includes('--sem-build') && rodar('npx electron-vite build').status !== 0) {
+  await siteDeProva?.fechar()
+  process.exit(1)
+}
 
 const resultado = join(saida, 'resultado.json')
 
@@ -80,9 +89,25 @@ function rodarApp(comando) {
 }
 
 console.log(`\ncenario ${nome} (estado ${tipoDeEstado}) -> ${saida}`)
+// quadro-site: a tela nao fala com o servidor (CSP), entao o cenario pede o clique no link tirando a foto "6-antes-do-link"
+// e o rodar.mjs, que ve o arquivo aparecer, avisa o servidor
+const vigiaGatilho = siteDeProva
+  ? setInterval(() => {
+      if (!existsSync(join(saida, '6-antes-do-link.png'))) return
+      clearInterval(vigiaGatilho)
+      siteDeProva.disparar()
+    }, 150)
+  : null
 const smoke = await rodarApp(
-  `node scripts/sem-run-as-node.mjs npx electron . --smoke "--user-data-dir=${dados}" "--cenario=${arquivo}" "--saida=${saida}"`,
+  `node scripts/sem-run-as-node.mjs npx electron . --smoke "--user-data-dir=${dados}" "--cenario=${arquivo}" "--saida=${saida}"${siteDeProva ? ` "--site-de-prova=${siteDeProva.origem}"` : ''}`,
 )
+if (siteDeProva) {
+  clearInterval(vigiaGatilho)
+  // o que o servidor viu do lado dele: a pagina foi mesmo pedida pelo app, e o gatilho do link chegou nela
+  writeFileSync(join(saida, 'servidor.json'), JSON.stringify(siteDeProva.visto, null, 2))
+  console.log(`\nservidor de prova (${siteDeProva.origem}): ${JSON.stringify(siteDeProva.visto)}`)
+  await siteDeProva.fechar()
+}
 if (smoke.encerrado) console.log('(o app foi encerrado a forca pelo rodar.mjs)')
 // 0xC0000409: o Electron as vezes cai AO SAIR, com os terminais do cenario ainda abertos (visto
 // em `time` e `fatia8`, com e sem as mudancas de 27/10). O resultado ja foi gravado antes.

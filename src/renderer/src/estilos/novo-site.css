@@ -1,0 +1,110 @@
+/* "Novo quadro", aba Chat de IA (CG-D2b): as duas abas, a grade 3x3 das IAs e o apelido do login. As bases (.novo-cartao,
+   .novo-passo, .pasta-escolha) sao de novo.css. */
+
+/* Abas: dois botoes numa pilula cinza; a escolhida e papel branco com sombra */
+.novo-abas {
+  display: flex;
+  gap: 2px;
+  align-self: flex-start;
+  padding: 3px;
+  background: var(--papel-2);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--linha);
+}
+
+.novo-aba {
+  height: 30px;
+  padding: 0 16px;
+  font: 600 13px var(--f-corpo);
+  color: var(--tinta-2);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  transition:
+    background var(--t),
+    color var(--t);
+}
+
+.novo-aba:hover {
+  color: var(--tinta);
+}
+
+.novo-aba[aria-selected='true'] {
+  color: var(--tinta);
+  background: var(--papel);
+  box-shadow:
+    0 0 0 1px var(--linha),
+    var(--sombra-1);
+}
+
+.novo-aba:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* As 9 IAs: tres por linha */
+.novo-sites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.novo-site {
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.novo-site .novo-cartao-nome {
+  gap: 9px;
+}
+
+.novo-site .site-mono {
+  width: 28px;
+  height: 28px;
+  font-size: 10.5px;
+}
+
+.novo-site small {
+  /* a linha cinza fica toda no cartao, sem empurrar a grade */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O apelido: chips (as pilulas de pasta) e um campo do tamanho do campo da pasta */
+.novo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.novo-apelido {
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+}
+
+.novo-apelido::placeholder {
+  color: var(--tinta-3);
+}
+
+.novo-apelido:focus-visible {
+  border-color: var(--marca);
+  box-shadow: 0 0 0 1px var(--marca);
+  outline: none;
+}
+
+.novo-dica-login {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}

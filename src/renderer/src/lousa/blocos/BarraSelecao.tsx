@@ -47,7 +47,7 @@ export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element 
   return (
     // os blocos moram em z negativo (abaixo dos quadros); a barra herdaria isso e ficaria atras de um terminal
     <NodeToolbar nodeId={ids} isVisible={!arrastando} position={Position.Top} offset={12} align="center" style={{ zIndex: Z_BARRA }}>
-      <div className="barra-selecao nodrag nopan" role="toolbar" aria-label="Blocos selecionados" ref={barra}>
+      <div className="barra-selecao nodrag nopan" data-sobre-lousa role="toolbar" aria-label="Blocos selecionados" ref={barra}>
         <GrupoCores {...grupo} />
         <GrupoForma {...grupo} />
         <GrupoTexto {...grupo} />

@@ -46,7 +46,7 @@ export function BarraEnvio({ quadroIds, aoDesmarcar }: Props): React.JSX.Element
   }
 
   return (
-    <div className="barra-envio nodrag nowheel" role="form" aria-label="Mensagem para vários quadros">
+    <div className="barra-envio nodrag nowheel" data-sobre-lousa role="form" aria-label="Mensagem para vários quadros">
       <span className="barra-envio-rotulo">{rotuloDaSelecao(n)}</span>
       <div className="barra-envio-escrever">
         <textarea

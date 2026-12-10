@@ -100,7 +100,7 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoDesfaze
     else aoRefazer()
   }
   return (
-    <Panel position="top-left" className="barra-ferramentas" role="toolbar" aria-orientation="vertical" aria-label="Ferramentas da lousa">
+    <Panel position="top-left" className="barra-ferramentas" data-sobre-lousa role="toolbar" aria-orientation="vertical" aria-label="Ferramentas da lousa">
       <BotoesDeGaveta />
       <div className="barra-ferramentas-bloco">
         {GRUPOS.map((grupo, i) => (
