@@ -1,8 +1,8 @@
 // estado: livre
-// A35 (D75): sem o botao "+ Novo quadro". A lousa sem terminal mostra "De duplo clique na tela para
-// abrir um terminal", inclusive com um bloco de texto; o duplo clique em cima do proprio recado abre a janela do
-// Novo quadro; com um terminal aberto o recado some. O "+ Nota" saiu (T38.7: a nota virou bloco). Fotos: 1-vazia,
-// 2-janela, 3-com-bloco, 4-com-quadro.
+// F13 (foto cena-vazia.png; troca a A35 da D75): a lousa sem quadro e sem bloco mostra o convite "Por onde
+// comecamos?" com os botoes Novo quadro, Templates e Retomar sessao recente. O botao abre a janela do Novo quadro;
+// o duplo clique em cima do texto do convite passa para a lousa e tambem abre; com um bloco ou um terminal o
+// convite some. O "+ Nota" saiu (T38.7). Fotos: 1-vazia, 2-janela, 3-com-bloco, 4-com-quadro.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -35,13 +35,20 @@
     r.texto = recado()?.textContent ?? ''
     // fora do ReactFlow ele ficava escondido atras do fundo da lousa (visto na foto, nao no DOM)
     r.recadoDentroDaLousa = !!recado()?.closest('.react-flow') && getComputedStyle(recado()).visibility === 'visible'
-    r.semBotaoNovoQuadro = !todos('button').some((b) => b.textContent.includes('Novo quadro'))
+    r.botoes = todos('.lousa-vazia button').map((b) => b.textContent.trim())
     r.semBotaoNota = !q('.botao-nova-nota')
     await prova.foto('1-vazia')
   })
 
-  await passo('2 duplo clique no recado', async () => {
-    const c = recado().getBoundingClientRect()
+  await passo('2 botao e duplo clique no recado', async () => {
+    todos('.lousa-vazia button').find((b) => b.textContent.includes('Novo quadro'))?.click()
+    r.botaoAbriu = await ate(() => !!q('.novo-quadro'))
+    await prova.eventos([
+      { type: 'keyDown', keyCode: 'Escape' },
+      { type: 'keyUp', keyCode: 'Escape' },
+    ])
+    await ate(() => !q('.novo-quadro'))
+    const c = recado().querySelector('.lousa-vazia-titulo').getBoundingClientRect()
     const x = Math.round(c.left + c.width / 2)
     const y = Math.round(c.top + c.height / 2)
     const alvo = document.elementFromPoint(x, y)
@@ -67,13 +74,10 @@
     await window.lousa.blocos.aplicar([{ op: 'criar', bloco }])
     await ate(() => q('.react-flow__node-bloco'))
     await espera(300)
-    r.recadoComBloco = !!q('.react-flow__node-bloco') && !!recado()
-    const n = q('.react-flow__node-bloco').getBoundingClientRect()
-    const t = recado().getBoundingClientRect()
-    const cruza = n.left < t.right && t.left < n.right && n.top < t.bottom && t.top < n.bottom
-    const noMeio = document.elementFromPoint(Math.round(t.left + t.width / 2), Math.round(t.top + t.height / 2))
-    r.blocoCobreRecado = !cruza || !!noMeio?.closest('.react-flow__node-bloco')
+    r.someComBloco = !!q('.react-flow__node-bloco') && (await ate(() => !recado()))
     await prova.foto('3-com-bloco')
+    await window.lousa.blocos.aplicar([{ op: 'remover', ids: ['b_vazia'] }])
+    r.voltaSemBloco = await ate(() => !!recado())
   })
 
   await passo('4 com quadro', async () => {
@@ -91,12 +95,13 @@
   r.ok =
     r.erros.length === 0 &&
     r.recadoNaVazia &&
-    r.texto === 'Dê duplo clique na tela para abrir um terminal' &&
+    r.texto.includes('Por onde começamos?') &&
     r.recadoDentroDaLousa &&
-    r.semBotaoNovoQuadro &&
+    r.botoes.join('|') === 'Novo quadro|Templates|Retomar sessão recente' &&
     r.semBotaoNota &&
-    r.recadoComBloco &&
-    r.blocoCobreRecado &&
+    r.botaoAbriu &&
+    r.someComBloco &&
+    r.voltaSemBloco &&
     r.recadoDeixaPassar &&
     r.janelaAbriu &&
     r.janelaFechou &&

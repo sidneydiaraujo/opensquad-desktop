@@ -21,8 +21,7 @@ html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls
 }
 
 .lousa-erro,
-.lousa-aviso,
-.lousa-vazia {
+.lousa-aviso {
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -48,16 +47,6 @@ html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls
   background: var(--papel-2);
   border: 1px solid var(--linha-forte);
   border-radius: var(--raio);
-}
-
-/* so na lousa sem terminal (A35). Mora dentro do ReactFlow: z-index 0 fica acima do fundo (-1) e
-   abaixo do desenho dos quadros e blocos (4); o duplo clique em cima dele chega a lousa. */
-.lousa-vazia {
-  z-index: 0;
-  pointer-events: none;
-  top: 45%;
-  color: var(--tinta-2);
-  font-size: 15px;
 }
 
 .quadro {

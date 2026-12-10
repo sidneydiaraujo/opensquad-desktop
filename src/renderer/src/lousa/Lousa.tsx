@@ -24,14 +24,16 @@ import { ConectorEdge } from './blocos/ConectorEdge'
 import { useBlocos } from './blocos/useBlocos'
 import type { LotesDoAgente } from './blocos/useLotesDoAgente'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
-import { cliqueNaLousa } from '../lateral/gaveta'
-import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro } from './foco'
+import { abrirGaveta, cliqueNaLousa } from '../lateral/gaveta'
+import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro, pedirTemplates } from './foco'
 import { algumQuadroVisivel, montarNos, type AcoesLousa, type NoLousa } from './nos'
 import { NovoQuadro } from './NovoQuadro'
 import { juntarComAtuais } from './juntarNos'
 import { dadosDaTela } from './linhas'
 import { ControleZoom } from './ControleZoom'
 import { Minimapa } from './Minimapa'
+import { LousaVazia } from './LousaVazia'
+import { mostrarLousaVazia } from './quandoVazia'
 import { LinhaTime } from './LinhaTime'
 import { QuadroNode } from './QuadroNode'
 import { useEstadoLousa } from './useEstadoLousa'
@@ -322,8 +324,10 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             fitViewOptions={{ maxZoom: 1 }}
           >
             <Background gap={22} size={2.2} />
-            {/* dentro do ReactFlow: acima do fundo e abaixo dos quadros e blocos (A35) */}
-            {estado.quadros.length === 0 && <p className="lousa-vazia">Dê duplo clique na tela para abrir um terminal</p>}
+            {/* dentro do ReactFlow, acima do fundo; some com quadro ou bloco (F13, foto cena-vazia.png) */}
+            {mostrarLousaVazia(estado.quadros.length, nos.filter((n) => n.type === 'bloco').length) && (
+              <LousaVazia aoNovoQuadro={() => novo.abrirNoCentro()} aoTemplates={pedirTemplates} aoRetomar={() => abrirGaveta('historico')} />
+            )}
             <Ferramentas modo={modo} blocos={blocos} />
             <Minimapa />
             {blocos.barra}
