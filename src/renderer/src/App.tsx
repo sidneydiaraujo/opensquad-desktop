@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppInfo } from '../../shared/ipc'
 import type { Ligacao, Quadro, Repo } from '../../shared/model'
+import { Abertura } from './componentes/Abertura'
 import { mensagemDe } from './componentes/erro'
 import { JanelaConfig } from './config/JanelaConfig'
 import { useConfig } from './config/useConfig'
@@ -31,6 +32,7 @@ export function App(): React.JSX.Element {
   const [erro, setErro] = useState<string | null>(null)
   const [versaoLousa, setVersaoLousa] = useState(0)
   const [pastas, setPastas] = useState<Pastas>({ repos: [], quadros: [], ligacoes: [] })
+  const [carregou, setCarregou] = useState(false) // a lousa respondeu pela primeira vez: a abertura pode sair
   const contas = useContas(useCallback(() => setVersaoLousa((v) => v + 1), []))
   const arquivo = useArquivoAberto()
   const { aberto, fechar, abrir: abrirArquivo, avisar } = arquivo
@@ -54,7 +56,10 @@ export function App(): React.JSX.Element {
   }, [aberto, pastas.repos, fechar])
 
   const aoMudarPastas = useCallback(
-    (repos: Repo[], quadros: Quadro[], ligacoes: Ligacao[]) => setPastas({ repos, quadros, ligacoes }),
+    (repos: Repo[], quadros: Quadro[], ligacoes: Ligacao[]) => {
+      setPastas({ repos, quadros, ligacoes })
+      setCarregou(true)
+    },
     [],
   )
   const abrir = useCallback((repoId: string, relativo: string) => void abrirArquivo(repoId, relativo), [abrirArquivo])
@@ -65,6 +70,7 @@ export function App(): React.JSX.Element {
   const motor = info ? `Feito sobre o Electron ${info.electron}` : ''
   return (
     <div className="app">
+      <Abertura carregou={carregou} quadros={pastas.quadros.length} />
       <BarraTopo
         contas={contas}
         versao={versao}

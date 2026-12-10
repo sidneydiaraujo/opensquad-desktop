@@ -281,7 +281,7 @@
 }
 
 .quadro-dormindo-mao {
-  color: var(--tinta);
+  display: block;
 }
 
 .quadro-dormindo-acordar {

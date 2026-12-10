@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import type { Ligacao, Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
+import { LuvinhaDoApp } from '../componentes/Luvinha'
 import '../estilos/topo.css'
 import { ultimoQuadro } from '../lousa/alvos'
 import { aoPedirFoco } from '../lousa/foco'
@@ -61,7 +62,7 @@ export function BarraTopo({
   return (
     <header className="topo">
       <div className="ilha topo-marca-ilha" title={motor}>
-        <Icone nome="mao" tamanho={24} className="topo-luva" />
+        <LuvinhaDoApp quadros={quadros} tamanho={30} className="topo-luva" />
         <span className="topo-marca">Mãozinha</span>
         {/* o smoke procura "Sidi v<versao>" no texto da tela: fica para o leitor de tela, fora da vista */}
         <span className="topo-versao topo-leitor">{versao}</span>

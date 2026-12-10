@@ -3,7 +3,8 @@
 // mesma conversa. A faixa de estado diz "Dormindo · acorda quando você escrever" (estadoDaFaixa.ts).
 import { useEffect, useState } from 'react'
 import type { Quadro } from '../../../shared/model'
-import { Icone } from '../componentes/Icone'
+import { Luvinha } from '../componentes/Luvinha'
+import { avisarQueAcordou } from '../componentes/poseDaLuva'
 
 export interface Sono {
   dormindo: boolean
@@ -30,6 +31,7 @@ export function useDormindo(quadro: Quadro): Sono {
       if (!dormindo) return
       setDormindo(false)
       setDespertares((d) => d + 1)
+      avisarQueAcordou(quadro.id) // a luvinha do topo reabre se era a ultima dormindo
     },
   }
 }
@@ -46,7 +48,7 @@ export function CapaDormindo({ aoAcordar }: { aoAcordar(): void }): React.JSX.El
         ))}
       </div>
       <div className="quadro-dormindo-meio">
-        <Icone nome="mao" tamanho={30} className="quadro-dormindo-mao" />
+        <Luvinha tamanho={34} forma="fechada" respira={false} className="quadro-dormindo-mao" />
         <button className="quadro-dormindo-acordar" onClick={aoAcordar}>
           Acordar
         </button>
