@@ -3,8 +3,8 @@
 Memória entre os pedidos. Cada pedido ("segue a próxima fatia") começa lendo este arquivo e termina
 atualizando ele (passo a passo em `roteiro-da-vez.md`).
 
-- **Próximo pedido:** 10 (CG-A ∥ CG-D1)
-- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 9 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
+- **Próximo pedido:** 11 (CG-D2)
+- **Branch:** `main`, commits locais (sem push). Pedidos 2 a 10 feitos na cópia `lousa/claude-53` e juntados no main por fast-forward.
 
 ## Fatias
 
@@ -32,8 +32,8 @@ atualizando ele (passo a passo em `roteiro-da-vez.md`).
 | F17 Luvinha e abertura | feita | `292abf9` | luva 3D no topo (porte do `luva3d.js`, SVG por ref), fechada quando todos dormem e no "Acordar"; tela "Abrindo a Mãozinha" (some em até 4 s, nunca pega clique) |
 | F18a Cores e contornos dos blocos, o "T" com as 8 fontes | feita | `ed58099` | cores `--b-*`/`--bt-*` do protótipo no contrato de tema (claro e escuro), contorno na forma, frame, amostras, prévia e conectores; teste de contraste e ΔE2000; o "T" já tinha entrado na F15b |
 | F18b Fatia 43 (posição do texto, forma antes de desenhar) | feita | `fa9ff58` (T43.1), `b6d8dc6` (T43.2) | grade 3×3 de alinhar (também no MCP); caixa das 7 formas na barra da esquerda; T43.3 (opcional) não entrou. Itens de aceite da Fatia 43 vão para o roteiro na F19 |
-| CG-A Selo GRÁTIS / PAGO | a fazer | | |
-| CG-D1 Quadro de site (main) | a fazer | | revisão de segurança obrigatória |
+| CG-A Selo GRÁTIS / PAGO | feita | `e415ace` | campo `tipoPlano` no perfil (Ajustes e Nova conta); no Claude vem do `subscriptionType`; só o grátis ganha selo: aba e menu do quadro, gaveta Quadros, Novo quadro, cartão nos Ajustes (D90) |
+| CG-D1 Quadro de site (main) | feita | `483078f` | `WebContentsView` sem preload, partição `persist:site-<qual>-<apelido>`, lista fechada, nega permissões e downloads, canais `site:*`, gancho `--site-de-prova` (D91). Revisão de segurança: nenhum achado importante; o médio (link para fora sem limite) e um menor (view sem janela) corrigidos antes do commit |
 | CG-D2 Quadro de site (tela) | a fazer | | |
 | CG-B Provedor OpenCode | a fazer | | teste à mão feito: 4 variáveis XDG, roda sem login |
 | CG-C Provedor Antigravity | bloqueada | | `agy` não instalado (teste à mão de 08/12); não trava a fila |
@@ -89,6 +89,9 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - F18a: o `giz` (sem par no protótipo) virou areia (`#D2C7A6` claro, `#574E48` escuro) para ficar a ΔE ≥ 10 das outras; o giz antigo ficava a 4,6 do cinza. Título do frame em `--tinta-2` (como o protótipo), não na cor do frame. Conectores: hex do contorno do tema claro nos dois temas (o id da seta não aceita `var()`).
 - F18b: grade de alinhar dentro do grupo do texto (depois do tamanho); editando, o texto só respeita o alinhamento horizontal (textarea); título do frame: "meio" fica em cima da borda e "baixo" abaixo da caixa. A última forma fica só na memória da tela (volta ao retângulo ao reabrir); a prévia do arrasto continua retangular; um bloco desenhado em cima de um terminal fica atrás dele (é a T43.3, que não entrou).
 
+- CG-A: só o grátis ganha etiqueta (pago e não informado não mostram nada); o informado vence o detectado do Claude; na gaveta o selo fica ao lado do nome do quadro. Não há referência do selo no protótipo: tom cinza-esverdeado (`#E3EAE5`/`#38483E` claro, `#2F3A33`/`#B7CABD` escuro, ≥ 4,5:1).
+- CG-D1: quadro de site é uma lista própria (`sites`), não um `Quadro`, e a conta dele é um apelido (sem perfil). Na revisão ficaram como estão: subdomínios inteiros de `openai.com`, `chatgpt.com` e `deepseek.com` (lista explícita de hosts só depois de testar o login de verdade); iframes de terceiros carregam (sem preload, na sandbox). Login com Google, Apple ou Microsoft no ChatGPT e no DeepSeek abre fora e não conclui (só e-mail e senha); botões "copiar" dos sites podem falhar (permissão negada). Downloads cancelados.
+
 ## Bloqueios
 
 - Provas que já falham no código anterior (não são do front): `escrevendo` e `kanban`
@@ -100,6 +103,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 - `painel` precisa do Claude de verdade e para na pergunta de confiança (mesmo caso da `escrevendo` e `kanban`).
 - `blocos` e `barra` falham desde F7/F8: criam os blocos no centro da vista, que agora cai atrás do terminal, e o clique não os seleciona. Basta descer os blocos no cenário; ficou para a próxima rodada de provas.
 - `bloco-agente` (`sem-claude`) falha já no código antes do pedido 9 (rodado numa cópia do `6acf31c`): o título do frame do teste-ouro fica atrás do terminal e o clique pega o terminal; os passos 2 e 3 caem em cascata. Falta mover os blocos do cenário para a parte livre (como no `mexer-blocos` e no `alinhar-texto`).
+- Pedido 10: a `lateral` falhava de vez em quando também no código antigo (1 em 4 no `f1fea1e`): o ResizeObserver não roda na janela escondida da prova e a vista não compensava ao fixar a gaveta. Corrigido (`584b225`, MutationObserver na marca `data-gaveta-fixa`): 6 de 6 depois.
 - Primeira abertura com tema escuro salvo só na tela (sem `aparencia.json`): a janela pisca clara uma vez.
 
 (Comando, saída e o que foi tentado. O mesmo erro duas vezes na mesma fatia vira bloqueio.)
@@ -111,6 +115,7 @@ Estados possíveis: `a fazer`, `em andamento`, `feita`, `bloqueada`.
 | 1 | 08/12/2026 | F0 | feita; fotos do antes em `antes/`; 5 dúvidas no fim de `CORRESPONDENCIA.md` para a F1 |
 | 2 | 08/12/2026 | F4, F3, F1a, F1b | feitas; fotos claro e escuro conferidas com `inicio.png` e `tema-escuro.png` (paleta; o layout é das próximas fatias) |
 | 3 | 08–09/12/2026 | F2, F5a, F5b | feitas; fotos conferidas com `inicio.png`, `cor-roxo.png`, `dormindo.png`; provas `modelo`, `time`, `conectores` ajustadas à altura nova do quadro |
+| 10 | 10/12/2026 | CG-A, CG-D1 | feitas; fotos do selo conferidas (aba e menu do quadro, gaveta, Novo quadro, Ajustes) com uma prova temporária que marca as contas como grátis; provas verdes: `cabecalho`, `lateral` (6/6 com a correção da gaveta), `templates`, `front-fotos` (claro e escuro); revisão de segurança da CG-D1 sem achado importante; o quadro de site ainda não aparece na tela (CG-D2) |
 | 9 | 10/12/2026 | F18a, F18b1, F18b2 | feitas; fotos conferidas (`alinhar-texto`, `escolher-forma`, cores em `bloco-agente`); provas verdes: `alinhar-texto` e `escolher-forma` (novas), `ferramentas`, `mexer-blocos`, `conectores`, `menu-conector`, `selecao`, `agente-escreve sem-claude`; `blocos nota` e `bloco-agente` falham como antes (ver Bloqueios); antes, correção da luva (`6acf31c`): gira com a lousa vazia e já na abertura |
 | 8 | 10/12/2026 | F16, F17 | feitas; fotos conferidas com `avisos.png`, `atualizacao.png`, `marca.png` (luva do topo ampliada) e `dormindo.png`; provas verdes: `front-fotos`, `atualizar` (ganhou o passo 2, o cartão aberto), `prontos` (`ligados sem-claude`), `hibernar` (`sem-claude sono-rapido`), `desempenho` (eco 30 ms de mediana, nenhuma travada), `lousa-vazia`, `selecao`, `mexer-blocos`, `livre`; `avisos.ts` virou `listaDeAvisos.ts` (no Windows colidia com `Avisos.tsx`) |
 | 7 | 10/12/2026 | F14a, F14b, F15a, F15b | feitas; fotos conferidas com `novo.png`, `colegas.png`, `cena-vazia.png`, `conector.png`, `cena-plano.png`; 14 provas verdes (`livre`, `pasta-ampla`, `pedir-colegas`, `templates`, `juntar`, `juntar-time`, `copias`, `lousa-vazia`, `conectores`, `menu-conector`, `selecao`, `mexer-blocos`, `ferramentas`, `time`) mais `front-fotos`; provas ajustadas aos textos novos; `mexer-blocos` ganhou o passo 7 (letra pelos cantos da esquerda) |
