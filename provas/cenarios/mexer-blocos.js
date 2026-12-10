@@ -7,7 +7,8 @@
 // 5. clicar na bolinha da direita cria um sticky igual ao lado, vazio, em edicao e ligado (um Ctrl+Z desfaz os dois).
 // 6. caixa de texto (09/12): puxar o canto aumenta a letra junto e mantem a proporcao; um Ctrl+Z desfaz caixa e letra;
 //    puxar a borda da direita so alarga, a letra fica.
-// Fotos: 1-editando, 4-alcas, 5-clone, 6-letra-grande.
+// 7. os cantos da esquerda (de cima e de baixo) fazem o mesmo: a letra cresce e diminui com a largura.
+// Fotos: 1-editando, 4-alcas, 5-clone, 6-letra-grande, 7-esquerda.
 ;(async () => {
   const { espera } = prova
   const r = { erros: [] }
@@ -189,6 +190,33 @@
     r.borda = { escala: l.escala ?? 1, largura: l.caixa.largura, altura: l.caixa.altura, letra: letra() }
   })
 
+  await passo('7 letra pelos cantos da esquerda', async () => {
+    const posE = naLousa({ x: pane.left + pane.width * 0.62, y: pane.top + pane.height * 0.78 })
+    await lousa.blocos.aplicar([
+      { op: 'criar', bloco: { id: 'b_esq', tipo: 'texto', texto: 'teste', tamanho: 'm', z: 70, rev: 0, origem: { de: 'usuario' },
+        caixa: { x: posE.x, y: posE.y, largura: 400, altura: 100 } } },
+    ])
+    const noE = () => q('.react-flow__node-bloco[data-id="b_esq"]')
+    const docE = async () => (await lousa.blocos.listar()).doc.blocos.find((b) => b.id === 'b_esq')
+    const letraE = () => parseFloat(getComputedStyle(noE().querySelector('.bloco-livre')).fontSize)
+    await ate(() => !!noE(), 30)
+    r.esquerda = []
+    for (const [canto, dx, dy] of [['top.left', -120, -30], ['bottom.left', -120, 30], ['top.left', 80, 20]]) {
+      await clique(vazio())
+      for (let i = 0; i < 3 && !noE().classList.contains('selected'); i++) await clique(centro(noE().querySelector('.bloco-md')))
+      const antes = await docE()
+      const letraAntes = letraE()
+      const alca = noE().querySelector(`.react-flow__resize-control.handle.${canto}`)
+      if (!alca) throw new Error(`sem alca ${canto}; selecionado=${noE().classList.contains('selected')}; no ponto: ${document.elementFromPoint(centro(noE()).x, centro(noE()).y)?.className}`)
+      await arrastar(centro(alca), dx, dy)
+      await espera(500)
+      const d = await docE()
+      r.esquerda.push({ canto, dx, larguraAntes: antes.caixa.largura, escalaAntes: antes.escala ?? 1, letraAntes,
+        largura: d.caixa.largura, altura: d.caixa.altura, escala: d.escala ?? 1, letra: letraE() })
+    }
+    await prova.foto('7-esquerda')
+  })
+
   const perto = (v, alvo) => Math.abs(v - alvo) <= 4
   r.ok =
     r.erros.length === 0 && r.selecionouNoPrimeiro && r.primeiroNaoEdita && r.segundoEdita &&
@@ -202,6 +230,11 @@
     !!r.letraCanto && r.letraCanto.escala > 1.3 && Math.abs(r.letraCanto.escala - r.letraCanto.largura / 280) < 0.01 &&
     Math.abs(r.letraCanto.altura / r.letraCanto.largura - 80 / 280) < 0.02 && Math.abs(r.letraCanto.letra - 28 * r.letraCanto.escala) < 0.6 &&
     r.letraAntes === 28 && r.desfez.escala === 1 && r.desfez.largura === 280 && r.desfez.letra === 28 &&
-    r.borda.escala === 1 && r.borda.largura > 300 && r.borda.altura === 80 && r.borda.letra === 28
+    r.borda.escala === 1 && r.borda.largura > 300 && r.borda.altura === 80 && r.borda.letra === 28 &&
+    // 7. cantos da esquerda: a letra cresce quando a caixa cresce e diminui quando ela diminui, na proporcao da largura
+    r.esquerda?.length === 3 && r.esquerda.every((e) => e.largura !== e.larguraAntes &&
+      Math.sign(e.escala - e.escalaAntes) === Math.sign(e.largura - e.larguraAntes) &&
+      Math.sign(e.letra - e.letraAntes) === Math.sign(e.largura - e.larguraAntes) &&
+      Math.abs(e.escala - (e.escalaAntes * e.largura) / e.larguraAntes) < 0.01)
   return r
 })()
