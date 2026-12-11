@@ -1,11 +1,10 @@
 // Cartao de uma conta na secao Contas (F9b, foto ajustes-contas.png): a bolinha com a letra, o nome, o tipo
-// (Claude, Codex ou OpenCode), o resumo (pasta, uso, git) e o "Editar", que abre o que o cartao antigo fazia: renomear,
+// (Claude ou Codex), o resumo (pasta, uso, git) e o "Editar", que abre o que o cartao antigo fazia: renomear,
 // atualizar, entrar, pasta livre, git e repositorio compartilhado. Mesmas chamadas de topo/useContas.ts.
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ehClaude, NOME_DO_PROVEDOR, temLogin, type PerfilComConta } from '../../../shared/model'
+import { ehClaude, NOME_DO_PROVEDOR, type PerfilComConta } from '../../../shared/model'
 import { GitDaContaSecao } from '../componentes/GitDaConta'
 import { JanelaLogin } from '../componentes/JanelaLogin'
-import { InstalarPrograma } from '../componentes/PassosLogin'
 import { PastaLivreSecao } from '../componentes/PastaLivre'
 import { SeloPlano } from '../componentes/SeloPlano'
 import { RepoCompartilhadoSecao } from '../componentes/RepoCompartilhado'
@@ -71,11 +70,9 @@ function EdicaoBasica({ perfil, contas, aoEntrar }: { perfil: PerfilComConta; co
         <button type="button" className="config-botao" disabled={atualizando} onClick={() => void atualizar()}>
           {atualizando ? 'Atualizando…' : 'Atualizar'}
         </button>
-        {temLogin(perfil.provedor) && (
-          <button type="button" className="config-botao" onClick={aoEntrar}>
-            {perfil.conta.logado ? 'Trocar login' : 'Entrar'}
-          </button>
-        )}
+        <button type="button" className="config-botao" onClick={aoEntrar}>
+          {perfil.conta.logado ? 'Trocar login' : 'Entrar'}
+        </button>
       </div>
       {falha && (
         <p className="erro" role="alert">
@@ -88,8 +85,8 @@ function EdicaoBasica({ perfil, contas, aoEntrar }: { perfil: PerfilComConta; co
 
 function Resumo({ perfil }: { perfil: PerfilComConta }): React.JSX.Element {
   const uso = useUsoConta(perfil.id)
-  // so o Claude tem a linha de status com o uso; Codex e OpenCode dizem que nao aparece
-  const linhasDeUso = !ehClaude(perfil.provedor) ? [semUsoNaConta(perfil.provedor)] : uso ? [...uso.linhas, uso.visto] : ['Sem dado ainda']
+  // so o Claude tem a linha de status com o uso; o Codex diz que nao aparece
+  const linhasDeUso = !ehClaude(perfil.provedor) ? [semUsoNaConta()] : uso ? [...uso.linhas, uso.visto] : ['Sem dado ainda']
   return (
     <dl className="config-conta-resumo">
       <div>
@@ -141,9 +138,9 @@ export function CartaoContaConfig({ perfil, contas, todos }: Props): React.JSX.E
               </span>
             )}
           </strong>
-          <small>{linhaDaConta(conta, perfil.provedor)}</small>
+          <small>{linhaDaConta(conta)}</small>
         </div>
-        {!conta.logado && temLogin(perfil.provedor) && (
+        {!conta.logado && (
           <button type="button" className="config-botao config-botao-pri" onClick={() => setEntrando(true)}>
             Entrar
           </button>
@@ -157,7 +154,6 @@ export function CartaoContaConfig({ perfil, contas, todos }: Props): React.JSX.E
           {conta.erro}
         </p>
       )}
-      {!temLogin(perfil.provedor) && !conta.logado && <InstalarPrograma provedor={perfil.provedor} />}
       {aviso && (
         <p className="aviso-conta" role="status">
           {aviso}

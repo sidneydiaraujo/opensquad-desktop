@@ -89,7 +89,7 @@ export function vistaDoUso(bruto: UsoConta | undefined, agora: number): VistaUso
 
 /**
  * Conta PRO (F44): a que tem dado de limite de uso (sessao ou semana) que o Claude mandou. Empresa sem uso
- * ainda, Codex e OpenCode nao tem e ficam de fora do topo e do painel.
+ * ainda, o Codex nao tem e fica de fora do topo e do painel.
  */
 export const ehContaPro = (vista: VistaUso | null | undefined): vista is VistaUso => vista != null
 

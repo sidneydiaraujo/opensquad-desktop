@@ -4,7 +4,7 @@ import { NOME_DO_PROVEDOR, type Perfil } from '../../../shared/model'
 export interface AbaDaConta {
   letra: string
   nome: string
-  /** "Claude", "Codex" ou "OpenCode"; vazio quando a conta do quadro nao foi encontrada. */
+  /** "Claude" ou "Codex"; vazio quando a conta do quadro nao foi encontrada. */
   provedor: string
   /** Conta paga do bolso de quem usa: bolinha cheia; conta do trabalho, so o contorno (o P e o E da foto). */
   cheia: boolean
@@ -18,8 +18,8 @@ export interface AbaDaConta {
 const CONTA_DO_TRABALHO = /(^|[^\p{L}])(empresa|trabalho|work|job|corp|firma|cliente)([^\p{L}]|$)/iu
 
 /**
- * "Codex Pessoal" vira "Pessoal": o provedor ja aparece ao lado. A conta padrao do Codex e do OpenCode (o nome e so o
- * provedor) fica com o nome do provedor: chamar as tres padrao de "Principal" confundia no Novo quadro.
+ * "Codex Pessoal" vira "Pessoal": o provedor ja aparece ao lado. A conta padrao do Codex (o nome e so o provedor)
+ * fica com o nome do provedor: chamar as duas padrao de "Principal" confundia no Novo quadro.
  */
 export function abaDaConta(perfil: Pick<Perfil, 'nome' | 'provedor'> | undefined): AbaDaConta {
   if (!perfil) return { letra: '?', nome: 'conta não encontrada', provedor: '', cheia: false }

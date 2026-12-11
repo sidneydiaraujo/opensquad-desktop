@@ -16,8 +16,6 @@ interface Props {
 const COMO_INSTALAR = {
   claude: 'Instale o Claude Code (https://claude.com/claude-code) e depois clique em "Verificar de novo".',
   codex: 'Instale o Codex com: npm i -g @openai/codex e depois clique em "Verificar de novo".',
-  // o OpenCode nao abre esta janela (sem login); a linha existe so porque o mapa cobre todos os provedores
-  opencode: 'Instale o OpenCode com: npm install -g opencode-ai e depois clique em "Verificar de novo".',
 } as const
 
 /** Deu certo e nao ha aviso: a janela fecha sozinha depois de mostrar a conta. */

@@ -1,6 +1,6 @@
 // Transforma o que a tela pede ("login da conta X", "o quadro q1") em pasta,
 // conta e comando. Quem decide e o main (D7): a tela so manda ids.
-import { ehClaude, temLogin, type AlvoTerminal, type Perfil, type Quadro, type Repo } from '../../shared/model'
+import { ehClaude, type AlvoTerminal, type Perfil, type Quadro, type Repo } from '../../shared/model'
 import { caminhoServe } from '../agentes/ponte'
 import { dentroDe } from '../compartilhado/validar'
 import { REGRA_BLOCOS } from '../mcp/blocos/definicoes'
@@ -31,13 +31,13 @@ export interface DepsAlvo {
   mcpDoQuadro?(quadroId: string): string | null
 }
 
-/** So o agente Claude ganha a linha de status e a regra do kanban: Codex e OpenCode nao tem as opcoes. */
+/** So o agente Claude ganha a linha de status e a regra do kanban: o Codex nao tem as opcoes. */
 function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): string | undefined {
   if (quadro.tipo !== 'agente') return undefined
   const sessao = quadro.sessaoId
     ? { id: quadro.sessaoId, existe: deps.existeSessao(perfil.configDir, quadro.sessaoId) }
     : undefined
-  // todo agente garante o kanban do projeto; so o Claude recebe a regra (Codex e OpenCode nao tem a opcao)
+  // todo agente garante o kanban do projeto; so o Claude recebe a regra (o Codex nao tem a opcao)
   const regra = deps.kanbanDoQuadro?.(quadro) ?? null
   const repo = deps.obterRepo(quadro.repoId)
   const doClaude = ehClaude(perfil.provedor) ? arquivosDoClaude(quadro.id, regra, deps, compartilhadoPara(perfil, repo.caminho)) : {}
@@ -80,8 +80,6 @@ function arquivosDoClaude(
 export function resolverAlvo(alvo: AlvoTerminal, deps: DepsAlvo): AlvoResolvido {
   if (alvo.tipo === 'login') {
     const perfil = deps.obterPerfil(alvo.perfilId)
-    // a tela nem oferece o login do OpenCode; se um pedido chegar assim mesmo, o main recusa (D92)
-    if (!temLogin(perfil.provedor)) throw new Error('Esta conta não tem login')
     return {
       terminalId: `login:${alvo.perfilId}`,
       cwd: deps.home,

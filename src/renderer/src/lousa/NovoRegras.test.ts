@@ -20,17 +20,12 @@ describe('detalheDaConta', () => {
   it('sem uso, so o tipo', () => {
     expect(detalheDaConta('Codex', false, null)).toBe('Codex')
   })
-  it('OpenCode (D92): "sem login", mesmo sendo a conta padrao', () => {
-    expect(detalheDaConta('OpenCode', true, null, true)).toBe('OpenCode · sem login')
-    expect(detalheDaConta('OpenCode', false, null, true)).toBe('OpenCode · sem login')
-  })
 })
 
 describe('iaDaConta', () => {
   it('nomeia a IA do agente', () => {
     expect(iaDaConta('claude')).toBe('Claude Code')
     expect(iaDaConta('codex')).toBe('Codex')
-    expect(iaDaConta('opencode')).toBe('OpenCode')
     expect(iaDaConta(undefined)).toBe('Claude Code')
   })
 })

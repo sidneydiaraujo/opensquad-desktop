@@ -6,7 +6,7 @@ import type { Provedor } from '../../../shared/model'
 const TAMANHO_MAXIMO = 30
 
 /** O prefixo da pasta de cada provedor no HOME (o main usa o mesmo em perfis/servico.ts). */
-const PREFIXO_DA_PASTA: Record<Provedor, string> = { claude: '.claude-', codex: '.codex-', opencode: '.opencode-' }
+const PREFIXO_DA_PASTA: Record<Provedor, string> = { claude: '.claude-', codex: '.codex-' }
 
 /** "Trabalho Dev" -> "trabalho-dev": minusculas, sem acento, so [a-z0-9-], ate 30 caracteres. Vazio = nome invalido. */
 export function sufixoDaConta(nome: string): string {

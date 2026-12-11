@@ -10,7 +10,7 @@ export interface DepsServicoPerfis {
   detectar(ajustes: EstadoSalvo['perfis']): Perfil[]
   armazem: Armazem
   lerConta(perfil: Perfil): Promise<StatusConta>
-  home: string // USERPROFILE: as contas novas nascem em <home>/.claude-<slug>, .codex-<slug> ou .opencode-<slug>
+  home: string // USERPROFILE: as contas novas nascem em <home>/.claude-<slug> ou .codex-<slug>
   /** mkdir recursivo; a unica escrita da Lousa perto das pastas de conta (CLAUDE.md). */
   criarPasta(caminho: string): void
 }
@@ -19,7 +19,6 @@ export interface DepsServicoPerfis {
 const NASCIMENTO: Record<Provedor, { reservado: string; id(slug: string): string; pasta: string }> = {
   claude: { reservado: 'principal', id: (slug) => slug, pasta: '.claude-' },
   codex: { reservado: 'padrao', id: (slug) => `cx:${slug}`, pasta: '.codex-' },
-  opencode: { reservado: 'padrao', id: (slug) => `oc:${slug}`, pasta: '.opencode-' },
 }
 
 const NAO_ENCONTRADA = 'Conta não encontrada'

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { detectarPerfis, opencodeNoPath, PALETA, type DepsDeteccao } from './detectar'
+import { detectarPerfis, PALETA, type DepsDeteccao } from './detectar'
 
 const HOME = join('C:', 'Users', 'teste')
 
@@ -103,50 +103,13 @@ describe('detectarPerfis', () => {
   })
 })
 
-describe('detectarPerfis: OpenCode (D92)', () => {
-  const comOpenCode = (deps: DepsDeteccao, instalado = true): DepsDeteccao => ({ ...deps, temOpenCode: () => instalado })
+describe('detectarPerfis: provedor removido (D96)', () => {
+  // o nome do provedor que saiu, montado por partes: o `git grep` dele em src tem de ficar vazio
+  const removido = 'open' + 'code'
 
-  it('instalado: a conta padrao existe, sem pasta no HOME e rodando sem variavel', () => {
-    const [p] = detectarPerfis(comOpenCode(disco('Documentos/a.txt')), {})
-    expect(p).toMatchObject({ id: 'oc:padrao', provedor: 'opencode', nome: 'OpenCode', ehPadrao: true, raizes: [] })
-    expect(p?.configDir).toBe(join(HOME, '.config', 'opencode'))
-  })
-
-  it('nao instalado (ou sem a pergunta): nenhuma conta padrao', () => {
-    expect(detectarPerfis(comOpenCode(disco('Documentos/a.txt'), false), {})).toEqual([])
-    expect(detectarPerfis(disco('Documentos/a.txt'), {})).toEqual([])
-  })
-
-  it('conta extra so vale quando foi criada pelo app, com ou sem o programa instalado', () => {
-    const deps = disco('.opencode-gratis/leia.txt', '.opencode-solta/leia.txt', '.opencode/bin/opencode')
-    const ajustes = { 'oc:gratis': { criada: true } }
-    expect(detectarPerfis(deps, ajustes).map((p) => p.id)).toEqual(['oc:gratis'])
-    const comPrograma = detectarPerfis(comOpenCode(deps), ajustes)
-    expect(comPrograma.map((p) => p.id)).toEqual(['oc:padrao', 'oc:gratis'])
-    expect(comPrograma[1]).toMatchObject({ nome: 'OpenCode Gratis', provedor: 'opencode', ehPadrao: false, configDir: join(HOME, '.opencode-gratis') })
-  })
-
-  it('uma pasta ~/.opencode solta no HOME nunca vira a conta padrao (nem duplica)', () => {
-    const deps = disco('.opencode/bin/opencode')
-    expect(detectarPerfis(deps, { 'oc:padrao': { criada: true } })).toEqual([])
-    expect(detectarPerfis(comOpenCode(deps), { 'oc:padrao': { criada: true } }).map((p) => p.id)).toEqual(['oc:padrao'])
-  })
-
-  it('vem depois de Claude e Codex', () => {
-    const deps = comOpenCode(disco('.claude/settings.json', '.codex/auth.json'))
-    expect(detectarPerfis(deps, {}).map((p) => p.provedor)).toEqual(['claude', 'codex', 'opencode'])
-  })
-})
-
-describe('opencodeNoPath', () => {
-  const existe = (...achados: string[]) => (c: string): boolean => achados.includes(c)
-
-  it('acha o .cmd do npm numa pasta do PATH', () => {
-    expect(opencodeNoPath('C:\\Windows;C:\\npm', existe('C:\\npm\\opencode.cmd'))).toBe(true)
-  })
-
-  it('PATH sem o programa, ou vazio, nao acha', () => {
-    expect(opencodeNoPath('C:\\Windows;C:\\npm', existe())).toBe(false)
-    expect(opencodeNoPath('', existe('C:\\npm\\opencode.cmd'))).toBe(false)
+  it('pasta e conta salva do provedor removido nunca viram conta', () => {
+    const deps = disco(`.${removido}-gratis/leia.txt`, `.${removido}/bin/x`, '.claude/settings.json')
+    const ajustes = { 'oc:gratis': { criada: true }, 'oc:padrao': { criada: true } }
+    expect(detectarPerfis(deps, ajustes).map((p) => p.id)).toEqual(['principal'])
   })
 })

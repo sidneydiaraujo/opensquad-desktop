@@ -51,7 +51,7 @@ function CartaoKanban(p: { marcada: boolean; existe: boolean; aoMudar(v: boolean
 interface Props {
   /** Do bloco (T40.4): so agente; o Terminal nem aparece. */
   doBloco?: boolean
-  /** "Claude Code", "Codex" ou "OpenCode": a IA da conta marcada. */
+  /** "Claude Code" ou "Codex": a IA da conta marcada. */
   ia: string
   tipo: TipoQuadro
   aoTipo(tipo: TipoQuadro): void

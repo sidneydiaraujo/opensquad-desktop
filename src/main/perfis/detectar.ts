@@ -1,4 +1,4 @@
-// Acha as contas de Claude Code, Codex e OpenCode que ja existem no PC (T1.2).
+// Acha as contas de Claude Code e Codex que ja existem no PC (T1.2).
 // Regra pura: tudo que toca o disco entra por DepsDeteccao.
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,8 +8,6 @@ export interface DepsDeteccao {
   home: string // USERPROFILE
   listarPastas(caminho: string): string[] // nomes das subpastas diretas
   existe(caminho: string): boolean // arquivo ou pasta existe
-  /** O `opencode` esta instalado? A conta padrao do OpenCode so existe com ele (D92). Ausente = nao. */
-  temOpenCode?(): boolean
 }
 
 export const PALETA = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ef4444'] as const
@@ -22,11 +20,6 @@ interface Familia {
   nomePadrao: string
   id(sufixo: string): string
   nome(sufixo: string): string
-  /**
-   * Conta padrao que nao nasce de uma pasta no HOME (OpenCode: roda sem variavel, os dados ficam onde ele quiser).
-   * Devolve a pasta que a tela mostra, ou null quando a conta padrao nao existe neste PC.
-   */
-  padraoSemPasta?(deps: DepsDeteccao): string | null
 }
 
 const maiuscula = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
@@ -50,17 +43,6 @@ const FAMILIAS: Familia[] = [
     id: (s) => `cx:${s}`,
     nome: (s) => `Codex ${maiuscula(s)}`,
   },
-  {
-    // sem marcador: o OpenCode nao tem login nem arquivo de conta; so vale a pasta que o app criou (`criada`)
-    provedor: 'opencode',
-    padrao: /^\.opencode(-[a-z0-9][a-z0-9-]*)?$/i,
-    marcadores: [],
-    idPadrao: 'oc:padrao',
-    nomePadrao: 'OpenCode',
-    id: (s) => `oc:${s}`,
-    nome: (s) => `OpenCode ${maiuscula(s)}`,
-    padraoSemPasta: (deps) => (deps.temOpenCode?.() ? join(deps.home, '.config', 'opencode') : null),
-  },
 ]
 
 type Ajustes = EstadoSalvo['perfis']
@@ -76,7 +58,6 @@ function perfilDaPasta(deps: DepsDeteccao, ajustes: Ajustes, familia: Familia, p
   const m = familia.padrao.exec(pasta)
   if (!m) return null
   const sufixo = m[1] ? m[1].slice(1).toLowerCase() : null
-  if (sufixo === null && familia.padraoSemPasta) return null // `~/.opencode` solta no HOME nao e conta
   const id = sufixo === null ? familia.idPadrao : familia.id(sufixo)
   const configDir = join(deps.home, pasta)
   const temMarcador = familia.marcadores.some((nome) => deps.existe(join(configDir, nome)))
@@ -93,10 +74,6 @@ function perfilDaPasta(deps: DepsDeteccao, ajustes: Ajustes, familia: Familia, p
 
 function perfisDaFamilia(deps: DepsDeteccao, ajustes: Ajustes, familia: Familia): Omit<Perfil, 'cor'>[] {
   const achados = deps.listarPastas(deps.home).flatMap((pasta) => perfilDaPasta(deps, ajustes, familia, pasta) ?? [])
-  const semPasta = familia.padraoSemPasta?.(deps)
-  if (semPasta) {
-    achados.push({ id: familia.idPadrao, provedor: familia.provedor, nome: familia.nomePadrao, configDir: semPasta, ehPadrao: true, raizes: [] })
-  }
   // padrao primeiro, depois os outros em ordem alfabetica do id
   return achados.sort((a, b) => {
     if (a.ehPadrao !== b.ehPadrao) return a.ehPadrao ? -1 : 1
@@ -129,15 +106,6 @@ export function detectarPerfis(deps: DepsDeteccao, ajustes: Ajustes): Perfil[] {
   })
 }
 
-/** Nomes que o `npm install -g opencode-ai` deixa numa pasta do PATH (o .cmd e o que o PowerShell acha). */
-const EXECUTAVEIS_OPENCODE = ['opencode.cmd', 'opencode.exe', 'opencode.ps1', 'opencode'] as const
-
-/** O `opencode` esta numa das pastas do PATH (`;`)? Puro: quem le o disco entra por `existe`. */
-export function opencodeNoPath(path: string, existe: (caminho: string) => boolean): boolean {
-  const pastas = path.split(';').filter((p) => p !== '')
-  return pastas.some((pasta) => EXECUTAVEIS_OPENCODE.some((nome) => existe(join(pasta, nome))))
-}
-
 /** O PATH do processo (a chave pode ser `Path`); o terminal da conta recebe o mesmo PATH, entao e a mesma resposta. */
 export function pathDoProcesso(): string {
   const chave = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH')
@@ -147,7 +115,6 @@ export function pathDoProcesso(): string {
 export function depsReais(home: string): DepsDeteccao {
   return {
     home,
-    temOpenCode: () => opencodeNoPath(pathDoProcesso(), existsSync),
     listarPastas: (caminho) => {
       try {
         return readdirSync(caminho, { withFileTypes: true })

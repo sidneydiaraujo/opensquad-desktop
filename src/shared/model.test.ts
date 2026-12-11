@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { ehClaude, PROVEDORES, temLogin } from './model'
+import { ehClaude, PROVEDORES } from './model'
 
 describe('provedores', () => {
-  it('só o OpenCode nasce sem login', () => {
-    expect(PROVEDORES.filter((p) => !temLogin(p))).toEqual(['opencode'])
+  it('só existem Claude e Codex (Fatia 45, D96)', () => {
+    expect([...PROVEDORES]).toEqual(['claude', 'codex'])
   })
 
   it('ehClaude só para o Claude, e nunca para vazio', () => {

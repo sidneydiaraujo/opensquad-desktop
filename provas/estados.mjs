@@ -15,7 +15,6 @@
 // compartilhado: a conta Pessoal com o repositorio compartilhado ligado (D68), servidor --bare local.
 // agente-escreve: dois agentes (a1 Pessoal, a2 Principal) na pasta de exemplo, para o agente desenhar
 // na lousa pelo MCP (F6); rodar com sem-claude, o PowerShell do a1 faz o papel do Claude.
-// provedor-novo: o demo com um OpenCode falso no PATH e o ambiente sujo para o app herdar (CG-B, D92).
 // agente: UM AGENTE DE VERDADE (claude.exe, conta Pessoal) na copia da pasta de exemplo, para a
 // linha de status (Fatia 17). Pede o ok do Sidney; o cenario nao manda mensagem nenhuma.
 import { execFileSync } from 'node:child_process'
@@ -23,7 +22,6 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { prepararAtualizacao } from './apoio/atualizar.mjs'
 import { estadoCompartilhado, prepararCompartilhado } from './apoio/compartilhado.mjs'
-import { prepararProvedorNovo } from './apoio/provedor-novo.mjs'
 
 const caixa = (x, largura) => ({ x, y: 40, largura, altura: 440 }) // 440 (F5a): o cabecalho novo e a faixa ocupam ~60 px a mais; o terminal fica com as linhas de antes
 
@@ -38,7 +36,7 @@ const terminal = (id, repoId, perfilId, x, largura) => ({
 
 const repo = (id, nome, caminho) => ({ id, nome, caminho, perfilPadraoId: 'principal' })
 
-export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar', 'agente-escreve', 'provedor-novo']
+export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar', 'agente-escreve']
 
 /** Repositorio git com um commit; identidade e fim de linha locais (o autocrlf do PC nao vale aqui). */
 function criarRepo(pasta) {
@@ -78,7 +76,6 @@ function criarCopiasFantasmas(git, app, saida) {
 export function prepararPastas(nome, saida) {
   if (nome === 'compartilhado') return prepararCompartilhado(saida)
   if (nome === 'atualizar') return prepararAtualizacao(saida)
-  if (nome === 'provedor-novo') return prepararProvedorNovo(saida)
   if (!['git', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre'].includes(nome)) return {}
   const app = join(saida, 'app')
   const api = join(saida, 'api')
@@ -241,7 +238,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
     const a1 = { ...terminal('a1', 'rd', 'pessoal', 40, 900), tipo: 'agente', titulo: 'Claude 1' }
     return { ...base, repos: [demo], quadros: [a1] }
   }
-  if (nome !== 'demo' && nome !== 'atualizar' && nome !== 'provedor-novo') throw new Error(`estado desconhecido: ${nome} (use ${ESTADOS.join(' ou ')})`)
+  if (nome !== 'demo' && nome !== 'atualizar') throw new Error(`estado desconhecido: ${nome} (use ${ESTADOS.join(' ou ')})`)
   return {
     ...base,
     repos: [demo],

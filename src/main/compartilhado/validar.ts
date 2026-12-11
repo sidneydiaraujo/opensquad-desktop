@@ -36,13 +36,6 @@ export function dentroDe(filho: string, pai: string): boolean {
   return f === p || f.startsWith(p + BARRA)
 }
 
-/** As pastas da conta OpenCode padrao (D92): ~/.config/opencode, ~/.cache/opencode, ~/.local/share|state/opencode. */
-function ehPastaDoOpenCode(partes: string[]): boolean {
-  const [a, b, c] = partes.map((p) => p.toLowerCase())
-  if ((a === '.config' || a === '.cache') && b === 'opencode') return true
-  return a === '.local' && (b === 'share' || b === 'state') && c === 'opencode'
-}
-
 /** Lanca se a pasta for proibida para a copia. `home` = USERPROFILE, `dados` = pasta de dados do app. */
 export function validarPasta(pasta: string, home: string, dados: string): string {
   const limpa = semBarraNoFim(pasta.trim())
@@ -51,8 +44,8 @@ export function validarPasta(pasta: string, home: string, dados: string): string
   if (dentroDe(home, limpa)) throw new Error('Escolha uma pasta só para o repositório, não a pasta do usuário')
   if (dentroDe(limpa, home)) {
     const partes = normalizar(limpa).slice(normalizar(home).length + 1).split(BARRA)
-    // ~/.claude*, ~/.codex*, ~/.opencode* e as pastas XDG da conta OpenCode padrao: o Mãozinha nunca escreve la (CLAUDE.md, D92)
-    if (/^\.(claude|codex|opencode)/.test(partes[0] ?? '') || ehPastaDoOpenCode(partes)) {
+    // ~/.claude* e ~/.codex*: o Mãozinha nunca escreve la (CLAUDE.md)
+    if (/^\.(claude|codex)/.test(partes[0] ?? '')) {
       throw new Error('Escolha uma pasta fora das pastas das contas')
     }
   }

@@ -19,7 +19,7 @@ export interface DepsAbrir {
 }
 
 export const AVISO_BLOCO_SAIU = 'O bloco saiu da lousa; o agente abriu sem tarefa.'
-/** Fora do Claude (Codex, OpenCode) a tarefa nao entra na fila: so vai com o terminal aberto, pelo Mandar ao agente. */
+/** Fora do Claude (Codex) a tarefa nao entra na fila: so vai com o terminal aberto, pelo Mandar ao agente. */
 export const avisoAbrirSemFila = (provedor: Provedor): string =>
   `No ${NOME_DO_PROVEDOR[provedor]} a tarefa não vai sozinha: quando ele abrir, selecione o bloco e use Mandar ao agente.`
 export const AVISO_CODEX_ABRIR = avisoAbrirSemFila('codex')

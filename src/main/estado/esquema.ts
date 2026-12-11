@@ -114,7 +114,8 @@ function sitesDe(bruto: unknown, descartados: string[]): Pick<EstadoSalvo, 'site
   return bruto === undefined ? {} : { sites: itens('sites', bruto, Site, descartados) }
 }
 
-function perfisDe(bruto: unknown, descartados: string[]): EstadoSalvo['perfis'] {
+/** `contasFora` recebe o id de cada conta que saiu (ex.: provedor que o app nao conhece mais): os quadros dela saem junto. */
+function perfisDe(bruto: unknown, descartados: string[], contasFora: Set<string>): EstadoSalvo['perfis'] {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) {
     if (bruto !== undefined) descartados.push('perfis')
     return {}
@@ -123,16 +124,22 @@ function perfisDe(bruto: unknown, descartados: string[]): EstadoSalvo['perfis'] 
   for (const [id, valor] of Object.entries(bruto)) {
     const lido = Perfil.safeParse(valor)
     if (lido.success) perfis[id] = lido.data
-    else descartados.push(`perfis.${id}`)
+    else {
+      descartados.push(`perfis.${id}`)
+      contasFora.add(id)
+    }
   }
   return perfis
 }
 
 /**
  * Linha de um quadro que saiu tambem sai: nada liga ao vazio. Quadro de pasta que sumiu fica (o app
- * ja convive com isso desde a migracao da v1).
+ * ja convive com isso desde a migracao da v1). Quadro de conta que saiu (provedor que o app nao conhece mais, D96)
+ * sai junto com ela: nao ha terminal que abrir sem a conta.
  */
-function semPontasSoltas(estado: EstadoSalvo, descartados: string[]): EstadoSalvo {
+function semPontasSoltas(estadoComQuadros: EstadoSalvo, descartados: string[], contasFora: Set<string>): EstadoSalvo {
+  const quadros = estadoComQuadros.quadros.filter((q) => !contasFora.has(q.perfilId) || !descartados.push(`quadros.${q.id} sem conta`))
+  const estado = { ...estadoComQuadros, quadros }
   const ids = new Set(estado.quadros.map((q) => q.id))
   const ligacoes = estado.ligacoes?.filter(
     (l, i) => (ids.has(l.de) && ids.has(l.para)) || !descartados.push(`ligacoes[${i}] sem quadro`),
@@ -149,9 +156,10 @@ export function lerTolerante(bruto: unknown): Leitura | null {
   const viewport = Viewport.safeParse(b.viewport)
   if (!viewport.success) descartados.push('viewport')
   const ultimo = z.string().nullable().safeParse(b.ultimoPerfilId ?? null)
+  const contasFora = new Set<string>()
   const estado: EstadoSalvo = {
     versao: 2,
-    perfis: perfisDe(b.perfis, descartados),
+    perfis: perfisDe(b.perfis, descartados, contasFora),
     repos: itens('repos', b.repos, Repo, descartados),
     quadros: itens('quadros', b.quadros, Quadro, descartados),
     viewport: viewport.success ? viewport.data : VIEWPORT_PADRAO,
@@ -161,5 +169,5 @@ export function lerTolerante(bruto: unknown): Leitura | null {
     ...(b.ligacoes !== undefined ? { ligacoes: itens('ligacoes', b.ligacoes, Ligacao, descartados) } : {}),
     ...sitesDe(b.sites, descartados),
   }
-  return { estado: semPontasSoltas(estado, descartados), descartados }
+  return { estado: semPontasSoltas(estado, descartados, contasFora), descartados }
 }

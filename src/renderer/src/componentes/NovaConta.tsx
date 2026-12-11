@@ -1,6 +1,6 @@
 // "+ Nova conta" (T1.8; visual da foto conta.png, F14b): janela em tres passos (qual IA, nome, pasta da conta).
-// O main cria a pasta vazia da conta; o login e feito depois, no primeiro quadro (o OpenCode nao tem login, D92). Abre de dentro de Configuracoes,
-// Contas: o veu cobre a tela e o Esc / "Cancelar" volta para a lista.
+// O main cria a pasta vazia da conta; o login e feito depois, no primeiro quadro.
+// Abre de dentro de Configuracoes, Contas: o veu cobre a tela e o Esc / "Cancelar" volta para a lista.
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { PlanoConta, Provedor } from '../../../shared/model'
 import { EscolhaPlano } from '../config/PlanoDaConta'
@@ -16,7 +16,6 @@ interface Props {
 const OPCOES: Array<{ provedor: Provedor; rotulo: string; dica: string }> = [
   { provedor: 'claude', rotulo: 'Claude Code', dica: 'Assinatura Pro ou Max' },
   { provedor: 'codex', rotulo: 'Codex', dica: 'Assinatura ChatGPT' },
-  { provedor: 'opencode', rotulo: 'OpenCode', dica: 'Grátis, sem login' },
 ]
 
 /** A bolinha do passo: cheia na vez, com contorno nos de depois, com ✓ nos resolvidos. */
@@ -68,11 +67,6 @@ function Passos({ provedor, nome, plano, atual, aoEscolher, aoDigitar, aoPlano }
           {provedor === 'codex' && (
             <p className="nova-conta-ajuda">O e-mail e o plano de contas Codex ainda não aparecem na Mãozinha.</p>
           )}
-          {provedor === 'opencode' && (
-            <p className="nova-conta-ajuda">
-              O OpenCode roda sem conta, com um modelo grátis. Cada conta tem a sua pasta de configuração e de histórico.
-            </p>
-          )}
         </div>
       </div>
 
@@ -110,11 +104,7 @@ function Passos({ provedor, nome, plano, atual, aoEscolher, aoDigitar, aoPlano }
         <div className="nova-conta-corpo">
           <span className="nova-conta-rotulo">Pasta da conta</span>
           <code className="nova-conta-pasta">{pastaDaConta(provedor, nome)}</code>
-          <p className="nova-conta-ajuda">
-            {provedor === 'opencode'
-              ? 'A Mãozinha só cria a pasta vazia; o resto o OpenCode cria ao abrir. Não tem login.'
-              : 'A Mãozinha só cria a pasta vazia. O login você faz no primeiro quadro.'}
-          </p>
+          <p className="nova-conta-ajuda">A Mãozinha só cria a pasta vazia. O login você faz no primeiro quadro.</p>
         </div>
       </div>
     </div>

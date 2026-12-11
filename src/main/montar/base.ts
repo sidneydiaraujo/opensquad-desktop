@@ -15,8 +15,8 @@ import { ServicoCopias } from '../copias/servico'
 import { criarArmazem, type Armazem } from '../estado/armazem'
 import { log } from '../log'
 import { montarAmbiente } from '../perfis/ambiente'
-import { executarReal, lerStatusConta, localizarClaude, statusDoOpenCode } from '../perfis/conta'
-import { depsReais, detectarPerfis, opencodeNoPath, pathDoProcesso } from '../perfis/detectar'
+import { executarReal, lerStatusConta, localizarClaude } from '../perfis/conta'
+import { depsReais, detectarPerfis, pathDoProcesso } from '../perfis/detectar'
 import { ServicoPerfis } from '../perfis/servico'
 import { CicloDosQuadros } from '../quadros/ciclo'
 import { ServicoQuadros } from '../quadros/servico'
@@ -57,8 +57,6 @@ async function lerContaReal(perfil: Perfil, home: string): Promise<StatusConta> 
     // T1.4b (status do Codex) esta adiada: ver docs/ESTADO.md
     return { logado: false, email: null, plano: null, erro: 'Leitura de contas Codex ainda não disponível' }
   }
-  // OpenCode (D92): sem login e sem leitura de conta; "pronto" e so estar instalado
-  if (perfil.provedor === 'opencode') return statusDoOpenCode(opencodeNoPath(pathDoProcesso(), existsSync))
   const exe = localizarClaude(home, pathDoProcesso(), existsSync)
   return lerStatusConta(exe, montarAmbiente(perfil, process.env), executarReal)
 }

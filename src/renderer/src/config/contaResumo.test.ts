@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StatusConta } from '../../../shared/model'
-import { linhaDaConta, linhaSemLogin, resumoDoGit, semUsoNaConta } from './contaResumo'
+import { linhaDaConta, resumoDoGit, semUsoNaConta } from './contaResumo'
 
 const conta = (parte: Partial<StatusConta>): StatusConta => ({ logado: true, email: null, plano: null, erro: null, ...parte })
 
@@ -17,21 +17,9 @@ describe('linhaDaConta', () => {
   })
 })
 
-describe('OpenCode no cartao da conta (D92)', () => {
-  it('instalado: "Sem login · modelo grátis do OpenCode", nunca "Logado"', () => {
-    expect(linhaDaConta(conta({}), 'opencode')).toBe('Sem login · modelo grátis do OpenCode')
-    expect(linhaSemLogin(conta({}))).toBe('Sem login · modelo grátis do OpenCode')
-  })
-  it('nao instalado: "Não instalado"', () => {
-    expect(linhaDaConta(conta({ logado: false, erro: 'OpenCode não instalado neste PC' }), 'opencode')).toBe('Não instalado')
-  })
-  it('Claude e Codex seguem como antes, com ou sem o provedor', () => {
-    expect(linhaDaConta(conta({ email: 'a@b.com' }), 'claude')).toBe('a@b.com')
-    expect(linhaDaConta(conta({ logado: false }), 'codex')).toBe('Sem login')
-  })
-  it('o uso nao aparece em Codex nem OpenCode, e cada um diz o seu nome', () => {
-    expect(semUsoNaConta('codex')).toBe('O uso do Codex ainda não aparece')
-    expect(semUsoNaConta('opencode')).toBe('O uso do OpenCode não aparece aqui')
+describe('semUsoNaConta', () => {
+  it('o uso nao aparece no Codex', () => {
+    expect(semUsoNaConta()).toBe('O uso do Codex ainda não aparece')
   })
 })
 

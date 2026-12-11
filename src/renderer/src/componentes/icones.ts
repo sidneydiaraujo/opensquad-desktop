@@ -218,11 +218,6 @@ export const ICONES = {
     { t: 'path', d: 'M12 3 19.8 7.5V16.5L12 21 4.2 16.5V7.5Z' },
     { t: 'circle', cx: 12, cy: 12, r: 3, preenche: 1 },
   ],
-  /** Conta OpenCode: quadrado de cantos redondos com o miolo cheio (a janela do terminal). */
-  opencode: [
-    { t: 'rect', x: 4, y: 4, width: 16, height: 16, rx: 3 },
-    { t: 'rect', x: 9, y: 9, width: 6, height: 6, rx: 1, preenche: 1 },
-  ],
   /** Pasta aberta (arvore do explorador). Mesmo desenho do folder-open do Lucide. */
   'pasta-aberta': [
     {

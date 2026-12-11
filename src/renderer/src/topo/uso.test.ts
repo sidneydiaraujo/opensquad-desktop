@@ -96,7 +96,6 @@ describe('conta PRO (F44)', () => {
     { id: 'principal', provedor: 'claude' as const },
     { id: 'empresa', provedor: 'claude' as const },
     { id: 'codex', provedor: 'codex' as const },
-    { id: 'oc', provedor: 'opencode' as const },
   ]
 
   it('ehContaPro: so quem tem vista do uso', () => {
@@ -113,8 +112,8 @@ describe('conta PRO (F44)', () => {
     expect(contasPro(perfis, usos, agora).map((c) => c.perfil.id)).toEqual(['principal', 'empresa'])
   })
 
-  it('contasPro: Codex e OpenCode nunca entram, mesmo com dado; sem nenhum dado, lista vazia', () => {
-    const usos = new Map([['codex', uso('codex')], ['oc', uso('oc')]])
+  it('contasPro: o Codex nunca entra, mesmo com dado; sem nenhum dado, lista vazia', () => {
+    const usos = new Map([['codex', uso('codex')]])
     expect(contasPro(perfis, usos, agora)).toEqual([])
     expect(contasPro(perfis, new Map(), agora)).toEqual([])
   })

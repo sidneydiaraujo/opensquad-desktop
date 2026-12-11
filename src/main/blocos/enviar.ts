@@ -1,5 +1,5 @@
 // Mandar blocos ao agente (F4, T40.2): o texto e montado uma vez (contextoDaSelecao) e vai igual para cada
-// agente pedido. Claude entra na fila do time (sai quando ele parar); Codex e OpenCode so recebem com o terminal aberto.
+// agente pedido. Claude entra na fila do time (sai quando ele parar); o Codex so recebe com o terminal aberto.
 // Quem decide conta e provedor e o quadro salvo: a tela manda so ids e a frase.
 import type { DocumentoBlocos } from '../../shared/blocos'
 import { contextoDaSelecao } from '../../shared/blocos/contexto'
@@ -13,7 +13,7 @@ export interface DepsEnviar {
   aberto(quadroId: string): boolean
   /** FilaMensagens (Claude): digita quando ele parar. */
   enfileirar(quadroId: string, texto: string): Promise<void>
-  /** digitarMensagem direto no terminal (Codex e OpenCode). false = nada foi digitado. */
+  /** digitarMensagem direto no terminal (Codex). false = nada foi digitado. */
   digitar(quadroId: string, texto: string): Promise<boolean>
 }
 

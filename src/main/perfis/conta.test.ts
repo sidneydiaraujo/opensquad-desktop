@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ERRO_OPENCODE_AUSENTE, executarReal, interpretarStatus, lerStatusConta, localizarClaude, statusDoOpenCode, type Executar } from './conta'
+import { executarReal, interpretarStatus, lerStatusConta, localizarClaude, type Executar } from './conta'
 
 // Formato real do Claude Code 2.1.296 (e-mail trocado por exemplo).
 const JSON_REAL = JSON.stringify({
@@ -92,16 +92,5 @@ describe('executarReal', () => {
 
   it('rejeita quando o programa nao existe', async () => {
     await expect(executarReal('C:\\nao\\existe.exe', [], {})).rejects.toThrow()
-  })
-})
-
-describe('statusDoOpenCode', () => {
-  it('instalado: pronto, sem e-mail nem plano (nao ha login)', () => {
-    expect(statusDoOpenCode(true)).toEqual({ logado: true, email: null, plano: null, erro: null })
-  })
-
-  it('nao instalado: o erro diz que falta o programa', () => {
-    expect(statusDoOpenCode(false)).toEqual({ logado: false, email: null, plano: null, erro: ERRO_OPENCODE_AUSENTE })
-    expect(ERRO_OPENCODE_AUSENTE).toBe('OpenCode não instalado neste PC')
   })
 })

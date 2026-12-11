@@ -38,10 +38,6 @@ describe('validarPasta', () => {
     expect(() => validarPasta('C:\\Users\\ana\\.claude\\skills', HOME, DADOS)).toThrow(/pastas das contas/)
     expect(() => validarPasta('c:/users/ana/.claude-empresa/x', HOME, DADOS)).toThrow(/pastas das contas/)
     expect(() => validarPasta('C:\\Users\\ana\\.codex', HOME, DADOS)).toThrow(/pastas das contas/)
-    expect(() => validarPasta('C:\\Users\\ana\\.opencode-gratis\\data', HOME, DADOS)).toThrow(/pastas das contas/)
-    for (const conta of ['.config\\opencode', '.cache\\opencode\\x', '.local\\share\\opencode', '.local\\state\\opencode']) {
-      expect(() => validarPasta(`C:\\Users\\ana\\${conta}`, HOME, DADOS)).toThrow(/pastas das contas/)
-    }
     expect(validarPasta('C:\\Users\\ana\\.local\\bin\\repo', HOME, DADOS)).toBe('C:\\Users\\ana\\.local\\bin\\repo')
     expect(() => validarPasta(`${DADOS}\\compartilhado`, HOME, DADOS)).toThrow(/dados do Mãozinha/)
     expect(() => validarPasta('C:\\Users\\ana', HOME, DADOS)).toThrow(/pasta do usuário/)

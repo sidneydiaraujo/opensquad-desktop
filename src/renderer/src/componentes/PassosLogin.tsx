@@ -107,10 +107,9 @@ export function OutraConta({ link, aoEnviarCodigo }: { link: string | null; aoEn
 export const COMANDO_INSTALAR: Record<Provedor, string> = {
   codex: 'npm install -g @openai/codex',
   claude: 'npm install -g @anthropic-ai/claude-code',
-  opencode: 'npm install -g opencode-ai',
 }
 
-const NOME_DO_PROGRAMA: Record<Provedor, string> = { codex: 'Codex', claude: 'Claude Code', opencode: 'OpenCode' }
+const NOME_DO_PROGRAMA: Record<Provedor, string> = { codex: 'Codex', claude: 'Claude Code' }
 
 /** "Instale e clique em Tentar de novo", com o comando para copiar. */
 export function InstalarPrograma({ provedor }: { provedor: Provedor }): React.JSX.Element {

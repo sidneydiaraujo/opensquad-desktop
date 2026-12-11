@@ -11,8 +11,8 @@ export function estadoDoPasso(n: number, vez: number): EstadoPasso {
 }
 
 /** A linha cinza do cartao da conta: "Claude · mesma do VSCode" ou "Claude · 84% da cota" (so conta Claude tem uso). */
-export function detalheDaConta(provedor: string, ehPadrao: boolean, usado: number | null, semLogin = false): string {
-  const resto = semLogin ? 'sem login' : ehPadrao ? 'mesma do VSCode' : usado !== null ? `${usado}% da cota` : ''
+export function detalheDaConta(provedor: string, ehPadrao: boolean, usado: number | null): string {
+  const resto = ehPadrao ? 'mesma do VSCode' : usado !== null ? `${usado}% da cota` : ''
   return resto ? `${provedor} · ${resto}` : provedor
 }
 

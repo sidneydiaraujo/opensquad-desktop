@@ -17,7 +17,7 @@ Princípios (valem para toda decisão):
 2. **Perfis estanques.** Nada atravessa de um perfil para outro: login, histórico,
    tokens, GitHub, cookies, mensagens entre agentes.
 3. **Qualquer CLI.** Se abre num terminal, roda na Lousa (Claude Code, Codex,
-   Gemini CLI, OpenCode, Aider, scripts).
+   Gemini CLI, Aider, scripts). Terminal de IA grátis só entra se passar na regra da D96.
 4. **Visível > escondido.** O estado de cada agente aparece no canvas.
 5. **Pequeno e testado.** Teto de 350 linhas por arquivo; isolamento provado por teste.
 
@@ -95,7 +95,7 @@ Origem entre parênteses.
 | # | Funcionalidade | P |
 |---|---|---|
 | B1 | Novo terminal em 1 clique: **perfil → repositório (pasta local ou clonar) → agente** | M |
-| B2 | Qualquer CLI; presets para Claude Code, Codex, Gemini CLI, OpenCode | M |
+| B2 | Qualquer CLI; presets para Claude Code, Codex, Gemini CLI (o OpenCode saiu na Fatia 45, D96) | M |
 | B3 | Estado do agente: rodando / **esperando você** / erro, com brilho, som e notificação do Windows (HNA) | M |
 | B4 | Retomar as sessões certas nos quadros certos após reiniciar (HNA) | M |
 | B5 | Par agente + servidor no mesmo worktree (Agent Workspace) | V1 |
