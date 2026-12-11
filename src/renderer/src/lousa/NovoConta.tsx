@@ -1,7 +1,7 @@
 import { ehClaude, temLogin, type PerfilComConta } from '../../../shared/model'
 import { SeloPlano } from '../componentes/SeloPlano'
 import { useUsoConta } from '../topo/UsoConta'
-import { classeDaBolinha } from '../topo/IconeConta'
+import { classeDaBolinha } from '../topo/bolinha'
 import { abaDaConta } from './abaDaConta'
 import { detalheDaConta } from './NovoRegras'
 

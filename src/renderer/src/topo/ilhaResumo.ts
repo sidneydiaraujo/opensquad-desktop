@@ -1,7 +1,7 @@
-// A ilha do centro do topo (F7): contadores por estado, as colunas do painel que abre no clique e o
-// nome da pasta do chip da ilha da esquerda. Funcoes puras; as regras de quem chama atencao (atencao.ts)
-// e de quem esta pronto (prontos.ts) sao as de sempre, aqui so se juntam para a apresentacao.
-import type { Quadro, Repo } from '../../../shared/model'
+// A ilha do centro do topo (F7): contadores por estado e as colunas do painel que abre no clique. Funcoes
+// puras; as regras de quem chama atencao (atencao.ts) e de quem esta pronto (prontos.ts) sao as de sempre,
+// aqui so se juntam para a apresentacao.
+import type { Quadro } from '../../../shared/model'
 import { pedeAcao, seloDoAviso, type MapaAtencao } from '../lousa/atencao'
 import { filaDeProntos, type DadosProntos } from './prontos'
 
@@ -61,32 +61,4 @@ export function resumoDaIlha(mapa: MapaAtencao, dados: DadosProntos): ResumoIlha
           ? 'pronto'
           : null
   return { contagens, destaque, colunas: { esperando, trabalhando, prontos: [...prontos, ...dormindo] } }
-}
-
-/** O nome que a tela mostra de uma pasta: numa copia (worktree), o da pasta original. */
-function nomeDaPasta(repos: Repo[], repoId: string): string | null {
-  const repo = repos.find((r) => r.id === repoId)
-  if (!repo) return null
-  const origem = repo.copia ? repos.find((r) => r.id === repo.copia?.origemId) : undefined
-  return (origem ?? repo).nome
-}
-
-/** A pasta de um quadro: o projeto achado sozinho (D65) vale mais que a pasta livre em que ele abriu. */
-const pastaDo = (q: Quadro): string => q.projeto ?? q.repoId
-
-/**
- * Chip da ilha da esquerda: a pasta do quadro em foco; sem foco, a pasta com mais quadros (empate: a que
- * aparece primeiro na lousa); sem quadros, nada.
- */
-export function pastaDoChip(quadros: Quadro[], repos: Repo[], focoId: string | null): string | null {
-  const foco = focoId ? quadros.find((q) => q.id === focoId) : undefined
-  if (foco) return nomeDaPasta(repos, pastaDo(foco))
-  const contagem = new Map<string, number>()
-  for (const q of quadros) {
-    const nome = nomeDaPasta(repos, pastaDo(q))
-    if (nome) contagem.set(nome, (contagem.get(nome) ?? 0) + 1)
-  }
-  let melhor: string | null = null
-  for (const [nome, n] of contagem) if (melhor === null || n > (contagem.get(melhor) ?? 0)) melhor = nome
-  return melhor
 }

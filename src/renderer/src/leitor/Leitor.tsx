@@ -1,6 +1,6 @@
 // Leitor ao lado da lateral (T7.4): md formatado (ou o codigo), outros textos com
 // numero de linha. Recarrega sozinho quando um terminal mexe no arquivo.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ConteudoArquivo } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
 import { Icone } from '../componentes/Icone'
@@ -10,6 +10,7 @@ import { vigiarPastas } from '../explorador/vigiar'
 import { renderizarMarkdown, resolverLink } from './markdown'
 import type { ArquivoAberto } from './useArquivoAberto'
 import { useLargura } from './useLargura'
+import { useLeitorFixo } from './useLeitorFixo'
 
 interface Props {
   arquivo: ArquivoAberto
@@ -119,6 +120,8 @@ function Corpo({ arquivo, conteudo, formatado, aoAbrir, aoAvisar }: CorpoProps):
 export function Leitor({ arquivo, repoNome, aoFechar, aoAbrir, aoAvisar }: Props): React.JSX.Element {
   const { conteudo, erro, atualizado } = useConteudo(arquivo)
   const { largura, aoApertarAlca } = useLargura()
+  const secao = useRef<HTMLElement>(null)
+  const { fixo, alternar: alternarFixo } = useLeitorFixo(secao)
   const md = ehMarkdown(arquivo.relativo)
   const [formatado, setFormatado] = useState(md)
   const nome = arquivo.relativo.slice(arquivo.relativo.lastIndexOf('/') + 1)
@@ -126,7 +129,7 @@ export function Leitor({ arquivo, repoNome, aoFechar, aoAbrir, aoAvisar }: Props
   const falhar = (e: unknown): void => aoAvisar(mensagemDe(e))
 
   return (
-    <section className="leitor" style={{ width: largura }} aria-label={`Leitor: ${nome}`}>
+    <section ref={secao} className={`leitor${fixo ? ' fixo' : ''}`} style={{ width: largura }} aria-label={`Leitor: ${nome}`}>
       <header className="leitor-topo">
         <Icone nome="arquivo" tamanho={18} className="leitor-icone" />
         <div className="leitor-titulo">
@@ -139,6 +142,15 @@ export function Leitor({ arquivo, repoNome, aoFechar, aoAbrir, aoAvisar }: Props
             {formatado ? 'Ver código' : 'Ver formatado'}
           </button>
         )}
+        <button
+          className="leitor-acao leitor-alfinete"
+          title={fixo ? 'Soltar: voltar a flutuar sobre a lousa' : 'Fixar: a lousa começa depois do leitor'}
+          aria-label={fixo ? 'Soltar o leitor' : 'Fixar o leitor'}
+          aria-pressed={fixo}
+          onClick={alternarFixo}
+        >
+          <Icone nome="alfinete" tamanho={17} />
+        </button>
         {conteudo.podeAbrirFora && (
           <button
             className="leitor-acao"

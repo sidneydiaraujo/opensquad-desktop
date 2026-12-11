@@ -1,5 +1,5 @@
 // Textos e cores das barras de uso da conta (T20.2): "Sessão 42% · zera em 2h10".
-import type { Limite, UsoConta } from '../../../shared/model'
+import { ehClaude, type Limite, type Provedor, type UsoConta } from '../../../shared/model'
 import { usoVigente } from '../../../shared/uso'
 
 const MINUTO = 60_000
@@ -50,8 +50,8 @@ function linha(nome: string, limite: Limite | null, agora: number): string | nul
 }
 
 export interface VistaUso {
-  /** `zera`: "2h04", "sex 03:00" (quandoZera); null se o Claude nao disse. */
-  barras: Array<{ nome: string; usado: number; nivel: NivelUso; zera: string | null }>
+  /** `zera`: "2h04", "sex 03:00" (quandoZera); `zeraTexto`: "zera em 2h04", "zera sex 03:00"; null se o Claude nao disse. */
+  barras: Array<{ nome: string; usado: number; nivel: NivelUso; zera: string | null; zeraTexto: string | null }>
   linhas: string[]
   visto: string
   velho: boolean
@@ -67,7 +67,15 @@ export function vistaDoUso(bruto: UsoConta | undefined, agora: number): VistaUso
   ] as const
   const barras = pares.flatMap(([nome, l]) =>
     l
-      ? [{ nome, usado: l.usado, nivel: nivelDoUso(l.usado), zera: l.zeraEm === null ? null : quandoZera(l.zeraEm, agora) }]
+      ? [
+          {
+            nome,
+            usado: l.usado,
+            nivel: nivelDoUso(l.usado),
+            zera: l.zeraEm === null ? null : quandoZera(l.zeraEm, agora),
+            zeraTexto: l.zeraEm === null ? null : textoZera(l.zeraEm, agora),
+          },
+        ]
       : [],
   )
   if (barras.length === 0) return null
@@ -77,4 +85,27 @@ export function vistaDoUso(bruto: UsoConta | undefined, agora: number): VistaUso
     visto: textoVisto(uso.quando, agora),
     velho: agora - uso.quando > VELHO_MS,
   }
+}
+
+/**
+ * Conta PRO (F44): a que tem dado de limite de uso (sessao ou semana) que o Claude mandou. Empresa sem uso
+ * ainda, Codex e OpenCode nao tem e ficam de fora do topo e do painel.
+ */
+export const ehContaPro = (vista: VistaUso | null | undefined): vista is VistaUso => vista != null
+
+export interface ContaPro<P> {
+  perfil: P
+  vista: VistaUso
+}
+
+/** As contas PRO na ordem da lista de contas, cada uma com a sua vista do uso. So o Claude manda o dado. */
+export function contasPro<P extends { id: string; provedor: Provedor }>(
+  perfis: readonly P[],
+  usos: ReadonlyMap<string, UsoConta>,
+  agora: number,
+): Array<ContaPro<P>> {
+  return perfis.flatMap((perfil) => {
+    const vista = ehClaude(perfil.provedor) ? vistaDoUso(usos.get(perfil.id), agora) : null
+    return ehContaPro(vista) ? [{ perfil, vista }] : []
+  })
 }

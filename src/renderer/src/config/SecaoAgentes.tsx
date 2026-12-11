@@ -12,7 +12,6 @@ import {
   type PrefContexto,
   type QuandoMostrar,
 } from '../lousa/contexto'
-import { guardarUsoAVista, useUsoAVista } from '../topo/usoAVista'
 import { Chave, Linha, Passo, PassoComNome, Segmentos } from './Controles'
 import { gravarJuntarTime, juntarTimeLigado } from './juntarTime'
 
@@ -114,7 +113,6 @@ export function SecaoAgentes(): React.JSX.Element {
     setPref(nova)
     guardarPrefContexto(nova)
   }
-  const aVista = useUsoAVista()
   const [juntarTime, setJuntarTime] = useState(juntarTimeLigado)
   const padrao = JSON.stringify(pref) === JSON.stringify(PREF_CONTEXTO_PADRAO)
 
@@ -122,17 +120,6 @@ export function SecaoAgentes(): React.JSX.Element {
     <>
       <LinhasDoAnel pref={pref} mudar={mudar} />
       <LinhasDoCompactar pref={pref} mudar={mudar} />
-      <Linha titulo="Uso das contas" dica="À vista: sessão e semana ao lado do ícone. Âmbar a partir de 70%, vermelho a partir de 90%.">
-        <Segmentos
-          rotulo="Uso das contas na barra de cima"
-          valor={aVista ? 'avista' : 'clique'}
-          opcoes={[
-            { valor: 'avista', rotulo: 'À vista' },
-            { valor: 'clique', rotulo: 'Só no clique' },
-          ]}
-          aoEscolher={(v) => guardarUsoAVista(v === 'avista')}
-        />
-      </Linha>
       <Linha titulo="Juntar o time" dica="Mostra “Juntar o time” no menu da linha, que traz as cópias de volta à pasta original.">
         <Chave
           rotulo="Juntar o time"

@@ -1,7 +1,8 @@
 // estado: git
 // Fatia 27 (D35): Ctrl+K "foco" -> "Guardar vista atual como "foco"". Arrastar o quadro q1 com o
 // mouse de verdade e depois Ctrl+K "Vista: foco" devolve o q1 ao lugar e a camera; o lugar fica
-// salvo no main. Ctrl+K "apagar foco" apaga a vista. Fotos 1..3.
+// salvo no main. Ctrl+K "apagar foco" apaga a vista (com o aviso "apagada", T44.3). Depois a pilula do minimapa: o "x"
+// dela (que so aparece com o mouse em cima) apaga a vista sem acionar o "ir". Fotos 1..4.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -75,6 +76,29 @@
   r.apagar = await naPaleta('apagar foco', 'Apagar vista: foco')
   await espera(600)
   r.vistasDepois = ((await window.lousa.lousa.carregar()).vistas ?? []).length
+  r.avisoApagar = q('.lousa-aviso')?.textContent ?? null
+
+  // 5. o "x" da pilula (T44.3): guarda de novo, passa o mouse, confere que o "x" aparece, clica nele
+  r.guardar2 = await naPaleta('foco', 'Guardar vista atual como "foco"')
+  r.pilula = await ate(() => q('.minimapa-vista-grupo .minimapa-vista'))
+  const grupo = q('.minimapa-vista-grupo')
+  const apagar = q('.minimapa-vista-apagar')
+  const centro = (el) => {
+    const c = el.getBoundingClientRect()
+    return { x: Math.round(c.left + c.width / 2), y: Math.round(c.top + c.height / 2) }
+  }
+  r.xEscondido = !!apagar && Number(getComputedStyle(apagar).opacity) === 0
+  if (grupo) await prova.eventos([{ type: 'mouseMove', ...centro(grupo) }])
+  await espera(500)
+  r.xAparece = !!apagar && Number(getComputedStyle(apagar).opacity) === 1
+  await prova.foto('4-x-da-vista')
+  const vistaAntes = vista()
+  apagar?.click()
+  await ate(() => !q('.minimapa-vista-grupo'))
+  await espera(600)
+  r.xApagou = !q('.minimapa-vista-grupo') && ((await window.lousa.lousa.carregar()).vistas ?? []).length === 0
+  r.avisoX = q('.lousa-aviso')?.textContent ?? null
+  r.xNaoFoi = vista() === vistaAntes
 
   r.ok =
     r.guardar &&
@@ -87,6 +111,14 @@
     r.voltou.mesmaVista &&
     r.salvoNoMain &&
     r.apagar &&
-    r.vistasDepois === 0
+    r.vistasDepois === 0 &&
+    r.avisoApagar === 'Vista "foco" apagada' &&
+    r.guardar2 &&
+    r.pilula &&
+    r.xEscondido &&
+    r.xAparece &&
+    r.xApagou &&
+    r.avisoX === 'Vista "foco" apagada' &&
+    r.xNaoFoi
   return r
 })()

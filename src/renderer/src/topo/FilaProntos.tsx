@@ -6,7 +6,7 @@ import '../estilos/prontos.css'
 import { abaDaConta } from '../lousa/abaDaConta'
 import { pedirFoco } from '../lousa/foco'
 import { atencao, useMapaAtencao } from '../lousa/useAtencao'
-import { classeDaBolinha } from './IconeConta'
+import { classeDaBolinha } from './bolinha'
 import { filaDeProntos, haQuanto, textoDosProntos, type ItemPronto } from './prontos'
 
 /** A mãozinha em pixel do ícone do programa, apontando; o toque sai da ponta do dedo. */

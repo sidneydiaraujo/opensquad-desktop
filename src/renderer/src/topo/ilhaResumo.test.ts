@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AvisoAgente, Ligacao, Quadro, Repo } from '../../../shared/model'
 import { aplicarAviso, marcarVisto, type MapaAtencao } from '../lousa/atencao'
-import { pastaDoChip, resumoDaIlha } from './ilhaResumo'
+import { resumoDaIlha } from './ilhaResumo'
 
 const quadro = (id: string, extra: Partial<Quadro> = {}): Quadro => ({
   id,
@@ -105,31 +105,5 @@ describe('resumoDaIlha (F7)', () => {
     expect(resumoDaIlha(todos, dados).destaque).toBe('esperando')
     expect(resumoDaIlha(marcarVisto(todos, 'c'), dados).destaque).toBe('trabalhando')
     expect(resumoDaIlha(avisos([['a', { estado: 'terminou' }, 1]]), dados).destaque).toBe('pronto')
-  })
-})
-
-describe('pastaDoChip (F7)', () => {
-  const quadros = [quadro('a', { repoId: 'site' }), quadro('b'), quadro('c', { repoId: 'c1' })]
-
-  it('a pasta do quadro em foco; numa copia, o nome da original', () => {
-    expect(pastaDoChip(quadros, repos, 'a')).toBe('site')
-    expect(pastaDoChip(quadros, repos, 'c')).toBe('app')
-  })
-
-  it('sem foco (ou foco num quadro que sumiu): a pasta com mais quadros, a copia contando como a original', () => {
-    expect(pastaDoChip(quadros, repos, null)).toBe('app')
-    expect(pastaDoChip(quadros, repos, 'sumiu')).toBe('app')
-  })
-
-  it('empate: a que aparece primeiro na lousa', () => {
-    expect(pastaDoChip([quadro('a', { repoId: 'site' }), quadro('b')], repos, null)).toBe('site')
-  })
-
-  it('pasta livre com projeto achado (D65): vale o projeto', () => {
-    expect(pastaDoChip([quadro('a', { repoId: 'livre', projeto: 'site' })], repos, 'a')).toBe('site')
-  })
-
-  it('sem quadros, nada', () => {
-    expect(pastaDoChip([], repos, null)).toBeNull()
   })
 })

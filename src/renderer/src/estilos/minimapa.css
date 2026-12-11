@@ -110,6 +110,14 @@
   scrollbar-width: none;
 }
 
+/* a pilula e o "x" de apagar (T44.3): com o mouse ou o teclado a pilula cresce 16 px a direita e o "x" aparece
+   nesse espaco, sem cobrir o nome */
+.minimapa-vista-grupo {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+
 .minimapa-vista,
 .minimapa-vista-nome {
   flex: none;
@@ -136,6 +144,43 @@
 .minimapa-vista:hover {
   color: var(--tinta);
   background: var(--papel-3);
+}
+
+.minimapa-vista-apagar {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--tinta-2);
+  background: var(--papel-3);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.minimapa-vista-grupo:hover .minimapa-vista-apagar,
+.minimapa-vista-grupo:focus-within .minimapa-vista-apagar {
+  opacity: 1;
+}
+
+.minimapa-vista-grupo:hover .minimapa-vista,
+.minimapa-vista-grupo:focus-within .minimapa-vista {
+  padding-right: 24px;
+  max-width: 112px;
+}
+
+.minimapa-vista-apagar:hover {
+  color: var(--perigo);
+}
+
+.minimapa-vista-apagar:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
 }
 
 .minimapa-vista-nome {

@@ -99,6 +99,40 @@ html[data-gaveta]:not([data-gaveta='nenhuma']) .app-corpo > .leitor {
   outline-offset: 1px;
 }
 
+/* Alfinete (T44.3), o mesmo desenho e a mesma marca do da gaveta: ligado, na cor da marca e "enfiado" (inclinado). */
+.leitor-acao[aria-pressed='true'] {
+  color: var(--marca);
+  background: var(--papel-2);
+}
+
+.leitor-alfinete .icone {
+  transition: transform var(--t);
+}
+
+.leitor-alfinete[aria-pressed='true'] .icone {
+  transform: rotate(-30deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leitor-alfinete .icone {
+    transition: none;
+  }
+}
+
+/*
+ * Leitor fixo: a lousa comeca depois dele, como depois da gaveta fixa (estilos/lousa.css). A soma e a esquerda do
+ * leitor (364 com gaveta aberta, fixa ou solta; 72 sem gaveta, igual a styles.css) mais a largura dele, que o
+ * useLeitorFixo mede e grava em --leitor-largura (acompanha a alca de arrastar). Com a gaveta fixa tambem, e so isto:
+ * as duas larguras ja estao somadas, porque o leitor fica a direita da gaveta.
+ */
+html[data-leitor-fixo='sim'] .app-corpo > .area-lousa {
+  margin-left: calc(364px + var(--leitor-largura, 560px));
+}
+
+html[data-leitor-fixo='sim'][data-gaveta='nenhuma'] .app-corpo > .area-lousa {
+  margin-left: calc(72px + var(--leitor-largura, 560px));
+}
+
 .leitor-erro {
   padding: 6px 18px;
 }

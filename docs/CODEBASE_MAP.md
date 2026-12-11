@@ -52,7 +52,7 @@ src/main/
   blocos/        documento da lousa (blocos.json, F1/F2): esquema zod, gravação agrupada, migração das notas antigas
 src/renderer/src/
   App.tsx, componentes/ (Terminal e conta), lousa/ (React Flow), lateral/, explorador/, leitor/, paleta/, topo/, estilos/
-scripts/         sem-run-as-node, limpeza, preparar-atualizacao, soltar-versao (D72), gerar-icone
+scripts/         sem-run-as-node, limpeza, preparar-atualizacao, soltar-versao (D72), gerar-icone (luvinha via Electron escondido, D95)
 eslint-rules/    max-lines (350), no-direct-console, no-direct-data-access
 provas/          rodar.mjs + 49 cenários na janela real escondida; apoio/ (Claude falso etc.)
 docs/            ESTADO, plano/, diario/, DECISOES, ARQUITETURA, FUNCIONALIDADES, aceite/

@@ -3,7 +3,7 @@
 // (quadros, historico, arquivos); clicar na aberta fecha; "Recolher" no alto da gaveta tambem fecha; a lousa nunca
 // e empurrada. A arvore guarda o que estava aberto; o Ctrl+K "lateral" alterna; a escolha fica guardada
 // (lousa.gaveta, e a antiga lousa.lateralRecolhida junto). O campo de busca filtra a arvore ja lida; o leitor
-// abre a direita da gaveta. F8b: a gaveta Quadros lista por conta, por repositorio e recentes, e a busca filtra. Fotos: 1-aberta, 2-recolhida, 3-historico, 4-quadros.
+// abre a direita da gaveta. F8b: a gaveta Quadros lista por conta, por repositorio e recentes, e a busca filtra. Fotos: 1-aberta, 2-recolhida, 3-historico, 4-quadros, 5-leitor-fixo (T44.3: alfinete do leitor).
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -148,6 +148,28 @@
     const l = caixa('.leitor')
     r.leitorLegivel = !!l && l.width > 300 && l.left >= g.right - 1
     r.leitorSobreALousa = !!l && Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2
+    // T44.3: o alfinete do leitor. Fixo, a lousa comeca no fim do leitor e a barra e o zoom ficam na borda da janela
+    const alfinete = q('.leitor .leitor-alfinete')
+    const barraAntes = caixa('.barra-ferramentas')?.left
+    alfinete?.click()
+    await espera(500)
+    const lf = caixa('.leitor')
+    r.leitorFixo = {
+      marca: document.documentElement.dataset.leitorFixo ?? null,
+      guardou: localStorage.getItem('lousa.leitorFixo'),
+      apertado: q('.leitor .leitor-alfinete')?.getAttribute('aria-pressed') ?? null,
+      lousaComecaDepois: !!lf && Math.abs(caixa('.area-lousa').left - lf.right) <= 2,
+      barraNoLugar: Math.abs((caixa('.barra-ferramentas')?.left ?? -99) - (barraAntes ?? 0)) <= 1,
+      zoomNaBorda: (caixa('.react-flow__controls')?.left ?? 999) < 60,
+    }
+    await prova.foto('5-leitor-fixo')
+    q('.leitor .leitor-alfinete')?.click()
+    await espera(500)
+    r.leitorSolto = {
+      marca: document.documentElement.dataset.leitorFixo ?? null,
+      guardou: localStorage.getItem('lousa.leitorFixo'),
+      lousaInteira: Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2,
+    }
     q('.leitor [aria-label="Fechar o leitor"]')?.click()
     await espera(300)
   })
@@ -197,6 +219,8 @@
     r.qgTitulos.includes('Por conta') && r.qgQuadros > 0 && r.qgSigla && r.qgBolinhas && r.qgSemAchado && r.qgFiltrou && r.qgLimpou &&
     r.buscaFiltrou && r.buscaSemAchado && r.buscaLimpou &&
     r.leitorAbriu && r.leitorLegivel && r.leitorSobreALousa &&
+    r.leitorFixo?.marca === 'sim' && r.leitorFixo.guardou === 'sim' && r.leitorFixo.apertado === 'true' && r.leitorFixo.lousaComecaDepois && r.leitorFixo.barraNoLugar && r.leitorFixo.zoomNaBorda &&
+    r.leitorSolto?.marca === null && r.leitorSolto.guardou === 'nao' && r.leitorSolto.lousaInteira &&
     r.ctrlKRecolheu && r.ctrlKReabriu &&
     r.fixa?.marca === 'sim' && r.fixa.guardou === 'sim' && r.fixa.lousaDepois >= 350 && r.fixa.quadroNoLugar && r.fixa.zoomNoLugar && r.fixa.cliqueNaLousaNaoFecha &&
     r.solta?.marca === 'nao' && r.solta.lousaInteira && r.solta.quadroNoLugar && r.solta.cliqueNaLousaFecha

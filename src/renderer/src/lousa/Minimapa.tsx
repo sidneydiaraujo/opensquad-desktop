@@ -43,7 +43,8 @@ function Mapa(): React.JSX.Element {
   )
 }
 
-/** Vistas salvas (T27): um clique volta a uma; o "+" guarda a atual com o nome digitado (mesmo nome substitui). */
+/** Vistas salvas (T27): um clique volta a uma; o "+" guarda a atual com o nome digitado (mesmo nome substitui);
+ * o "x" que aparece sobre a pilula (mouse ou teclado) apaga so a vista (T44.3), como o Ctrl+K "Apagar vista". */
 function Vistas(): React.JSX.Element {
   const vistas = useListaVistas()
   const [nomeando, setNomeando] = useState(false)
@@ -55,15 +56,26 @@ function Vistas(): React.JSX.Element {
   return (
     <div className="minimapa-vistas" role="group" aria-label="Vistas salvas">
       {vistas.map((v) => (
-        <button
-          key={v.id}
-          type="button"
-          className="minimapa-vista"
-          title={`Vista: ${v.nome}`}
-          onClick={() => pedirVista({ tipo: 'ir', vistaId: v.id })}
-        >
-          {v.nome}
-        </button>
+        <span key={v.id} className="minimapa-vista-grupo">
+          <button
+            type="button"
+            className="minimapa-vista"
+            title={`Vista: ${v.nome}`}
+            onClick={() => pedirVista({ tipo: 'ir', vistaId: v.id })}
+          >
+            {v.nome}
+          </button>
+          {/* irmao da pilula, nao filho: o clique no "x" nunca aciona o "ir" */}
+          <button
+            type="button"
+            className="minimapa-vista-apagar"
+            title={`Apagar a vista "${v.nome}"`}
+            aria-label={`Apagar a vista ${v.nome}`}
+            onClick={() => pedirVista({ tipo: 'apagar', vistaId: v.id })}
+          >
+            <Icone nome="x" tamanho={11} />
+          </button>
+        </span>
       ))}
       {nomeando ? (
         <input

@@ -20,6 +20,7 @@ interface Props {
   aoMudarModo(modo: ModoLousa): void
   armada: TipoBlocoNovo | null
   aoArmar(tipo: TipoBlocoNovo): void
+  aoNovoQuadro(): void
   aoDesfazer(): void
   aoRefazer(): void
 }
@@ -79,7 +80,7 @@ function Botao({ f, ativa, aberto, forma, aoClicar }: PropsBotao): JSX.Element {
   )
 }
 
-export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoDesfazer, aoRefazer }: Props): JSX.Element {
+export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQuadro, aoDesfazer, aoRefazer }: Props): JSX.Element {
   const [escolhendo, setEscolhendo] = useState(false)
   const ultima = useUltimaForma()
   const fechar = useCallback(() => setEscolhendo(false), [])
@@ -89,7 +90,8 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoDesfaze
     if (armada !== 'forma') aoArmar('forma')
   }
   const agir = (id: IdFerramenta): void => {
-    if (id === 'selecionar' || id === 'mover') aoMudarModo(id)
+    if (id === 'novo-quadro') aoNovoQuadro()
+    else if (id === 'selecionar' || id === 'mover') aoMudarModo(id)
     // forma: nao arma direto (T43.2); com ela ja armada, o clique desarma como nos outros
     else if (id === 'forma') {
       if (armada === 'forma') aoArmar('forma')

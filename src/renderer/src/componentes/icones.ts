@@ -235,6 +235,8 @@ export const ICONES = {
     { t: 'rect', x: 4, y: 4, width: 11, height: 11, rx: 2, tracejado: '2.5 2.5' },
     { t: 'rect', x: 9, y: 9, width: 11, height: 11, rx: 2, preenche: 0.35 },
   ],
+  /** Novo quadro (botao da barra da esquerda): a janela do quadro com um mais dentro. Mesmo desenho do square-plus do Lucide. */
+  'quadro-novo': [{ t: 'rect', x: 3, y: 3, width: 18, height: 18, rx: 2 }, { t: 'path', d: 'M8 12h8M12 8v8' }],
   /** Mandar para tras: o quadrado de tras cheio, por baixo do tracejado. */
   tras: [
     { t: 'rect', x: 4, y: 4, width: 11, height: 11, rx: 2, preenche: 0.35 },

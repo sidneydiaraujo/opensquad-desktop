@@ -1,14 +1,15 @@
 // estado: casa
 // 0.4.19: barra de ferramentas vertical na borda esquerda da lousa. Documento de blocos vazio, terminais t1 e t2:
 // 1. a barra fica a esquerda, a 14 px da borda e a 74 px do topo (F8a), sem encostar no zoom (canto de baixo) nem no
-//    minimapa; tem 9 botoes em 3 grupos (e, acima, o bloco dos 3 botoes de gaveta), so a mao acesa; os controles do
+//    minimapa; tem 10 botoes em 4 grupos (e, acima, o bloco dos 3 botoes de gaveta; o "novo quadro" de T44.3 e um grupo so dele), so a mao acesa; os controles do
 //    zoom nao tem mais o botao do modo nem o de templates;
 // 2. (0.4.20) sticky, forma e frame armam a ferramenta e nascem do arrasto, na caixa desenhada (em qualquer direcao),
 //    ja em edicao; texto nasce no ponto do clique; Esc e um segundo clique no botao desarmam sem criar
 //    (T43.2: a forma antes abre a caixa de escolha; aqui se escolhe o retangulo; a caixa em si e do `escolher-forma`);
 // 3. o botao de desfazer tira o ultimo (texto); o de refazer devolve;
 // 4. o botao de templates abre o painel; Esc fecha;
-// 5. a dica aparece a direita do botao no hover.
+// 5. a dica aparece a direita do botao no hover;
+// 6. (T44.3) o botao de novo quadro e o primeiro, tem a dica que ensina o duplo clique e abre a janela de novo quadro; Esc fecha.
 // Fotos: 1-barra, 2-quatro-blocos, 3-dica.
 ;(async () => {
   const { espera } = prova
@@ -160,18 +161,28 @@
     r.dica = { texto: dica.content, opacidade: dica.opacity, hover: botao('sticky').matches(':hover') }
   })
 
+  await passo('6 novo quadro', async () => {
+    r.novoQuadroDica = botao('novo-quadro')?.getAttribute('data-dica') ?? null
+    r.novoQuadroNaoAcende = !botao('novo-quadro')?.classList.contains('ativa')
+    botao('novo-quadro').click()
+    r.novoQuadroAbriu = await ate(() => !!q('.novo-quadro'), 20)
+    await prova.eventos([{ type: 'keyDown', keyCode: 'Escape' }, { type: 'keyUp', keyCode: 'Escape' }])
+    r.novoQuadroFechou = await ate(() => !q('.novo-quadro'), 20)
+  })
+
   const todosOs = await blocos()
   if (todosOs.length) await lousa.blocos.aplicar([{ op: 'remover', ids: todosOs.map((b) => b.id) }])
 
   r.ok =
     r.erros.length === 0 &&
     r.largura === 48 && r.distanciaDaBorda <= 16 && Math.abs(r.topo - 74) <= 2 && r.botoesDeGaveta === 'quadros,historico,arquivos' && !r.encostaNoZoom && !r.encostaNoMinimapa &&
-    r.botoes.join() === 'selecionar,mover,sticky,texto,forma,frame,templates,desfazer,refazer' && r.tracos === 2 &&
+    r.botoes.join() === 'novo-quadro,selecionar,mover,sticky,texto,forma,frame,templates,desfazer,refazer' && r.tracos === 3 &&
     r.acesos.join() === 'mover' && r.botoesDoZoom === 3 &&
     r.criados.every((c) => c.veio === c.tipo && c.armou && c.erro >= 0 && c.erro <= 2 && c.desarmou && c.emEdicao) &&
     r.criados.filter((c) => c.tipo !== 'texto').every((c) => c.previa) &&
     r.escCancela && r.botaoDesarma && r.naoCriou && r.acesoDepois === 'mover' &&
     r.desfez && r.saiuOFrame && r.refez && r.painel && r.fechou &&
-    r.dica.texto === '"Sticky: clique ou arraste na lousa"' && r.dica.opacidade === '1'
+    r.dica.texto === '"Sticky: clique ou arraste na lousa"' && r.dica.opacidade === '1' &&
+    r.novoQuadroDica === 'Novo quadro (ou dois cliques na lousa)' && r.novoQuadroNaoAcende && r.novoQuadroAbriu && r.novoQuadroFechou
   return r
 })()

@@ -4,7 +4,7 @@ import type { Gaveta } from '../../lateral/gaveta'
 import type { TipoBlocoNovo } from '../foco'
 import type { ModoLousa } from '../modoLousa'
 
-export type IdFerramenta = 'selecionar' | 'mover' | TipoBlocoNovo | 'templates' | 'desfazer' | 'refazer'
+export type IdFerramenta = 'novo-quadro' | 'selecionar' | 'mover' | TipoBlocoNovo | 'templates' | 'desfazer' | 'refazer'
 
 export interface Ferramenta {
   id: IdFerramenta
@@ -19,8 +19,10 @@ export const BOTOES_GAVETA: readonly { gaveta: Gaveta; titulo: string }[] = [
   { gaveta: 'arquivos', titulo: 'Arquivos do repositório' },
 ]
 
-/** Grupos separados por um traco (foto inicio.png): modo; criar e templates; desfazer. */
+/** Grupos separados por um traco (foto inicio.png): novo quadro; modo; criar e templates; desfazer. */
 export const GRUPOS: readonly (readonly Ferramenta[])[] = [
+  // T44.3: grupo proprio (e uma acao, nao um modo): a mesma janela do duplo clique, com o quadro no centro da vista
+  [{ id: 'novo-quadro', titulo: 'Novo quadro (ou dois cliques na lousa)' }],
   [
     { id: 'selecionar', titulo: 'Selecionar: arrastar no vazio seleciona (V)' },
     { id: 'mover', titulo: 'Mão: arrastar no vazio move a vista (V)' },

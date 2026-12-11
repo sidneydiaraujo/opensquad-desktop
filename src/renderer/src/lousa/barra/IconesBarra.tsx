@@ -8,6 +8,7 @@ import { IconeForma } from '../blocos/BarraPecas'
 import type { IdFerramenta } from './ferramentas'
 
 const NOME: Record<IdFerramenta, NomeIcone> = {
+  'novo-quadro': 'quadro-novo',
   selecionar: 'seta',
   mover: 'mao',
   sticky: 'nota',

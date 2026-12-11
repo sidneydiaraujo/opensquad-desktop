@@ -214,7 +214,7 @@ function classeDaLousa(modo: string, ampliado: string | null, selecionados: numb
 }
 
 /** Zoom no canto de baixo, a barra vertical na borda esquerda (0.4.19) e a camada de desenhar bloco (0.4.20). */
-function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<typeof useBlocos> }): React.JSX.Element {
+function Ferramentas({ modo, blocos, aoNovoQuadro }: { modo: ModoDaLousa; blocos: ReturnType<typeof useBlocos>; aoNovoQuadro(): void }): React.JSX.Element {
   const { armar } = modo
   const desarmar = useCallback(() => armar(null), [armar])
   return (
@@ -225,6 +225,7 @@ function Ferramentas({ modo, blocos }: { modo: ModoDaLousa; blocos: ReturnType<t
         aoMudarModo={modo.definir}
         armada={modo.armada}
         aoArmar={armar}
+        aoNovoQuadro={aoNovoQuadro}
         aoDesfazer={blocos.desfazer}
         aoRefazer={blocos.refazer}
       />
@@ -328,7 +329,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             {mostrarLousaVazia(estado.quadros.length + (estado.sites?.length ?? 0), nos.filter((n) => n.type === 'bloco').length) && (
               <LousaVazia aoNovoQuadro={() => novo.abrirNoCentro()} aoTemplates={pedirTemplates} aoTemplate={pedirTemplate} aoRetomar={() => abrirGaveta('historico')} />
             )}
-            <Ferramentas modo={modo} blocos={blocos} />
+            <Ferramentas modo={modo} blocos={blocos} aoNovoQuadro={() => novo.abrirNoCentro()} />
             <Minimapa />
             {blocos.barra}
             {ampliado && <VeuAmpliado aoVoltar={ampliacao.voltar} />}

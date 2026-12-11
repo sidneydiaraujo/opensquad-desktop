@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { nivelDoUso, quandoZera, textoVisto, textoZera, vistaDoUso } from './uso'
+import type { UsoConta } from '../../../shared/model'
+import { contasPro, ehContaPro, nivelDoUso, quandoZera, textoVisto, textoZera, vistaDoUso } from './uso'
 
 const MIN = 60_000
 // terca 20/10/2026 10:00, hora local
@@ -48,11 +49,17 @@ describe('vistaDoUso', () => {
   })
   it('o mostrador da barra de cima (A4): numero, nivel e quando zera, curto', () => {
     expect(vistaDoUso(uso, agora)?.barras).toEqual([
-      { nome: 'Sessão', usado: 42, nivel: 'normal', zera: '2h10' },
-      { nome: 'Semana', usado: 18, nivel: 'normal', zera: 'sex 09:00' },
+      { nome: 'Sessão', usado: 42, nivel: 'normal', zera: '2h10', zeraTexto: 'zera em 2h10' },
+      { nome: 'Semana', usado: 18, nivel: 'normal', zera: 'sex 09:00', zeraTexto: 'zera sex 09:00' },
     ])
     const perto = { ...uso, cincoHoras: { usado: 93, zeraEm: null } }
-    expect(vistaDoUso(perto, agora)?.barras[0]).toEqual({ nome: 'Sessão', usado: 93, nivel: 'perigo', zera: null })
+    expect(vistaDoUso(perto, agora)?.barras[0]).toEqual({
+      nome: 'Sessão',
+      usado: 93,
+      nivel: 'perigo',
+      zera: null,
+      zeraTexto: null,
+    })
   })
   it('mais de 1 h: velho', () => {
     expect(vistaDoUso({ ...uso, quando: agora - 61 * MIN }, agora)?.velho).toBe(true)
@@ -74,5 +81,47 @@ describe('quandoZera', () => {
   })
   it('ja passou: 0 min', () => {
     expect(quandoZera(agora - MIN, agora)).toBe('0 min')
+  })
+})
+
+describe('conta PRO (F44)', () => {
+  const uso = (perfilId: string, extra: Partial<UsoConta> = {}): UsoConta => ({
+    perfilId,
+    cincoHoras: { usado: 2, zeraEm: agora + 287 * MIN },
+    semana: { usado: 0, zeraEm: sexta },
+    quando: agora,
+    ...extra,
+  })
+  const perfis = [
+    { id: 'principal', provedor: 'claude' as const },
+    { id: 'empresa', provedor: 'claude' as const },
+    { id: 'codex', provedor: 'codex' as const },
+    { id: 'oc', provedor: 'opencode' as const },
+  ]
+
+  it('ehContaPro: so quem tem vista do uso', () => {
+    expect(ehContaPro(vistaDoUso(uso('a'), agora))).toBe(true)
+    expect(ehContaPro(vistaDoUso(undefined, agora))).toBe(false)
+    expect(ehContaPro(vistaDoUso(uso('a', { cincoHoras: null, semana: null }), agora))).toBe(false)
+    expect(ehContaPro(null)).toBe(false)
+  })
+
+  it('contasPro: so as com dado de limite, na ordem das contas', () => {
+    const usos = new Map([['principal', uso('principal')], ['empresa', uso('empresa', { cincoHoras: null, semana: null })]])
+    expect(contasPro(perfis, usos, agora).map((c) => c.perfil.id)).toEqual(['principal'])
+    usos.set('empresa', uso('empresa', { semana: null }))
+    expect(contasPro(perfis, usos, agora).map((c) => c.perfil.id)).toEqual(['principal', 'empresa'])
+  })
+
+  it('contasPro: Codex e OpenCode nunca entram, mesmo com dado; sem nenhum dado, lista vazia', () => {
+    const usos = new Map([['codex', uso('codex')], ['oc', uso('oc')]])
+    expect(contasPro(perfis, usos, agora)).toEqual([])
+    expect(contasPro(perfis, new Map(), agora)).toEqual([])
+  })
+
+  it('contasPro: dado muito velho continua PRO (so fica cinza)', () => {
+    const velho = new Map([['principal', uso('principal', { quando: agora - 120 * MIN })]])
+    const [conta] = contasPro(perfis, velho, agora)
+    expect(conta?.vista.velho).toBe(true)
   })
 })

@@ -5,8 +5,9 @@ import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS } from './ferramentas
 const todas = GRUPOS.flat()
 
 describe('barra de ferramentas', () => {
-  it('tem os tres grupos do desenho, sem botao repetido', () => {
+  it('tem os quatro grupos do desenho, sem botao repetido', () => {
     expect(GRUPOS.map((g) => g.map((f) => f.id))).toEqual([
+      ['novo-quadro'],
       ['selecionar', 'mover'],
       ['sticky', 'texto', 'forma', 'frame', 'templates'],
       ['desfazer', 'refazer'],
@@ -27,6 +28,13 @@ describe('barra de ferramentas', () => {
   })
   it('os quatro do meio criam bloco; os outros nao', () => {
     expect(todas.filter((f) => criaBloco(f.id)).map((f) => f.id)).toEqual(['sticky', 'texto', 'forma', 'frame'])
+  })
+  it('o novo quadro e o primeiro botao, nao acende como modo nem arma ferramenta, e a dica ensina o duplo clique', () => {
+    expect(todas[0]?.id).toBe('novo-quadro')
+    expect(todas[0]?.titulo).toBe('Novo quadro (ou dois cliques na lousa)')
+    for (const modo of ['selecionar', 'mover'] as const) expect(ferramentaAtiva('novo-quadro', modo)).toBe(false)
+    expect(ferramentaAtiva('novo-quadro', 'mover', 'sticky')).toBe(false)
+    expect(criaBloco('novo-quadro')).toBe(false)
   })
   it('nenhuma dica promete atalho de uma letra que ainda nao existe', () => {
     for (const f of todas) expect(f.titulo).not.toMatch(/\((?!V\)|Ctrl)[A-Z]\)/)

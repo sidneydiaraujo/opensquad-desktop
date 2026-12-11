@@ -15,8 +15,12 @@ html[data-gaveta-fixa='sim'] .area-lousa {
   margin-left: 356px;
 }
 
+/* Leitor fixo (T44.3, alfinete do leitor, estilos/leitor.css) empurra a lousa do mesmo jeito: os mesmos dois paineis
+   ficam onde estavam, na borda da janela. */
 html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.barra-ferramentas,
-html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls {
+html[data-gaveta-fixa='sim'] .react-flow .react-flow__panel.react-flow__controls,
+html[data-leitor-fixo='sim'] .react-flow .react-flow__panel.barra-ferramentas,
+html[data-leitor-fixo='sim'] .react-flow .react-flow__panel.react-flow__controls {
   position: fixed;
 }
 

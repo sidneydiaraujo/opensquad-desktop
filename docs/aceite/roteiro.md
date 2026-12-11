@@ -123,7 +123,7 @@ Vale no instalador 0.2.0 (T21.3) ou antes, com `npm run dev`.
 - [ ] 68. Diminua a lousa (Ctrl+roda fora dos quadros) e depois amplie um quadro com o ⤢: em todos os zooms, depois de meio segundo parado, a letra do terminal fica nítida (sem borrão), do mesmo jeito que a 100%. Selecione e copie uma frase: vem a frase certa.
 - [ ] 69. Clique duas vezes seguidas no cabeçalho de um quadro: ele **não** amplia. Só o ⤢ amplia e volta.
 - [ ] 70. Clique na engrenagem: o painel "Contas" abre com fundo inteiro, sem a lateral "Pastas" aparecendo por trás, e vai até "Abrir pasta de registros".
-- [ ] 71. Com um agente Claude que já respondeu, olhe a barra de cima sem clicar: ao lado do ícone da conta aparece "sessão N% 2h04" e "semana N% sex 03:00". Acima de 70% o número fica âmbar e acima de 90% fica vermelho. Clicar no mostrador abre o balão da conta. Engrenagem → "Uso das contas" → "Só no clique": o mostrador some e voltam as barrinhas; "À vista" traz de volta.
+- [ ] 71. (Trocado pela tag das contas PRO na 0.5.1: ver o item 186.)
 
 
 ## Fatia 28 — time de agentes por linhas (D39)
@@ -358,3 +358,13 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 182. Programa não instalado: numa conta de uma IA cujo programa não está no PC, "Entrar" mostra "programa não instalado" com o comando de instalar e o botão de copiar.
 - [ ] 183. Bloco em cima de terminal: com um terminal no meio da tela, Ctrl+K → "Nova forma" (ou desenhe um sticky em cima do terminal): o bloco nasce no espaço livre mais perto, visível, com o aviso "O bloco foi para um espaço livre". Um frame desenhado em volta de um terminal fica onde foi desenhado.
 - [ ] 184. Aviso da lousa: guarde uma vista no cartão "Mapa" (+): o aviso "Vista guardada" aparece inteiro abaixo das ilhas do topo, sem ficar coberto.
+
+## Melhorias do uso da 0.5.0 (Fatia 44)
+
+- [ ] 185. Ícone: depois de instalar, o atalho da área de trabalho, a barra de tarefas e o instalador mostram a luvinha branca, não o monitor. Se o atalho continuar com o desenho velho, é o cache de ícones do Windows: reinicie o Explorer ou o PC.
+- [ ] 186. Tag das contas PRO: ao lado da ilha do meio, uma tag com o logo do Claude e duas barras finas (sessão em cima, semana embaixo), sem texto. O mouse em cima mostra a conta e "Sessão N% · zera em …" e "Semana N% · zera …". O clique abre o balão da conta; arrastar a tag para a lousa abre um quadro nela.
+- [ ] 187. Só as PRO: a Empresa sem uso ainda, o Codex e o OpenCode não aparecem na tag nem na coluna "Uso das contas" do painel da ilha. A coluna mostra as duas barras de cada PRO.
+- [ ] 188. Novo quadro pela barra: o primeiro botão da barra da esquerda (quadrado com +) abre a mesma janela do duplo clique, no centro da tela. A dica diz "Novo quadro (ou dois cliques na lousa)".
+- [ ] 189. Alfinete do leitor: abra um .md; clique no alfinete ao lado de "Ver código". A lousa passa a começar depois do leitor, sem quadro por baixo; arrastar a borda do leitor empurra a lousa junto. Abra outro arquivo: continua fixo. Clique de novo: ele volta a flutuar.
+- [ ] 190. Apagar vista: no cartão "Mapa", passe o mouse numa vista salva: aparece um ×. O clique apaga a vista (aviso "Vista "X" apagada") sem pular para ela.
+- [ ] 191. Topo sem a pasta: a ilha da esquerda mostra só a luvinha e "Mãozinha".

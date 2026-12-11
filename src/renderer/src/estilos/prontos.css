@@ -257,11 +257,29 @@
 }
 
 .ilha-cota {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   font-size: 12px;
 }
 
-.ilha-cota div {
+.ilha-cota-nome {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.ilha-cota-nome small {
+  font-weight: 400;
+}
+
+.ilha-cota-limite {
+  margin-bottom: 8px;
+}
+
+.ilha-cota-limite > div {
   display: flex;
   justify-content: space-between;
   margin-bottom: 4px;
@@ -279,6 +297,10 @@
   display: block;
   margin-top: 4px;
   color: var(--tinta-3);
+}
+
+.ilha-cota-nome small {
+  margin-top: 0;
 }
 
 /* Versao nova pronta (D69): o icone na ilha da direita e o recado que abre embaixo */

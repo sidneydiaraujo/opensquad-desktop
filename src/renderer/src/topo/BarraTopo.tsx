@@ -1,5 +1,5 @@
-// Topo em tres ilhas flutuando por cima da lousa (F7, foto inicio.png): a esquerda, a luvinha, o nome e o
-// chip da pasta; no centro, a ilha dos contadores e do uso das contas (Ilha.tsx); a direita, a busca (Ctrl K),
+// Topo em tres ilhas flutuando por cima da lousa (F7, foto inicio.png): a esquerda, a luvinha e o nome; no
+// centro, a ilha dos contadores com a tag do uso das contas PRO ao lado (Ilha.tsx, TagUsoPro.tsx); a direita, a busca (Ctrl K),
 // a atualizacao e a engrenagem que abre a janela de Configuracoes (config/JanelaConfig.tsx). A versao fica no texto da tela (o smoke procura).
 import { useEffect, useState } from 'react'
 import type { Ligacao, Quadro, Repo } from '../../../shared/model'
@@ -11,7 +11,6 @@ import { aoPedirFoco } from '../lousa/foco'
 import { AvisoAtualizacao } from './AvisoAtualizacao'
 import { Avisos } from './Avisos'
 import { Ilha } from './Ilha'
-import { pastaDoChip } from './ilhaResumo'
 import type { Contas } from './useContas'
 
 interface Props {
@@ -30,7 +29,7 @@ interface Props {
   aoAbrirConfig(): void
 }
 
-/** O quadro em foco para o chip da pasta: o ultimo tocado ou o enquadrado pela barra, pela notificacao etc. */
+/** O quadro em foco para os avisos: o ultimo tocado ou o enquadrado pela barra, pela notificacao etc. */
 function useQuadroEmFoco(): string | null {
   const [foco, setFoco] = useState<string | null>(null)
   useEffect(() => {
@@ -57,7 +56,6 @@ export function BarraTopo({
   aoAbrirConfig,
 }: Props): React.JSX.Element {
   const foco = useQuadroEmFoco()
-  const pasta = pastaDoChip(quadros, repos, foco)
 
   return (
     <header className="topo">
@@ -66,12 +64,6 @@ export function BarraTopo({
         <span className="topo-marca">Mãozinha</span>
         {/* o smoke procura "Sidi v<versao>" no texto da tela: fica para o leitor de tela, fora da vista */}
         <span className="topo-versao topo-leitor">{versao}</span>
-        {pasta && (
-          <span className="topo-pasta" title="Pasta do quadro em foco">
-            <Icone nome="pasta" tamanho={15} />
-            {pasta}
-          </span>
-        )}
       </div>
 
       <Ilha contas={contas} quadros={quadros} repos={repos} ligacoes={ligacoes} />

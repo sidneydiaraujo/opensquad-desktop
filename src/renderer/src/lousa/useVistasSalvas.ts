@@ -17,6 +17,14 @@ interface Opcoes {
   avisar(texto: string): void
 }
 
+/** Apaga a vista no main e avisa com o nome dela (T44.3: vale para o "x" do minimapa e para o Ctrl+K). */
+async function apagarVista(id: string, vistas: VistaSalva[] | undefined, avisar: (texto: string) => void): Promise<VistaSalva[]> {
+  const nome = vistas?.find((v) => v.id === id)?.nome
+  const novas = await window.lousa.vistas.remover(id)
+  if (nome !== undefined) avisar(`Vista "${nome}" apagada`)
+  return novas
+}
+
 /** Vistas salvas (T27.2, D35): atende "ir", "guardar" e "apagar" que vem do Ctrl+K. */
 export function useVistasSalvas(o: Opcoes): void {
   const atual = useRef(o)
@@ -50,7 +58,7 @@ export function useVistasSalvas(o: Opcoes): void {
             })
             .catch(falhar)
         } else {
-          window.lousa.vistas.remover(pedido.vistaId).then(trocarLista).catch(falhar)
+          apagarVista(pedido.vistaId, estado?.vistas, avisar).then(trocarLista).catch(falhar)
         }
       }),
     [],

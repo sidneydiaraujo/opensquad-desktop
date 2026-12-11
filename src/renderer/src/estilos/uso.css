@@ -1,9 +1,27 @@
-/* Ilha do centro do topo (F7, fotos inicio.png e ilha.png): contadores, contas com o uso e o painel. */
+/* Centro do topo (F7, fotos inicio.png e ilha.png): a ilha dos contadores e, a 8 px dela, a tag do uso das contas PRO (F44), centradas juntas. */
 .topo-ilha-caixa {
   position: absolute;
   top: 0;
   left: 50%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   transform: translateX(-50%);
+}
+
+/* a caixa so junta as duas ilhas: o vao entre elas deixa o clique passar para a lousa */
+.topo .topo-ilha-caixa {
+  pointer-events: none;
+}
+
+.topo-ilha-caixa .ilha,
+.topo-ilha-caixa .ilha-painel {
+  pointer-events: auto;
+}
+
+/* as duas ilhas ficam lado a lado no fluxo da caixa: vence o `position: absolute` de .ilha (topo.css, que carrega depois) */
+.topo-ilha-caixa > .ilha {
+  position: relative;
 }
 
 .topo-ilha {
@@ -58,13 +76,6 @@
   }
 }
 
-.ilha-divisor {
-  width: 1px;
-  height: 20px;
-  margin: 0 6px;
-  background: var(--linha-forte);
-}
-
 /* abre o painel; leva a cor do estado que a ilha destaca (esperando > trabalhando > pronto) */
 .ilha-abrir {
   display: grid;
@@ -99,25 +110,7 @@
   color: var(--ok);
 }
 
-/* Conta na ilha do centro: a bolinha com a letra (cheia; conta do trabalho so o contorno) */
-.icone-conta {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 9px;
-  cursor: grab;
-}
-
-.icone-conta:hover,
-.icone-conta[aria-expanded='true'] {
-  background: var(--papel-2);
-}
-
+/* A bolinha com a letra da conta (cheia; conta do trabalho so o contorno), nas filas da ilha e no Novo quadro */
 .ilha-mono {
   display: grid;
   flex: none;
@@ -140,46 +133,7 @@
   box-shadow: inset 0 0 0 1.6px var(--tinta);
 }
 
-/* logada ou nao: um pontinho no canto da bolinha */
-.icone-status {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 6px;
-  height: 6px;
-  background: var(--tinta-3);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.5px var(--papel);
-}
-
-.icone-status-on {
-  background: var(--ok);
-}
-
-.topo-contas {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-/* Uso da sessao e da semana (T20.2, "so no clique"): duas barras de 2 px sob a bolinha; cinza com dado velho. */
-.uso-barras {
-  position: absolute;
-  right: 4px;
-  bottom: 1px;
-  left: 4px;
-  display: grid;
-  gap: 1px;
-}
-
-.uso-barra {
-  display: block;
-  height: 2px;
-  overflow: hidden;
-  background: var(--linha-forte);
-  border-radius: 1px;
-}
-
+/* Nivel do uso (T20.2): normal cinza, ambar a partir de 70%, vermelho a partir de 90%; cinza com dado velho. */
 .uso-cheio {
   display: block;
   height: 100%;
@@ -199,40 +153,101 @@
   background: var(--tinta-3);
 }
 
-/*
- * Mostrador a vista (A4, F7): ao lado da bolinha, a barrinha e a porcentagem da sessao. O numero leva a cor
- * do nivel; com dado velho (mais de 1 h) tudo fica cinza. O resto vai no title e no painel.
- */
-.uso-mostrador {
-  display: flex;
-  align-items: center;
-  height: 28px;
-  margin: 0 4px 0 -2px;
-  padding: 0 8px 0 4px;
-  font: 600 11.5px var(--f-corpo);
-  color: var(--tinta-2);
-  background: transparent;
-  border: 0;
-  border-radius: 9px;
-  cursor: pointer;
+/* Tag do uso das contas PRO (F44): o logo do provedor e duas barras finas, sessao em cima e semana embaixo */
+.topo-tag-uso {
+  position: relative;
+  gap: 2px;
+  padding: 5px 6px;
 }
 
-.uso-mostrador:hover {
+.tag-uso-caixa {
+  position: relative;
+  display: flex;
+}
+
+.tag-uso {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 11px 0 9px;
+  color: #d97757; /* o laranja do Claude: marca do provedor, igual nos dois temas */
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: grab;
+  transition: background var(--t);
+}
+
+.tag-uso:hover,
+.tag-uso[aria-expanded='true'] {
   background: var(--papel-2);
 }
 
-.uso-linha {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.tag-uso-logo {
+  flex: none;
 }
 
-.uso-cota {
-  width: 34px;
+.tag-uso.uso-velho .tag-uso-logo {
+  opacity: 0.55;
+}
+
+.tag-uso-barras {
+  display: grid;
+  gap: 4px;
+  width: 44px;
+}
+
+.tag-uso-barra {
+  display: block;
   height: 5px;
   overflow: hidden;
   background: var(--linha-forte);
   border-radius: 3px;
+}
+
+/* A dica: so ao passar o mouse (ou foco do teclado), um instante depois, sem tomar o clique */
+.tag-uso-dica {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  z-index: 45;
+  display: grid;
+  gap: 3px;
+  padding: 10px 13px;
+  font-size: 12px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--papel);
+  border-radius: 12px;
+  box-shadow: var(--sombra-2);
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+.tag-uso-dica b {
+  margin-bottom: 2px;
+  font: 600 12.5px var(--f-titulo);
+  color: var(--tinta);
+}
+
+.tag-uso-visto {
+  color: var(--tinta-3);
+}
+
+.tag-uso-caixa:hover .tag-uso-dica,
+.tag-uso:focus-visible + .tag-uso-dica {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 250ms;
+}
+
+.tag-uso[aria-expanded='true'] + .tag-uso-dica {
+  display: none;
 }
 
 .uso-numero {
@@ -267,5 +282,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ilha-gira {
     animation: none;
+  }
+
+  .tag-uso-dica {
+    transition: none;
   }
 }
