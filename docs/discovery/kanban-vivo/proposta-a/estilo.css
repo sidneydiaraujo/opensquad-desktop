@@ -1,0 +1,108 @@
+/*
+ * Proposta A, "Trilho": base (tokens, lousa, ilha, barra da demonstracao).
+ * Tokens copiados de src/renderer/src/estilos/tokens.css e de temas/claro.ts e escuro.ts (valores finais do app,
+ * com os desvios de contraste da D87). Nenhuma cor solta: tudo o que aparece e var(--...) ou color-mix dela.
+ */
+:root {
+  --f-titulo: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  --f-corpo: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+  --r-objeto: 20px;
+  --r-interno: 12px;
+  --r-pilula: 999px;
+  --t: 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* a mola do movimento: app.js troca por uma curva calculada (linear()); isto e so o reserva */
+  --mola: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --mola-ms: 800ms;
+}
+
+body[data-tema='claro'] {
+  --chao: #f7f6f2; --ponto: rgba(58, 54, 40, 0.22); --papel: #ffffff; --papel-2: #f4f3ee; --papel-3: #eceae3;
+  --linha: rgba(40, 36, 25, 0.1); --linha-forte: rgba(40, 36, 25, 0.18);
+  --tinta: #1f2128; --tinta-2: #575a66; --tinta-3: #666972;
+  --trab: #2d5fd3; --trab-bg: #e6edfc; --esp: #9a5300; --esp-bg: #fcefd8; --esp-tx: #ffffff;
+  --ok: #1c7347; --ok-bg: #e2f2e8; --dorme: #5f6270; --dorme-bg: #ecebef;
+  --perigo: #b42318; --perigo-fundo: rgba(180, 35, 24, 0.08); --perigo-borda: rgba(180, 35, 24, 0.4);
+  --term-bg: #ffffff; --term-tx: #22242b; --term-dim: #5e6170;
+  --marca: #0d838e; --marca-tx: #ffffff;
+  --time-1: #0f8576; --time-2: #7440bf; --time-3: #b8501a; --time-4: #5a8a12; --time-5: #2b5fcc;
+  --sombra-1: 0 0 0 1px rgba(40, 36, 25, 0.07), 0 1px 2px rgba(40, 36, 25, 0.06), 0 14px 30px -16px rgba(40, 36, 25, 0.28);
+  --sombra-2: 0 0 0 1px rgba(40, 36, 25, 0.08), 0 4px 8px rgba(40, 36, 25, 0.06), 0 24px 44px -18px rgba(40, 36, 25, 0.32);
+}
+
+body[data-tema='escuro'] {
+  --chao: #17181b; --ponto: rgba(236, 234, 228, 0.13); --papel: #212226; --papel-2: #292a2f; --papel-3: #313238;
+  --linha: rgba(255, 255, 255, 0.08); --linha-forte: rgba(255, 255, 255, 0.15);
+  --tinta: #eceae4; --tinta-2: #a8a59e; --tinta-3: #9c9a94;
+  --trab: #6fa3ff; --trab-bg: rgba(111, 163, 255, 0.12); --esp: #edb25a; --esp-bg: rgba(237, 178, 90, 0.13); --esp-tx: #1a1306;
+  --ok: #69cf97; --ok-bg: rgba(105, 207, 151, 0.12); --dorme: #9c9993; --dorme-bg: rgba(156, 153, 147, 0.12);
+  --perigo: #ff8a7a; --perigo-fundo: rgba(255, 138, 122, 0.1); --perigo-borda: rgba(255, 138, 122, 0.4);
+  --term-bg: #1a1b1f; --term-tx: #e7e5e0; --term-dim: #a3a099;
+  --marca: #2cc5d2; --marca-tx: #0d1416;
+  --time-1: #7fd1c7; --time-2: #c7a2f0; --time-3: #f0a07a; --time-4: #a8d672; --time-5: #8fb4ff;
+  --sombra-1: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  --sombra-2: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 22px 44px -20px rgba(0, 0, 0, 0.8);
+}
+
+body {
+  --vidro: color-mix(in srgb, var(--papel) 82%, transparent);
+  --vidro-filtro: blur(12px) saturate(1.2);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  font: 13.5px/1.45 var(--f-corpo);
+  color: var(--tinta);
+  background: var(--chao);
+  -webkit-font-smoothing: antialiased;
+}
+button { padding: 0; font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; border-radius: 8px; }
+.i { flex: none; width: 18px; height: 18px; fill: none; stroke: currentcolor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.lousa {
+  position: fixed; inset: 0;
+  background-color: var(--chao);
+  background-image: radial-gradient(var(--ponto) 1.1px, transparent 1.4px);
+  background-size: 22px 22px; background-position: 11px 11px;
+}
+
+/* ilha da marca (canto da lousa) */
+.ilha {
+  position: fixed; z-index: 30; top: 14px; left: 14px;
+  display: flex; gap: 8px; align-items: center; padding: 6px 14px 6px 10px;
+  background: var(--papel); border-radius: 14px; box-shadow: var(--sombra-2);
+}
+.ilha b { font: 600 16px var(--f-titulo); letter-spacing: -0.01em; }
+.ilha .i { width: 22px; height: 22px; }
+
+.bt-ic {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  color: var(--tinta-2); border-radius: 10px;
+  transition: background var(--t), color var(--t);
+}
+.bt-ic:hover, .bt-ic[aria-pressed='true'] { color: var(--tinta); background: var(--papel-2); }
+
+/* barra so da demonstracao (vidro, como a barra de cima do app) */
+.barra {
+  position: fixed; z-index: 40; bottom: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; align-items: center; padding: 6px;
+  background: var(--vidro); backdrop-filter: var(--vidro-filtro);
+  border-radius: 14px; box-shadow: var(--sombra-2);
+}
+.barra.oculta { display: none; }
+.seg { display: flex; gap: 2px; padding: 3px; background: var(--papel-2); border-radius: 10px; }
+.seg button {
+  height: 28px; padding: 0 11px; font-size: 12.5px; font-weight: 600; color: var(--tinta-2);
+  white-space: nowrap; border-radius: 8px;
+}
+.seg button.on { color: var(--tinta); background: var(--papel); box-shadow: var(--sombra-1); }
+.relogio { padding: 0 8px; font-size: 11.5px; color: var(--tinta-2); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t: 0s; }
+}
+
+/* na partida (e no ?parado=1) nada anima: o estado ja nasce no lugar */
+body.sem-t *, body.sem-t *::before, body.sem-t *::after { transition: none !important; }

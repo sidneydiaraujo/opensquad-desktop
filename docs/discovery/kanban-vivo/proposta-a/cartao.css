@@ -1,0 +1,141 @@
+/*
+ * O card. Cor da etapa (--cor) vem da faixa onde ele esta; cor do agente (--cor-ag) so aparece no avatar.
+ * Texto e sempre tinta/tinta-2 (contraste >= 4,5): a cor de etapa so pinta barra, ponto, anel e rastro.
+ */
+.card {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 5px;
+  padding: 8px 7px 7px 11px; font-size: 11.5px; line-height: 1.3; color: var(--tinta);
+  background: var(--papel); border-radius: var(--r-interno);
+  box-shadow: 0 0 0 1px var(--linha), 0 6px 14px -10px color-mix(in srgb, var(--tinta) 50%, transparent);
+  transition: opacity 0.35s, box-shadow 0.3s;
+}
+.card::before { content: ''; position: absolute; top: 8px; bottom: 8px; left: 4px; width: 3px; background: var(--cor); border-radius: 3px; }
+.card.voando { z-index: 6; box-shadow: var(--sombra-2); }
+.card.chegou { animation: chegada 0.9s ease-out; }
+@keyframes chegada {
+  0% { box-shadow: 0 0 0 1px var(--cor), 0 0 0 0 color-mix(in srgb, var(--cor) 60%, transparent); }
+  100% { box-shadow: 0 0 0 1px var(--linha), 0 0 0 12px transparent; }
+}
+
+.c-topo { display: flex; gap: 5px; align-items: center; min-height: 18px; }
+.av {
+  display: none; flex: none; place-items: center; width: 18px; height: 18px;
+  font: 700 10px var(--f-titulo); color: var(--tinta);
+  background: color-mix(in srgb, var(--cor-ag) 24%, var(--papel)); border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--cor-ag);
+}
+.conjunto.varios .av { display: grid; }
+.c-skill { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; font: 600 11px/1.2 var(--f-titulo); overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.c-ic { display: grid; flex: none; place-items: center; color: var(--cor); }
+.c-ic .i { width: 13px; height: 13px; stroke-width: 2; }
+.c-corpo { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.4s var(--t), opacity 0.3s; }
+.c-corpo > div { min-height: 0; overflow: hidden; }
+.c-tarefa {
+  display: -webkit-box; margin: 0; overflow: hidden; color: var(--tinta);
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+.c-terminal { display: none; margin-top: 3px; font-size: 11px; color: var(--tinta-2); }
+.c-pe { white-space: nowrap; display: flex; gap: 6px; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.c-pe .i { width: 11px; height: 11px; vertical-align: -2px; margin-right: 3px; }
+.c-estado { display: none; }
+.c-extra:empty { display: none; }
+.c-trajeto { display: none; gap: 3px; }
+.c-trajeto i { flex: 1; height: 3px; background: var(--linha-forte); border-radius: 2px; }
+.c-trajeto i.feito { background: var(--cor-t); }
+
+/* pendente: quieto */
+.card[data-s='pend'] { background: color-mix(in srgb, var(--papel) 70%, var(--papel-2)); box-shadow: 0 0 0 1px var(--linha); }
+.card[data-s='pend'] .c-tarefa { color: var(--tinta-2); }
+
+/* pedido de permissao: pulsa na cor de --esp e traz o botao */
+.card[data-s='perm'] {
+  background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel);
+  box-shadow: 0 0 0 1.5px var(--esp);
+  animation: pulsa 1.8s ease-out infinite;
+}
+.card[data-s='perm']::before { background: var(--esp); }
+.card[data-s='perm'] .c-ic { color: var(--esp); }
+@keyframes pulsa {
+  0% { box-shadow: 0 0 0 1.5px var(--esp), 0 0 0 0 color-mix(in srgb, var(--esp) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 1.5px var(--esp), 0 0 0 12px transparent; }
+}
+.c-pedido { display: block; margin-bottom: 1px; font: 10.5px/1.3 var(--f-mono); color: var(--tinta-2); overflow-wrap: anywhere; }
+.btn-ver {
+  display: flex; gap: 5px; align-items: center; justify-content: center; width: 100%; height: 26px; margin-top: 4px;
+  font: 600 10.5px var(--f-corpo); color: var(--esp-tx); white-space: nowrap;
+  background: var(--esp); border-radius: var(--r-pilula); transition: filter var(--t);
+}
+.btn-ver:hover { filter: brightness(1.08); }
+.btn-ver .i { width: 12px; height: 12px; stroke-width: 2; }
+
+/* bloqueado: cor de perigo e o motivo em uma linha */
+.card[data-s='bloq'] {
+  background: linear-gradient(var(--perigo-fundo), var(--perigo-fundo)), var(--papel);
+  box-shadow: 0 0 0 1px var(--perigo-borda);
+}
+.card[data-s='bloq'] .c-ic, .card[data-s='bloq']::before { color: var(--perigo); }
+.card[data-s='bloq']::before { background: var(--perigo); }
+.c-motivo { display: flex; gap: 4px; align-items: center; font-size: 10.5px; font-weight: 600; color: var(--perigo); }
+.c-motivo .i { display: none; width: 12px; height: 12px; stroke-width: 2; }
+.conjunto.max .c-motivo .i { display: block; }
+.c-motivo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* concluido: encolhe e mostra o tempo total */
+.card[data-s='fim'] { gap: 2px; padding-top: 6px; padding-bottom: 6px; opacity: 0.92; }
+.card[data-s='fim'] .c-corpo { grid-template-rows: 0fr; opacity: 0; }
+.card[data-s='fim'] .c-pe { color: var(--ok); font-weight: 600; }
+.card[data-s='fim'] .c-ic { color: var(--ok); }
+
+.gira-icone .i { animation: gira 1.1s linear infinite; }
+
+/* maximizado: card completo (agente, terminal, texto inteiro, trajeto, estado por extenso) */
+.conjunto.max .card { gap: 7px; padding: 12px 12px 11px 16px; font-size: 12.5px; }
+.conjunto.max .card::before { top: 12px; bottom: 12px; left: 6px; }
+.conjunto.max .c-skill { font-size: 12.5px; }
+.conjunto.max .av { display: grid; width: 22px; height: 22px; font-size: 11px; }
+.conjunto.max .c-tarefa { -webkit-line-clamp: unset; font-size: 13px; line-height: 1.4; }
+.conjunto.max .c-terminal { display: block; }
+.conjunto.max .c-trajeto { display: flex; }
+.conjunto.max .c-pe { font-size: 11.5px; }
+.conjunto.max .c-estado { display: inline; }
+.conjunto.max .card[data-s='fim'] .c-trajeto { opacity: 0.7; }
+.conjunto.max .btn-ver { height: 30px; font-size: 12px; }
+.conjunto.max .c-pedido, .conjunto.max .c-motivo { font-size: 12px; }
+
+/* card do minimizado: um pouco mais largo e sempre completo */
+.card.mini { padding-right: 10px; }
+.card.mini .c-tarefa { -webkit-line-clamp: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-s='perm'] { animation: none; box-shadow: 0 0 0 3px var(--esp); }
+  .card.chegou, .vivo, .gira, .gira-icone .i { animation: none; }
+  .card, .c-corpo { transition: none; }
+}
+body.rm .card[data-s='perm'] { animation: none; box-shadow: 0 0 0 3px var(--esp); }
+body.rm .card.chegou, body.rm .vivo, body.rm .gira, body.rm .gira-icone .i { animation: none; }
+body.rm .card, body.rm .c-corpo, body.rm .conjunto, body.rm .trilho, body.rm .etapas, body.rm .quadros { transition: none; }
+
+/* foto parada: o anel da chegada, congelado */
+.card.chegou-parado { box-shadow: 0 0 0 1px var(--cor), 0 0 0 5px color-mix(in srgb, var(--cor) 28%, transparent); }
+
+/* dica ao passar o mouse: o card inteiro, em vidro, ao lado (as faixas sao estreitas) */
+.dica {
+  position: fixed; z-index: 60; width: 232px; padding: 11px 13px 12px; pointer-events: none;
+  background: var(--vidro); backdrop-filter: var(--vidro-filtro); border-radius: var(--r-interno); box-shadow: var(--sombra-2);
+  opacity: 0; transform: translateY(4px); transition: opacity var(--t), transform var(--t);
+}
+.dica.on { opacity: 1; transform: none; }
+.dica b { display: block; font: 600 14px var(--f-titulo); }
+.dica p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; }
+.dica .mono-p { font: 11.5px var(--f-mono); color: var(--tinta-2); }
+.dica .perigo-p { font-weight: 600; color: var(--perigo); }
+.dica small { display: block; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: var(--tinta-2); }
+.dica small .av { display: inline-grid; float: left; margin: 1px 7px 0 0; }
+
+/* varios terminais: o avatar fica na linha de cima com o icone de estado, e o nome da skill ganha a linha inteira */
+.conjunto.varios .c-topo { flex-wrap: wrap; }
+.conjunto.varios .c-skill { order: 3; flex: 1 1 100%; }
+.conjunto.varios .c-ic { order: 2; margin-left: auto; }
+.conjunto.max.varios .c-topo { flex-wrap: nowrap; }
+.conjunto.max.varios .c-skill { order: 0; flex: 1 1 auto; }
+.conjunto.max.varios .c-ic { order: 0; margin-left: 0; }
+.c-terminal .i { width: 13px; height: 13px; vertical-align: -2px; }

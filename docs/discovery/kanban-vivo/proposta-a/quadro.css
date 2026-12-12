@@ -1,0 +1,121 @@
+/* Proposta A: o terminal do Mãozinha (cabecalho, faixa de estado, terminal falso). Mesma cara da proposta-c. */
+.quadros {
+  position: absolute; z-index: 1; top: 0; bottom: 0; left: 0;
+  width: calc(100% - var(--wt));
+  display: flex; flex-direction: column; gap: 36px;
+  transition: width var(--mola-ms) var(--mola);
+}
+.conjunto.max .quadros { width: 100%; }
+
+.quadro { position: relative; flex: 1; min-height: 0; }
+.quadro .obj {
+  display: flex; flex-direction: column; height: 100%;
+  background: var(--papel); box-shadow: var(--sombra-1);
+  border-radius: var(--r-objeto) 0 0 var(--r-objeto);
+  overflow: hidden;
+  transition: border-radius var(--mola-ms) var(--mola);
+}
+.conjunto.fechado .quadro .obj, .conjunto.max .quadro .obj { border-radius: var(--r-objeto); }
+
+/* aba com a conta, no alto do quadro (como no app) */
+.aba {
+  position: absolute; z-index: 1; top: -27px; left: 18px;
+  display: flex; gap: 7px; align-items: center; height: 30px; padding: 0 12px 4px 5px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--papel); border-radius: 11px 11px 0 0; box-shadow: 0 -1px 0 var(--linha);
+}
+.aba .prov { font-weight: 500; color: var(--tinta-3); }
+.mono {
+  display: grid; place-items: center; width: 20px; height: 20px;
+  font: 700 11px var(--f-titulo); color: var(--papel); background: var(--tinta); border-radius: 50%;
+}
+/* o agente nos quadros ligados ao mesmo kanban: quadradinho com a cor dele (como as alcas do app) */
+.quadro .aba .mono { color: var(--tinta); background: color-mix(in srgb, var(--cor-ag) 24%, var(--papel)); border-radius: 6px; box-shadow: inset 0 0 0 1.6px var(--cor-ag); }
+
+.qh { display: flex; gap: 10px; align-items: center; min-height: 62px; padding: 14px 10px 10px 16px; }
+.qh .nome { flex: 1; min-width: 0; }
+.qh .nome b { display: block; font: 600 17px/1.15 var(--f-titulo); letter-spacing: -0.01em; }
+.qh .nome small { display: block; font-size: 12px; color: var(--tinta-2); }
+.acoes { display: flex; }
+.acoes .bt-ic { position: relative; width: 28px; height: 28px; }
+.acoes .i { width: 16px; height: 16px; }
+.acoes .kb[aria-pressed='true'] { color: var(--marca); background: color-mix(in srgb, var(--marca) 12%, var(--papel)); }
+/* aviso na propria tecla do kanban quando o trilho esta recolhido ou escondido */
+.kb-ponto {
+  position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--esp); box-shadow: 0 0 0 2px var(--papel); opacity: 0; transform: scale(0.4);
+  transition: opacity var(--t), transform var(--t);
+}
+.kb-ponto.on { opacity: 1; transform: none; }
+
+.faixa-estado {
+  display: flex; gap: 8px; align-items: center; margin: 0 12px; padding: 6px 8px 6px 10px;
+  border-radius: var(--r-interno);
+}
+.faixa-estado .est { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.faixa-estado .est .i { width: 16px; height: 16px; }
+.faixa-estado .det { flex: 1; min-width: 0; overflow: hidden; font-size: 12px; color: var(--tinta-2); text-overflow: ellipsis; white-space: nowrap; }
+.s-trab { background: var(--trab-bg); } .s-trab .est { color: var(--trab); }
+.s-esp { background: var(--esp-bg); } .s-esp .est { color: var(--esp); }
+.s-bloq { background: var(--perigo-fundo); } .s-bloq .est { color: var(--perigo); }
+.s-ok { background: var(--ok-bg); } .s-ok .est { color: var(--ok); }
+.s-dorme { background: var(--dorme-bg); } .s-dorme .est { color: var(--dorme); }
+.gira { animation: gira 1.1s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.chip-modelo {
+  display: inline-flex; gap: 6px; align-items: center; height: 22px; padding: 0 8px;
+  font-size: 11.5px; font-weight: 600; color: var(--tinta-2);
+  background: var(--papel); border-radius: var(--r-pilula); box-shadow: 0 0 0 1px var(--linha);
+}
+.esforco { display: inline-flex; gap: 2px; align-items: flex-end; height: 11px; }
+.esforco i { width: 3px; background: var(--linha-forte); border-radius: 2px; }
+.esforco i:nth-child(1) { height: 5px; } .esforco i:nth-child(2) { height: 7px; }
+.esforco i:nth-child(3) { height: 9px; } .esforco i:nth-child(4) { height: 11px; }
+.esforco i.on { background: var(--tinta-2); }
+
+/* terminal falso: as linhas novas entram por baixo, as velhas somem para cima */
+.term {
+  display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-height: 0;
+  margin: 10px 12px 0; padding: 10px 12px; overflow: hidden;
+  font: 12px/1.6 var(--f-mono); color: var(--term-tx);
+  background: var(--term-bg); border-radius: var(--r-interno); box-shadow: inset 0 0 0 1px var(--linha);
+  -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px);
+}
+.term .l { flex: none; white-space: pre-wrap; animation: linha-entra 0.3s var(--t) both; }
+@keyframes linha-entra { from { opacity: 0; transform: translateY(6px); } }
+.term .d { color: var(--term-dim); } .term .o { color: var(--ok); } .term .a { color: var(--trab); } .term .w { color: var(--esp); }
+.pergunta {
+  flex: none; margin-top: 6px; padding: 8px 10px; white-space: normal;
+  background: var(--esp-bg); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--esp);
+  transition: box-shadow var(--t);
+}
+.pergunta small { display: block; color: var(--term-dim); }
+.pergunta.destaque { box-shadow: inset 0 0 0 1px var(--esp), 0 0 0 3px color-mix(in srgb, var(--esp) 50%, transparent); }
+
+.envio { display: flex; gap: 6px; align-items: center; padding: 10px 12px 12px; }
+.chip {
+  flex: none; height: 28px; padding: 0 11px; font-size: 12px; font-weight: 600; color: var(--tinta-2);
+  white-space: nowrap; border-radius: var(--r-pilula); box-shadow: inset 0 0 0 1px var(--linha-forte);
+}
+.escrever {
+  display: flex; flex: 1; align-items: center; min-width: 0; height: 30px; padding: 0 3px 0 12px;
+  font-size: 12.5px; color: var(--tinta-3); background: var(--papel-2); border-radius: var(--r-pilula);
+}
+.escrever > span:first-child { flex: 1; overflow: hidden; white-space: nowrap; }
+.escrever .env { display: grid; place-items: center; width: 24px; height: 24px; color: var(--marca-tx); background: var(--marca); border-radius: 50%; }
+.escrever .env .i { width: 14px; height: 14px; }
+
+/* varios terminais: quadros baixos, so cabecalho, estado e tres linhas; a alca na borda e a ligacao com o trilho */
+.quadro.compacto .qh { min-height: 0; padding: 12px 8px 4px 14px; }
+.quadro.compacto .qh .nome b { font-size: 15px; }
+.quadro.compacto .term { margin-top: 6px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.5; }
+.quadro.compacto .acoes .oculta-compacto { display: none; }
+.quadro .alca {
+  position: absolute; z-index: 3; top: 50%; right: -4px; width: 8px; height: 26px; margin-top: -13px;
+  background: var(--cor-ag); border-radius: 4px;
+  transition: opacity var(--mola-ms) var(--t);
+}
+.conjunto.fechado .quadro .alca, .conjunto.max .quadro .alca { opacity: 0; }
+.quadro.compacto .pergunta { padding: 5px 9px; }
+.quadro.compacto .pergunta small { display: none; }
+.aba { transition: opacity var(--t); }
