@@ -1,5 +1,6 @@
 /* A etiqueta: cartão de vidro preso ao terminal. No alto, a régua com as sete estações; embaixo, um trilho por card
-   com o vagão em cima. Maximizada, o mesmo vagão vira card de coluna e a régua continua no topo. */
+   com o ticket preso a ele (ticket.css). Maximizada, o mesmo ticket vira card de coluna e a régua continua no topo.
+   A lista de concluídos (concluidos.css) ocupa o lugar do mapa quando aberta. */
 .etiqueta { --W: 860px; --ease: cubic-bezier(.4, 0, .2, 1); position: absolute; z-index: 8; left: 50%; bottom: calc(var(--base) + var(--altq) + var(--gap)); width: var(--W); margin-left: calc(var(--W) / -2); border-radius: var(--r-objeto); background: var(--vidro); -webkit-backdrop-filter: var(--vidro-filtro); backdrop-filter: var(--vidro-filtro); box-shadow: var(--sombra-2); transition: width .7s var(--ease), margin-left .7s var(--ease), opacity .35s, translate .35s }
 .etiqueta.fechada { opacity: 0; translate: 0 14px; pointer-events: none }
 
@@ -16,16 +17,24 @@
 .et-chip.perigo { background: var(--perigo-fundo); color: var(--perigo) }
 .et-chip.ok { background: var(--ok-bg); color: var(--ok) }
 .et-btns { display: flex; flex: none }
+/* chip de concluídos: botão que abre a lista; só aparece onde a pilha não está (mínimo e máximo) */
+.et-feitos { display: none; cursor: pointer; transition: box-shadow var(--t) }
+.et-feitos:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 55%, transparent) }
+.et-feitos[aria-expanded=true] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 45%, transparent) }
+.etiqueta[data-modo=min] .et-feitos, .etiqueta[data-modo=max] .et-feitos { display: inline-flex }
+.etiqueta[data-modo=min] .et-feitos { padding: 0 9px; gap: 4px } /* minimizada: só o check e o número (o nome completo vai no title) */
+.etiqueta[data-modo=min] .et-feitos-t { display: none }
 
-/* a linha miniatura (só minimizada): estações e um ponto andando */
+/* a linha miniatura (só minimizada): estações e uma presilha por card em andamento */
 .mini { flex: 0 1 0; min-width: 0; height: 30px; opacity: 0; overflow: hidden; transition: flex-grow .5s, opacity .4s }
 .mini-tr { position: relative; height: 100%; margin: 0 12px }
 .mini-tr::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 2px; background: var(--linha-forte) }
 .mini-lit { position: absolute; left: 0; top: 12px; height: 6px; width: var(--lw, 0%); border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--ecf) 20%, transparent), var(--ecf) 70%); box-shadow: 0 0 12px color-mix(in srgb, var(--ecf) 55%, transparent); transition: width var(--mov) }
 .mini-no { position: absolute; top: 10px; left: var(--e); width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--papel); box-shadow: 0 0 0 2px var(--linha-forte) }
 .mini-no.passou { background: var(--ce); box-shadow: 0 0 0 2px var(--ce) }
-.pt { position: absolute; top: 9px; left: var(--e); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ec); box-shadow: 0 0 0 2.5px var(--papel), 0 0 0 4px var(--ag); transition: left var(--mov), opacity .4s, scale .3s; z-index: 2 }
-.pt.foco { scale: 1.25 }
+/* a presilha do card na linha miniatura: um marcador retangular (nada redondo), com aro na cor do agente */
+.pt { position: absolute; top: 8px; left: var(--e); width: 8px; height: 14px; margin-left: -4px; border-radius: 3px; background: var(--ec); box-shadow: 0 0 0 2px var(--papel), 0 0 0 3.5px var(--ag); transition: left var(--mov), opacity .4s, scale .3s; z-index: 2 }
+.pt.foco { scale: 1.2 }
 .pt.alerta { background: var(--esp); animation: pulso 1.6s ease-out infinite }
 .pt.pilha { opacity: 0 }
 .etiqueta[data-modo=min] .et-id { flex-grow: 0 }
@@ -33,8 +42,8 @@
 .etiqueta[data-modo=min] .mini { flex: 1 1 0; opacity: 1 }
 
 /* corpo: o mapa. Fecha por altura para a etiqueta encolher sem pulo */
-.corpo { height: var(--mh, 300px); overflow: hidden; transition: height .7s var(--ease) }
-.etiqueta[data-modo=min] .corpo { height: 0 }
+.corpo { height: var(--mh, 300px); overflow: hidden; transition: height .7s var(--ease), opacity .25s }
+.etiqueta[data-modo=min] .corpo, .etiqueta[data-hist] .corpo { height: 0; opacity: 0 }
 .mapa { position: relative; height: 100% }
 
 /* régua: a linha, as estações e o trecho aceso (cor da etapa do card em foco) */
@@ -56,73 +65,34 @@
 .col { position: absolute; top: 66px; bottom: 10px; left: var(--x); width: var(--cw); border-radius: var(--r-interno); background: var(--papel-2); opacity: 0; transition: left .7s var(--ease), width .7s var(--ease), opacity .5s }
 .col.vazia::after { content: "nada aqui"; position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 11.5px; color: var(--tinta-3) }
 .mapa[data-max] .col { opacity: 1 }
-.mapa[data-max] .guia, .mapa[data-max] .trilho, .mapa[data-max] .pilha { opacity: 0 }
+.mapa[data-max] .guia, .mapa[data-max] .trilho { opacity: 0 }
 
-/* a pilha de concluídos (discreta, no canto da régua) */
-.pilha { position: absolute; top: 4px; left: var(--px); width: 64px; margin-left: -32px; text-align: center; font-size: 10.5px; font-weight: 600; line-height: 1.1; color: var(--tinta-2); transition: left .7s var(--ease), opacity .4s }
-.pilha .fo { position: relative; width: 36px; height: 26px; margin: 0 auto 3px }
-.pilha i { position: absolute; left: 0; right: 0; height: 17px; border-radius: 9px; background: var(--ok-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 40%, transparent) }
-.pilha i:nth-child(1) { top: 8px; scale: .82 } .pilha i:nth-child(2) { top: 4px; scale: .91 } .pilha i:nth-child(3) { top: 0; display: grid; place-items: center; background: linear-gradient(var(--ok-bg), var(--ok-bg)), var(--papel) }
+/* a pilha de concluídos (canto da régua): é um botão, abre a lista. Pilha de tickets pequenos com o total em cima */
+.pilha { position: absolute; top: 1px; left: var(--px); width: 76px; margin-left: -38px; padding: 3px 0 4px; border-radius: var(--r-interno); text-align: center; font-size: 10.5px; font-weight: 600; line-height: 1.1; color: var(--tinta-2); cursor: pointer; transition: left .7s var(--ease), opacity .4s, background var(--t), color var(--t) }
+.pilha:hover, .pilha[aria-expanded=true] { background: var(--papel-2); color: var(--tinta) }
+.pilha:hover { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--linha-forte) }
+.pilha .fo { display: block; position: relative; width: 38px; height: 26px; margin: 0 auto 3px; transition: translate var(--t) }
+.pilha:hover .fo { translate: 0 -1px }
+.pilha i { position: absolute; left: 0; right: 0; height: 17px; border-radius: 5px; background: var(--ok-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 40%, transparent) }
+.pilha i:nth-child(1) { top: 8px; scale: .84 } .pilha i:nth-child(2) { top: 4px; scale: .92 }
+.pilha i:nth-child(3) { top: 0; display: grid; place-items: center; padding-left: 9px; background: linear-gradient(90deg, var(--ok) 0 9px, transparent 9px), linear-gradient(var(--ok-bg), var(--ok-bg)), var(--papel) }
+.pilha i:nth-child(3)::before { content: ""; position: absolute; left: 9px; top: 2px; bottom: 2px; border-left: 1.5px dashed color-mix(in srgb, var(--ok) 55%, transparent) }
 .pilha b { font: 700 11px var(--f-corpo); color: var(--ok); font-variant-numeric: tabular-nums }
 .pilha.n0 i:nth-child(-n+2), .pilha.n1 i:nth-child(-n+2) { display: none }
 .pilha.n2 i:nth-child(1) { display: none }
 .pilha.bate .fo { animation: chega .5s }
+.mapa[data-max] .pilha { opacity: 0; pointer-events: none; visibility: hidden }
+/* maximizado: a coluna Concluído mostra só os mais recentes; este botão abre os demais */
+.mais { position: absolute; left: 0; top: 0; z-index: 4; width: var(--w); height: 28px; transform: translate(var(--x), var(--y)); border-radius: var(--r-pilula); font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--ok); background: var(--ok-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 38%, transparent); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .7s var(--ease), opacity .3s, visibility .3s, box-shadow var(--t) }
+.mais.on { opacity: 1; pointer-events: auto; visibility: visible }
+.mais:hover { box-shadow: inset 0 0 0 1.5px var(--ok) }
 
 /* trilho de cada card: base na cor do agente, trecho percorrido aceso na cor da etapa */
 .trilho { position: absolute; left: 16px; right: 16px; top: var(--ty); height: 4px; border-radius: 2px; background: var(--linha-forte); transition: top .7s var(--ease), opacity .4s }
 .varios-on .trilho { background: color-mix(in srgb, var(--ag) 26%, var(--linha-forte)) }
 .trecho { position: absolute; left: 0; top: 0; bottom: 0; width: var(--tw, 0); border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--ec) 18%, transparent), var(--ec) 65%); transition: width var(--mov) }
+.trilho.fora { opacity: 0 } /* o card já foi para a pilha: o trilho some junto */
 .trilho.bloq { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--perigo) 55%, transparent) 0 8px, transparent 8px 14px) }
 .trilho.bloq .trecho { background: repeating-linear-gradient(90deg, var(--perigo) 0 8px, transparent 8px 14px) }
 
-/* o vagão */
-.vagao { position: absolute; left: 0; top: 0; z-index: 3; width: var(--w); height: var(--h); display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "av t1 tm" "av t2 t2" "av t3 t3"; grid-template-rows: auto auto 0; column-gap: 9px; align-content: center; padding: 0 12px 0 5px; border: 1.5px solid color-mix(in srgb, var(--ec) 60%, transparent); border-radius: 20px; background: var(--papel); box-shadow: var(--sombra-1); transform: translate(calc(var(--x) - var(--w) / 2), var(--y)); transition: transform var(--mov), width .7s var(--ease), height .7s var(--ease), scale .5s, opacity .4s, background var(--t), border-color var(--t), box-shadow var(--t); animation: nasce .5s backwards }
-.vagao::before, .vagao::after { content: ""; position: absolute; bottom: -6px; width: 9px; height: 9px; border-radius: 50%; background: var(--ec); box-shadow: 0 0 0 2px var(--papel) }
-.vagao::before { left: 26px } .vagao::after { right: 26px }
-.pino { position: absolute; left: 50%; bottom: -13px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ec); box-shadow: 0 0 0 2.5px var(--papel), 0 0 0 4px color-mix(in srgb, var(--ec) 35%, transparent) }
-.av { grid-area: av; align-self: center; position: relative; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ag); color: var(--marca-tx) }
-.av .i { width: 15px; height: 15px }
-.av::after { content: ""; position: absolute; inset: -3.5px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--ec); opacity: 0; animation: gira 1.1s linear infinite }
-.vagao.trab .av::after { opacity: 1 }
-.t1 { grid-area: t1; font: 600 13px/1.25 var(--f-titulo); letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.tm { grid-area: tm; font: 600 11.5px/1.25 var(--f-corpo); font-variant-numeric: tabular-nums; color: var(--tinta-2); white-space: nowrap }
-.t2, .t3 { font-size: 11px; line-height: 1.3; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.t2 { grid-area: t2 } .t3 { grid-area: t3; display: none }
-.vagao.s-pend { border-style: dashed }
-.vagao.s-bloq { border-color: var(--perigo); background: linear-gradient(var(--perigo-fundo), var(--perigo-fundo)), var(--papel) }
-.vagao.s-ok { border-color: var(--ok); background: linear-gradient(var(--ok-bg), var(--ok-bg)), var(--papel); animation: chega .7s }
-.vagao.s-ok .tm { color: var(--ok) }
-.vagao.s-alerta { border: 2px solid var(--esp); background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel); box-shadow: var(--sombra-1), 0 0 0 3px color-mix(in srgb, var(--esp) 28%, transparent); animation: pulsa 1.6s ease-out infinite }
-.vagao.s-pilha { scale: .2; opacity: 0; pointer-events: none; transition: transform var(--mov), scale var(--mov), opacity var(--mov) ease-in }
-
-/* linha extra embaixo do vagão: motivo do bloqueio ou o pedido de permissão */
-.extra { position: absolute; left: var(--exx, 0); top: calc(var(--h) + 10px); width: var(--exw, 420px); display: none; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600 }
-.s-alerta .extra, .s-bloq .extra { display: flex }
-.s-alerta .extra { height: 30px; padding: 0 3px 0 10px; border-radius: var(--r-pilula); background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel); color: var(--esp); box-shadow: 0 0 0 1px color-mix(in srgb, var(--esp) 45%, transparent) }
-.s-bloq .extra { height: 20px; color: var(--perigo) }
-.ex-txt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap }
-.ex-txt span { overflow: hidden; text-overflow: ellipsis }
-.ex-txt .i { width: 14px; height: 14px }
-.ex-bt { height: 24px; padding: 0 12px; border-radius: var(--r-pilula); background: var(--esp); color: var(--esp-tx); font-size: 11.5px; font-weight: 700; white-space: nowrap; transition: filter var(--t) }
-.ex-bt:hover { filter: brightness(1.08) }
-
-/* maximizada: o vagão vira card de coluna e os trilhos saem */
-.mapa[data-max] .vagao { grid-template-areas: "av t1 t1" "av t2 t2" "av t3 t3" "av tm tm"; border-radius: 16px; padding: 8px 10px 8px 8px; align-content: start; grid-template-rows: auto auto auto auto; row-gap: 1px }
-.mapa[data-max] .vagao::before, .mapa[data-max] .vagao::after, .mapa[data-max] .pino { display: none }
-.mapa[data-max] .av { align-self: start }
-.mapa[data-max] .extra { top: calc(var(--h) + 6px) }
-.mapa[data-max] .s-bloq .extra { height: auto; align-items: flex-start }
-.mapa[data-max] .s-bloq .ex-txt { align-items: flex-start; white-space: normal }
-.mapa[data-max] .t3 { display: block }
-.mapa[data-max] .tm { text-align: left }
-.mapa[data-max] .s-alerta .extra { flex-direction: column; align-items: stretch; height: auto; padding: 7px; border-radius: 14px; gap: 6px }
-.mapa[data-max] .s-alerta .ex-bt { height: 26px }
-.mapa[data-max] .s-alerta .ex-txt span { white-space: normal }
-.mapa[data-max] .s-alerta .ex-txt { white-space: normal; align-items: flex-start }
-
-@keyframes nasce { from { opacity: 0; scale: .8 } }
 @keyframes chega { 40% { scale: 1.07 } }
-@keyframes pulsa { 0% { box-shadow: var(--sombra-1), 0 0 0 3px color-mix(in srgb, var(--esp) 45%, transparent) } 100% { box-shadow: var(--sombra-1), 0 0 0 14px transparent } }
-
-/* sem movimento (prefers-reduced-motion ou ?parado=1): o alerta fica com anel fixo, só troca de estado */
-@media (prefers-reduced-motion: reduce) { .vagao.s-alerta { box-shadow: var(--sombra-1), 0 0 0 4px color-mix(in srgb, var(--esp) 30%, transparent) } }

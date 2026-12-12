@@ -5,20 +5,23 @@ const M = window.MZ
 
 /* 1 s de tela = 20 s de "tempo de trabalho" nos cronômetros, para os números parecerem de uma sessão real */
 M.ESCALA = 20
+/* hora do relógio (em segundos do dia) no instante 0 da simulação: 14:20 */
+M.RELOGIO0 = 14 * 3600 + 20 * 60
 /* largura da etiqueta por modo: [1 terminal, 3 terminais] */
-M.LARG = { min: [620, 620], normal: [860, 1224], max: [1240, 1240] }
+M.LARG = { min: [640, 640], normal: [860, 1224], max: [1240, 1240] }
 
+/* ab = sigla que vai no canhoto do ticket (cabe em ~50 px, em maiúsculas) */
 M.ETAPAS = [
-  { k: 'pend', nome: 'Pendente', longo: 'Pendente', cor: '--dorme' },
-  { k: 'def', nome: 'Em definição', longo: 'Em definição', cor: '--time-2' },
-  { k: 'exec', nome: 'Executando', longo: 'Executando', cor: '--trab' },
-  { k: 'test', nome: 'Testando', longo: 'Testando', cor: '--marca' },
-  { k: 'bloq', nome: 'Bloqueado', longo: 'Bloqueado / aguardando decisão', cor: '--perigo' },
-  { k: 'com', nome: 'Aguardando commit', longo: 'Aguardando commit', cor: '--time-4' },
-  { k: 'ok', nome: 'Concluído', longo: 'Concluído', cor: '--ok' },
+  { k: 'pend', ab: 'FILA', nome: 'Pendente', longo: 'Pendente', cor: '--dorme' },
+  { k: 'def', ab: 'DEFINIÇÃO', nome: 'Em definição', longo: 'Em definição', cor: '--time-2' },
+  { k: 'exec', ab: 'EXEC.', nome: 'Executando', longo: 'Executando', cor: '--trab' },
+  { k: 'test', ab: 'TESTE', nome: 'Testando', longo: 'Testando', cor: '--marca' },
+  { k: 'bloq', ab: 'BLOQ.', nome: 'Bloqueado', longo: 'Bloqueado / aguardando decisão', cor: '--perigo' },
+  { k: 'com', ab: 'COMMIT', nome: 'Aguardando commit', longo: 'Aguardando commit', cor: '--time-4' },
+  { k: 'ok', ab: 'FEITO', nome: 'Concluído', longo: 'Concluído', cor: '--ok' },
 ]
 
-/* skill que trabalha no card: o ícone vai no avatar do vagão */
+/* skill que trabalha no card: o ícone vai no avatar do ticket */
 M.SKILLS = {
   ux: { nome: 'ux-ui-designer', curto: 'ux-ui', ic: 'paleta' },
   db: { nome: 'db-expert', curto: 'db', ic: 'banco' },
@@ -35,17 +38,27 @@ M.AGENTES = [
   { nome: 'Codex 3', conta: 'Principal', prov: 'Codex', inic: 'C', cor: '--time-5', papel: 'Testes' },
 ]
 
-/* ag = terminal dono do card (com 1 terminal só, tudo vira o terminal 0) */
+/* ag = terminal dono do card (com 1 terminal só, tudo vira o terminal 0); num = número do ticket;
+   dur = segundos em cada uma das seis primeiras etapas (só nos que já nascem concluídos) */
 M.CARDS = {
-  c0: { ag: 0, sk: 'ux', tarefa: 'Ajustar ícones', est: 6, pilha: true, t0: -248, tFim: 0 },
-  c1: { ag: 0, sk: 'ux', tarefa: 'Tela de login' },
-  c2: { ag: 1, sk: 'db', tarefa: 'Migrar schema' },
-  c3: { ag: 2, sk: 'qa', tarefa: 'Testes do login' },
-  c4: { ag: 0, sk: 'seg', tarefa: 'Auditar login' },
-  c5: { ag: 1, sk: 'docs', tarefa: 'Docs da API' },
-  c6: { ag: 2, sk: 'ops', tarefa: 'Soltar versão' },
-  c7: { ag: 0, sk: 'ux', tarefa: 'Atalhos do teclado' },
+  c0: { num: 38, ag: 0, sk: 'ux', tarefa: 'Ajustar ícones', est: 6, pilha: true, t0: -248, tFim: 0, dur: [20, 40, 110, 50, 0, 28] },
+  c1: { num: 41, ag: 0, sk: 'ux', tarefa: 'Tela de login' },
+  c2: { num: 42, ag: 1, sk: 'db', tarefa: 'Migrar schema' },
+  c3: { num: 43, ag: 2, sk: 'qa', tarefa: 'Testes do login' },
+  c4: { num: 44, ag: 0, sk: 'seg', tarefa: 'Auditar login' },
+  c5: { num: 45, ag: 1, sk: 'docs', tarefa: 'Docs da API' },
+  c6: { num: 46, ag: 2, sk: 'ops', tarefa: 'Soltar versão' },
+  c7: { num: 47, ag: 0, sk: 'ux', tarefa: 'Atalhos do teclado' },
 }
+
+/* concluídos de antes (já saíram do quadro): só aparecem na lista de concluídos. tFim em segundos de trabalho,
+   negativo = antes do instante 0 */
+M.HIST = [
+  { num: 37, ag: 2, sk: 'qa', tarefa: 'Cobertura do cadastro', dur: [30, 70, 130, 95, 0, 25], tFim: -300 },
+  { num: 36, ag: 1, sk: 'db', tarefa: 'Índices do relatório', dur: [15, 45, 210, 60, 80, 30], tFim: -780 },
+  { num: 35, ag: 2, sk: 'ops', tarefa: 'Pipeline de build', dur: [10, 30, 95, 40, 0, 65], tFim: -1500 },
+  { num: 34, ag: 1, sk: 'docs', tarefa: 'Guia de instalação', dur: [20, 150, 60, 20, 0, 18], tFim: -2400 },
+]
 
 /* [segundos de tela, ação, card, ...argumentos]. O momento ?parado=1 é 16,8 s: tem alerta, bloqueio e um concluído */
 M.PARADO_EM = 16.8
@@ -98,4 +111,9 @@ M.fmt = (s) => {
 M.fmtLongo = (s) => {
   s = Math.max(0, Math.floor(s))
   return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'
+}
+/* hora do relógio em que algo aconteceu, a partir dos segundos de trabalho */
+M.hora = (s) => {
+  const t = M.RELOGIO0 + Math.floor(s)
+  return String(Math.floor(t / 3600) % 24).padStart(2, '0') + ':' + String(Math.floor((t % 3600) / 60)).padStart(2, '0')
 }

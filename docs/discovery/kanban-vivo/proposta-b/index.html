@@ -6,6 +6,8 @@
 <title>Mãozinha · Kanban ao vivo · Proposta B (linha de metrô)</title>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="etiqueta.css">
+<link rel="stylesheet" href="ticket.css">
+<link rel="stylesheet" href="concluidos.css">
 </head>
 <body data-tema="claro">
 
@@ -27,6 +29,7 @@
   <symbol id="i-frasco" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2M8.5 2h7M7 16h10"/></symbol>
   <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
   <symbol id="i-arquivo" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></symbol>
 </svg>
 
@@ -44,6 +47,7 @@
       </div>
       <div class="mini" id="mini" aria-hidden="true"><div class="mini-tr"><i class="mini-lit"></i></div></div>
       <span class="et-chip" id="et-chip" role="status"></span>
+      <button class="et-chip ok et-feitos" id="et-feitos" aria-haspopup="true" aria-expanded="false" title="Ver os concluídos, com o tempo de cada etapa"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="et-feitos-n"></span><span class="et-feitos-t"> concluídos</span></button>
       <div class="et-btns">
         <button class="bt-ic" id="b-min" aria-label="Minimizar"><svg class="i"><use href="#i-min"/></svg></button>
         <button class="bt-ic" id="b-max" aria-label="Maximizar"><svg class="i"><use href="#i-max"/></svg></button>
@@ -56,11 +60,20 @@
         <div id="guias"></div>
         <div class="linha-mestra" id="linha"><i class="lit"></i></div>
         <div id="estacoes"></div>
-        <div class="pilha" id="pilha"><div class="fo"><i></i><i></i><i><b id="pilha-n">0</b></i></div>concluídos</div>
+        <button class="pilha" id="pilha" aria-haspopup="true" aria-expanded="false"><span class="fo"><i></i><i></i><i><b id="pilha-n">0</b></i></span>concluídos</button>
         <div id="trilhos"></div>
-        <div id="vagoes"></div>
+        <div id="cartoes"></div>
+        <button class="mais" id="mais">Ver os concluídos</button>
       </div>
     </div>
+    <!-- lista de concluídos: ocupa o lugar do mapa quando aberta (botão Voltar ou Esc fecham) -->
+    <section class="hist" id="hist" aria-label="Cards concluídos">
+      <header class="hi-top">
+        <button class="hi-volta" id="hi-volta"><svg class="i" aria-hidden="true"><use href="#i-volta"/></svg>Voltar ao quadro</button>
+        <b>Concluídos</b><span class="hi-meta" id="hi-meta"></span><kbd>Esc</kbd>
+      </header>
+      <ul class="hi-lista" id="hi-lista"></ul>
+    </section>
   </section>
 
   <svg id="conectores" aria-hidden="true"></svg>
@@ -79,6 +92,7 @@
 
 <script src="dados.js"></script>
 <script src="layout.js"></script>
+<script src="concluidos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

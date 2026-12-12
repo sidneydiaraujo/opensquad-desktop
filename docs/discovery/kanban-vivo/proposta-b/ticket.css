@@ -1,0 +1,104 @@
+/* O ticket: card de trabalho em andamento. Canhoto à esquerda na cor da etapa (número do ticket + sigla da etapa),
+   picote tracejado com dois recortes, corpo com o ícone da skill, o título, o cronômetro e "skill · o que faz".
+   Uma haste fina com presilha prende o ticket ao trilho na estação atual. Sem rodas, sem pino.
+   Enquanto desliza ele "levanta" 3 px com sombra maior; na chegada assenta e o carimbo da etapa bate no canhoto.
+   Estrutura: .tk (posição) > .tkf (sombra, levanta) > .tkc (forma recortada: máscara) > .can + .cor; .haste e .extra. */
+.tk { --can: 58px; --cb: color-mix(in srgb, var(--ev) var(--can-pct), var(--can-mix)); position: absolute; left: 0; top: 0; z-index: 3; width: var(--w); height: var(--h); transform: translate(calc(var(--x) - var(--w) / 2), var(--y)); transition: transform var(--mov), width .7s var(--ease), height .7s var(--ease), scale .5s, opacity .4s; animation: nasce .5s backwards }
+.tkf { position: absolute; inset: 0; filter: drop-shadow(0 1px 1px var(--sd1)) drop-shadow(0 6px 8px var(--sd2)) drop-shadow(0 0 0 transparent); transition: transform .36s cubic-bezier(.3, 1.7, .5, 1), filter .36s ease }
+.tk.anda .tkf { transform: translateY(-3px); filter: drop-shadow(0 2px 2px var(--sd1)) drop-shadow(0 14px 12px var(--sd3)) drop-shadow(0 0 0 transparent); transition: transform .22s ease-out, filter .22s ease-out }
+
+/* a forma: cantos de 12 px e meio círculo recortado no picote, em cima e embaixo (máscara em duas metades) */
+.tkc { position: relative; display: flex; height: 100%; border-radius: var(--r-interno); overflow: hidden; background: var(--papel);
+  -webkit-mask: radial-gradient(circle 6px at calc(var(--can) - .75px) 0, #0000 5.6px, #000 6.4px) top / 100% 50% no-repeat, radial-gradient(circle 6px at calc(var(--can) - .75px) 100%, #0000 5.6px, #000 6.4px) bottom / 100% 50% no-repeat;
+  mask: radial-gradient(circle 6px at calc(var(--can) - .75px) 0, #0000 5.6px, #000 6.4px) top / 100% 50% no-repeat, radial-gradient(circle 6px at calc(var(--can) - .75px) 100%, #0000 5.6px, #000 6.4px) bottom / 100% 50% no-repeat }
+.tkc::after { content: ""; position: absolute; inset: 0; border: 1.5px solid color-mix(in srgb, var(--ev) 60%, transparent); border-radius: inherit; pointer-events: none; transition: border-color var(--t) }
+
+/* canhoto: cor da etapa (no claro, um tom mais fechado para o texto branco passar de 4,5:1; no escuro, a cor cheia) */
+.can { position: relative; flex: none; width: var(--can); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--cb); color: var(--marca-tx); transition: background var(--t) }
+.can::after { content: ""; position: absolute; top: 0; bottom: 0; right: -1px; width: 2px; background: repeating-linear-gradient(to bottom, var(--papel) 0 3px, transparent 3px 7px) }
+.num { font: 700 14px/1 var(--f-titulo); letter-spacing: .01em; font-variant-numeric: tabular-nums }
+.et { font: 600 9px/1 var(--f-titulo); letter-spacing: .03em; white-space: nowrap }
+.sino { display: none }
+.sino .i { width: 15px; height: 15px; transform-origin: 50% 2px; animation: toca 1.6s ease-in-out infinite }
+.tk.s-alerta .can { color: var(--esp-tx) }
+.tk.s-alerta .num { display: none }
+.tk.s-alerta .sino { display: block }
+
+/* carimbo na chegada: o texto do canhoto bate (cresce e assenta) e o canhoto pisca de leve. p0/p1 alternam para reiniciar */
+.tk.p0 .can::before, .tk.p1 .can::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none }
+.tk.p0 .can::before { animation: tinta0 .55s ease-out } .tk.p1 .can::before { animation: tinta1 .55s ease-out }
+.tk.p0 .et, .tk.p0 .num { animation: carimbo0 .5s cubic-bezier(.2, .7, .3, 1) }
+.tk.p1 .et, .tk.p1 .num { animation: carimbo1 .5s cubic-bezier(.2, .7, .3, 1) }
+@keyframes carimbo0 { 0% { opacity: 0; scale: 1.9 } 55% { opacity: 1; scale: .93 } 100% { scale: 1 } }
+@keyframes carimbo1 { 0% { opacity: 0; scale: 1.9 } 55% { opacity: 1; scale: .93 } 100% { scale: 1 } }
+@keyframes tinta0 { 0% { opacity: .32 } 100% { opacity: 0 } }
+@keyframes tinta1 { 0% { opacity: .32 } 100% { opacity: 0 } }
+@keyframes toca { 0%, 55%, 100% { rotate: 0deg } 10% { rotate: 14deg } 22% { rotate: -12deg } 34% { rotate: 8deg } 44% { rotate: -5deg } }
+
+/* corpo */
+.cor { flex: 1; min-width: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "av t1 tm" "av t2 t2" "av t3 t3"; grid-template-rows: auto auto 0; column-gap: 9px; align-content: center; padding: 0 12px 0 10px; transition: background var(--t) }
+.av { grid-area: av; align-self: center; position: relative; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ag); color: var(--marca-tx) }
+.av .i { width: 15px; height: 15px }
+.av::after { content: ""; position: absolute; inset: -3.5px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--ec); opacity: 0; animation: gira 1.1s linear infinite }
+.tk.trab .av::after { opacity: 1 }
+.t1 { grid-area: t1; font: 600 13px/1.25 var(--f-titulo); letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tm { grid-area: tm; font: 600 11.5px/1.25 var(--f-corpo); font-variant-numeric: tabular-nums; color: var(--tinta-2); white-space: nowrap }
+.t2, .t3 { font-size: 11px; line-height: 1.3; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.t2 { grid-area: t2 } .t3 { grid-area: t3; display: none }
+
+/* estados: pendente tracejado; bloqueado, concluído e permissão tingem o corpo e a borda */
+.tk.s-pend .tkc::after { border-style: dashed }
+.tk.s-bloq .tkc::after { border-color: var(--perigo) }
+.tk.s-bloq .cor { background: linear-gradient(var(--perigo-fundo), var(--perigo-fundo)), var(--papel) }
+.tk.s-ok .tkc::after { border-color: var(--ok) }
+.tk.s-ok .cor { background: linear-gradient(var(--ok-bg), var(--ok-bg)), var(--papel) }
+.tk.s-ok .tm { color: var(--ok) }
+.tk.s-alerta .tkc::after { border: 2px solid var(--esp) }
+.tk.s-alerta .cor { background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel) }
+.tk.s-alerta .tkf { filter: drop-shadow(0 1px 1px var(--sd1)) drop-shadow(0 6px 8px var(--sd2)) drop-shadow(0 0 4px color-mix(in srgb, var(--esp) 55%, transparent)); animation: brilha 1.6s ease-out infinite }
+.tk.s-pilha { scale: .2; opacity: 0; pointer-events: none; transition: transform var(--mov), scale var(--mov), opacity var(--mov) ease-in }
+.tk.s-arq { scale: .94; opacity: 0; pointer-events: none }
+@keyframes brilha {
+  0% { filter: drop-shadow(0 1px 1px var(--sd1)) drop-shadow(0 6px 8px var(--sd2)) drop-shadow(0 0 3px color-mix(in srgb, var(--esp) 80%, transparent)) }
+  100% { filter: drop-shadow(0 1px 1px var(--sd1)) drop-shadow(0 6px 8px var(--sd2)) drop-shadow(0 0 13px transparent) }
+}
+@keyframes nasce { from { opacity: 0; scale: .8 } }
+
+/* haste: uma linha fina do ticket até o trilho e uma presilha retangular que marca a estação atual */
+.haste { position: absolute; left: 50%; top: 100%; width: 0; height: 0 }
+.haste::before { content: ""; position: absolute; left: -1px; top: -1px; width: 2px; height: 5px; background: var(--ev) }
+.haste::after { content: ""; position: absolute; left: -4.5px; top: 3px; width: 9px; height: 10px; border-radius: 3px; background: var(--ev); box-shadow: 0 0 0 2px var(--papel) }
+
+/* linha extra embaixo do ticket: motivo do bloqueio ou o pedido de permissão */
+.extra { position: absolute; left: var(--exx, 0); top: calc(var(--h) + 14px); width: var(--exw, 420px); display: none; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600 }
+.s-alerta .extra, .s-bloq .extra { display: flex }
+.s-alerta .extra { height: 30px; padding: 0 3px 0 10px; border-radius: var(--r-pilula); background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel); color: var(--esp); box-shadow: 0 0 0 1px color-mix(in srgb, var(--esp) 45%, transparent) }
+.s-bloq .extra { height: 20px; color: var(--perigo) }
+.ex-txt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap }
+.ex-txt span { overflow: hidden; text-overflow: ellipsis }
+.ex-txt .i { width: 14px; height: 14px }
+.ex-bt { height: 24px; padding: 0 12px; border-radius: var(--r-pilula); background: var(--esp); color: var(--esp-tx); font-size: 11.5px; font-weight: 700; white-space: nowrap; transition: filter var(--t) }
+.ex-bt:hover { filter: brightness(1.08) }
+
+/* maximizada: o canhoto vira a faixa de cima (picote horizontal, recortes nas laterais) e os trilhos saem */
+.mapa[data-max] .tk { --cy: 24px }
+.mapa[data-max] .tkc { flex-direction: column;
+  -webkit-mask: radial-gradient(circle 6px at 0 var(--cy), #0000 5.6px, #000 6.4px) left / 50% 100% no-repeat, radial-gradient(circle 6px at 100% var(--cy), #0000 5.6px, #000 6.4px) right / 50% 100% no-repeat;
+  mask: radial-gradient(circle 6px at 0 var(--cy), #0000 5.6px, #000 6.4px) left / 50% 100% no-repeat, radial-gradient(circle 6px at 100% var(--cy), #0000 5.6px, #000 6.4px) right / 50% 100% no-repeat }
+.mapa[data-max] .can { width: auto; height: var(--cy); flex-direction: row; justify-content: space-between; gap: 6px; padding: 0 12px }
+.mapa[data-max] .can::after { top: auto; left: 0; right: 0; bottom: -1px; width: auto; height: 2px; background: repeating-linear-gradient(to right, var(--papel) 0 3px, transparent 3px 7px) }
+.mapa[data-max] .cor { grid-template-areas: "av t1 t1" "av t2 t2" "av t3 t3" "av tm tm"; grid-template-rows: auto auto auto auto; row-gap: 1px; align-content: start; padding: 8px 10px 8px 9px }
+.mapa[data-max] .haste { display: none }
+.mapa[data-max] .av { align-self: start }
+.mapa[data-max] .t3 { display: block }
+.mapa[data-max] .tm { text-align: left }
+.mapa[data-max] .extra { top: calc(var(--h) + 6px) }
+.mapa[data-max] .s-bloq .extra { height: auto; align-items: flex-start }
+.mapa[data-max] .s-bloq .ex-txt { align-items: flex-start; white-space: normal }
+.mapa[data-max] .s-alerta .extra { flex-direction: column; align-items: stretch; height: auto; padding: 7px; border-radius: 14px; gap: 6px }
+.mapa[data-max] .s-alerta .ex-bt { height: 26px }
+.mapa[data-max] .s-alerta .ex-txt span { white-space: normal }
+.mapa[data-max] .s-alerta .ex-txt { white-space: normal; align-items: flex-start }
+
+/* sem movimento (prefers-reduced-motion ou ?parado=1): o alerta fica só com o brilho fixo, nada levanta nem carimba */
+@media (prefers-reduced-motion: reduce) { .tk.anda .tkf { transform: none } }

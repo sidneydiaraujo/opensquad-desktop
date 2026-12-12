@@ -6,7 +6,7 @@
   --f-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
   --r-objeto: 20px; --r-interno: 12px; --r-pilula: 999px;
   --t: .18s cubic-bezier(.2, .7, .2, 1);
-  --mov: .9s cubic-bezier(.55, .05, .25, 1); /* a viagem do vagão entre duas estações */
+  --mov: .9s cubic-bezier(.55, .05, .25, 1); /* a viagem do ticket entre duas estações (o JS espera 900 ms para carimbar) */
   --vidro: color-mix(in srgb, var(--papel) 82%, transparent);
   --vidro-filtro: blur(12px) saturate(1.2);
   --altq: 252px; --base: 62px; --gap: 38px; /* altura do terminal, folga de baixo, vão do conector */
@@ -23,6 +23,8 @@ body[data-tema=claro] {
   --time-1: #0F8576; --time-2: #7440BF; --time-3: #B8501A; --time-4: #5A8A12; --time-5: #2B5FCC;
   --sombra-1: 0 0 0 1px rgba(40, 36, 25, .07), 0 1px 2px rgba(40, 36, 25, .06), 0 14px 30px -16px rgba(40, 36, 25, .28);
   --sombra-2: 0 0 0 1px rgba(40, 36, 25, .08), 0 4px 8px rgba(40, 36, 25, .06), 0 24px 44px -18px rgba(40, 36, 25, .32);
+  /* ticket: sombras do filtro drop-shadow e o canhoto (etapa a 92% + tinta, para o texto branco passar de 4,5:1) */
+  --sd1: rgba(40, 36, 25, .16); --sd2: rgba(40, 36, 25, .10); --sd3: rgba(40, 36, 25, .26); --can-pct: 92%; --can-mix: var(--tinta);
 }
 body[data-tema=escuro] {
   --chao: #17181B; --ponto: rgba(236, 234, 228, .13); --papel: #212226; --papel-2: #292A2F; --papel-3: #313238;
@@ -36,6 +38,7 @@ body[data-tema=escuro] {
   --time-1: #7FD1C7; --time-2: #C7A2F0; --time-3: #F0A07A; --time-4: #A8D672; --time-5: #8FB4FF;
   --sombra-1: 0 0 0 1px rgba(255, 255, 255, .07), 0 14px 28px -18px rgba(0, 0, 0, .7);
   --sombra-2: 0 0 0 1px rgba(255, 255, 255, .10), 0 22px 44px -20px rgba(0, 0, 0, .8);
+  --sd1: rgba(0, 0, 0, .5); --sd2: rgba(0, 0, 0, .35); --sd3: rgba(0, 0, 0, .6); --can-pct: 100%; --can-mix: transparent;
 }
 * { box-sizing: border-box }
 html, body { margin: 0; height: 100%; overflow: hidden }

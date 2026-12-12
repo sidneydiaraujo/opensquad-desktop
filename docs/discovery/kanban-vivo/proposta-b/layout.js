@@ -1,19 +1,32 @@
-/* Motor de posição: dado o modo e os cards, calcula onde cada estação, trilho e vagão fica e escreve em variáveis
+/* Motor de posição: dado o modo e os cards, calcula onde cada estação, trilho e ticket fica e escreve em variáveis
    CSS (--x, --y, --w...). A animação é toda de CSS (transition), então mudar de etapa é só mudar o número. */
 (function (M) {
   const E = M.ETAPAS
   const REGUA = 60 // altura da régua de estações
-  const VAGAO = 260 // largura do vagão (normal)
-  const LINHA = 50 // altura de uma linha de trilho
-  const CARD_MAX = 78 // altura do card na coluna (maximizado)
+  const TK_W = 284 // largura do ticket (normal)
+  const TK_H = 38 // altura do ticket (normal)
+  const LINHA = 52 // altura de uma linha de trilho (ticket + haste + trilho + respiro)
+  const CARD_MAX = 104 // altura do ticket na coluna (maximizado): faixa do canhoto + corpo
+  const MOSTRA_FEITOS = 2 // quantos concluídos ficam na coluna Concluído do maximizado
   const px = (n) => Math.round(n * 100) / 100 + 'px'
+  const reduz = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   M.largura = () => M.LARG[M.est.modo][M.est.varios ? 1 : 0]
   M.agDe = (c) => (M.est.varios ? c.ag : 0)
   M.etapa = (c) => E[c.est]
+  /* sem movimento a trocar: parado para foto, sem animação (1º quadro) ou preferência do sistema */
+  M.instante = () => M.est.parado || reduz.matches || document.body.classList.contains('sem-anim')
 
-  /* alturas extras sob o vagão: o pedido de permissão e o motivo do bloqueio */
-  const extra = (c, max) => (c.alerta ? (max ? 74 : 36) : c.bloq ? (max ? 40 : 22) : 0)
+  /* todos os concluídos (os de antes + os cards desta sessão), do mais recente ao mais antigo */
+  M.feitos = () =>
+    [
+      ...M.HIST,
+      ...M.cards.filter((c) => c.est === 6 && c.tFim != null)
+        .map((c) => ({ num: c.num, ag: c.ag, sk: c.sk, tarefa: c.tarefa, dur: c.dur, tFim: c.tFim })),
+    ].sort((a, b) => b.tFim - a.tFim)
+
+  /* alturas extras sob o ticket: o pedido de permissão e o motivo do bloqueio */
+  const extra = (c, max) => (c.alerta ? (max ? 74 : 32) : c.bloq ? (max ? 40 : 22) : 0)
 
   /* ordem dos trilhos: por terminal (quando são vários) e depois pela ordem de nascimento */
   M.ordem = (lista) =>
@@ -24,15 +37,30 @@
     return vivos.sort((a, b) => b.ult - a.ult)[0] || null
   }
 
+  /* O ticket muda de cara só quando CHEGA na etapa nova (vis): enquanto desliza ele fica "levantado" (anda) e, na
+     chegada, assenta e o carimbo da etapa bate no canhoto (par alterna 0/1 para reiniciar a animação). A posição e o
+     trecho aceso do trilho já vão para a etapa nova na hora (est). */
   M.pinta = (c) => {
-    const e = E[c.est], max = M.est.modo === 'max'
-    const trab = c.est >= 1 && c.est <= 3 && !c.alerta
-    c.el.className = `vagao s-${e.k}${c.alerta ? ' s-alerta' : ''}${c.pilha && !max ? ' s-pilha' : ''}${trab ? ' trab' : ''}`
+    const max = M.est.modo === 'max'
+    if (c.vis == null) c.vis = c.est
+    if (c.vis !== c.est) {
+      if (M.instante()) { clearTimeout(c.timer); c.timer = 0; c.anda = false; c.vis = c.est }
+      else if (!c.timer) {
+        c.anda = true
+        c.timer = setTimeout(() => { c.timer = 0; c.anda = false; c.vis = c.est; c.par = c.par === 0 ? 1 : 0; M.pinta(c); M.tempos() }, 900)
+      }
+    }
+    const e = E[c.vis], trab = c.vis >= 1 && c.vis <= 3 && !c.alerta
+    c.el.className = `tk s-${e.k}${c.alerta ? ' s-alerta' : ''}${c.pilha && !max ? ' s-pilha' : ''}${c.arq ? ' s-arq' : ''}` +
+      `${trab ? ' trab' : ''}${c.anda ? ' anda' : ''}${c.par == null ? '' : ' p' + c.par}`
     for (const el of [c.el, c.tr, c.dot]) {
-      el.style.setProperty('--ec', `var(${e.cor})`)
+      el.style.setProperty('--ec', `var(${E[c.est].cor})`)
       el.style.setProperty('--ag', `var(${M.AGENTES[M.agDe(c)].cor})`)
     }
-    c.tr.className = 'trilho' + (c.est === 4 ? ' bloq' : '')
+    c.el.style.setProperty('--ev', `var(${c.alerta ? '--esp' : e.cor})`)
+    c.lab.textContent = c.alerta ? 'PEDE' : e.ab
+    c.nm.textContent = '#' + c.num
+    c.tr.className = 'trilho' + (c.est === 4 ? ' bloq' : '') + (c.pilha && !max ? ' fora' : '')
   }
 
   M.layout = function () {
@@ -42,15 +70,22 @@
     d.et.classList.toggle('varios-on', e.varios)
     d.mapa.toggleAttribute('data-max', max)
 
-    /* geometria das estações: no normal o vagão fica centrado na estação; no máximo viram colunas */
+    /* concluídos no maximizado: só os mais recentes ficam na coluna; o resto vai para o histórico (botão "Ver os N") */
+    const feitosCards = M.cards.filter((c) => c.est === 6).sort((a, b) => b.tFim - a.tFim)
+    const mostrados = new Set(feitosCards.slice(0, MOSTRA_FEITOS))
+    const total = M.feitos().length
+    M.cards.forEach((c) => { c.arq = max && c.est === 6 && !mostrados.has(c); c.el.classList.toggle('s-arq', c.arq) })
+
+    /* geometria das estações: no normal o ticket fica centrado na estação; no máximo viram colunas */
     let xs, w, h, cw
     if (max) { cw = (W - 32) / 7; xs = (i) => 16 + cw * (i + 0.5); w = cw - 14; h = CARD_MAX }
     else {
-      const x0 = 16 + VAGAO / 2, passo = (W - 32 - VAGAO) / 6
-      xs = (i) => x0 + passo * i; w = VAGAO; h = 38; cw = passo
+      const x0 = 16 + TK_W / 2, passo = (W - 32 - TK_W) / 6
+      xs = (i) => x0 + passo * i; w = TK_W; h = TK_H; cw = passo
     }
 
-    const visiveis = M.ordem(M.cards.filter((c) => max || !c.pilha))
+    const todos = M.ordem(M.cards.filter((c) => max || !c.pilha))
+    const visiveis = todos.filter((c) => !c.arq)
     const nota = (c, x, y) => {
       const s = c.el.style, ew = max ? w : 420
       const esq = max ? 0 : Math.min(Math.max(x - ew / 2, 8), W - ew - 8) - (x - w / 2)
@@ -64,18 +99,26 @@
         nota(c, xs(c.est), REGUA + 12 + col[c.est])
         col[c.est] += CARD_MAX + 8 + extra(c, true)
       })
+      todos.filter((c) => c.arq).forEach((c) => nota(c, xs(6), REGUA + 12))
+      const temMais = total > MOSTRA_FEITOS
+      d.mais.style.setProperty('--x', px(16 + cw * 6 + 4)); d.mais.style.setProperty('--y', px(REGUA + 12 + col[6]))
+      d.mais.style.setProperty('--w', px(cw - 8))
+      d.mais.classList.toggle('on', temMais)
+      d.mais.textContent = 'Ver os ' + total + ' concluídos'
+      if (temMais) col[6] += 36
       mh = Math.max(REGUA + 12 + Math.max(...col) + 6, 410)
       d.cols.forEach((el, i) => {
         el.style.setProperty('--x', px(16 + cw * i + 4)); el.style.setProperty('--cw', px(cw - 8))
         el.classList.toggle('vazia', !visiveis.some((c) => c.est === i))
       })
     } else {
-      let y = REGUA + 8, ant = null
+      d.mais.classList.remove('on')
+      let y = REGUA + 4, ant = null
       visiveis.forEach((c) => {
-        if (e.varios && ant !== null && M.agDe(c) !== ant) y += 8 // respiro entre terminais
+        if (e.varios && ant !== null && M.agDe(c) !== ant) y += 4 // respiro entre terminais
         ant = M.agDe(c)
         nota(c, xs(c.est), y)
-        c.tr.style.setProperty('--ty', px(y + 42))
+        c.tr.style.setProperty('--ty', px(y + TK_H + 6))
         c.tr.style.setProperty('--tw', px(xs(c.est) - 16))
         y += LINHA + extra(c, false)
       })
@@ -99,11 +142,10 @@
       el.className = 'est' + (i <= fe && foco ? ' passou' : '') + (ocupada ? ' ocupada' : '') + (i === fe ? ' foco' : '') +
         (i === 6 ? ' fim' : '') + (st.some((c) => c.alerta) ? ' alerta' : '') + (st.some((c) => c.bloq) ? ' bloq' : '')
       el.querySelector('.nm').textContent = max ? E[i].longo : E[i].nome
-      el.querySelector('.n').textContent = st.length
+      el.querySelector('.n').textContent = max && i === 6 ? total : st.length
     })
     d.guias.forEach((el, i) => el.style.setProperty('--x', px(xs(i))))
     d.pilha.style.setProperty('--px', px(W - 40))
-    d.pilha.style.opacity = ''
   }
 
   /* conectores: do botão do kanban de cada terminal até a base da etiqueta, em cotovelo com cantos redondos */

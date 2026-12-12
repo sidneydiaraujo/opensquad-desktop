@@ -1,5 +1,6 @@
 /* Simulação e controles. O estado fica em M.cards; cada ação do roteiro muda os números e chama atualiza(),
-   que repinta tudo. No app de verdade, quem chamaria atualiza() seria o watcher do KANBAN.md + os ganchos do agente. */
+   que repinta tudo. No app de verdade, quem chamaria atualiza() seria o watcher do KANBAN.md + os ganchos do agente.
+   A lista de concluídos (abrir, fechar, desenhar) mora em concluidos.js. */
 (function (M) {
   const { ETAPAS: E, SKILLS: SK, AGENTES: A, ic, fmt, fmtLongo } = M
   const $ = (s) => document.querySelector(s)
@@ -10,21 +11,30 @@
     varios: q.get('varios') === '1', parado: q.get('parado') === '1', pausa: false,
   }
   M.cards = []; M.logs = []
-  M.dom = { et: $('#etiqueta'), corpo: $('#corpo'), mapa: $('#mapa'), linha: $('#linha'), pilha: $('#pilha'), svg: $('#conectores'), est: [], guias: [], cols: [] }
+  M.dom = {
+    et: $('#etiqueta'), corpo: $('#corpo'), mapa: $('#mapa'), linha: $('#linha'), pilha: $('#pilha'), mais: $('#mais'),
+    svg: $('#conectores'), est: [], guias: [], cols: [],
+  }
   let rt = 0, pi = 0, seq = 0, evs = [...M.ROTEIRO].sort((a, b) => a[0] - b[0]), n = 0
   const agora = () => rt * M.ESCALA
 
   /* ---------- cards ---------- */
   function criar(id) {
     const def = M.CARDS[id], sk = SK[def.sk]
-    const c = { id, ...def, est: def.est || 0, n: n++, ult: ++seq, alerta: null, bloq: null, pilha: !!def.pilha, agora: 'na fila', tFim: def.tFim ?? null, t0: def.t0 ?? agora() }
+    const t0 = def.t0 ?? agora()
+    const c = {
+      id, ...def, est: def.est || 0, n: n++, ult: ++seq, alerta: null, bloq: null, pilha: !!def.pilha, agora: 'na fila',
+      tFim: def.tFim ?? null, t0, dur: def.dur ? [...def.dur] : [0, 0, 0, 0, 0, 0], entrou: def.tFim ?? t0,
+    }
     c.el = document.createElement('div')
-    c.el.innerHTML = `<span class="av">${ic(sk.ic)}</span><b class="t1"></b><span class="tm"></span><span class="t2"></span><span class="t3"></span><span class="pino"></span><div class="extra"></div>`
+    /* ticket: canhoto (número + etapa) | corpo (ícone da skill, título, tempo, skill · o que faz); a haste prende ao trilho */
+    c.el.innerHTML = `<div class="tkf"><div class="tkc"><div class="can"><b class="num"></b><span class="sino">${ic('alerta')}</span><span class="et"></span></div>` +
+      `<div class="cor"><span class="av">${ic(sk.ic)}</span><b class="t1"></b><span class="tm"></span><span class="t2"></span><span class="t3"></span></div></div><span class="haste"></span></div><div class="extra"></div>`
     c.tr = document.createElement('div'); c.tr.innerHTML = '<i class="trecho"></i>'
     c.dot = document.createElement('i')
-    $('#vagoes').append(c.el); $('#trilhos').append(c.tr); $('.mini-tr').append(c.dot)
+    $('#cartoes').append(c.el); $('#trilhos').append(c.tr); $('.mini-tr').append(c.dot)
     c.t1 = c.el.querySelector('.t1'); c.t2 = c.el.querySelector('.t2'); c.t3 = c.el.querySelector('.t3')
-    c.tm = c.el.querySelector('.tm'); c.ex = c.el.querySelector('.extra')
+    c.tm = c.el.querySelector('.tm'); c.ex = c.el.querySelector('.extra'); c.lab = c.el.querySelector('.et'); c.nm = c.el.querySelector('.num')
     M.cards.push(c); byId[id] = c
     return c
   }
@@ -34,7 +44,7 @@
     c.t1.textContent = c.tarefa
     c.t2.textContent = `${sk.curto} · ${c.agora}`
     c.t3.textContent = M.est.varios ? `${ag.nome} · ${sk.curto}` : sk.nome
-    c.el.title = `${c.tarefa}\n${sk.nome} · ${ag.nome}\n${c.agora}`
+    c.el.title = `#${c.num} ${c.tarefa}\n${sk.nome} · ${ag.nome}\n${c.agora}`
     c.dot.className = 'pt' + (c === M.foco() ? ' foco' : '') + (c.alerta ? ' alerta' : '') + (c.pilha ? ' pilha' : '')
     c.dot.style.setProperty('--e', (c.est / 6) * 100 + '%')
     c.ex.innerHTML = c.alerta
@@ -44,19 +54,22 @@
   function tempos() {
     for (const c of M.cards) {
       const s = (c.tFim ?? agora()) - c.t0
-      c.tm.textContent = c.est === 6 ? '✓ ' + fmtLongo(s) : fmt(s)
+      c.tm.textContent = c.vis === 6 ? '✓ ' + fmtLongo(s) : fmt(s)
     }
   }
+  M.tempos = tempos
 
   /* ---------- ações do roteiro ---------- */
   const log = (c, cls, txt) => M.logs.push({ ag: c.ag, cls, txt })
-  const mover = (c, e, t) => { c.est = e; c.agora = t; c.alerta = c.bloq = null; c.ult = ++seq }
+  /* mudar de etapa fecha o tempo da etapa em que o card estava (alimenta a lista de concluídos) */
+  const entra = (c, e) => { const t = agora(); c.dur[c.est] += Math.max(0, t - c.entrou); c.entrou = t; c.est = e }
+  const mover = (c, e, t) => { entra(c, e); c.agora = t; c.alerta = c.bloq = null; c.ult = ++seq }
   const ACOES = {
     nasce: (c) => log(c, 'd', `• novo card: ${c.tarefa}`),
     move: (c, e, t) => { mover(c, e, t); log(c, e === 5 ? 'o' : 'd', `${e === 5 ? '✓' : '•'} ${SK[c.sk].curto}: ${t}`) },
     alerta: (c, t) => { c.alerta = t; c.ult = ++seq; log(c, 'w', `? Permitir: ${t}`); log(c, 'd', '  Sim · Não · Sempre nesta pasta') },
     permite: (c) => { c.alerta = null; c.ult = ++seq; log(c, 'o', '✓ permitido, seguindo') },
-    bloqueia: (c, t) => { c.est = 4; c.bloq = t; c.alerta = null; c.agora = 'aguardando decisão'; c.ult = ++seq; log(c, 'w', `? ${t}`) },
+    bloqueia: (c, t) => { entra(c, 4); c.bloq = t; c.alerta = null; c.agora = 'aguardando decisão'; c.ult = ++seq; log(c, 'w', `? ${t}`) },
     concluir: (c) => { mover(c, 6, 'concluído'); c.tFim = agora(); log(c, 'o', `✓ ${c.tarefa} em ${fmtLongo(c.tFim - c.t0)}`) },
     pilha: (c) => { c.pilha = true; c.ult = ++seq },
   }
@@ -70,6 +83,7 @@
   function atualiza() {
     M.cards.forEach((c) => { textos(c); M.pinta(c) })
     M.layout(); tempos(); quadros(); cabecalho()
+    if (M.hist.aberta) M.hist.render()
   }
   function cabecalho() {
     const vivos = M.cards.filter((c) => !c.pilha), al = vivos.filter((c) => c.alerta), bl = vivos.filter((c) => c.bloq)
@@ -79,9 +93,15 @@
       : andando.length ? ['trab', 'gira', `${andando.length} em andamento`] : ['ok', 'check', 'tudo em dia']
     chip.className = 'et-chip ' + cls; chip.innerHTML = ic(ico, cls === 'trab' ? 'gira' : '') + txt
     $('#et-sub').textContent = `lousa-ia · ${M.cards.length - feitos.length} cards · ${M.est.varios ? '3 terminais' : '1 terminal'}`
-    $('#pilha-n').textContent = feitos.length
-    M.dom.pilha.className = 'pilha n' + Math.min(feitos.length, 3)
-    M.dom.pilha.title = feitos.map((c) => `${c.tarefa}: ${fmtLongo(c.tFim - c.t0)}`).join('\n') || 'nenhum concluído ainda'
+    /* selo da pilha: só conta quem já pousou nela (3 s depois de concluir); a lista mostra todos os concluídos */
+    const naPilha = feitos.length + M.HIST.length, todos = M.feitos().length
+    $('#pilha-n').textContent = naPilha
+    M.dom.pilha.className = 'pilha n' + Math.min(naPilha, 3)
+    M.dom.pilha.title = `Ver os ${todos} concluídos, com o tempo de cada etapa`
+    M.dom.pilha.setAttribute('aria-label', `${naPilha} concluídos. Abrir a lista`)
+    $('#et-feitos-n').textContent = todos
+    $('#et-feitos').setAttribute('aria-label', `${todos} concluídos. Abrir a lista`)
+    $('.et-feitos-t').textContent = todos === 1 ? ' concluído' : ' concluídos'
     const f = M.foco()
     $('#mini').style.setProperty('--ecf', `var(${E[f ? f.est : 0].cor})`)
     $('#mini').style.setProperty('--lw', ((f ? f.est : 0) / 6) * 100 + '%')
@@ -145,9 +165,11 @@
     if (M.est.modo !== 'normal') u.set('modo', M.est.modo)
     if (M.est.varios) u.set('varios', '1')
     if (M.est.parado) u.set('parado', '1')
+    if (M.hist.aberta) u.set('concluidos', '1')
     try { history.replaceState(null, '', '?' + u) } catch (e) { /* abrir por file:// pode recusar */ }
   }
   const aplicar = () => { sincroniza(); atualiza() }
+  M.aplicar = aplicar
   const modo = (m) => { M.dom.et.classList.remove('fechada'); M.est.modo = m; aplicar() }
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
     const g = b.parentElement.dataset.g
@@ -158,20 +180,20 @@
   }))
   $('#b-min').onclick = () => modo(M.est.modo === 'min' ? 'normal' : 'min')
   $('#b-max').onclick = () => modo(M.est.modo === 'max' ? 'normal' : 'max')
-  $('#b-x').onclick = () => { M.dom.et.classList.add('fechada'); atualiza() }
+  $('#b-x').onclick = () => { M.hist.fechar({ semAplicar: true }); M.dom.et.classList.add('fechada'); aplicar() }
   $('#quadros').addEventListener('click', (e) => {
     if (!e.target.closest('.kb')) return
     const fechada = M.dom.et.classList.toggle('fechada')
     if (!fechada && M.est.modo === 'min') M.est.modo = 'normal'
     aplicar()
   })
-  $('#vagoes').addEventListener('click', (e) => { const b = e.target.closest('.ex-bt'); if (b) chamar(b.dataset.id) })
+  $('#cartoes').addEventListener('click', (e) => { const b = e.target.closest('.ex-bt'); if (b) chamar(b.dataset.id) })
   $('#b-pausa').onclick = (e) => { M.est.pausa = !M.est.pausa; e.target.textContent = M.est.pausa ? 'Continuar' : 'Pausar' }
   $('#b-reinicia').onclick = reiniciar
 
   /* ---------- partida ---------- */
   function reiniciar() {
-    M.cards.forEach((c) => { c.el.remove(); c.tr.remove(); c.dot.remove() })
+    M.cards.forEach((c) => { clearTimeout(c.timer); c.el.remove(); c.tr.remove(); c.dot.remove() })
     M.cards = []; M.logs = []; for (const k in byId) delete byId[k]
     rt = 0; pi = 0; n = 0
     criar('c0'); atualiza()
@@ -197,6 +219,7 @@
       while (pi < evs.length && evs[pi][0] <= M.PARADO_EM) { rt = evs[pi][0]; disparar(evs[pi++]) }
       rt = M.PARADO_EM
     }
+    if (q.get('concluidos') === '1') M.hist.abrir({ foco: false, semAplicar: true })
     sincroniza(); atualiza()
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('sem-anim')))
     if (!M.est.parado) {
