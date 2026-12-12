@@ -1,7 +1,7 @@
 // estado: demo
 // Fatia 15. Sem opcao (T15.1): a Aparencia da engrenagem muda os terminais abertos na hora, sem
 // reabrir: paleta "Seguir o tema" -> Abyss (fundo e texto), fonte Consolas, letra 15 e entrelinha maior;
-// guarda no localStorage; "Voltar ao padrao" volta tudo; a prova fica no desenho normal.
+// guarda nas preferencias do main; "Voltar ao padrao" volta tudo; a prova fica no desenho normal.
 // Fotos: a-lousa, b-abyss.
 // Com `webgl` (T15.2): os terminais desenham com WebGL (canvas, sem texto no HTML); derrubado o
 // contexto de um, ele volta sozinho ao desenho normal e o outro segue em WebGL.
@@ -65,7 +65,7 @@
     q('[aria-label="Entrelinha maior"]').click()
     await espera(800)
     r.mudado = olhar()
-    r.guardado = JSON.parse(localStorage.getItem('lousa.aparencia') ?? 'null')
+    r.guardado = JSON.parse((await window.lousa.preferencias.ler()).valores['lousa.aparencia'] ?? 'null')
     r.promptVivo = /pasta-demo>/.test(texto('t2'))
 
     voltarAoPadrao()

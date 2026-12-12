@@ -1,5 +1,6 @@
 // Anel de contexto no cabecalho do agente (T18.1, D24): quanto da conversa ja foi usado, com as
-// escolhas do Sidney na engrenagem (T18.2). Preferencia do PC, como a Aparencia (localStorage).
+// escolhas do Sidney na engrenagem (T18.2). Preferencia do PC, como a Aparencia (preferencias.json do main, Fatia 46).
+import { gravarPreferencia, lerPreferencia } from '../preferencias/loja';
 
 export type QuandoMostrar = "sempre" | "apartir" | "nunca";
 
@@ -141,7 +142,7 @@ export function prefContextoDe(texto: string | null): PrefContexto {
 
 export function lerPrefContexto(): PrefContexto {
   try {
-    return prefContextoDe(localStorage.getItem(CHAVE));
+    return prefContextoDe(lerPreferencia(CHAVE));
   } catch {
     return PREF_CONTEXTO_PADRAO;
   }
@@ -157,9 +158,9 @@ export function aoMudarPrefContexto(fn: (p: PrefContexto) => void): () => void {
 
 export function guardarPrefContexto(p: PrefContexto): void {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(p));
+    gravarPreferencia(CHAVE, JSON.stringify(p));
   } catch {
-    // sem localStorage: vale so ate fechar
+    // sem como guardar: vale so ate fechar
   }
   for (const fn of ouvintes) fn(p);
 }

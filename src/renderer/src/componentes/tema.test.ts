@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { lerPreferencia, usarPreferenciasDeTeste } from '../preferencias/loja'
 import { CLARO } from '../temas/claro'
 import { razaoDeContraste } from '../temas/contraste'
 import { ESCURO } from '../temas/escuro'
@@ -136,9 +137,9 @@ describe('aparenciaDe', () => {
 })
 
 describe('lerAparencia e guardarAparencia', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  beforeEach(() => usarPreferenciasDeTeste())
 
-  it('sem localStorage (teste) le o padrao e guardar ainda avisa os terminais', () => {
+  it('sem nada guardado le o padrao e guardar ainda avisa os terminais', () => {
     expect(lerAparencia()).toEqual(APARENCIA_PADRAO)
     const recebido = vi.fn()
     const parar = aoMudarAparencia(recebido)
@@ -151,14 +152,9 @@ describe('lerAparencia e guardarAparencia', () => {
   })
 
   it('guarda e le de volta pela chave lousa.aparencia', () => {
-    const salvo = new Map<string, string>()
-    vi.stubGlobal('localStorage', {
-      getItem: (k: string) => salvo.get(k) ?? null,
-      setItem: (k: string, v: string) => salvo.set(k, v),
-    })
     const nova = { fonte: 'Cascadia Mono', tamanho: 16, entrelinha: 1.3, paleta: 'abyss' } as const
     guardarAparencia(nova)
-    expect(salvo.has('lousa.aparencia')).toBe(true)
+    expect(lerPreferencia('lousa.aparencia')).not.toBeNull()
     expect(lerAparencia()).toEqual(nova)
   })
 })

@@ -1,6 +1,6 @@
 // Preferencias de tema da tela (F1a): qual tema (claro e o padrao) e, para quem ja usava o app antes do
 // tema, se o terminal segue o tema ou continua na paleta escolhida a mao. Puro, sem tela: o que toca
-// localStorage vai por `Guardar` (preferencia.ts) e cai no padrao se o navegador nao deixar.
+// o armazenamento vai por `Guardar` (preferencia.ts) e cai no padrao se o navegador nao deixar.
 import { armazemPadrao, type Guardar } from '../preferencia'
 import type { NomeTema } from './contrato'
 import { DESTAQUE_PADRAO, destaqueValido, type NomeDestaque } from './destaque'

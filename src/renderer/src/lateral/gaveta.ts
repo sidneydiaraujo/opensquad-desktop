@@ -1,5 +1,5 @@
 // Gaveta da lateral (F8a): uma por vez, por cima da lousa, aberta pelos 3 botoes no alto da barra vertical.
-// Qual esta aberta fica neste PC (localStorage); a preferencia antiga `lousa.lateralRecolhida` continua valendo
+// Qual esta aberta fica neste PC (preferencias da tela); a preferencia antiga `lousa.lateralRecolhida` continua valendo
 // (recolhida = fechada) e e gravada junto, para nada que a le quebrar. A barra (que mora dentro da lousa) e a
 // Lateral nao se conhecem: as duas falam com este modulo, no mesmo padrao de ouvintes do foco.ts.
 import { armazemPadrao, type Guardar } from '../preferencia'

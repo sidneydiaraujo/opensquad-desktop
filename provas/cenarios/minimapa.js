@@ -26,7 +26,7 @@
   const mover = (p) => prova.eventos([{ type: 'mouseMove', x: p.x, y: p.y }])
 
   // comeca sempre aberto, mesmo que outra rodada tenha deixado recolhido
-  localStorage.removeItem('lousa.minimapaRecolhido')
+  await window.lousa.preferencias.gravar('lousa.minimapaRecolhido', '0')
   await ate(() => q('.minimapa .react-flow__minimap'), 80)
   const mapa = q('.minimapa .react-flow__minimap')
   const ondeEstava = centro(mapa)
@@ -51,7 +51,7 @@
     await espera(400)
     r.mapaSaiu = !q('.react-flow__minimap') && !q('.minimapa')
     r.bolinha = !!q('.minimapa-bolinha')
-    r.guardou = localStorage.getItem('lousa.minimapaRecolhido')
+    r.guardou = (await window.lousa.preferencias.ler()).valores['lousa.minimapaRecolhido'] ?? null
     const embaixo = document.elementFromPoint(ondeEstava.x, ondeEstava.y)
     r.embaixo = embaixo ? `${embaixo.tagName.toLowerCase()}.${String(embaixo.className).split(' ')[0]}` : null
     r.cliqueChegaPorBaixo = !!embaixo && !embaixo.closest('.minimapa, .minimapa-bolinha') && !!embaixo.closest('.react-flow')
@@ -65,7 +65,7 @@
     await espera(400)
     r.botaoNoTopo = (() => { const b = q('.minimapa-recolher'); if (!b) return false; const c = centro(b); return b.contains(document.elementFromPoint(c.x, c.y)) })()
     r.voltou = !!q('.minimapa .react-flow__minimap') && !q('.minimapa-bolinha')
-    r.guardouAberto = localStorage.getItem('lousa.minimapaRecolhido')
+    r.guardouAberto = (await window.lousa.preferencias.ler()).valores['lousa.minimapaRecolhido'] ?? null
   })
 
   r.ok =

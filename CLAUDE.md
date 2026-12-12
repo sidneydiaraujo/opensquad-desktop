@@ -49,6 +49,9 @@ nunca só na memória de uma conta.
   costura natural. Nunca suba o teto nem desligue regra para passar.
 - Regra de negócio fica em função pura com teste (`*.test.ts` ao lado).
 - `console` só em `src/main/log.ts`. Use `log()`.
+- Escolha da tela que precisa durar (anel, letra, gaveta...) nunca vai para `localStorage` (o Chromium recria o banco numa
+  atualização interrompida, Fatia 46): use `preferencias/loja.ts`, e uma chave nova entra antes na lista fechada de
+  `src/shared/preferencias.ts`. Quem grava no disco é o main (`preferencias.json`).
 - Afirmação de "passa" só depois de rodar o comando agora.
 
 ## Comandos
@@ -60,7 +63,7 @@ nunca só na memória de uma conta.
 | `npm run smoke` | Build + prova sem janela: terminal real e tela falando com o main. Usa a pasta de dados `%TEMP%\lousa-ia-smoke`, nunca a da Lousa instalada |
 | `npm run build` | Só compila para `out/` |
 | `node scripts/soltar-versao.mjs [patch\|minor\|X.Y.Z]` | "Solta a versão" (D72): escreva antes no `docs/ESTADO.md` o que a versão traz (`--qual` diz o número); ele faz check, dist, hash, commit, tag e push |
-| `node provas/rodar.mjs <cenario>` | Prova na janela real (escondida) com estado de teste: `fatia8`, `colar-e-reabrir`, `vivo`, `desempenho`, `copias`, `juntar`, `paleta`, `envio`, `prontas`, `anel`, `blocos` (opção `nota`), `conectores`, `menu-conector`, `frames`, `vistas`, `selecao`, `ampliar`, `modelo`, `uso`, `git-conta`, `repasse`, `juntar-time`, `zoom-de-cima`, `cabecalho`, `historico`, `tamanho`, `kanban`, `escrevendo`, `pedir-colegas`, `prontos`, `navegar`, `pasta-ampla`, `atalhos`, `fantasmas`, `hibernar`, `livre`, `compartilhado`, `lateral`, `minimapa`, `lousa-vazia`, `atualizar`, `bloco-agente` (opção `sem-claude`), `templates`, `ferramentas`, `front-fotos` (opção `escuro`), `quadro-site` (sobe um servidor local de teste), `mexer-blocos`, `alinhar-texto`, `escolher-forma`, `agente-escreve` (opção `sem-claude`), `esforco-ao-vivo` (Claude de verdade, uma mensagem curta), `colagem-longa` (Claude de verdade, uma colagem no teto), `medir-agente` (Claude de verdade, um pedido de desenho), `contrato-claude` (Claude de verdade, a cada atualização dele). Ver `provas/README.md` |
+| `node provas/rodar.mjs <cenario>` | Prova na janela real (escondida) com estado de teste: `fatia8`, `colar-e-reabrir`, `vivo`, `desempenho`, `copias`, `juntar`, `paleta`, `envio`, `prontas`, `anel`, `blocos` (opção `nota`), `conectores`, `menu-conector`, `frames`, `vistas`, `selecao`, `ampliar`, `modelo`, `uso`, `git-conta`, `repasse`, `juntar-time`, `zoom-de-cima`, `cabecalho`, `historico`, `tamanho`, `kanban`, `escrevendo`, `pedir-colegas`, `prontos`, `navegar`, `pasta-ampla`, `atalhos`, `fantasmas`, `hibernar`, `livre`, `compartilhado`, `lateral`, `minimapa`, `lousa-vazia`, `atualizar`, `bloco-agente` (opção `sem-claude`), `templates`, `ferramentas`, `front-fotos` (opção `escuro`), `preferencias` (duas fases: mata o app à força e reabre), `quadro-site` (sobe um servidor local de teste), `mexer-blocos`, `alinhar-texto`, `escolher-forma`, `agente-escreve` (opção `sem-claude`), `esforco-ao-vivo` (Claude de verdade, uma mensagem curta), `colagem-longa` (Claude de verdade, uma colagem no teto), `medir-agente` (Claude de verdade, um pedido de desenho), `contrato-claude` (Claude de verdade, a cada atualização dele). Ver `provas/README.md` |
 
 Sempre pelos scripts do npm (ou pelo `provas/rodar.mjs`): eles removem
 `ELECTRON_RUN_AS_NODE`, que vem ligado quando o terminal é do VS Code e faz o

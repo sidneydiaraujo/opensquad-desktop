@@ -1,4 +1,4 @@
-// Compactar sozinho (A17): a escolha mora na tela (localStorage, como o resto do anel), mas quem
+// Compactar sozinho (A17): a escolha mora na tela (preferencias da tela, como o resto do anel), mas quem
 // age e o main. Conta na abertura e a cada mudanca na engrenagem.
 import { useEffect } from 'react'
 import { mensagemDe } from '../componentes/erro'

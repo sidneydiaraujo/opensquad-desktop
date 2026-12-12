@@ -41,6 +41,7 @@ import type {
 } from './model'
 import type { ApiBlocos } from './ipcBlocos'
 import type { ApiCompartilhado } from './ipcCompartilhado'
+import type { ApiPreferencias } from './ipcPreferencias'
 import type { SiteApi } from './ipcSite'
 import type { TemaDaJanela } from './tema'
 
@@ -135,6 +136,10 @@ export const IPC = {
   compartilhadoAtualizar: 'compartilhado:atualizar',
   compartilhadoEnviar: 'compartilhado:enviar',
   compartilhadoMudou: 'compartilhado:mudou', // evento main -> tela
+  preferenciasLer: 'preferencias:ler', // as escolhas da tela moram em preferencias.json no main (Fatia 46)
+  preferenciasMigrar: 'preferencias:migrar',
+  preferenciasGravar: 'preferencias:gravar',
+  preferenciasSalvar: 'preferencias:salvar',
 } as const
 
 /** Posicao e tamanho que a tela quer guardar. O main valida e ignora ids que nao existem. */
@@ -337,8 +342,8 @@ export interface LousaApi {
   }
   /** Repositorio compartilhado de cada conta (D68): a copia local, a lateral e o envio por clique. */
   compartilhado: ApiCompartilhado
-  /** Blocos do espaco de planejamento (F1, fatia 37). */
-  blocos: ApiBlocos
+  blocos: ApiBlocos // espaco de planejamento (F1, fatia 37)
+  preferencias: ApiPreferencias // escolhas da tela guardadas no disco pelo main (Fatia 46)
   /** Quadros de site (CG-D, D91): o main cria a view; a tela so manda o `qual`, o id e um retangulo. */
   site: SiteApi
 }

@@ -5,8 +5,8 @@
 // escolhido do jeito oficial (engrenagem > Aparencia > Tema da tela > Escuro; F1b), que tambem prova o canal
 // `app:aparenciaJanela`. Sem a opcao, o app abre no tema claro (padrao).
 // Opcao `roxo` (F2): troca a cor de destaque para roxo e confere que so a marca mudou (as quatro cores de estado
-// ficam iguais); combina com `escuro`. Ainda nao ha botao de destaque na tela (F9): a prova grava `lousa.destaque`
-// e dispara o evento `storage`, que `aplicarTemaSalvo` escuta, e o app pinta pelo mesmo caminho de `trocarDestaque`.
+// ficam iguais); combina com `escuro`. O destaque e escolhido do jeito oficial (engrenagem > Aparencia > Cor de destaque > Roxo; Fatia 46), e a prova
+// confere que ele ficou no preferencias.json do main.
 ;(async () => {
   const { espera } = prova
   const q = (s) => document.querySelector(s)
@@ -60,7 +60,7 @@
       await fecharAjustes()
       await ate(() => !q('.config-janela'), 12)
       r.tema = document.documentElement.dataset.tema
-      r.temaGuardado = localStorage.getItem('lousa.tema')
+      r.temaGuardado = (await window.lousa.preferencias.ler()).valores['lousa.tema'] ?? null
     })
   }
 
@@ -71,12 +71,16 @@
       const estados = () => ['--trab', '--esp', '--ok', '--perigo'].map(lerVar).join('|')
       const antes = estados()
       r.marcaAntes = lerVar('--marca')
-      localStorage.setItem('lousa.destaque', 'roxo')
-      window.dispatchEvent(new StorageEvent('storage', { key: 'lousa.destaque', newValue: 'roxo' }))
-      await espera(300)
+      // jeito oficial (Fatia 46): engrenagem > Aparencia > Cor de destaque > Roxo
+      await abrirAjustes('Aparência')
+      await ate(() => q('[aria-label="Cor de destaque"] [role="radio"]'), 20)
+      ;[...document.querySelectorAll('[aria-label="Cor de destaque"] [role="radio"]')].find((b) => b.getAttribute('aria-label') === 'Roxo')?.click()
+      await espera(400)
+      await fecharAjustes()
+      await ate(() => !q('.config-janela'), 12)
       const escuro = raiz.dataset.tema === 'escuro'
       r.destaque = raiz.dataset.destaque
-      r.destaqueGuardado = localStorage.getItem('lousa.destaque')
+      r.destaqueGuardado = (await window.lousa.preferencias.ler()).valores['lousa.destaque'] ?? null
       r.marca = lerVar('--marca')
       r.marcaEsperada = escuro ? '#A08FFF' : '#6A4FF0'
       r.marcaTx = lerVar('--marca-tx')

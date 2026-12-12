@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ItemArquivo, Repo } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { gravarPreferencia, lerPreferencia } from '../preferencias/loja'
 import { chavePasta, linhasVisiveis, pastaDe, type Filhos, type Linha } from './arvore'
 
 const GUARDA = 'lousa.explorador'
@@ -16,7 +17,7 @@ interface Guardado {
 
 function lerGuardado(): Guardado {
   try {
-    const bruto = JSON.parse(localStorage.getItem(GUARDA) ?? '{}') as Partial<Guardado>
+    const bruto = JSON.parse(lerPreferencia(GUARDA) ?? '{}') as Partial<Guardado>
     return { abertas: bruto.abertas ?? [], vistos: bruto.vistos ?? [] }
   } catch {
     return { abertas: [], vistos: [] }
@@ -25,9 +26,9 @@ function lerGuardado(): Guardado {
 
 function guardar(g: Guardado): void {
   try {
-    localStorage.setItem(GUARDA, JSON.stringify(g))
+    gravarPreferencia(GUARDA, JSON.stringify(g))
   } catch {
-    // sem localStorage a arvore so nao lembra o que estava aberto
+    // sem como guardar a arvore so nao lembra o que estava aberto
   }
 }
 

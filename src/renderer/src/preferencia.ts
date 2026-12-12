@@ -1,14 +1,11 @@
-// Escolha liga/desliga da tela que fica neste PC (localStorage): lateral recolhida (A32), minimapa
-// minimizado (A34). Se o navegador nao deixar ler ou gravar, vale o padrao e nada quebra.
+// Escolha liga/desliga da tela que fica neste PC: lateral recolhida (A32), minimapa minimizado (A34). Moram no
+// preferencias.json do main (Fatia 46); o armazem padrao e a copia na memoria da tela (preferencias/loja.ts).
+import { lojaDePreferencias } from './preferencias/loja'
 
 export type Guardar = Pick<Storage, 'getItem' | 'setItem'>
 
 export function armazemPadrao(): Guardar | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage
-  } catch {
-    return null
-  }
+  return lojaDePreferencias
 }
 
 /** Ligada so se foi gravada ligada; erro ou nada gravado = desligada. */

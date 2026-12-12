@@ -8,6 +8,7 @@ import type { Contas } from '../topo/useContas'
 import './config.css'
 import './config-secoes.css'
 import './config-ajustes.css'
+import { RodapeSalvar } from './RodapeSalvar'
 import { SecaoAgentes } from './SecaoAgentes'
 import { SecaoAparencia } from './SecaoAparencia'
 import { SecaoAtalhos } from './SecaoAtalhos'
@@ -161,6 +162,7 @@ export function JanelaConfig({ contas, versao, aoFechar, inicial = 'aparencia' }
           <div className="config-corpo">
             <Conteudo id={secao.id} contas={contas} versao={versao} />
           </div>
+          <RodapeSalvar />
         </section>
       </div>
     </div>

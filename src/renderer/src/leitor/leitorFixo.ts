@@ -1,4 +1,4 @@
-// O leitor de arquivos fica fixo (alfinete, T44.3)? Vale para o PC todo (localStorage), como o alfinete da gaveta
+// O leitor de arquivos fica fixo (alfinete, T44.3)? Vale para o PC todo (preferencias da tela), como o alfinete da gaveta
 // (lateral/gaveta.ts). Fixo: o leitor fica aberto e a lousa comeca depois dele (estilos/leitor.css), em vez de ele
 // flutuar por cima dos quadros. Solto (o padrao): flutua como sempre. Puro: o hook que liga isto a tela e useLeitorFixo.
 import { armazemPadrao, type Guardar } from '../preferencia'

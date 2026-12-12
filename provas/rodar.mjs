@@ -25,7 +25,11 @@ if (!nome || !cenarios.includes(nome)) {
 }
 
 const arquivo = join(AQUI, 'cenarios', `${nome}.js`)
-const tipoDeEstado = /^\/\/ estado: ([\w-]+)/m.exec(readFileSync(arquivo, 'utf8'))?.[1] ?? 'demo'
+const fonteDoCenario = readFileSync(arquivo, 'utf8')
+const tipoDeEstado = /^\/\/ estado: ([\w-]+)/m.exec(fonteDoCenario)?.[1] ?? 'demo'
+// Fatia 46: `// depois-de-matar: <roteiro.js em provas/apoio>` faz a prova em duas fases: a 1 deixa parcial.json (prova.parcial) e
+// o app e morto a forca (taskkill /f, sem fechar direito); a 2 abre de novo na MESMA pasta de dados e recebe a 1 em prova.dados.fase1
+const depoisDeMatar = /^\/\/ depois-de-matar: ([\w.-]+)/m.exec(fonteDoCenario)?.[1] ?? null
 const carimbo = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const saida = join(AQUI, 'saida', `${nome}-${carimbo}`)
 const dados = join(saida, 'dados')
@@ -64,7 +68,7 @@ const resultado = join(saida, 'resultado.json')
  * passa do prazo, encerra a arvore de processos (Electron, PowerShell e claude.exe dos quadros):
  * o node-pty no Windows pode travar a saida com um terminal vivo (provas `time` e `git-conta`).
  */
-function rodarApp(comando) {
+function rodarApp(comando, matarQuandoExistir = null) {
   return new Promise((ok) => {
     const filho = spawn(comando, { cwd: RAIZ, stdio: 'inherit', shell: true })
     const inicio = Date.now()
@@ -77,6 +81,7 @@ function rodarApp(comando) {
     }
     const relogio = setInterval(() => {
       if (encerrado) return
+      if (matarQuandoExistir && existsSync(matarQuandoExistir)) return encerrarArvore('a prova pede o app morto a forca (fase 1)')
       if (resultadoDesde === null && existsSync(resultado)) resultadoDesde = Date.now()
       if (resultadoDesde !== null && Date.now() - resultadoDesde > PRAZO_SAIR_MS) encerrarArvore('o app nao saiu depois do resultado')
       else if (Date.now() - inicio > PRAZO_MS) encerrarArvore('passou do prazo')
@@ -98,9 +103,19 @@ const vigiaGatilho = siteDeProva
       siteDeProva.disparar()
     }, 150)
   : null
-const smoke = await rodarApp(
-  `node scripts/sem-run-as-node.mjs npx electron . --smoke "--user-data-dir=${dados}" "--cenario=${arquivo}" "--saida=${saida}"${siteDeProva ? ` "--site-de-prova=${siteDeProva.origem}"` : ''}`,
-)
+const comandoDoApp = (roteiro) =>
+  `node scripts/sem-run-as-node.mjs npx electron . --smoke "--user-data-dir=${dados}" "--cenario=${roteiro}" "--saida=${saida}"${siteDeProva ? ` "--site-de-prova=${siteDeProva.origem}"` : ''}`
+const parcial = join(saida, 'parcial.json')
+let smoke = await rodarApp(comandoDoApp(arquivo), depoisDeMatar ? parcial : null)
+if (depoisDeMatar && existsSync(parcial)) {
+  // a fase 1 morreu sem fechar; a 2 le o que ela viu em prova.dados.fase1 (o dados.json e lido na abertura)
+  const dadosDaRodada = JSON.parse(readFileSync(join(saida, 'dados.json'), 'utf8'))
+  writeFileSync(join(saida, 'dados.json'), JSON.stringify({ ...dadosDaRodada, fase1: JSON.parse(readFileSync(parcial, 'utf8')) }))
+  console.log('\n--- fase 2: o app abre de novo na mesma pasta de dados')
+  smoke = await rodarApp(comandoDoApp(join(AQUI, 'apoio', depoisDeMatar)))
+} else if (depoisDeMatar) {
+  console.log('\n(a fase 1 nao deixou parcial.json: a fase 2 nao rodou)')
+}
 if (siteDeProva) {
   clearInterval(vigiaGatilho)
   // o que o servidor viu do lado dele: a pagina foi mesmo pedida pelo app, e o gatilho do link chegou nela

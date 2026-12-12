@@ -20,6 +20,8 @@
       r.erros.push(`${nome}: ${String((e && e.stack) || e)}`)
     }
   }
+  // a escolha mora no preferencias.json do main (Fatia 46): a prova le pelo mesmo canal que a tela usa
+  const guardado = async (chave) => (await window.lousa.preferencias.ler()).valores[chave] ?? null
   const caixa = (s) => q(s)?.getBoundingClientRect()
   const visivel = (el) => !!el && el.offsetParent !== null
   const gaveta = (nome) => q(`.gaveta[data-gaveta="${nome}"]`)
@@ -65,15 +67,15 @@
     await espera(400)
     r.fechou = abertas().length === 0 && botao('arquivos').getAttribute('aria-pressed') === 'false'
     r.lousaNaoMexeu = Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2
-    r.guardou = localStorage.getItem('lousa.lateralRecolhida')
-    r.guardouGaveta = localStorage.getItem('lousa.gaveta')
+    r.guardou = await guardado('lousa.lateralRecolhida')
+    r.guardouGaveta = await guardado('lousa.gaveta')
     await prova.foto('2-recolhida')
     botao('arquivos').click()
     await espera(400)
     r.reabriu = abertas().join() === 'arquivos'
     const docs = todos('.arvore-linha').find((l) => l.textContent.trim().endsWith('docs'))
     r.docsContinuaAberta = docs?.getAttribute('aria-expanded') === 'true'
-    r.guardouAberta = localStorage.getItem('lousa.lateralRecolhida')
+    r.guardouAberta = await guardado('lousa.lateralRecolhida')
   })
 
   await passo('3 trocar de gaveta pela barra', async () => {
@@ -156,7 +158,7 @@
     const lf = caixa('.leitor')
     r.leitorFixo = {
       marca: document.documentElement.dataset.leitorFixo ?? null,
-      guardou: localStorage.getItem('lousa.leitorFixo'),
+      guardou: await guardado('lousa.leitorFixo'),
       apertado: q('.leitor .leitor-alfinete')?.getAttribute('aria-pressed') ?? null,
       lousaComecaDepois: !!lf && Math.abs(caixa('.area-lousa').left - lf.right) <= 2,
       barraNoLugar: Math.abs((caixa('.barra-ferramentas')?.left ?? -99) - (barraAntes ?? 0)) <= 1,
@@ -167,7 +169,7 @@
     await espera(500)
     r.leitorSolto = {
       marca: document.documentElement.dataset.leitorFixo ?? null,
-      guardou: localStorage.getItem('lousa.leitorFixo'),
+      guardou: await guardado('lousa.leitorFixo'),
       lousaInteira: Math.abs(caixa('.area-lousa').width - window.innerWidth) < 2,
     }
     q('.leitor [aria-label="Fechar o leitor"]')?.click()
@@ -190,7 +192,7 @@
     await espera(500)
     r.fixa = {
       marca: q('html').dataset.gavetaFixa,
-      guardou: localStorage.getItem('lousa.gavetaFixa'),
+      guardou: await guardado('lousa.gavetaFixa'),
       lousaDepois: Math.round(caixa('.area-lousa').left),
       quadroNoLugar: Math.abs(noX() - antes) <= 2,
       zoomNoLugar: Math.abs(zoomX() - zoomAntes) <= 2,

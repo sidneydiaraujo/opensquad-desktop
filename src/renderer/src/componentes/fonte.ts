@@ -1,5 +1,6 @@
 // Tamanho da letra de cada terminal (T8.4): Ctrl+roda do mouse muda, e o tamanho fica guardado
-// por terminal neste PC (localStorage; se falhar, so volta ao padrao).
+// por terminal neste PC (preferencias.json do main, Fatia 46; se falhar, so volta ao padrao).
+import { gravarPreferencia, lerPreferencia } from '../preferencias/loja'
 import { lerAparencia, TAMANHO_MAIOR as MAIOR, TAMANHO_MENOR as MENOR } from './tema'
 
 const CHAVE = 'lousa.fontes'
@@ -15,7 +16,7 @@ export function proximaFonte(atual: number, deltaY: number): number {
 
 function lerTodas(): Record<string, number> {
   try {
-    const salvo: unknown = JSON.parse(localStorage.getItem(CHAVE) ?? '{}')
+    const salvo: unknown = JSON.parse(lerPreferencia(CHAVE) ?? '{}')
     return salvo && typeof salvo === 'object' ? (salvo as Record<string, number>) : {}
   } catch {
     return {}
@@ -33,8 +34,8 @@ export function guardarFonte(chave: string, tamanho: number): void {
     const todas = lerTodas()
     if (tamanho === fontePadrao()) delete todas[chave]
     else todas[chave] = tamanho
-    localStorage.setItem(CHAVE, JSON.stringify(todas))
+    gravarPreferencia(CHAVE, JSON.stringify(todas))
   } catch {
-    // sem localStorage (janela privada, teste): o tamanho vale so ate fechar
+    // sem como guardar (teste): o tamanho vale so ate fechar
   }
 }

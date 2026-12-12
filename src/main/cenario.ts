@@ -16,7 +16,7 @@ export interface Cenario {
 
 interface Pedido {
   id: number
-  tipo: 'foto' | 'eventos' | 'ipc' | 'imagem'
+  tipo: 'foto' | 'eventos' | 'ipc' | 'imagem' | 'parcial'
   nome?: string
   eventos?: unknown[]
   canal?: string
@@ -117,6 +117,8 @@ function preludio(dados: unknown): string {
     eventos: (eventos) => pedir({ tipo: 'eventos', eventos }),
     ipc: (canal, dados) => pedir({ tipo: 'ipc', canal, dados }),
     imagemNaArea: () => pedir({ tipo: 'imagem' }),
+    // Fatia 46: a fase 1 de uma prova em duas fases deixa o que viu em parcial.json (o rodar.mjs mata o app e abre de novo)
+    parcial: (dados) => pedir({ tipo: 'parcial', dados }),
   }
 })();\n`
 }
@@ -150,6 +152,7 @@ async function atender(janela: BrowserWindow, saida: string, p: Pedido): Promise
   if (p.tipo === 'foto') return fotografar(janela, join(saida, nomeDaFoto(p.nome)))
   if (p.tipo === 'ipc' && p.canal) return wc.send(p.canal, p.dados)
   if (p.tipo === 'imagem') return imagemNaArea()
+  if (p.tipo === 'parcial') return writeFileSync(join(saida, 'parcial.json'), JSON.stringify(p.dados ?? null))
   for (const evento of p.eventos ?? []) {
     wc.sendInputEvent(evento as EventoDeEntrada)
     await esperar(40)

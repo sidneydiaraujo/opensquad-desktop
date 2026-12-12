@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fontePadrao, lerFonte, proximaFonte } from './fonte'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { usarPreferenciasDeTeste } from '../preferencias/loja'
+import { fontePadrao, guardarFonte, lerFonte, proximaFonte } from './fonte'
 import { APARENCIA_PADRAO } from './tema'
 
 describe('proximaFonte', () => {
@@ -13,20 +14,26 @@ describe('proximaFonte', () => {
 })
 
 describe('lerFonte', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  beforeEach(() => usarPreferenciasDeTeste())
 
-  it('sem localStorage (teste) volta ao padrao da Aparencia', () => {
+  it('sem nada guardado volta ao padrao da Aparencia', () => {
     expect(fontePadrao()).toBe(APARENCIA_PADRAO.tamanho)
     expect(lerFonte('quadro:q1')).toBe(APARENCIA_PADRAO.tamanho)
   })
 
   it('quadro com tamanho guardado ignora a Aparencia; o outro segue ela', () => {
-    const salvo: Record<string, string> = {
+    usarPreferenciasDeTeste({
       'lousa.fontes': JSON.stringify({ 'quadro:q1': 18 }),
       'lousa.aparencia': JSON.stringify({ ...APARENCIA_PADRAO, tamanho: 16 }),
-    }
-    vi.stubGlobal('localStorage', { getItem: (k: string) => salvo[k] ?? null })
+    })
     expect(lerFonte('quadro:q1')).toBe(18)
     expect(lerFonte('quadro:q2')).toBe(16)
+  })
+
+  it('guardar grava na loja e voltar ao tamanho da Aparencia apaga a do quadro', () => {
+    guardarFonte('quadro:q1', 20)
+    expect(lerFonte('quadro:q1')).toBe(20)
+    guardarFonte('quadro:q1', fontePadrao())
+    expect(lerFonte('quadro:q1')).toBe(fontePadrao())
   })
 })

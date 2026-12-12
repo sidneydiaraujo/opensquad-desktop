@@ -19,6 +19,7 @@ import { registrarHandlersCompartilhado } from './handlers/compartilhado'
 import { registrarHandlersCopias } from './handlers/copias'
 import { registrarHandlersLousa } from './handlers/lousa'
 import { registrarHandlersMensagens } from './handlers/mensagens'
+import { descarregarArmazenamentoDaTela, registrarHandlersPreferencias } from './handlers/preferencias'
 import { registrarHandlersVistas } from './handlers/vistas'
 import { registrarHandlersPerfis } from './handlers/perfis'
 import { registrarHandlersQuadros } from './handlers/quadros'
@@ -29,6 +30,7 @@ import { registrarHandlersTime } from './handlers/time'
 import { gravarEm, log } from './log'
 import { envioDeBlocos } from './montar/envioDeBlocos'
 import { FichasDePasta } from './repos/fichas'
+import { linhaDaAbertura, nomeDoPai } from './processoPai'
 import { iniciarRegistros } from './registros'
 import { siteDeProva } from './sites/lista'
 import { iniciarSmoke } from './smoke'
@@ -46,7 +48,9 @@ function ligarRegistros(): void {
   } catch (erro) {
     log('warn', 'sem arquivo de registros (segue so no console)', erro)
   }
-  log('info', `Mãozinha ${app.getVersion()} abriu (Electron ${process.versions.electron})`)
+  log('info', linhaDaAbertura(app.getVersion(), process.versions.electron ?? '', process.ppid, process.argv))
+  // quem abriu (Fatia 46): numa segunda linha, para nao atrasar a abertura nem esperar o PowerShell
+  void nomeDoPai(process.ppid).then((nome) => log('info', `processo pai: ${nome ?? 'não achei o nome'} (pid ${process.ppid})`))
   process.on('uncaughtExceptionMonitor', (erro) => log('error', 'erro não tratado no main', erro))
   process.on('unhandledRejection', (motivo) => log('error', 'promessa rejeitada no main', motivo))
   app.on('render-process-gone', (_evento, _tela, d) => log('error', `a tela caiu: ${d.reason} (código ${d.exitCode})`))
@@ -76,7 +80,13 @@ function registrarCanais(): void {
   registrarHandlersCompartilhado(compartilhado, fichas, contexto.repos)
   compartilhado.iniciar()
   // atualizar sozinho quando o PC esta parado (D69); so no app instalado
-  const pararAtualizador = montarAtualizador(contexto)
+  // Fatia 46: as escolhas da tela moram num arquivo do main, nao no armazenamento do navegador
+  const preferencias = registrarHandlersPreferencias(join(app.getPath('userData'), 'preferencias.json'))
+  const gravarAntesDeSair = async (): Promise<void> => {
+    await preferencias.despejar().catch((erro: unknown) => log('warn', 'preferências: não deu para gravar ao sair', erro))
+    descarregarArmazenamentoDaTela()
+  }
+  const pararAtualizador = montarAtualizador(contexto, gravarAntesDeSair)
   registrarHandlersCopias(contexto.repos, rodarGitReal)
   registrarHandlersMensagens(join(app.getPath('userData'), 'mensagens.json'))
   const blocos = registrarHandlersBlocos(
@@ -112,17 +122,18 @@ function registrarCanais(): void {
   iniciarPonte(contexto)
   // ferramenta de criar colegas (A19): sem o servidor, os agentes so abrem sem ela
   contexto.mcp.iniciar().catch((erro: unknown) => log('warn', 'o servidor dos agentes não abriu', erro))
-  let despejando = false
+  let despejado = false
   let encerrado = false
   app.on('before-quit', (evento) => {
-    // blocos.json: o que ainda nao foi gravado grava antes de sair (uma vez so; depois o app fecha de novo)
-    if (blocos.temPendencia() && !despejando) {
+    // blocos.json e preferencias.json: o que ainda nao foi gravado grava antes de sair, e o armazenamento da tela
+    // e descarregado no disco (uma vez so; depois o app fecha de novo). Vale para o fechar normal e para a atualizacao.
+    if (!despejado) {
       evento.preventDefault()
-      despejando = true
-      blocos
-        .despejar()
-        .catch((erro: unknown) => log('warn', 'blocos: não deu para gravar ao sair', erro))
-        .finally(() => app.quit())
+      despejado = true
+      const blocosGravados = blocos.temPendencia()
+        ? blocos.despejar().catch((erro: unknown) => log('warn', 'blocos: não deu para gravar ao sair', erro))
+        : Promise.resolve()
+      void blocosGravados.then(gravarAntesDeSair).finally(() => app.quit())
       return
     }
     if (encerrado) return

@@ -87,6 +87,12 @@ const api: LousaApi = {
     aoMudar: (cb) => inscrever<{ ops: Op[] }>(IPC.blocosMudou, (p) => cb(p.ops)),
     enviar: (blocoIds, quadroIds, pedido) => ipcRenderer.invoke(IPC_BLOCOS_ENVIAR, { blocoIds, quadroIds, pedido }),
   },
+  preferencias: {
+    ler: () => ipcRenderer.invoke(IPC.preferenciasLer),
+    migrar: (valores) => ipcRenderer.invoke(IPC.preferenciasMigrar, { valores }),
+    gravar: (chave, valor) => ipcRenderer.invoke(IPC.preferenciasGravar, { chave, valor }),
+    salvar: () => ipcRenderer.invoke(IPC.preferenciasSalvar),
+  },
   vistas: {
     salvar: (nome, layout) => ipcRenderer.invoke(IPC.vistasSalvar, { nome, layout }),
     remover: (vistaId) => ipcRenderer.invoke(IPC.vistasRemover, { vistaId }),

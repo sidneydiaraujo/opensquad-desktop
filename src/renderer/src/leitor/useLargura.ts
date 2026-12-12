@@ -1,5 +1,6 @@
 // Largura do leitor, ajustavel arrastando a borda direita e lembrada entre aberturas.
 import { useCallback, useState } from 'react'
+import { gravarPreferencia, lerPreferencia } from '../preferencias/loja'
 
 const GUARDA = 'lousa.leitor.largura'
 const PADRAO = 560
@@ -7,7 +8,7 @@ const MINIMO = 320
 
 function lerLargura(): number {
   try {
-    const n = Number(localStorage.getItem(GUARDA))
+    const n = Number(lerPreferencia(GUARDA))
     return Number.isFinite(n) && n >= MINIMO ? n : PADRAO
   } catch {
     return PADRAO
@@ -31,9 +32,9 @@ export function useLargura() {
         window.removeEventListener('mousemove', mover)
         window.removeEventListener('mouseup', soltar)
         try {
-          localStorage.setItem(GUARDA, String(Math.round(atual)))
+          gravarPreferencia(GUARDA, String(Math.round(atual)))
         } catch {
-          // sem localStorage a largura volta ao padrao na proxima vez
+          // sem como guardar a largura volta ao padrao na proxima vez
         }
       }
       window.addEventListener('mousemove', mover)

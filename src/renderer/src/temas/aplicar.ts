@@ -9,8 +9,6 @@ import { TOKENS_DO_TEMA, type NomeTema, type Tema } from './contrato'
 import { DESTAQUE_PADRAO, TOKENS_DESTAQUE, tonsDoDestaque, type NomeDestaque } from './destaque'
 import { ESCURO } from './escuro'
 import {
-  CHAVE_DESTAQUE,
-  destaqueDe,
   gravarDestaqueSalvo,
   gravarTemaSalvo,
   lerDestaqueSalvo,
@@ -84,25 +82,10 @@ export function trocarDestaque(nome: NomeDestaque): void {
   aplicarDestaque(nome)
 }
 
-let ouvindoOutrasJanelas = false
-
-/**
- * Mudou `lousa.destaque` no armazenamento (outra janela do app, ou a prova na janela, que dispara o evento
- * `storage` na mao): a tela segue o valor novo. Valor invalido ou apagado vale turquesa.
- */
-function seguirOArmazenamento(): void {
-  if (ouvindoOutrasJanelas || typeof window === 'undefined') return
-  ouvindoOutrasJanelas = true
-  window.addEventListener('storage', (e) => {
-    if (e.key === CHAVE_DESTAQUE) aplicarDestaque(destaqueDe(e.newValue))
-  })
-}
-
 /** Aplica o tema e o destaque salvos (claro e turquesa se nao houver). Chamado em `main.tsx` antes do primeiro render. */
 export function aplicarTemaSalvo(): NomeTema {
   const nome = lerTemaSalvo()
   destaqueAtual = lerDestaqueSalvo()
   aplicarTema(nome)
-  seguirOArmazenamento()
   return nome
 }

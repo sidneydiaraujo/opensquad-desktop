@@ -43,8 +43,17 @@ function chamarInstalador(instalador: string): void {
   app.quit()
 }
 
-/** Liga o atualizador e os canais da tela; devolve o parar. Fora do instalador e da prova, so os canais. */
-export function montarAtualizador(c: Pick<Contexto, 'quadros' | 'terminais'>): () => void {
+const PRAZO_ANTES_DE_SAIR_MS = 3000
+
+/**
+ * Liga o atualizador e os canais da tela; devolve o parar. Fora do instalador e da prova, so os canais.
+ * `antesDeSair` (Fatia 46): grava as escolhas da tela e descarrega o armazenamento do navegador ANTES de chamar o
+ * instalador, que derruba o app 3 s depois; com prazo, para um disco travado nao segurar a atualizacao.
+ */
+export function montarAtualizador(
+  c: Pick<Contexto, 'quadros' | 'terminais'>,
+  antesDeSair: () => Promise<void> = () => Promise.resolve(),
+): () => void {
   const prova = atualizarNaRodada(process.argv, app.isPackaged)
   const ligado = app.isPackaged || prova !== null
   const pasta = join(app.getPath('userData'), 'atualizacao')
@@ -68,7 +77,11 @@ export function montarAtualizador(c: Pick<Contexto, 'quadros' | 'terminais'>): (
     },
     agora: Date.now,
     instalar: (instalador) => {
-      if (!prova) return chamarInstalador(instalador)
+      if (!prova) {
+        const prazo = new Promise<void>((ok) => setTimeout(ok, PRAZO_ANTES_DE_SAIR_MS))
+        void Promise.race([antesDeSair().catch(() => undefined), prazo]).then(() => chamarInstalador(instalador))
+        return
+      }
       writeFileSync(join(prova.saida, 'instalou.json'), JSON.stringify({ instalador, args: ARGUMENTOS_DO_INSTALADOR }))
     },
     avisar: (pronta) => enviarParaJanelas(IPC.appAtualizacaoMudou, pronta),

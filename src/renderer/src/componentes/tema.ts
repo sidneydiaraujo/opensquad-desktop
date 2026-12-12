@@ -1,6 +1,7 @@
 // Aparencia do terminal (T15.1): fonte, tamanho, entrelinha e paleta, iguais para todos os
-// quadros deste PC (localStorage, como a letra; preferencia do PC, nao da conta).
+// quadros deste PC (preferencias.json do main, como a letra; preferencia do PC, nao da conta).
 import type { ITheme } from '@xterm/xterm'
+import { gravarPreferencia, lerPreferencia } from '../preferencias/loja'
 import { CLARO } from '../temas/claro'
 import type { NomeTema, Tema } from '../temas/contrato'
 import { ESCURO } from '../temas/escuro'
@@ -154,7 +155,7 @@ export function aparenciaDe(texto: string | null): Aparencia {
 
 export function lerAparencia(): Aparencia {
   try {
-    return aparenciaDe(localStorage.getItem(CHAVE))
+    return aparenciaDe(lerPreferencia(CHAVE))
   } catch {
     return APARENCIA_PADRAO
   }
@@ -170,9 +171,9 @@ export function aoMudarAparencia(fn: (a: Aparencia) => void): () => void {
 
 export function guardarAparencia(a: Aparencia): void {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(a))
+    gravarPreferencia(CHAVE, JSON.stringify(a))
   } catch {
-    // sem localStorage (janela privada, teste): vale so ate fechar
+    // sem como guardar (teste): vale so ate fechar
   }
   for (const fn of ouvintes) fn(a)
 }

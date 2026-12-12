@@ -22,7 +22,7 @@ export default defineConfig([
   { files: ['src/renderer/**'], languageOptions: { globals: globals.browser } },
   // provas/: executores em Node (*.mjs) e cenarios que rodam dentro da tela, com o `prova` do smoke
   { files: ['provas/**/*.mjs'], languageOptions: { globals: globals.node } },
-  { files: ['provas/cenarios/**/*.js'], languageOptions: { globals: { ...globals.browser, prova: 'readonly' } } },
+  { files: ['provas/cenarios/**/*.js', 'provas/apoio/**/*.js'], languageOptions: { globals: { ...globals.browser, prova: 'readonly' } } },
   {
     files: ['provas/**/*.{js,mjs}'],
     plugins: { quality },

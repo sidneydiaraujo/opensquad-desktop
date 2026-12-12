@@ -1,0 +1,48 @@
+/*
+ * Rodape da janela de Ajustes (Fatia 46, T46.3): Salvar e o estado do salvamento. So tokens do tema, igual no
+ * claro e no escuro; fica preso embaixo da secao (a rolagem e so do .config-corpo).
+ */
+.config-rodape {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 12px 28px;
+  background: var(--papel-2);
+  border-top: 1px solid var(--linha);
+}
+
+.config-rodape-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.config-rodape-estado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--ok);
+  border-radius: var(--r-pilula);
+}
+
+.config-rodape-estado[data-fase='salvando']::before {
+  background: var(--trab);
+}
+
+.config-rodape-estado[data-fase='erro'] {
+  color: var(--perigo);
+}
+
+.config-rodape-estado[data-fase='erro']::before {
+  background: var(--perigo);
+}
+
+.config-salvar {
+  min-width: 92px;
+  font-weight: 600;
+}

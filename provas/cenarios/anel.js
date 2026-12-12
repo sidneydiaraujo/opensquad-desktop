@@ -64,7 +64,7 @@
   r.previa = [...secao.querySelectorAll('.config-previa .anel')].map((a) => a.getAttribute('class'))
   ;[...secao.querySelectorAll('[aria-label="Mostrar o anel"] [role="radio"]')].find((b) => b.textContent === 'Sempre').click()
   await espera(400)
-  r.guardado = JSON.parse(localStorage.getItem('lousa.contexto') ?? 'null')
+  r.guardado = JSON.parse((await window.lousa.preferencias.ler()).valores['lousa.contexto'] ?? 'null')
   await fecharAjustes()
   await espera(200)
 
