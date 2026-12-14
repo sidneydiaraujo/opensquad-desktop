@@ -2,7 +2,7 @@
 ; Ate a 0.5.3, ao fechar, cada terminal fazia um fork do Maozinha.exe (node-pty) que abria a versao antiga de
 ; novo, as vezes mais de uma vez; o padrao do electron-builder tenta fechar duas vezes e, em silencio, desiste.
 ; Aqui: fecha todo processo de dentro da pasta do app e so segue depois de 3 conferencias seguidas sem nenhum
-; (prazo de 30 s). Sem PowerShell, cai no padrao.
+; (prazo de 30 s). Sem PowerShell, fecha a forca pelo nome (taskkill) e espera 2 s.
 !macro customCheckAppRunning
   !insertmacro IS_POWERSHELL_AVAILABLE
   ${if} $IsPowerShellAvailable == 0
@@ -21,6 +21,8 @@
       ${endIf}
     ${endIf}
   ${else}
-    !insertmacro _CHECK_APP_RUNNING
+    nsExec::Exec `"$CmdPath" /C taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /FI "USERNAME eq %USERNAME%"`
+    Pop $R0
+    Sleep 2000
   ${endIf}
 !macroend
