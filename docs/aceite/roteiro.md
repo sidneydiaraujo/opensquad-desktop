@@ -378,3 +378,7 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 196. Os botões de mínimo, normal e máximo trocam o tamanho sem perder a cara; feche e reabra o Mãozinha: a etiqueta volta aberta e no mesmo modo.
 - [ ] 197. "Projeto todo" mostra os cards dos outros agentes do mesmo projeto; ligue dois terminais por linha do time: a etiqueta de um mostra os dois, agrupados.
 - [ ] 198. O interruptor da etiqueta desliga e liga o kanban do agente, com o aviso de quando passa a valer.
+
+## Atualização que instala (D98, 0.5.4)
+
+- [ ] 199. Com a 0.5.4 pronta na barra, clique em "Instalar agora" (com agentes abertos): o Mãozinha fecha, **não** reabre na versão antiga, e abre sozinho na 0.5.4 em até ~40 s. Em Configurações › Contas › Registros, o arquivo do dia mostra a linha "abriu" diz 0.5.4 com `--force-run`. Depois, feche um terminal comum com um `ping -t` rodando: o ping some junto.

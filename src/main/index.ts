@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { montarHibernacao, RITMO_NORMAL } from './agentes/montarHibernacao'
+import { atenderAjudantePty } from './ajudantePty'
 import { AvisosDoWindows } from './avisos/notificar'
 import { lerCenario, pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
 import type { Caixa } from '../shared/model'
@@ -190,7 +191,10 @@ function focarJanelaExistente(): void {
 // %APPDATA%/lousa-ia, fixado para nao depender do nome do pacote (nunca no smoke nem nas provas)
 if (usaPastaReal(process.argv)) app.setPath('userData', join(app.getPath('appData'), 'lousa-ia'))
 
-if (process.argv.includes('--smoke')) {
+// D98: o fork do node-pty ao fechar um terminal chega aqui como um Mãozinha novo; so responde e sai
+if (atenderAjudantePty(process.argv, (codigo) => app.exit(codigo))) {
+  // nada mais: nem trava de instancia unica, nem registros, nem janela
+} else if (process.argv.includes('--smoke')) {
   // antes de registrarCanais: o contexto le o estado de dentro da pasta de dados
   const pasta = pastaDoSmoke(process.argv, tmpdir())
   if (pasta) app.setPath('userData', pasta)
