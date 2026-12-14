@@ -42,7 +42,7 @@ describe('prepararKanban', () => {
   it('cria o kanban da pasta e a regra leva o papel do quadro', () => {
     const disco = memoria()
     const criados: string[] = []
-    const regra = prepararKanban(quadro({ papel: 'Testador', kanban: true }), obter, (id) => criados.push(id), disco)
+    const regra = prepararKanban(quadro({ papel: 'Testador', kanban: true }), obter, { aoCriar: (id) => criados.push(id) }, disco)
     expect(criados).toEqual(['r1'])
     expect(disco.gravados).toEqual([join('C:\\p\\app', 'KANBAN.md')])
     expect(regra).toContain('Seu nome nos cards: Testador.')
@@ -51,7 +51,7 @@ describe('prepararKanban', () => {
   it('copia separada: o kanban e o da original; sem papel, o nome e o apelido da copia', () => {
     const disco = memoria()
     const criados: string[] = []
-    const regra = prepararKanban(quadro({ repoId: 'r2', kanban: true }), obter, (id) => criados.push(id), disco)
+    const regra = prepararKanban(quadro({ repoId: 'r2', kanban: true }), obter, { aoCriar: (id) => criados.push(id) }, disco)
     // a arvore que rele e a da pasta original, onde o kanban nasceu
     expect(criados).toEqual(['r1'])
     expect(disco.gravados).toEqual([join('C:\\p\\app', 'KANBAN.md')])
@@ -61,7 +61,7 @@ describe('prepararKanban', () => {
   it('pasta que nao e projeto (a home, A16): nao cria na raiz; a regra manda usar o kanban do projeto', () => {
     const disco = memoria(true)
     const criados: string[] = []
-    const regra = prepararKanban(quadro({ papel: 'Analista', kanban: true }), obter, (id) => criados.push(id), disco)
+    const regra = prepararKanban(quadro({ papel: 'Analista', kanban: true }), obter, { aoCriar: (id) => criados.push(id) }, disco)
     expect(criados).toEqual([])
     expect(disco.gravados).toEqual([])
     expect(regra).toContain('KANBAN.md do projeto em que você trabalha')
@@ -112,6 +112,35 @@ describe('prepararKanban: a escolha do quadro e um kanban so por projeto (A22)',
     expect(temKanban(sub, obter3, disco)).toBe(false)
     prepararKanban(quadro({ repoId: 'r3', kanban: true }), obter3, undefined, disco)
     expect(disco.gravados.at(-1)).toBe(join('C:\\p\\app', 'KANBAN.md'))
+  })
+})
+
+describe('prepararKanban: o rastreador segue o arquivo (Fatia 47)', () => {
+  const md = join('C:\\p\\app', 'KANBAN.md')
+
+  it('arquivo criado: passa a segui-lo', () => {
+    const seguidos: string[] = []
+    prepararKanban(quadro({ kanban: true }), obter, { aoSeguir: (a) => seguidos.push(a) }, memoria())
+    expect(seguidos).toEqual([md])
+  })
+
+  it('arquivo que ja existia: tambem (quadro de antes incluso)', () => {
+    const disco = memoria()
+    disco.escrever(md, '# Kanban')
+    const seguidos: string[] = []
+    prepararKanban(quadro({}), obter, { aoSeguir: (a) => seguidos.push(a) }, disco)
+    expect(seguidos).toEqual([md])
+  })
+
+  it('sem kanban (caixa desmarcada, quadro de antes sem arquivo, pasta que nao e projeto, disco falhou): nao segue nada', () => {
+    const seguidos: string[] = []
+    const seguir = (a: string): void => void seguidos.push(a)
+    prepararKanban(quadro({ kanban: false }), obter, { aoSeguir: seguir }, memoria())
+    prepararKanban(quadro({}), obter, { aoSeguir: seguir }, memoria())
+    prepararKanban(quadro({ kanban: true }), obter, { aoSeguir: seguir }, memoria(true))
+    const quebrado = { ...memoria(), escrever: () => { throw new Error('EPERM') } }
+    prepararKanban(quadro({ kanban: true }), obter, { aoSeguir: seguir }, quebrado)
+    expect(seguidos).toEqual([])
   })
 })
 

@@ -1,7 +1,5 @@
-// Contrato entre o processo principal (main) e a tela (renderer).
-// Todo canal novo nasce aqui: nome, entrada e saida. O preload so repassa,
-// e o main valida a entrada com zod (src/main/ipc.ts).
-// Regra: este arquivo nao importa nada (nem electron, nem node), so tipos de ./model.
+// Contrato entre o main e a tela. Todo canal novo nasce aqui (ou num ipc<Parte>.ts): nome, entrada e saida. O preload
+// so repassa e o main valida a entrada com zod (src/main/ipc.ts). Nao importa nada de runtime, so tipos.
 
 import type {
   Abertura,
@@ -41,6 +39,7 @@ import type {
 } from './model'
 import type { ApiBlocos } from './ipcBlocos'
 import type { ApiCompartilhado } from './ipcCompartilhado'
+import type { ApiKanban } from './ipcKanban'
 import type { ApiPreferencias } from './ipcPreferencias'
 import type { SiteApi } from './ipcSite'
 import type { TemaDaJanela } from './tema'
@@ -344,6 +343,7 @@ export interface LousaApi {
   compartilhado: ApiCompartilhado
   blocos: ApiBlocos // espaco de planejamento (F1, fatia 37)
   preferencias: ApiPreferencias // escolhas da tela guardadas no disco pelo main (Fatia 46)
+  kanban: ApiKanban // kanban ao vivo da etiqueta do quadro (Fatia 47)
   /** Quadros de site (CG-D, D91): o main cria a view; a tela so manda o `qual`, o id e um retangulo. */
   site: SiteApi
 }

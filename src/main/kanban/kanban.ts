@@ -75,7 +75,8 @@ function regra(onde: string, nome: string): string {
     `Ao começar uma tarefa, crie um card na seção da etapa, no formato "- **${nome}** · tarefa em poucas palavras · HH:MM". ` +
     'Antes de criar, procure um card seu da mesma tarefa: se existir, mova esse em vez de criar outro. ' +
     `A cada mudança de etapa, mova o card para a seção certa e atualize a hora. Etapas, na ordem: ${etapas}. ` +
-    'Se a tarefa travar ou depender de uma decisão do usuário, mova o card para "Bloqueado / aguardando decisão" e escreva no card o motivo em poucas palavras; quando destravar, volte o card para a etapa em que estava. ' +
+    'Se uma skill ou subagente faz a tarefa, ponha "· skill: <nome>" no card, antes da hora. ' +
+    'Se a tarefa travar ou depender de uma decisão do usuário, mova o card para "Bloqueado / aguardando decisão" e escreva no card o motivo em poucas palavras, como "· motivo: <poucas palavras>" antes da hora; quando destravar, volte o card para a etapa em que estava (e tire o motivo). ' +
     'Ao terminar e esperar o commit do usuário, deixe o card em "Aguardando commit"; depois do commit, em "Concluído". ' +
     'Se faltar a seção de uma etapa no arquivo, crie-a na ordem acima. ' +
     'Releia o arquivo antes de editar, mexa só nos seus cards e nunca apague os dos outros. ' +

@@ -16,6 +16,7 @@ export const CHAVES_PREFERENCIAS = [
   'lousa.leitorFixo', // alfinete do leitor
   'lousa.leitor.largura', // largura do leitor
   'lousa.minimapaRecolhido', // minimapa minimizado
+  'lousa.kanbanVivo', // etiqueta do kanban ao vivo: aberta e modo de cada quadro (JSON, Fatia 47)
   'config.juntarTimeDesligado', // "Juntar o time" no menu da linha
 ] as const
 

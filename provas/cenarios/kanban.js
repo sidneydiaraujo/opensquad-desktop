@@ -6,7 +6,7 @@
 //   cria um card e depois o move;
 // - o campo de papel (nome do card) aparece num agente fora de time;
 // - A22: a caixa "Kanban do projeto" do Novo quadro vem marcada no projeto com kanban; desmarcada, o agente novo fica sem;
-// - A24: o botao "kanban" do cabecalho mostra a escolha (a1 ligado, o novo desligado) e liga o kanban.
+// - A24: o interruptor da etiqueta do kanban (Fatia 47) mostra a escolha (a1 ligado, o novo desligado) e liga o kanban.
 // - A33: o botao "celular" do a1 liga, fica salvo e o agente reabre (para vir com o --remote-control).
 // (A linha de comando com a regra e coberta pelos testes de alvo e comandos.) Fotos: 1-kanban, 2-movido, 3-novo, 4-cabecalho.
 ;(async () => {
@@ -98,16 +98,24 @@
     await espera(1500)
     r.umKanbanPorPasta = todos('.arvore-linha[title="KANBAN.md"]').length === r.kanbansNaArvore
 
-    // A24: o botao "kanban" do cabecalho mostra a escolha e liga o kanban do agente novo
+    // A24 (Fatia 47): o botao "kanban" do cabecalho abre a etiqueta; o interruptor dela liga o kanban do agente novo
     const botao = () => q(`[data-quadro="${novo?.id}"] .quadro-kanban`)
+    const chaveKanban = (id) => q(`[data-quadro="${id}"] .kv-liga`)
     await ate(() => !!botao(), 20)
-    r.botaoDesligado = botao()?.getAttribute('aria-pressed') === 'false'
-    r.botaoA1Ligado = q('[data-quadro="a1"] .quadro-kanban')?.getAttribute('aria-pressed') === 'true'
     botao()?.click()
-    r.botaoLigou = await ate(() => botao()?.getAttribute('aria-pressed') === 'true', 20)
-    await ate(() => !botao()?.disabled, 20)
-    r.avisoDoBotao = botao()?.title ?? ''
+    await ate(() => !!chaveKanban(novo?.id), 20)
+    r.botaoDesligado = chaveKanban(novo?.id)?.getAttribute('aria-checked') === 'false'
+    q('[data-quadro="a1"] .quadro-kanban')?.click()
+    await ate(() => !!chaveKanban('a1'), 20)
+    r.botaoA1Ligado = chaveKanban('a1')?.getAttribute('aria-checked') === 'true'
+    chaveKanban(novo?.id)?.click()
+    r.botaoLigou = await ate(() => chaveKanban(novo?.id)?.getAttribute('aria-checked') === 'true', 20)
+    await ate(() => !chaveKanban(novo?.id)?.disabled, 20)
+    r.avisoDoBotao = chaveKanban(novo?.id)?.title ?? ''
     r.salvouLigado = (await window.lousa.lousa.carregar()).quadros.find((x) => x.id === novo?.id)?.kanban === true
+    // fecha as etiquetas antes do celular
+    for (const id of [novo?.id, 'a1']) q(`[data-quadro="${id}"] .quadro-kanban`)?.click()
+    await espera(500)
 
     // A33: o celular do a1 (sem Claude: reabre na hora e o PowerShell novo mostra o prompt)
     const celular = () => q('[data-quadro="a1"] .quadro-celular')

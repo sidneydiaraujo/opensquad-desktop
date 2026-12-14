@@ -49,7 +49,9 @@ src/main/quadros/          servico.ts, sessoes.ts
 src/main/copias/           regras.ts, git.ts, servico.ts, juntar.ts (cópia separada, T10 e T11)
 src/main/arquivos/         regras.ts, servico.ts, vigia.ts, disco.ts (T7.1)
 src/main/kanban/           kanban.ts (puro), disco.ts: KANBAN.md do projeto e a regra do agente (D52);
-                           projeto.ts (puro): a pasta do projeto de um arquivo (A16)
+                           projeto.ts (puro): a pasta do projeto de um arquivo (A16); kanban ao vivo (D97):
+                           cards.ts e historico.ts (puros), painel.ts, rastreador.ts (segue o KANBAN.md e grava
+                           o histórico em <userData>\kanban-vivo\)
 src/main/contexto.ts       junta as três montagens e liga as tomadas (R4.20)
 src/main/montar/           base.ts (estado, contas, pastas, quadros, terminais), agentes.ts (painel, troca de modelo,
                            compactar, notificação, onde escreve), time.ts (fila, repasse, espera, pedidos, MCP),
@@ -200,6 +202,7 @@ export interface AvisoAgente { estado: EstadoAgente; motivo?: MotivoEspera; mens
 | `repos:adicionar` | `{ ficha, perfilId }` (ficha de uso único do seletor; nunca um caminho) | `Repo` (a existente, se a pasta já estava cadastrada) | T3.2, T5.1, R2.11 |
 | `repos:remover` | `{ repoId }` | `FimDaCopia` (cópia separada: tenta limpar) | T3.6, T10.3 |
 | `repos:temKanban` | `{ repoId }` | `boolean`: o projeto já tem `KANBAN.md` (na pasta ou acima, até a raiz do git) | A22 |
+| `kanban:ler` | `{ quadroId }` | `PainelKanban` (`src/shared/ipcKanban.ts`): chave do kanban, ligado, terminais (este e os ligados por linha no mesmo kanban), cards ativos e concluídos com o tempo por etapa. Evento `kanban:mudou { chave }` (main → tela) | D97 |
 | `repos:pastaAmpla` | `{ repoId }` | `boolean`: a pasta é a do usuário ou acima dela (o Novo quadro avisa) | R2.10 |
 | `quadros:criar` | `{ repoId, tipo, perfilId, posicao?, separado?, kanban? }` | `{ quadro, repo }` (repo = cópia nova ou null) | T3.4, T5.1, T10.3 |
 | `quadros:criarLivre` | `{ tipo, perfilId, posicao?, kanban? }` | `{ quadro, repo }` (repo = a pasta livre da conta, nova na lista ou a que já estava); conta sem pasta livre lança | D65 |

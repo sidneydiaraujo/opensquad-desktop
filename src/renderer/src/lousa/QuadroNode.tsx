@@ -20,6 +20,8 @@ import { PontaCentro } from './blocos/PontaCentro'
 import { CapaDormindo, useDormindo, type Sono } from './Dormindo'
 import { JanelaJuntar } from './JanelaJuntar'
 import type { AcoesLousa, QuadroNo } from './nos'
+import { EtiquetaKanban } from '../kanban/EtiquetaKanban'
+import { useKanbanDoQuadro } from '../kanban/useKanbanVivo'
 import { RodapeQuadro } from './RodapeQuadro'
 import { QuadroAmpliado } from './useAmpliar'
 import { useEstiloAmpliado } from './useEstiloAmpliado'
@@ -166,6 +168,8 @@ export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsolute
   const sono = useDormindo(quadro)
   // o cabecalho esconde os extras do agente com o terminal fechado, encerrado ou hibernado
   const semTerminal = encerrado || sono.dormindo
+  // kanban ao vivo (Fatia 47): o botao no cabecalho abre a etiqueta, que e filha deste no
+  const { etiqueta, kanban, botao: botaoKanban } = useKanbanDoQuadro(quadro, perfil, semTerminal, ampliado)
   return (
     <>
       <AlcaDoQuadro cor={perfil?.cor} />
@@ -188,6 +192,7 @@ export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsolute
             <Icone nome="check" tamanho={12} traco={3} />
           </span>
         )}
+        <EtiquetaKanban mostrar={etiqueta} quadro={quadro} kanban={kanban} aoLigar={acoes.ligarKanban} />
         <div className="quadro-obj">
           <CabecalhoQuadro
             quadro={quadro}
@@ -198,6 +203,7 @@ export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsolute
             acoes={acoes}
             encerrado={semTerminal}
             aoJuntar={() => setJuntando(true)}
+            kanban={botaoKanban}
           />
           <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} />
           <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} sono={sono} ampliado={ampliado} aoEncerrado={setEncerrado} />

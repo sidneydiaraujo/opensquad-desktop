@@ -4,7 +4,7 @@ import { BotaoAoLado } from './BotaoAoLado'
 import { BotaoFechar } from './BotaoFechar'
 import { BotaoPrint } from './BotaoPrint'
 import { CelularDoQuadro } from './CelularDoQuadro'
-import { KanbanDoQuadro } from './KanbanDoQuadro'
+import { KanbanDoQuadro, type BotaoKanban } from './KanbanDoQuadro'
 import type { AcoesLousa } from './nos'
 import { PapelDoQuadro } from './PapelDoQuadro'
 import { SinalPastaAmpla } from './PastaAmpla'
@@ -13,11 +13,11 @@ import { SinalPastaAmpla } from './PastaAmpla'
  * So no agente com o terminal aberto: kanban e celular (so Claude, A24 e A33) e colar print (T16.1).
  * Modelo e anel de contexto moram na faixa de estado (FaixaEstado).
  */
-function ExtrasAgente(p: { quadro: Quadro; perfil: Perfil | undefined; acoes: AcoesLousa }): React.JSX.Element {
+function ExtrasAgente(p: { quadro: Quadro; perfil: Perfil | undefined; acoes: AcoesLousa; kanban: BotaoKanban }): React.JSX.Element {
   const { quadro, perfil } = p
   return (
     <>
-      {perfil?.provedor === 'claude' && <KanbanDoQuadro quadro={quadro} aoLigar={p.acoes.ligarKanban} />}
+      {perfil?.provedor === 'claude' && <KanbanDoQuadro {...p.kanban} />}
       {perfil?.provedor === 'claude' && <CelularDoQuadro quadro={quadro} aoLigar={p.acoes.ligarCelular} />}
       <BotaoPrint quadroId={quadro.id} />
     </>
@@ -81,6 +81,8 @@ interface PropsCabecalho {
   encerrado: boolean
   /** Abre a janela de juntar a copia separada (so aparece em quadro de copia). */
   aoJuntar(): void
+  /** O botao do kanban ao vivo (abre e fecha a etiqueta, que mora no no do quadro). */
+  kanban: BotaoKanban
 }
 
 /** Titulo grande, e embaixo o papel (agente) ou "terminal", e o lugar onde o quadro trabalha. */
@@ -127,7 +129,7 @@ export function CabecalhoQuadro(p: PropsCabecalho): React.JSX.Element {
     <header className="cabecalho-quadro" title="Ctrl+clique seleciona vários (para mandar a mesma mensagem)">
       <Nome {...p} />
       <div className="qh-acoes">
-        {quadro.tipo === 'agente' && !p.encerrado && <ExtrasAgente quadro={quadro} perfil={perfil} acoes={acoes} />}
+        {quadro.tipo === 'agente' && !p.encerrado && <ExtrasAgente quadro={quadro} perfil={perfil} acoes={acoes} kanban={p.kanban} />}
         {repo.copia && (
           <button
             className="botao-juntar botao-acao nodrag"

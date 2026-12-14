@@ -4,6 +4,7 @@ import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'ele
 import type { Op } from '../shared/blocos/ops'
 import { IPC, type LousaApi } from '../shared/ipc'
 import { IPC_BLOCOS_ENVIAR } from '../shared/ipcBlocos'
+import { IPC_KANBAN } from '../shared/ipcKanban'
 import { apiSite } from './site'
 import type {
   AvisoAgente,
@@ -92,6 +93,10 @@ const api: LousaApi = {
     migrar: (valores) => ipcRenderer.invoke(IPC.preferenciasMigrar, { valores }),
     gravar: (chave, valor) => ipcRenderer.invoke(IPC.preferenciasGravar, { chave, valor }),
     salvar: () => ipcRenderer.invoke(IPC.preferenciasSalvar),
+  },
+  kanban: {
+    ler: (quadroId) => ipcRenderer.invoke(IPC_KANBAN.ler, { quadroId }),
+    aoMudar: (cb) => inscrever<{ chave: string }>(IPC_KANBAN.mudou, (p) => cb(p.chave)),
   },
   vistas: {
     salvar: (nome, layout) => ipcRenderer.invoke(IPC.vistasSalvar, { nome, layout }),

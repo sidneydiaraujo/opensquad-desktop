@@ -81,6 +81,9 @@ describe('regraDoKanban', () => {
     // travou ou depende do usuario: etapa propria, com o motivo no card
     expect(regra).toContain('depender de uma decisão do usuário, mova o card para "Bloqueado / aguardando decisão"')
     expect(regra).toContain('escreva no card o motivo')
+    // os dois campos opcionais que o kanban ao vivo le (Fatia 47): skill e motivo, antes da hora
+    expect(regra).toContain('"· skill: <nome>" no card, antes da hora')
+    expect(regra).toContain('"· motivo: <poucas palavras>" antes da hora')
     expect(regra).toContain('mova esse em vez de criar outro')
     expect(regra).toContain('nunca apague os dos outros')
     // o PowerShell 5 le arquivo sem BOM como ANSI e estraga emoji e acento (prova kanban)

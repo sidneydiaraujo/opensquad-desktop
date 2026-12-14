@@ -368,3 +368,13 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 189. Alfinete do leitor: abra um .md; clique no alfinete ao lado de "Ver código". A lousa passa a começar depois do leitor, sem quadro por baixo; arrastar a borda do leitor empurra a lousa junto. Abra outro arquivo: continua fixo. Clique de novo: ele volta a flutuar.
 - [ ] 190. Apagar vista: no cartão "Mapa", passe o mouse numa vista salva: aparece um ×. O clique apaga a vista (aviso "Vista "X" apagada") sem pular para ela.
 - [ ] 191. Topo sem a pasta: a ilha da esquerda mostra só a luvinha e "Mãozinha".
+
+## Kanban ao vivo (Fatia 47, D97)
+
+- [ ] 192. Num agente Claude com kanban, clique no botão do kanban do cabeçalho: abre a etiqueta presa ao terminal, com a régua das sete etapas e um ticket por card deste agente. Clique de novo: fecha.
+- [ ] 193. Peça uma tarefa ao agente: o ticket nasce e anda de etapa em etapa sozinho; ao andar ele levanta um pouco e, ao chegar, a sigla do canhoto troca (FILA, DEF., EXEC., TESTE, BLOQ., COMMIT, FEITO). O cronômetro do ticket corre.
+- [ ] 194. Quando o agente pedir permissão, o ticket fica âmbar com "PEDE" e a mensagem; o botão do kanban ganha o selo, mesmo com a etiqueta fechada. "Ver no terminal" leva ao terminal.
+- [ ] 195. Ao concluir, o ticket mostra o tempo total e vai para a pilha. O selo "N concluídos" abre a lista com o tempo de cada etapa e a hora; Esc ou "Voltar ao quadro" fecha.
+- [ ] 196. Os botões de mínimo, normal e máximo trocam o tamanho sem perder a cara; feche e reabra o Mãozinha: a etiqueta volta aberta e no mesmo modo.
+- [ ] 197. "Projeto todo" mostra os cards dos outros agentes do mesmo projeto; ligue dois terminais por linha do time: a etiqueta de um mostra os dois, agrupados.
+- [ ] 198. O interruptor da etiqueta desliga e liga o kanban do agente, com o aviso de quando passa a valer.

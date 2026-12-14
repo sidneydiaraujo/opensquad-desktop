@@ -1,0 +1,311 @@
+/* Kanban ao vivo (Fatia 47): linha miniatura, corpo do mapa, desligado e a regua. Saiu do kanban-etiqueta.css (teto). */
+
+/* a linha miniatura (so minimizada): estacoes e uma presilha por card em andamento */
+.kv-mini {
+  flex: 0 1 0;
+  min-width: 0;
+  height: 30px;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    flex-grow 0.5s,
+    opacity 0.4s;
+}
+
+.kv-mini-tr {
+  position: relative;
+  height: 100%;
+  margin: 0 12px;
+}
+
+.kv-mini-tr::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--linha-forte);
+  border-radius: 2px;
+}
+
+.kv-mini-lit {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: var(--lw, 0%);
+  height: 6px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ecf) 20%, transparent), var(--ecf) 70%);
+  border-radius: 3px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ecf) 55%, transparent);
+  transition: width var(--kv-mov);
+}
+
+.kv-mini-no {
+  position: absolute;
+  top: 10px;
+  left: var(--e);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--papel);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--linha-forte);
+}
+
+/* a presilha do card na linha miniatura: marcador retangular, com aro na cor do agente */
+.kv-pt {
+  position: absolute;
+  top: 8px;
+  left: var(--e);
+  z-index: 2;
+  width: 8px;
+  height: 14px;
+  margin-left: -4px;
+  background: var(--ec);
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 2px var(--papel),
+    0 0 0 3.5px var(--ag);
+  transition:
+    left var(--kv-mov),
+    scale 0.3s;
+}
+
+.kv-pt.foco {
+  scale: 1.2;
+}
+
+.kv-pt.alerta {
+  background: var(--esp);
+  animation: kv-pulso 1.6s ease-out infinite;
+}
+
+.kv-etiqueta[data-modo='min'] .kv-id {
+  flex-grow: 0;
+}
+
+.kv-etiqueta[data-modo='min'] .kv-nome small {
+  display: none;
+}
+
+.kv-etiqueta[data-modo='min'] .kv-mini {
+  flex: 1 1 0;
+  opacity: 1;
+}
+
+/* corpo: o mapa. Fecha por altura para a etiqueta encolher sem pulo */
+.kv-corpo {
+  height: var(--mh, 300px);
+  overflow: hidden;
+  transition:
+    height 0.7s var(--kv-ease),
+    opacity 0.25s;
+}
+
+.kv-etiqueta[data-modo='min'] .kv-corpo,
+.kv-etiqueta[data-hist] .kv-corpo {
+  height: 0;
+  opacity: 0;
+}
+
+.kv-mapa {
+  position: relative;
+  height: 100%;
+}
+
+/* kanban desligado neste agente */
+.kv-desligado {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.kv-desligado b {
+  font: 600 14px/1.2 var(--f-titulo);
+}
+
+.kv-desligado span {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.kv-liga-grande {
+  height: 30px;
+  padding: 0 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--marca-tx);
+  background: var(--marca);
+  border-radius: var(--r-pilula);
+}
+
+.kv-liga-grande:hover:not(:disabled) {
+  background: var(--marca-hover);
+}
+
+/* regua: a linha, as estacoes e o trecho aceso (cor da etapa do card em foco) */
+.kv-linha {
+  position: absolute;
+  top: 19px;
+  height: 4px;
+  background: var(--linha-forte);
+  border-radius: 2px;
+  transition:
+    left 0.7s var(--kv-ease),
+    width 0.7s var(--kv-ease);
+}
+
+.kv-lit {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 0;
+  width: var(--lit, 0);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ecf) 18%, transparent), var(--ecf) 70%);
+  border-radius: 3px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ecf) 55%, transparent);
+  transition: width var(--kv-mov);
+}
+
+.kv-est {
+  position: absolute;
+  top: 8px;
+  left: var(--x);
+  width: var(--ew, 100px);
+  margin-left: calc(var(--ew, 100px) / -2);
+  text-align: center;
+  transition: left 0.7s var(--kv-ease);
+}
+
+.kv-no {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 auto 6px;
+  color: var(--marca-tx);
+  background: var(--papel);
+  border: 3px solid var(--linha-forte);
+  border-radius: 50%;
+  transition:
+    background var(--t),
+    border-color var(--t),
+    box-shadow var(--t),
+    scale var(--t);
+}
+
+.kv-no .icone {
+  display: none;
+}
+
+.kv-est.passou .kv-no {
+  background: var(--ce);
+  border-color: var(--ce);
+}
+
+.kv-est.ocupada .kv-no {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ce) 28%, transparent);
+}
+
+.kv-est.fim.ocupada .kv-i-ok,
+.kv-est.alerta .kv-i-sino,
+.kv-est.bloq .kv-i-stop {
+  display: block;
+}
+
+.kv-est.bloq .kv-no {
+  background: var(--perigo);
+  border-color: var(--perigo);
+}
+
+.kv-est.alerta .kv-no {
+  color: var(--esp-tx);
+  background: var(--esp);
+  border-color: var(--esp);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--esp) 30%, transparent);
+  scale: 1.3;
+  animation: kv-pulso 1.6s ease-out infinite;
+}
+
+.kv-nm {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--tinta-2);
+}
+
+.kv-est.foco .kv-nm {
+  color: var(--tinta);
+}
+
+.kv-n {
+  position: absolute;
+  top: -8px;
+  left: calc(50% + 11px);
+  display: none;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font: 700 10px/16px var(--f-corpo);
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.kv-est.ocupada .kv-n {
+  display: block;
+}
+
+.kv-guia {
+  position: absolute;
+  top: 40px;
+  bottom: 6px;
+  left: var(--x);
+  border-left: 1px dashed var(--linha-forte);
+  transition:
+    left 0.7s var(--kv-ease),
+    opacity 0.4s;
+}
+
+.kv-col {
+  position: absolute;
+  top: 66px;
+  bottom: 10px;
+  left: var(--x);
+  width: var(--cw);
+  background: var(--papel-2);
+  border-radius: var(--r-interno);
+  opacity: 0;
+  transition:
+    left 0.7s var(--kv-ease),
+    width 0.7s var(--kv-ease),
+    opacity 0.5s;
+}
+
+.kv-col.vazia::after {
+  content: 'nada aqui';
+  position: absolute;
+  top: 14px;
+  right: 0;
+  left: 0;
+  font-size: 11.5px;
+  color: var(--tinta-3);
+  text-align: center;
+}
+
+.kv-mapa[data-max] .kv-col {
+  opacity: 1;
+}
+
+.kv-mapa[data-max] .kv-guia,
+.kv-mapa[data-max] .kv-trilho {
+  opacity: 0;
+}

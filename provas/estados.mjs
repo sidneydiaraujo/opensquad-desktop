@@ -177,11 +177,13 @@ export function estadoDe(nome, pastas, opcoes = []) {
   if (nome === 'time') {
     // Fatia 28: agentes de verdade (claude.exe) que o cenario fecha na pergunta de confianca.
     // a1 e a2 na mesma pasta (Pessoal), a3 em outro repo e outra conta (Principal), t1 terminal
+    // opcao etiqueta (Fatia 47, kanban-vivo): os quadros descem para a etiqueta do kanban caber acima deles
+    const desce = opcoes.includes('etiqueta') ? 560 : 0
     const agente = (id, repoId, perfilId, x, y) => ({
       ...terminal(id, repoId, perfilId, x, 460),
       tipo: 'agente',
       titulo: `Claude ${id.slice(1)}`,
-      caixa: { x, y, largura: 460, altura: 370 },
+      caixa: { x, y: y + desce, largura: 460, altura: 370 },
       kanban: true, // A22: os agentes do estado time seguem o kanban do projeto
     })
     return {
@@ -192,7 +194,7 @@ export function estadoDe(nome, pastas, opcoes = []) {
         agente('a1', 'r1', 'pessoal', 40, 40),
         agente('a2', 'r1', 'pessoal', 640, 40),
         agente('a3', 'r2', 'principal', 40, 440),
-        { ...terminal('t1', 'r2', 'principal', 640, 460), caixa: { x: 640, y: 440, largura: 460, altura: 300 } },
+        { ...terminal('t1', 'r2', 'principal', 640, 460), caixa: { x: 640, y: 440 + desce, largura: 460, altura: 300 } },
       ],
       // opcao ligados (A26, cenario prontos): a1 lidera um time com o a2
       ...(opcoes.includes('ligados') ? { ligacoes: [{ id: 'l1', de: 'a1', para: 'a2', modo: 'automatico' }] } : {}),

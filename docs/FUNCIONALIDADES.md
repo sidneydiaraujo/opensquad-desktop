@@ -138,6 +138,7 @@ Origem entre parênteses.
 | E5 | Barramento sempre **por perfil**; registro auditável de todas as mensagens | V1 |
 | E6 | Agent Teams nativo do Claude dentro de um quadro, quando fizer sentido | V2 |
 | E7 | **Time por linhas** (20/10/2026, D39): puxar uma linha de um agente a outro, como no n8n; a Lousa apresenta o time, passa o trabalho adiante quando um termina e junta as cópias. Primeiro passo de E1 a E4 sem barramento | M |
+| E8 | **Kanban ao vivo** (14/12/2026, D97): o botão do kanban abre uma etiqueta presa ao terminal; os cards do `KANBAN.md` andam como tickets entre as sete etapas, com a skill, o cronômetro, o bloqueio com o motivo e o pedido de permissão em destaque; os concluídos guardam o tempo de cada etapa. Terminais ligados por linha aparecem juntos | M |
 
 ### F. Tarefas e IAs web
 | # | Funcionalidade | P |

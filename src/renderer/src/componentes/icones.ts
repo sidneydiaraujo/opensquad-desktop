@@ -237,6 +237,27 @@ export const ICONES = {
     { t: 'rect', x: 4, y: 4, width: 11, height: 11, rx: 2, preenche: 0.35 },
     { t: 'rect', x: 9, y: 9, width: 11, height: 11, rx: 2, tracejado: '2.5 2.5' },
   ],
+  // ---- do kanban ao vivo (Fatia 47): sino, parar, banco, frasco, escudo, commit, voltar e minimizar (Lucide) ----
+  sino: [
+    { t: 'path', d: 'M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326' },
+  ],
+  parar: [
+    { t: 'path', d: 'M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z' },
+    { t: 'path', d: 'm15 9-6 6M9 9l6 6' },
+  ],
+  banco: [
+    { t: 'path', d: 'M3 5a9 3 0 1 0 18 0 9 3 0 1 0-18 0' },
+    { t: 'path', d: 'M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0' },
+  ],
+  frasco: [
+    { t: 'path', d: 'M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2M8.5 2h7M7 16h10' },
+  ],
+  escudo: [
+    { t: 'path', d: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z' },
+  ],
+  commit: [{ t: 'circle', cx: 12, cy: 12, r: 3 }, { t: 'path', d: 'M3 12h6M15 12h6' }],
+  volta: [{ t: 'path', d: 'm15 18-6-6 6-6' }],
+  min: [{ t: 'path', d: 'm14 10 7-7M20 10h-6V4M3 21l7-7M4 14h6v6' }],
 } as const satisfies Record<string, readonly ElementoIcone[]>
 
 export type NomeIcone = keyof typeof ICONES

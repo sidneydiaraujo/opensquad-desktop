@@ -1,0 +1,266 @@
+/* Ticket do kanban ao vivo (Fatia 47): estados, haste, linha extra e o maximizado. Saiu do kanban-ticket.css (teto). */
+
+/* estados: pendente tracejado; bloqueado, concluido e permissao tingem o corpo e a borda */
+.kv-tk.s-pend .kv-tkc::after {
+  border-style: dashed;
+}
+
+.kv-tk.s-bloq .kv-tkc::after {
+  border-color: var(--perigo);
+}
+
+.kv-tk.s-bloq .kv-cor {
+  background: linear-gradient(var(--perigo-fundo), var(--perigo-fundo)), var(--papel);
+}
+
+.kv-tk.s-ok .kv-tkc::after {
+  border-color: var(--ok);
+}
+
+.kv-tk.s-ok .kv-cor {
+  background: linear-gradient(var(--ok-bg), var(--ok-bg)), var(--papel);
+}
+
+.kv-tk.s-ok .kv-tm {
+  color: var(--ok);
+}
+
+.kv-tk.s-alerta .kv-tkc::after {
+  border: 2px solid var(--esp);
+}
+
+.kv-tk.s-alerta .kv-cor {
+  background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel);
+}
+
+.kv-tk.s-alerta .kv-tkf {
+  filter: drop-shadow(0 1px 1px var(--kv-sd1)) drop-shadow(0 6px 8px var(--kv-sd2))
+    drop-shadow(0 0 4px color-mix(in srgb, var(--esp) 55%, transparent));
+  animation: kv-brilha 1.6s ease-out infinite;
+}
+
+.kv-tk.s-pilha {
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    transform var(--kv-mov),
+    scale var(--kv-mov),
+    opacity var(--kv-mov) ease-in;
+}
+
+@keyframes kv-brilha {
+  0% {
+    filter: drop-shadow(0 1px 1px var(--kv-sd1)) drop-shadow(0 6px 8px var(--kv-sd2))
+      drop-shadow(0 0 3px color-mix(in srgb, var(--esp) 80%, transparent));
+  }
+
+  100% {
+    filter: drop-shadow(0 1px 1px var(--kv-sd1)) drop-shadow(0 6px 8px var(--kv-sd2)) drop-shadow(0 0 13px transparent);
+  }
+}
+
+@keyframes kv-nasce {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* haste: uma linha fina do ticket ate o trilho e uma presilha retangular que marca a estacao atual */
+.kv-haste {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.kv-haste::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 2px;
+  height: 5px;
+  background: var(--ev);
+}
+
+.kv-haste::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: -4.5px;
+  width: 9px;
+  height: 10px;
+  background: var(--ev);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--papel);
+}
+
+/* linha extra embaixo do ticket: motivo do bloqueio ou o pedido de permissao */
+.kv-extra {
+  position: absolute;
+  top: calc(var(--h) + 14px);
+  left: var(--exx, 0);
+  display: none;
+  gap: 8px;
+  align-items: center;
+  width: var(--exw, 420px);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.kv-tk.s-alerta .kv-extra,
+.kv-tk.s-bloq .kv-extra {
+  display: flex;
+}
+
+.kv-tk.s-alerta .kv-extra {
+  height: 30px;
+  padding: 0 3px 0 10px;
+  color: var(--esp);
+  background: linear-gradient(var(--esp-bg), var(--esp-bg)), var(--papel);
+  border-radius: var(--r-pilula);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--esp) 45%, transparent);
+}
+
+.kv-tk.s-bloq .kv-extra {
+  height: 20px;
+  color: var(--perigo);
+}
+
+.kv-ex-txt {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.kv-ex-txt span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kv-ex-bt {
+  height: 24px;
+  padding: 0 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--esp-tx);
+  white-space: nowrap;
+  background: var(--esp);
+  border-radius: var(--r-pilula);
+  transition: filter var(--t);
+}
+
+.kv-ex-bt:hover {
+  filter: brightness(1.08);
+}
+
+/* maximizada: o canhoto vira a faixa de cima (picote horizontal, recortes nas laterais) e os trilhos saem */
+.kv-mapa[data-max] .kv-tk {
+  --cy: 24px;
+}
+
+.kv-mapa[data-max] .kv-tkc {
+  flex-direction: column;
+  -webkit-mask:
+    radial-gradient(circle 6px at 0 var(--cy), #0000 5.6px, #000 6.4px) left / 50% 100% no-repeat,
+    radial-gradient(circle 6px at 100% var(--cy), #0000 5.6px, #000 6.4px) right / 50% 100% no-repeat;
+  mask:
+    radial-gradient(circle 6px at 0 var(--cy), #0000 5.6px, #000 6.4px) left / 50% 100% no-repeat,
+    radial-gradient(circle 6px at 100% var(--cy), #0000 5.6px, #000 6.4px) right / 50% 100% no-repeat;
+}
+
+.kv-mapa[data-max] .kv-can {
+  flex-direction: row;
+  gap: 6px;
+  justify-content: space-between;
+  width: auto;
+  height: var(--cy);
+  padding: 0 12px;
+}
+
+.kv-mapa[data-max] .kv-can::after {
+  top: auto;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  width: auto;
+  height: 2px;
+  background: repeating-linear-gradient(to right, var(--papel) 0 3px, transparent 3px 7px);
+}
+
+.kv-mapa[data-max] .kv-cor {
+  grid-template-areas:
+    'av t1 t1'
+    'av t2 t2'
+    'av t3 t3'
+    'av tm tm';
+  grid-template-rows: auto auto auto auto;
+  row-gap: 1px;
+  align-content: start;
+  padding: 8px 10px 8px 9px;
+}
+
+.kv-mapa[data-max] .kv-haste {
+  display: none;
+}
+
+.kv-mapa[data-max] .kv-av {
+  align-self: start;
+}
+
+.kv-mapa[data-max] .kv-t3 {
+  display: block;
+}
+
+.kv-mapa[data-max] .kv-tm {
+  text-align: left;
+}
+
+.kv-mapa[data-max] .kv-extra {
+  top: calc(var(--h) + 6px);
+}
+
+.kv-mapa[data-max] .kv-tk.s-bloq .kv-extra {
+  align-items: flex-start;
+  height: auto;
+}
+
+.kv-mapa[data-max] .kv-tk.s-bloq .kv-ex-txt {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.kv-mapa[data-max] .kv-tk.s-alerta .kv-extra {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  padding: 7px;
+  border-radius: 14px;
+  gap: 6px;
+}
+
+.kv-mapa[data-max] .kv-tk.s-alerta .kv-ex-bt {
+  height: 26px;
+}
+
+.kv-mapa[data-max] .kv-tk.s-alerta .kv-ex-txt {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.kv-mapa[data-max] .kv-tk.s-alerta .kv-ex-txt span {
+  white-space: normal;
+}
+
+/* menos movimento: o ticket nao levanta */
+@media (prefers-reduced-motion: reduce) {
+  .kv-tk.anda .kv-tkf {
+    transform: none;
+  }
+}

@@ -1,0 +1,221 @@
+/*
+ * A lista de concluidos do kanban ao vivo (Fatia 47, D97), portada de proposta-b/concluidos.css: painel dentro da
+ * etiqueta, no lugar do mapa. A altura (--hh) vem do ListaConcluidos (46 px do cabecalho + a lista, ate 372 px;
+ * depois rola), entao a etiqueta cresce o necessario, para cima, a partir do quadro.
+ */
+.kv-hist {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    height 0.7s var(--kv-ease),
+    opacity 0.18s;
+}
+
+.kv-etiqueta[data-hist] .kv-hist {
+  height: var(--hh, 300px);
+  opacity: 1;
+  transition:
+    height 0.7s var(--kv-ease),
+    opacity 0.3s 0.2s;
+}
+
+.kv-hi-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px 0 12px;
+  box-shadow:
+    inset 0 1px 0 var(--linha),
+    inset 0 -1px 0 var(--linha);
+}
+
+.kv-hi-top b {
+  font: 600 15px/1 var(--f-titulo);
+  letter-spacing: -0.01em;
+}
+
+.kv-hi-meta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--tinta-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kv-hi-volta {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  height: 30px;
+  padding: 0 13px 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tinta);
+  border-radius: var(--r-pilula);
+  box-shadow: inset 0 0 0 1px var(--linha-forte);
+  transition: background var(--t);
+}
+
+.kv-hi-volta:hover {
+  background: var(--papel-2);
+}
+
+.kv-hi-top kbd {
+  flex: none;
+  padding: 3px 7px;
+  font: 600 10.5px/1 var(--f-corpo);
+  color: var(--tinta-2);
+  background: var(--papel-2);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--linha);
+}
+
+.kv-hi-lista {
+  max-height: 372px;
+  padding: 6px 10px 12px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-color: var(--linha-forte) transparent;
+  scrollbar-width: thin;
+}
+
+.kv-hi-vazio {
+  padding: 28px 0;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+  text-align: center;
+}
+
+.kv-hi-lista.entra .kv-hr {
+  animation: kv-sobe 0.4s var(--kv-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes kv-sobe {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* uma linha por card: avatar da skill | titulo + skill . agente | barra por etapa + legenda | total + hora */
+.kv-hr {
+  display: grid;
+  grid-template-columns: 28px minmax(112px, 1.05fr) minmax(0, 1.7fr) 100px;
+  gap: 0 14px;
+  align-items: center;
+  padding: 9px 10px 9px 8px;
+  border-radius: var(--r-interno);
+  transition: background var(--t);
+}
+
+.kv-hr:hover {
+  background: var(--papel-2);
+}
+
+.kv-hr .kv-av {
+  grid-area: auto;
+}
+
+.kv-hr-t {
+  min-width: 0;
+}
+
+.kv-hr-t b {
+  display: block;
+  overflow: hidden;
+  font: 600 13px/1.25 var(--f-titulo);
+  text-overflow: ellipsis;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.kv-hr-t small,
+.kv-hr-n small {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--tinta-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kv-hr-n {
+  text-align: right;
+}
+
+.kv-hr-n b {
+  display: block;
+  font: 600 13px/1.25 var(--f-corpo);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* a barra: o tempo de cada etapa, na cor da etapa; a legenda embaixo traz os numeros */
+.kv-barra {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  background: var(--papel-2);
+  border-radius: 4px;
+}
+
+.kv-sg {
+  flex: var(--d) 1 0;
+  min-width: 4px;
+  background: var(--c);
+  border-radius: 2px;
+  transition: opacity var(--t);
+}
+
+.kv-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 11px;
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  color: var(--tinta-2);
+}
+
+.kv-lg {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  transition:
+    opacity var(--t),
+    color var(--t);
+}
+
+.kv-lg i {
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  background: var(--c);
+  border-radius: 2px;
+}
+
+.kv-hr-b.hl .dim {
+  opacity: 0.35;
+}
+
+.kv-hr-b.hl .kv-lg:not(.dim) {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+/* sem as etapas (o card ja estava no kanban quando o Mãozinha comecou a acompanhar): o tempo e desconhecido */
+.kv-sem-tempo {
+  font-size: 12px;
+  color: var(--tinta-3);
+  text-align: center;
+}

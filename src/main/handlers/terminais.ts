@@ -23,7 +23,11 @@ const Redimensionar = z.object({ terminalId: z.string().min(1), ...Tamanho })
 type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp'>
 
 /** `mexeu`: o Sidney digitou num quadro (a hibernacao recomeca a contar, R3.13). */
-export function registrarHandlersTerminais(servicos: Servicos, mexeu: (quadroId: string) => void = () => undefined): void {
+export function registrarHandlersTerminais(
+  servicos: Servicos,
+  mexeu: (quadroId: string) => void = () => undefined,
+  seguirKanban: (arquivo: string) => void = () => undefined, // o rastreador do kanban ao vivo (Fatia 47)
+): void {
   const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp } = servicos
   const home = app.getPath('home')
   const dados = app.getPath('userData') // login do gh de quem tem GitHub proprio (D42)
@@ -47,11 +51,10 @@ export function registrarHandlersTerminais(servicos: Servicos, mexeu: (quadroId:
       },
       // KANBAN.md do projeto (D52): criado quando um agente abre, a regra vai para o Claude
       kanbanDoQuadro: (quadro) =>
-        prepararKanban(
-          quadro,
-          (id) => repos.obter(id),
-          (repoId) => vigia.avisarAgora(repoId, [ARQUIVO_KANBAN]),
-        ),
+        prepararKanban(quadro, (id) => repos.obter(id), {
+          aoCriar: (repoId) => vigia.avisarAgora(repoId, [ARQUIVO_KANBAN]),
+          aoSeguir: seguirKanban,
+        }),
     })
     const { bufferInicial } = terminais.abrir({
       terminalId: r.terminalId,
