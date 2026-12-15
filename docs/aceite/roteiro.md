@@ -382,3 +382,4 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 ## Atualização que instala (D98, 0.5.4)
 
 - [ ] 199. Com a 0.5.4 pronta na barra, clique em "Instalar agora" (com agentes abertos): o Mãozinha fecha, **não** reabre na versão antiga, e abre sozinho na 0.5.4 em até ~40 s. Em Configurações › Contas › Registros, o arquivo do dia mostra a linha "abriu" diz 0.5.4 com `--force-run`. Depois, feche um terminal comum com um `ping -t` rodando: o ping some junto.
+- [ ] 200. Com o kanban ligado num agente (depois de ele reabrir), peça uma pesquisa simples: o card aparece na etiqueta antes do resultado, e anda de etapa conforme ele trabalha.

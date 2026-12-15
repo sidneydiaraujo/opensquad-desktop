@@ -9,7 +9,7 @@ import { SEM_ACELERACAO_DA_RODA } from '../../shared/contratoClaude'
 import type { PainelAgente } from '../../shared/model'
 import { FERRAMENTAS_NO_CLAUDE } from '../mcp/ferramentas'
 import { caminhoEscrito, ganchoDeEscrita } from './escrita'
-import { ehCompactacao, ganchosDeEstado, juntarGanchos, lerGancho, type LidoDoGancho } from './estadoPorGancho'
+import { ehCompactacao, ganchoDeLembrete, ganchosDeEstado, juntarGanchos, lerGancho, type LidoDoGancho } from './estadoPorGancho'
 import { lerPainel, textoDoArquivo } from './painel'
 import { caminhoTocado } from './projeto'
 
@@ -22,6 +22,7 @@ const SETTINGS = '.settings.json'
 const ESCRITA = '.escrita.json'
 const ESTADO = '.estado.json'
 const MCP = '.mcp.json'
+const LEMBRETE = '.lembrete.txt'
 /**
  * A31: o Claude 2.1.318 roda em tela cheia propria e rola a conversa sozinho com a roda. O xterm
  * nao diz quem e, e no Windows o Claude liga uma curva de aceleracao: giros com menos de 80 ms
@@ -121,8 +122,9 @@ export class PonteAgentes {
   /**
    * Grava o settings do agente e devolve o caminho para o `--settings`; null = sem painel.
    * `somenteLeitura`: pastas que o agente le mas nao edita (o repositorio compartilhado, D68).
+   * `lembrete`: texto que vai junto de cada mensagem do usuario (o do kanban, D99); sem ele, nada.
    */
-  preparar(quadroId: string, somenteLeitura: string[] = []): string | null {
+  preparar(quadroId: string, somenteLeitura: string[] = [], lembrete?: string): string | null {
     const { disco, pasta } = this.deps
     if (!FORMATO_ID.test(quadroId) || !caminhoServe(pasta)) return null
     const settings = join(pasta, `${quadroId}${SETTINGS}`)
@@ -130,7 +132,10 @@ export class PonteAgentes {
     const hooks = juntarGanchos(
       ganchoDeEscrita(join(pasta, `${quadroId}${ESCRITA}`)),
       ganchosDeEstado(join(pasta, `${quadroId}${ESTADO}`)),
+      lembrete ? ganchoDeLembrete(join(pasta, `${quadroId}${LEMBRETE}`)) : {},
     )
+    if (lembrete) disco.escrever(join(pasta, `${quadroId}${LEMBRETE}`), lembrete)
+    else disco.apagar(join(pasta, `${quadroId}${LEMBRETE}`))
     // o estado da conversa anterior nao vale para este terminal
     disco.apagar(join(pasta, `${quadroId}${ESTADO}`))
     // a ferramenta de criar colegas (A19) ja pergunta na tela do Mãozinha: o Claude nao pergunta de novo

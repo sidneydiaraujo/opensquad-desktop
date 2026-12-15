@@ -72,7 +72,8 @@ function regra(onde: string, nome: string): string {
   const texto =
     `Quadro de tarefas do projeto (Mãozinha): ${onde} ` +
     `Seu nome nos cards: ${nome}. ` +
-    `Ao começar uma tarefa, crie um card na seção da etapa, no formato "- **${nome}** · tarefa em poucas palavras · HH:MM". ` +
+    'Toda tarefa entra no quadro, não só as planejadas: cada pedido do usuário é uma tarefa, inclusive pesquisa, leitura do código, definição, perguntas e respostas que dão trabalho. ' +
+    `Ao começar uma tarefa, antes do primeiro passo, crie um card na seção da etapa, no formato "- **${nome}** · tarefa em poucas palavras · HH:MM". ` +
     'Antes de criar, procure um card seu da mesma tarefa: se existir, mova esse em vez de criar outro. ' +
     `A cada mudança de etapa, mova o card para a seção certa e atualize a hora. Etapas, na ordem: ${etapas}. ` +
     'Se uma skill ou subagente faz a tarefa, ponha "· skill: <nome>" no card, antes da hora. ' +
@@ -84,6 +85,14 @@ function regra(onde: string, nome: string): string {
     'Não faça commit deste arquivo nem crie um segundo kanban no mesmo projeto.'
   return texto.replace(CONTROLE, ' ')
 }
+
+/**
+ * D99: o lembrete que o gancho UserPromptSubmit poe junto de cada mensagem do usuario (a regra so no prompt de sistema
+ * o agente esquecia: em 15 min de pesquisa e codigo, nenhum card).
+ */
+export const LEMBRETE_DO_KANBAN =
+  'Mãozinha · kanban: esta mensagem é uma tarefa (pesquisa, definição, código ou teste, tudo conta). Antes do primeiro passo, ' +
+  `crie ou mova o seu card no ${ARQUIVO_KANBAN}, como diz a regra do quadro de tarefas; a cada mudança de etapa, mova o card.`
 
 /** O `.git/info/exclude` com o kanban; null se ja tem. Puro. */
 export function comExclusao(texto: string): string | null {

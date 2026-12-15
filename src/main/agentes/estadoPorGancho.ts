@@ -33,6 +33,15 @@ export function ganchosDeEstado(arquivoJson: string): Record<Evento, unknown[]> 
   }
 }
 
+/**
+ * O lembrete do kanban (D99): no UserPromptSubmit o que o gancho imprime vai junto da mensagem para o Claude. Sincrono
+ * (o Claude espera e le a saida); o `findstr` imprime o arquivo como esta, em UTF-8.
+ */
+export function ganchoDeLembrete(arquivoTexto: string): Record<string, unknown[]> {
+  const comando = `findstr "^" "${arquivoTexto.replace(/\\/g, '/')}"`
+  return { UserPromptSubmit: [{ hooks: [{ type: 'command', command: comando }] }] }
+}
+
 /** Junta dois blocos de ganchos (o de escrita e o de estado) sem um apagar o outro. */
 export function juntarGanchos(...blocos: Record<string, unknown[]>[]): Record<string, unknown[]> {
   const junto: Record<string, unknown[]> = {}

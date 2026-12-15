@@ -3,6 +3,7 @@
 import { ehClaude, type AlvoTerminal, type Perfil, type Quadro, type Repo } from '../../shared/model'
 import { caminhoServe } from '../agentes/ponte'
 import { dentroDe } from '../compartilhado/validar'
+import { LEMBRETE_DO_KANBAN } from '../kanban/kanban'
 import { REGRA_BLOCOS } from '../mcp/blocos/definicoes'
 import { REGRA_COLEGAS } from '../mcp/ferramentas'
 import { comandoAgente, shellLogin, type ExtrasAgente } from './comandos'
@@ -24,7 +25,7 @@ export interface DepsAlvo {
   /** A conversa do quadro ja esta gravada na pasta desta conta? */
   existeSessao(configDir: string, sessaoId: string): boolean
   /** Grava o settings da linha de status do agente (T17.2) e devolve o caminho; null = sem painel. */
-  settingsDoAgente?(quadroId: string, somenteLeitura?: string[]): string | null
+  settingsDoAgente?(quadroId: string, somenteLeitura?: string[], lembrete?: string): string | null
   /** Garante o KANBAN.md do projeto (D52) e devolve a regra para o agente; null = sem kanban. */
   kanbanDoQuadro?(quadro: Quadro): string | null
   /** Grava o `--mcp-config` do agente (A19) e devolve o caminho; null = sem a ferramenta. */
@@ -70,7 +71,8 @@ function arquivosDoClaude(
   // com a ferramenta, o agente fica sabendo que colegas nascem por ela, nao pelos subagentes (A19)
   const regras = [regra, mcp ? `${REGRA_COLEGAS} ${REGRA_BLOCOS}` : null, compartilhado ? regraCompartilhado(compartilhado) : null].filter(Boolean).join(' ')
   return {
-    settings: deps.settingsDoAgente?.(quadroId, compartilhado ? [compartilhado] : []) ?? undefined,
+    // D99: com o kanban, o lembrete vai junto de cada mensagem do usuario
+    settings: deps.settingsDoAgente?.(quadroId, compartilhado ? [compartilhado] : [], regra ? LEMBRETE_DO_KANBAN : undefined) ?? undefined,
     mcp,
     regra: regras || undefined,
     ...(compartilhado ? { pastasExtras: [compartilhado] } : {}),

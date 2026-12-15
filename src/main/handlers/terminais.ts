@@ -43,7 +43,7 @@ export function registrarHandlersTerminais(
       obterRepo: (id) => repos.obter(id),
       existeSessao: (configDir, sessaoId) => acharSessao(configDir, sessaoId) !== null,
       // linha de status do agente (T17.2): grava o settings em <userData>\agentes
-      settingsDoAgente: (quadroId, somenteLeitura) => agentes.preparar(quadroId, somenteLeitura),
+      settingsDoAgente: (quadroId, somenteLeitura, lembrete) => agentes.preparar(quadroId, somenteLeitura, lembrete),
       // a ferramenta de criar colegas (A19): url e chave do servidor do Mãozinha, so neste PC
       mcpDoQuadro: (quadroId) => {
         const config = mcp.configDo(quadroId)

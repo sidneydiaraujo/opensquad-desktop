@@ -1,3 +1,4 @@
+import { LEMBRETE_DO_KANBAN } from '../kanban/kanban'
 import { describe, expect, it } from 'vitest'
 import type { Perfil, Quadro, Repo } from '../../shared/model'
 import { resolverAlvo, type DepsAlvo } from './alvo'
@@ -232,6 +233,22 @@ describe('resolverAlvo: regra do kanban (D52)', () => {
 
   it('sem kanban (falhou o disco): abre como antes', () => {
     expect(comando('q9')).toBe('claude --effort max\r')
+  })
+})
+
+describe('resolverAlvo: lembrete do kanban (D99)', () => {
+  const lembretes: Array<string | undefined> = []
+  const comLembrete: DepsAlvo = {
+    ...deps,
+    kanbanDoQuadro: (quadro) => (quadro.id === 'q9' ? null : 'Use o KANBAN.md.'),
+    settingsDoAgente: (_id, _leitura, lembrete) => (lembretes.push(lembrete), 'C:\\s.json'),
+  }
+
+  it('com kanban, o settings leva o lembrete; sem kanban, nao', () => {
+    resolverAlvo({ tipo: 'quadro', quadroId: 'q5' }, comLembrete)
+    expect(lembretes.at(-1)).toBe(LEMBRETE_DO_KANBAN)
+    resolverAlvo({ tipo: 'quadro', quadroId: 'q9' }, comLembrete)
+    expect(lembretes.at(-1)).toBeUndefined()
   })
 })
 

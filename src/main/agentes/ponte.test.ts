@@ -115,6 +115,24 @@ describe('PonteAgentes', () => {
     expect(Object.keys(hooks)).toContain('SessionEnd')
   })
 
+  it('com o lembrete do kanban (D99): grava o texto e poe o gancho sincrono no UserPromptSubmit', () => {
+    const { ponte, arquivos } = montar()
+    ponte.preparar('q1', [], 'Mãozinha · kanban: lembre do card')
+    expect(arquivos.get(join(PASTA, 'q1.lembrete.txt'))?.toString()).toBe('Mãozinha · kanban: lembre do card')
+    const { hooks } = JSON.parse(arquivos.get(join(PASTA, 'q1.settings.json'))!.toString()) as { hooks: Record<string, { hooks: { command: string; async?: boolean }[] }[]> }
+    const lembrete = hooks.UserPromptSubmit?.at(-1)?.hooks[0]
+    expect(lembrete).toEqual({ type: 'command', command: 'findstr "^" "C:/Users/x/AppData/Roaming/lousa-ia/agentes/q1.lembrete.txt"' })
+    expect(hooks.UserPromptSubmit).toHaveLength(2) // o de estado continua
+  })
+
+  it('sem o lembrete: nenhum gancho a mais e o texto de antes sai', () => {
+    const { ponte, arquivos } = montar({ 'q1.lembrete.txt': 'velho' })
+    ponte.preparar('q1')
+    expect(arquivos.has(join(PASTA, 'q1.lembrete.txt'))).toBe(false)
+    const { hooks } = JSON.parse(arquivos.get(join(PASTA, 'q1.settings.json'))!.toString()) as { hooks: Record<string, unknown[]> }
+    expect(hooks.UserPromptSubmit).toHaveLength(1)
+  })
+
   it('preparar apaga o estado da conversa anterior', () => {
     const { ponte, arquivos } = montar({ 'q1.estado.json': '{"hook_event_name":"Stop"}' })
     ponte.preparar('q1')
