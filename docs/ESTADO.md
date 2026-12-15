@@ -25,6 +25,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
+**Versão 0.5.7: uso de cada conta logada no topo, Codex incluído (Fatia 48, D101).** Um widget por conta logada (Claude ou Codex, ícone próprio), com barras vazias enquanto nenhum agente dela falou; o uso do Codex vem do arquivo da conversa da conta (só leitura). O quadro Codex abre sem o Command Center e sem o aviso de versão do Codex, e passa a ter estado e reabrir pela mesma leitura, **ainda sem prova com o Codex de verdade** (a prova `codex-vivo` espera o quadro do redacao-ia fechado). Aceite: 203.
+
 **Versão 0.5.6: conta Codex reconhece o login e o agente Codex nasce com a regra e as ferramentas (Fatia 48, D100).** O cartão da conta pergunta ao próprio Codex (`codex login status`) em vez de ficar sempre em "sem login" (a 0.5.5 mostrava "sem login" mesmo com o plano já logado). O quadro Codex abre com a regra do kanban, a dos blocos e as ferramentas do Mãozinha. Aceite: 201 e 202.
 
 **Fatia 48, Codex em paralelo (D100), em andamento** (`docs/plano/fatia-48-codex-paralelo.md`): T48.1 e T48.2 feitas (status da conta e agente com regra e ferramentas); T48.3 a T48.7 com o plano já logado (conta "Codex pessoal", 15/12) e duas decisões abertas (estado, skills). Aceite: 201 e 202.
