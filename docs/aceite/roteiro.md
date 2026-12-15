@@ -388,3 +388,4 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 
 - [ ] 201. Crie a conta Codex (Nova conta › Codex) e entre com o plano do ChatGPT: a janela termina em "deu certo" e o cartão mostra Logado · ChatGPT.
 - [ ] 202. Abra um agente na conta Codex num projeto com kanban: peça uma tarefa curta; o card dele aparece no KANBAN.md. Ligue um frame ao quadro e peça para ler: ele usa o `ler_blocos` do Mãozinha.
+- [ ] 203. Com a conta Codex logada, o topo mostra um widget para ela (ícone ">_") ao lado do Claude, com Sessão e Semana iguais ao `/status` do Codex; conta logada sem uso ainda aparece com as barras vazias.

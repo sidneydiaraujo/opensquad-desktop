@@ -1,7 +1,7 @@
 // A tag do uso das contas PRO (F44), ao lado da ilha dos contadores: por conta, o icone do provedor e duas
 // barras finas empilhadas (sessao em cima, semana embaixo), sem legenda. O mouse em cima mostra a dica com a
 // conta e as linhas do uso; o clique abre o balao da conta (cartao + uso) e arrastar para a lousa abre um
-// quadro nela, como a bolinha de antes. Sem conta PRO a tag nao existe.
+// quadro nela, como a bolinha de antes. Toda conta logada tem a sua, Claude ou Codex (T48.6); sem dado, barras vazias.
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { NOME_DO_PROVEDOR, type PerfilComConta } from '../../../shared/model'
@@ -28,9 +28,24 @@ function IconeClaude(): React.JSX.Element {
   )
 }
 
+/** O Codex: o prompt ">_" num quadrado arredondado (desenho proprio, nao o logotipo). */
+function IconeCodex(): React.JSX.Element {
+  return (
+    <svg className="tag-uso-logo tag-uso-logo-codex" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2.5" y="3.5" width="19" height="17" rx="5" />
+        <path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4" />
+      </g>
+    </svg>
+  )
+}
+
+/** Sem dado ainda (T48.6): a conta logada aparece com as barras vazias ate um agente dela falar. */
+const SEM_USO = 'sem uso ainda: abra um agente desta conta'
+
 /** Uma barra fina: a trilha e o preenchimento na cor do nivel (a mesma do painel). */
-function Barra({ vista, nome }: { vista: VistaUso; nome: string }): React.JSX.Element {
-  const barra = vista.barras.find((b) => b.nome === nome)
+function Barra({ vista, nome }: { vista: VistaUso | null; nome: string }): React.JSX.Element {
+  const barra = vista?.barras.find((b) => b.nome === nome)
   return (
     <span className="tag-uso-barra" data-limite={nome === 'Sessão' ? 'sessao' : 'semana'}>
       {barra && <span className={`uso-cheio uso-${barra.nivel}`} style={{ width: `${barra.usado}%` }} />}
@@ -40,7 +55,7 @@ function Barra({ vista, nome }: { vista: VistaUso; nome: string }): React.JSX.El
 
 interface PropsTag {
   perfil: PerfilComConta
-  vista: VistaUso
+  vista: VistaUso | null
   contas: Contas
   aberto: boolean
   aoAlternar(): void
@@ -61,12 +76,12 @@ function TagConta({ perfil, vista, contas, aberto, aoAlternar, aoFechar }: Props
 
   const aba = abaDaConta(perfil)
   const nome = `${aba.nome} · ${NOME_DO_PROVEDOR[perfil.provedor]}`
-  const linhas = [...vista.linhas, vista.visto]
+  const linhas = vista ? [...vista.linhas, vista.visto] : [SEM_USO]
   return (
     <span className="tag-uso-caixa">
       <button
         ref={botao}
-        className={`tag-uso${vista.velho ? ' uso-velho' : ''}`}
+        className={`tag-uso${vista?.velho ? ' uso-velho' : ''}${vista ? '' : ' tag-uso-vazia'}`}
         data-conta={perfil.id}
         data-uso={perfil.id}
         aria-label={`Conta ${nome}: ${linhas.join(', ')}`}
@@ -80,7 +95,7 @@ function TagConta({ perfil, vista, contas, aberto, aoAlternar, aoFechar }: Props
         onMouseDown={(e) => e.stopPropagation()}
         onClick={aoAlternar}
       >
-        <IconeClaude />
+        {perfil.provedor === 'codex' ? <IconeCodex /> : <IconeClaude />}
         <span className="tag-uso-barras" aria-hidden="true">
           <Barra vista={vista} nome="Sessão" />
           <Barra vista={vista} nome="Semana" />
@@ -88,17 +103,17 @@ function TagConta({ perfil, vista, contas, aberto, aoAlternar, aoFechar }: Props
       </button>
       <span className="tag-uso-dica" role="tooltip">
         <b>{nome}</b>
-        {vista.linhas.map((l, i) => (
+        {vista?.linhas.map((l, i) => (
           <span key={l} className={`tag-uso-linha uso-numero-${vista.barras[i]?.nivel ?? 'normal'}`}>
             {l}
           </span>
         ))}
-        <span className="tag-uso-visto">{vista.visto}</span>
+        <span className="tag-uso-visto">{vista ? vista.visto : SEM_USO}</span>
       </span>
       {aberto &&
         createPortal(
           <div ref={balao} className="balao-conta" data-sobre-lousa style={{ ...posicao, width: LARGURA_BALAO }}>
-            <UsoNoBalao vista={vista} />
+            {vista ? <UsoNoBalao vista={vista} /> : <div className="uso-balao apagado">{SEM_USO}</div>}
             <CartaoConta
               perfil={perfil}
               aoRenomear={(n) => contas.renomear(perfil, n)}

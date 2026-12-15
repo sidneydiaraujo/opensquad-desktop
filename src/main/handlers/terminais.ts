@@ -7,6 +7,8 @@ import { handle } from '../ipc'
 import { prepararKanban } from '../kanban/disco'
 import { ARQUIVO_KANBAN } from '../kanban/kanban'
 import { montarAmbiente } from '../perfis/ambiente'
+import { acharArquivoDaSessao } from '../agentes/codex/arquivos'
+import { discoDoCodex } from '../montar/codex'
 import { acharSessao } from '../quadros/sessoes'
 import { resolverAlvo } from '../terminais/alvo'
 import { ehDigitacao } from '../time/repasse'
@@ -20,7 +22,7 @@ const Abrir = z.object({ alvo: Alvo, ...Tamanho })
 const Escrever = z.object({ terminalId: z.string().min(1), dados: z.string().max(1_000_000) })
 const Redimensionar = z.object({ terminalId: z.string().min(1), ...Tamanho })
 
-type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp'>
+type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp' | 'codex'>
 
 /** `mexeu`: o Sidney digitou num quadro (a hibernacao recomeca a contar, R3.13). */
 export function registrarHandlersTerminais(
@@ -28,7 +30,7 @@ export function registrarHandlersTerminais(
   mexeu: (quadroId: string) => void = () => undefined,
   seguirKanban: (arquivo: string) => void = () => undefined, // o rastreador do kanban ao vivo (Fatia 47)
 ): void {
-  const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp } = servicos
+  const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp, codex } = servicos
   const home = app.getPath('home')
   const dados = app.getPath('userData') // login do gh de quem tem GitHub proprio (D42)
   // so numa prova com a opcao sem-claude: o agente abre sem o claude.exe de verdade
@@ -42,6 +44,7 @@ export function registrarHandlersTerminais(
       obterQuadro: (id) => quadros.comSessao(id),
       obterRepo: (id) => repos.obter(id),
       existeSessao: (configDir, sessaoId) => acharSessao(configDir, sessaoId) !== null,
+      existeSessaoCodex: (home, sessaoId) => acharArquivoDaSessao(home, sessaoId, discoDoCodex) !== null,
       // linha de status do agente (T17.2): grava o settings em <userData>\agentes
       settingsDoAgente: (quadroId, somenteLeitura, lembrete) => agentes.preparar(quadroId, somenteLeitura, lembrete),
       // a ferramenta de criar colegas (A19): url e chave do servidor do Mãozinha, so neste PC
@@ -68,6 +71,8 @@ export function registrarHandlersTerminais(
       shell: r.shell,
       status: alvo.tipo === 'quadro',
     })
+    // T48.4: o Codex nao tem ganchos; a vigia le o arquivo da conversa dele (abrir de novo o mesmo terminal: nada muda)
+    if (r.codex && !codex.acompanhando(r.terminalId)) codex.acompanhar(r.terminalId, { home: r.codex.home, cwd: r.cwd, sessaoId: r.codex.sessaoId })
     return { terminalId: r.terminalId, bufferInicial, aviso: terminais.aviso(r.terminalId) }
   })
   handle(IPC.terminaisFecharLogin, z.object({ perfilId: z.string().min(1) }), ({ perfilId }) =>

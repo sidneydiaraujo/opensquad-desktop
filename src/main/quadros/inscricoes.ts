@@ -6,6 +6,8 @@ export interface QuemGuardaPorQuadro {
   terminais: { fechar(quadroId: string): void }
   /** Linha de status (painel) do agente. */
   agentes: Esquecivel
+  /** Vigia do arquivo da conversa do Codex (T48.4): recomeca quando o terminal reabre. */
+  codex: Esquecivel
   compactarSozinho: Esquecivel
   /** Notificacao do Windows (R3.17). */
   avisos: Esquecivel
@@ -29,6 +31,7 @@ export function inscreverNoCiclo(ciclo: CicloDosQuadros, s: QuemGuardaPorQuadro)
   ciclo.inscrever('terminal', { esquecer: (id) => s.terminais.fechar(id) }, MOMENTOS)
   // o painel e a contagem do compactar recomecam quando o agente reabre ou acorda
   ciclo.inscrever('painel', s.agentes, MOMENTOS)
+  ciclo.inscrever('vigia do Codex', s.codex, MOMENTOS)
   ciclo.inscrever('compactar sozinho', s.compactarSozinho, MOMENTOS)
   // a notificacao de um agente dormindo nao tem mais o que avisar; na troca de modelo, segue
   ciclo.inscrever('notificação', s.avisos, ['saiu', 'dormiu'])

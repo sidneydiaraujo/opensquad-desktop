@@ -36,7 +36,7 @@ describe('comandoAgente: celular (A33, D71)', () => {
   })
 
   it('o Codex nao tem a opcao', () => {
-    expect(comandoAgente('codex', undefined, { celular: 'app' })).toBe('codex\r')
+    expect(comandoAgente('codex', undefined, { celular: 'app' })).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false\r')
   })
 })
 

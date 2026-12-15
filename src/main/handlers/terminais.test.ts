@@ -47,6 +47,7 @@ const servicos = {
   repasse: { digitou: vi.fn() },
   vigia: { avisarAgora: vi.fn() },
   mcp: { configDo: () => null },
+  codex: { acompanhando: () => false, acompanhar: vi.fn() },
 }
 registrarHandlersTerminais(servicos as never)
 

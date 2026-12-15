@@ -1,5 +1,5 @@
 // Textos e cores das barras de uso da conta (T20.2): "Sessão 42% · zera em 2h10".
-import { ehClaude, type Limite, type Provedor, type UsoConta } from '../../../shared/model'
+import type { Limite, Provedor, UsoConta } from '../../../shared/model'
 import { usoVigente } from '../../../shared/uso'
 
 const MINUTO = 60_000
@@ -88,24 +88,28 @@ export function vistaDoUso(bruto: UsoConta | undefined, agora: number): VistaUso
 }
 
 /**
- * Conta PRO (F44): a que tem dado de limite de uso (sessao ou semana) que o Claude mandou. Empresa sem uso
- * ainda, o Codex nao tem e fica de fora do topo e do painel.
+ * Conta com dado de limite de uso (sessao ou semana): o Claude manda pela linha de status, o Codex grava no arquivo
+ * da conversa (T48.6).
  */
 export const ehContaPro = (vista: VistaUso | null | undefined): vista is VistaUso => vista != null
 
 export interface ContaPro<P> {
   perfil: P
-  vista: VistaUso
+  /** null = conta logada sem dado de uso ainda (nenhum agente dela falou). */
+  vista: VistaUso | null
 }
 
-/** As contas PRO na ordem da lista de contas, cada uma com a sua vista do uso. So o Claude manda o dado. */
-export function contasPro<P extends { id: string; provedor: Provedor }>(
+/**
+ * As contas do topo, na ordem da lista de contas (T48.6): toda conta logada, Claude ou Codex, com a vista do uso ou
+ * null enquanto nenhum agente dela falou; conta sem login so entra se tiver dado de uso.
+ */
+export function contasPro<P extends { id: string; provedor: Provedor; conta?: { logado: boolean } }>(
   perfis: readonly P[],
   usos: ReadonlyMap<string, UsoConta>,
   agora: number,
 ): Array<ContaPro<P>> {
   return perfis.flatMap((perfil) => {
-    const vista = ehClaude(perfil.provedor) ? vistaDoUso(usos.get(perfil.id), agora) : null
-    return ehContaPro(vista) ? [{ perfil, vista }] : []
+    const vista = vistaDoUso(usos.get(perfil.id), agora)
+    return ehContaPro(vista) || perfil.conta?.logado ? [{ perfil, vista }] : []
   })
 }

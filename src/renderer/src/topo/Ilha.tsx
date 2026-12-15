@@ -100,17 +100,18 @@ function Coluna(props: {
 }
 
 /** Uma conta PRO na coluna "Uso das contas": "Pessoal · Claude", e por limite o nome, o numero, a barra e quando zera. */
-function LinhaCota({ perfil, vista }: { perfil: PerfilComConta; vista: VistaUso }): React.JSX.Element {
+function LinhaCota({ perfil, vista }: { perfil: PerfilComConta; vista: VistaUso | null }): React.JSX.Element {
   const aba = abaDaConta(perfil)
   return (
-    <li className={`ilha-cota${vista.velho ? ' uso-velho' : ''}`} data-cota={perfil.id}>
+    <li className={`ilha-cota${vista?.velho ? ' uso-velho' : ''}`} data-cota={perfil.id}>
       <div className="ilha-cota-nome">
         <span>
           {aba.nome} · {aba.provedor}
         </span>
-        <small>{vista.visto}</small>
+        <small>{vista ? vista.visto : 'sem uso ainda'}</small>
       </div>
-      {vista.barras.map((b) => (
+      {!vista && <small className="ilha-cota-vazia">Abra um agente desta conta para ver o uso.</small>}
+      {vista?.barras.map((b) => (
         <div key={b.nome} className="ilha-cota-limite">
           <div>
             <span>{b.nome}</span>
@@ -159,7 +160,7 @@ function Painel({
           />
         ))}
       </Coluna>
-      <Coluna titulo="Uso das contas" icone="pessoas" classe="ilha-col-uso" vazio="Nenhuma conta PRO em uso" vazia={pro.length === 0}>
+      <Coluna titulo="Uso das contas" icone="pessoas" classe="ilha-col-uso" vazio="Nenhuma conta logada" vazia={pro.length === 0}>
         {pro.map(({ perfil: p, vista }) => (
           <LinhaCota key={p.id} perfil={p} vista={vista} />
         ))}

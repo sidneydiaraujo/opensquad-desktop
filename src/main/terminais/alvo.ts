@@ -19,6 +19,8 @@ export interface AlvoResolvido {
   shell?: { arquivo: string; args: string[] }
   /** Variaveis a mais so deste terminal: a chave do servidor do Mãozinha para o Codex (T48.2). */
   ambienteExtra?: Record<string, string>
+  /** Agente Codex: a pasta da conta e a conversa retomada, para a vigia achar o arquivo dela (T48.4). */
+  codex?: { home: string; sessaoId?: string }
 }
 
 export interface DepsAlvo {
@@ -28,6 +30,8 @@ export interface DepsAlvo {
   obterRepo(id: string): Repo
   /** A conversa do quadro ja esta gravada na pasta desta conta? */
   existeSessao(configDir: string, sessaoId: string): boolean
+  /** A conversa do Codex ainda esta na pasta desta conta (T48.3)? */
+  existeSessaoCodex?(home: string, sessaoId: string): boolean
   /** Grava o settings da linha de status do agente (T17.2) e devolve o caminho; null = sem painel. */
   settingsDoAgente?(quadroId: string, somenteLeitura?: string[], lembrete?: string): string | null
   /** Garante o KANBAN.md do projeto (D52) e devolve a regra para o agente; null = sem kanban. */
@@ -38,15 +42,20 @@ export interface DepsAlvo {
   mcpCodexDoQuadro?(quadroId: string): { url: string; chave: string } | null
 }
 
-/** So o agente Claude ganha a linha de status e a regra do kanban: o Codex nao tem as opcoes. */
-function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): Pick<AlvoResolvido, 'comandoInicial' | 'ambienteExtra'> {
+/** O Claude ganha linha de status, ganchos e arquivos; o Codex, regra e ferramentas pela linha de comando (T48.2). */
+type DoComando = Pick<AlvoResolvido, 'comandoInicial' | 'ambienteExtra' | 'codex'>
+
+function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): DoComando {
   if (quadro.tipo !== 'agente') return {}
+  // todo agente garante o kanban do projeto e recebe a regra (o Codex pelo developer_instructions, T48.2)
+  const regra = deps.kanbanDoQuadro?.(quadro) ?? null
+  if (!ehClaude(perfil.provedor)) {
+    const retomar = quadro.sessaoId && deps.existeSessaoCodex?.(perfil.configDir, quadro.sessaoId) ? quadro.sessaoId : undefined
+    return codexDoQuadro(quadro, regra, deps, { home: perfil.configDir, ...(retomar ? { sessaoId: retomar } : {}) })
+  }
   const sessao = quadro.sessaoId
     ? { id: quadro.sessaoId, existe: deps.existeSessao(perfil.configDir, quadro.sessaoId) }
     : undefined
-  // todo agente garante o kanban do projeto e recebe a regra (o Codex pelo developer_instructions, T48.2)
-  const regra = deps.kanbanDoQuadro?.(quadro) ?? null
-  if (!ehClaude(perfil.provedor)) return codexDoQuadro(quadro, regra, deps)
   const repo = deps.obterRepo(quadro.repoId)
   const doClaude = arquivosDoClaude(quadro.id, regra, deps, compartilhadoPara(perfil, repo.caminho))
   const celular = quadro.celular ? { celular: `${repo.nome} · ${quadro.papel || quadro.titulo}` } : {}
@@ -54,12 +63,14 @@ function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): Pick<A
 }
 
 /** Codex (T48.2): a regra do kanban e a dos blocos nas instrucoes; o servidor do Mãozinha com a chave no ambiente. */
-function codexDoQuadro(quadro: Quadro, regra: string | null, deps: DepsAlvo): Pick<AlvoResolvido, 'comandoInicial' | 'ambienteExtra'> {
+function codexDoQuadro(quadro: Quadro, regra: string | null, deps: DepsAlvo, codex: NonNullable<AlvoResolvido['codex']>): DoComando {
   const mcp = deps.mcpCodexDoQuadro?.(quadro.id) ?? null
   const regras = [regra, mcp ? REGRA_BLOCOS : null].filter(Boolean).join(' ')
   const mcpCodex = mcp ? { url: mcp.url, prazoSeg: PRAZO_CHAMADA_MS / 1000 } : undefined
+  const sessao = codex.sessaoId ? { id: codex.sessaoId, existe: true } : undefined
   return {
-    comandoInicial: comandoAgente('codex', undefined, { regra: regras || undefined, mcpCodex }),
+    codex,
+    comandoInicial: comandoAgente('codex', sessao, { regra: regras || undefined, mcpCodex }),
     ...(mcp ? { ambienteExtra: { [VARIAVEL_CHAVE_MCP]: mcp.chave } } : {}),
   }
 }

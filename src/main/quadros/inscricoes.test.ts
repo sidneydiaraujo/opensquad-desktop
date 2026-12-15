@@ -8,6 +8,7 @@ function montar() {
   const s: QuemGuardaPorQuadro = {
     terminais: { fechar: (id) => void feito.push(`terminal:${id}`) },
     agentes: anota('painel'),
+    codex: anota('codex'),
     compactarSozinho: anota('compactar'),
     avisos: anota('notificação'),
     ajustes: anota('ajustes'),
@@ -32,16 +33,16 @@ describe('inscreverNoCiclo (R4.18)', () => {
     expect(feito).toHaveLength(Object.keys(s).length)
   })
 
-  it('troca de modelo: so terminal, painel e compactar (a fila espera o agente reaberto)', () => {
+  it('troca de modelo: so terminal, painel, vigia do Codex e compactar (a fila espera o agente reaberto)', () => {
     const { ciclo, feito } = montar()
     ciclo.aconteceu('reabriu', 'q')
-    expect(feito).toEqual(['terminal:q', 'painel:q', 'compactar:q'])
+    expect(feito).toEqual(['terminal:q', 'painel:q', 'codex:q', 'compactar:q'])
   })
 
   it('dormiu: terminal, painel, compactar e a notificacao; fila, espera e chave ficam', () => {
     const { ciclo, feito } = montar()
     ciclo.aconteceu('dormiu', 'q')
-    expect(feito).toEqual(['terminal:q', 'painel:q', 'compactar:q', 'notificação:q'])
+    expect(feito).toEqual(['terminal:q', 'painel:q', 'codex:q', 'compactar:q', 'notificação:q'])
   })
 
   it('todo momento tem o terminal', () => {

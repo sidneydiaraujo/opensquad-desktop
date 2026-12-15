@@ -17,6 +17,7 @@ import {
 import type { ServicoCopias } from '../copias/servico'
 import type { Armazem } from '../estado/armazem'
 import type { ServicoPerfis } from '../perfis/servico'
+import { FORMATO_SESSAO } from './sessoes'
 import { limparPapel } from '../../shared/time'
 import { semLinhasInvalidas } from '../time/servico'
 import { lugarLivre } from '../../shared/lugar'
@@ -172,6 +173,16 @@ export class ServicoQuadros {
     quadro.sessaoId = this.deps.novaSessao()
     this.deps.armazem.salvar(estado)
     return quadro
+  }
+
+  /** A vigia achou a conversa do agente Codex (T48.3): guarda o id para o `codex resume`. Id fora do formato: nada. */
+  anotarSessao(quadroId: string, sessaoId: string): void {
+    if (!FORMATO_SESSAO.test(sessaoId)) return
+    const estado = this.deps.armazem.carregar()
+    const quadro = estado.quadros.find((q) => q.id === quadroId)
+    if (!quadro || quadro.tipo !== 'agente' || quadro.sessaoId === sessaoId) return
+    quadro.sessaoId = sessaoId
+    this.deps.armazem.salvar(estado)
   }
 
   /**

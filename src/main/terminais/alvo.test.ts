@@ -33,6 +33,8 @@ const quadros: Quadro[] = [
   { id: 'q11', repoId: 'r1', perfilId: 'pessoal', tipo: 'agente', titulo: 'app 6', caixa, celular: true, papel: 'Revisor' },
   { id: 'q12', repoId: 'r1', perfilId: 'principal', tipo: 'agente', titulo: 'Claude 3', caixa, celular: true },
   { id: 'q13', repoId: 'r1', perfilId: 'cx:x', tipo: 'agente', titulo: 'Codex 3', caixa, celular: true },
+  // T48.3: conversa do Codex que a vigia achou
+  { id: 'q14', repoId: 'r1', perfilId: 'cx:x', tipo: 'agente', titulo: 'Codex 4', caixa, sessaoId: SESSAO },
 ]
 
 const achar = <T extends { id: string }>(lista: T[], id: string, erro: string): T => {
@@ -84,8 +86,19 @@ describe('resolverAlvo: quadro', () => {
   })
 
   it('agente Codex digita codex; terminal nao digita nada', () => {
-    expect(resolverAlvo({ tipo: 'quadro', quadroId: 'q3' }, deps).comandoInicial).toBe('codex\r')
+    expect(resolverAlvo({ tipo: 'quadro', quadroId: 'q3' }, deps).comandoInicial).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false\r')
     expect(resolverAlvo({ tipo: 'quadro', quadroId: 'q4' }, deps).comandoInicial).toBeUndefined()
+  })
+
+  it('Codex com conversa guardada retoma so se ela ainda esta na conta (T48.3); a vigia recebe a pasta da conta', () => {
+    const comArquivo: DepsAlvo = { ...deps, existeSessaoCodex: (home, id) => home === 'C:\\cx:x' && id === SESSAO }
+    const r = resolverAlvo({ tipo: 'quadro', quadroId: 'q14' }, comArquivo)
+    expect(r.comandoInicial).toBe(`codex resume --disable tui_workspace -c check_for_update_on_startup=false ${SESSAO}\r`)
+    expect(r.codex).toEqual({ home: 'C:\\cx:x', sessaoId: SESSAO })
+    const semArquivo = resolverAlvo({ tipo: 'quadro', quadroId: 'q14' }, deps)
+    expect(semArquivo.comandoInicial).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false\r')
+    expect(semArquivo.codex).toEqual({ home: 'C:\\cx:x' })
+    expect(resolverAlvo({ tipo: 'quadro', quadroId: 'q1' }, deps).codex).toBeUndefined()
   })
 
   it('quadro inexistente falha', () => {
@@ -138,7 +151,7 @@ describe('resolverAlvo: linha de status do agente (T17.2)', () => {
 
   it('Codex e terminal comum nao pedem settings', () => {
     pedidos.length = 0
-    expect(comando('q3')).toBe('codex\r')
+    expect(comando('q3')).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false\r')
     expect(comando('q4')).toBeUndefined()
     expect(pedidos).toEqual([])
   })
@@ -163,7 +176,7 @@ describe('resolverAlvo: modelo e esforco (T19.1)', () => {
   })
 
   it('Codex ignora o modelo do quadro', () => {
-    expect(comando('q10')).toBe('codex\r')
+    expect(comando('q10')).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false\r')
   })
 })
 
@@ -177,7 +190,7 @@ describe('resolverAlvo: celular (A33)', () => {
   })
 
   it('o Codex nao liga; quadro sem a escolha abre como antes', () => {
-    expect(comando('q13')).toBe('codex\r')
+    expect(comando('q13')).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false\r')
     expect(comando('q9')).toBe('claude --effort max\r')
   })
 })
@@ -226,7 +239,7 @@ describe('resolverAlvo: regra do kanban (D52)', () => {
 
   it('o Codex garante o kanban e recebe a regra nas instrucoes (T48.2); terminal comum nem garante', () => {
     pedidos.length = 0
-    expect(comando('q3')).toBe("codex -c 'developer_instructions=Use o C:\\p\\O''Neil\\KANBAN.md. Seu nome: Codex 1.'\r")
+    expect(comando('q3')).toBe("codex --disable tui_workspace -c check_for_update_on_startup=false -c 'developer_instructions=Use o C:\\p\\O''Neil\\KANBAN.md. Seu nome: Codex 1.'\r")
     expect(comando('q4')).toBeUndefined()
     expect(pedidos).toEqual(['q3'])
   })
@@ -273,7 +286,7 @@ describe('resolverAlvo: regra dos colegas (A19)', () => {
   })
 
   it('o Codex recebe a regra do kanban nas instrucoes, sem a dos colegas (T48.2)', () => {
-    expect(comando('q3')).toBe("codex -c 'developer_instructions=Use o KANBAN.md.'\r")
+    expect(comando('q3')).toBe("codex --disable tui_workspace -c check_for_update_on_startup=false -c 'developer_instructions=Use o KANBAN.md.'\r")
   })
 
   it('com o servidor, o Codex ganha a regra dos blocos e a chave so no ambiente (T48.2)', () => {

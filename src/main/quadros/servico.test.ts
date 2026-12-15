@@ -153,6 +153,19 @@ describe('ServicoQuadros', () => {
     expect(estado().quadros[0]?.sessaoId).toBe('s2')
   })
 
+  it('anotarSessao guarda o id da conversa do Codex (T48.3); id fora do formato ou terminal comum: nada', () => {
+    const { servico, estado } = montar()
+    const codex = servico.criar('r1', 'agente', 'cx:x')
+    const terminal = servico.criar('r1', 'terminal', 'cx:x')
+    const id = '01a27ad1-99bc-7f41-a76e-3d321ec18379'
+    servico.anotarSessao(codex.id, 'x; rm')
+    expect(estado().quadros.find((q) => q.id === codex.id)?.sessaoId).toBeUndefined()
+    servico.anotarSessao(codex.id, id)
+    servico.anotarSessao(terminal.id, id)
+    expect(estado().quadros.find((q) => q.id === codex.id)?.sessaoId).toBe(id)
+    expect(estado().quadros.find((q) => q.id === terminal.id)?.sessaoId).toBeUndefined()
+  })
+
   it('trocarConta: fecha o terminal, copia a conversa e muda so a conta', async () => {
     const { servico, fechados, copias, estado } = montar()
     const q = servico.criar('r1', 'agente', 'principal', { x: 5, y: 6 })

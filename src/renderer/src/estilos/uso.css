@@ -288,3 +288,13 @@
     transition: none;
   }
 }
+
+/* Conta logada sem dado de uso ainda (T48.6): o icone apagado e as trilhas vazias */
+.tag-uso-vazia .tag-uso-logo {
+  opacity: 0.5;
+}
+
+/* O Codex na cor do texto: o laranja e do Claude */
+.tag-uso-logo-codex {
+  color: var(--tinta);
+}

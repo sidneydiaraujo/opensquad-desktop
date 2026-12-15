@@ -13,6 +13,7 @@ import { adiarReal, discoDaPonte } from '../agentes/disco'
 import { trocarEsforcoAoVivo } from '../agentes/esforcoAoVivo'
 import { PonteAgentes } from '../agentes/ponte'
 import { UsoDasContas } from '../agentes/uso'
+import type { VigiaCodex } from '../agentes/codex/vigia'
 import { AvisosDoWindows } from '../avisos/notificar'
 import { kanbanNaPastaDoProjeto } from '../kanban/disco'
 import { ARQUIVO_KANBAN } from '../kanban/kanban'
@@ -21,6 +22,7 @@ import { log } from '../log'
 import type { ServicoQuadros } from '../quadros/servico'
 import type { ServicoRepos } from '../repos/servico'
 import type { Base } from './base'
+import { montarVigiaCodex } from './codex'
 import { enviarParaJanelas } from './janelas'
 import { montarProjetos, type ProjetosDosAgentes } from './projetos'
 import type { Tomada } from './tomada'
@@ -47,6 +49,8 @@ export interface Agentes {
   /** Digita /compact no agente parado (T18.1); lanca com a frase se nao puder. */
   compactarAgora(quadroId: string): Promise<void>
   ondeEscreve: OndeEscreve
+  /** Estado, painel e conversa dos agentes Codex pelo arquivo da conversa (T48.4). */
+  codex: VigiaCodex
 }
 
 /** "pasta · Claude 1" para a notificacao; null se o terminal nao e de um quadro (login). */
@@ -221,5 +225,6 @@ export function montarAgentes(b: Base, doTime: Tomada<DoTime>): Agentes {
       doTime.usar().aoPronto(id)
     },
   })
-  return { avisos, ajustes, agentes, usos, compactarSozinho, compactarAgora, ondeEscreve }
+  const codex = montarVigiaCodex(b, { usos, doTime })
+  return { avisos, ajustes, agentes, usos, compactarSozinho, compactarAgora, ondeEscreve, codex }
 }

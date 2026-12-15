@@ -112,15 +112,29 @@ describe('conta PRO (F44)', () => {
     expect(contasPro(perfis, usos, agora).map((c) => c.perfil.id)).toEqual(['principal', 'empresa'])
   })
 
-  it('contasPro: o Codex nunca entra, mesmo com dado; sem nenhum dado, lista vazia', () => {
+  it('contasPro: o Codex com dado entra (T48.6); sem nenhum dado e sem login, lista vazia', () => {
     const usos = new Map([['codex', uso('codex')]])
-    expect(contasPro(perfis, usos, agora)).toEqual([])
+    expect(contasPro(perfis, usos, agora).map((c) => c.perfil.id)).toEqual(['codex'])
     expect(contasPro(perfis, new Map(), agora)).toEqual([])
+  })
+
+  it('contasPro: conta logada sem dado ainda entra com vista null; deslogada sem dado fica de fora', () => {
+    const comLogin = [
+      { id: 'principal', provedor: 'claude' as const, conta: { logado: true } },
+      { id: 'codex', provedor: 'codex' as const, conta: { logado: true } },
+      { id: 'velha', provedor: 'claude' as const, conta: { logado: false } },
+    ]
+    const usos = new Map([['codex', uso('codex')]])
+    const lista = contasPro(comLogin, usos, agora)
+    expect(lista.map((c) => [c.perfil.id, c.vista === null])).toEqual([
+      ['principal', true],
+      ['codex', false],
+    ])
   })
 
   it('contasPro: dado muito velho continua PRO (so fica cinza)', () => {
     const velho = new Map([['principal', uso('principal', { quando: agora - 120 * MIN })]])
     const [conta] = contasPro(perfis, velho, agora)
-    expect(conta?.vista.velho).toBe(true)
+    expect(conta?.vista?.velho).toBe(true)
   })
 })

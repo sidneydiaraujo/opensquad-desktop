@@ -84,8 +84,8 @@ function escolhasDoQuadro(extras: ExtrasAgente): string[] {
 
 /** Com conversa: retoma se ja existe, senao abre uma nova com o id que o Lousa escolheu. */
 export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras: ExtrasAgente = {}): string {
-  // Codex (T48.2): regra e ferramentas por `-c`; modelo, esforco, celular e sessao ficam para depois (T48.3, T48.7)
-  if (provedor === 'codex') return `${comandoCodex(extras.regra, extras.mcpCodex)}\r`
+  // Codex (T48.2): regra e ferramentas por `-c`; retoma so conversa que existe na conta (T48.3); modelo e esforco: T48.7
+  if (provedor === 'codex') return `${comandoCodex(extras.regra, extras.mcpCodex, sessao?.existe ? sessao.id : undefined)}\r`
   const partes = ['claude', ...argumentosDeArquivo(extras), ...escolhasDoQuadro(extras)]
   const regra = argumentoRegra(extras.regra)
   if (regra) partes.push(regra)
