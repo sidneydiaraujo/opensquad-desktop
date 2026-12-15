@@ -25,7 +25,9 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Fatia 48, Codex em paralelo (D100), em andamento** (`docs/plano/fatia-48-codex-paralelo.md`): T48.1 e T48.2 feitas (status da conta e agente com regra e ferramentas); T48.3 a T48.7 esperam o login do plano Codex. Aceite: 201 e 202.
+**Versão 0.5.6: conta Codex reconhece o login e o agente Codex nasce com a regra e as ferramentas (Fatia 48, D100).** O cartão da conta pergunta ao próprio Codex (`codex login status`) em vez de ficar sempre em "sem login" (a 0.5.5 mostrava "sem login" mesmo com o plano já logado). O quadro Codex abre com a regra do kanban, a dos blocos e as ferramentas do Mãozinha. Aceite: 201 e 202.
+
+**Fatia 48, Codex em paralelo (D100), em andamento** (`docs/plano/fatia-48-codex-paralelo.md`): T48.1 e T48.2 feitas (status da conta e agente com regra e ferramentas); T48.3 a T48.7 com o plano já logado (conta "Codex pessoal", 15/12) e duas decisões abertas (estado, skills). Aceite: 201 e 202.
 
 **Versão 0.5.5: lembrete do kanban a cada mensagem (D99).** Com o kanban ligado, o agente recebe junto de cada mensagem do usuário o lembrete de criar ou mover o card antes do primeiro passo, e a regra diz que toda tarefa entra (pesquisa, definição, código). Vale depois que o agente reabre. Aceite: item 200. Fica aberto: o login Google nos quadros de site (o Google recusa o navegador embutido; entrar por e-mail e senha do site funciona).
 
