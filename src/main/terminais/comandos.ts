@@ -1,6 +1,7 @@
 // O que rodar no terminal para cada provedor (T2.3). \r = Enter.
 import { ESFORCOS, MODELOS, type Esforco, type Modelo, type Provedor } from '../../shared/model'
 import { FORMATO_SESSAO } from '../quadros/sessoes'
+import { comandoCodex, type McpCodex } from './codex'
 
 /** Conversa do quadro (T6.1): `existe` = o Claude ja gravou algo com esse id nesta conta. */
 export interface SessaoAgente {
@@ -13,7 +14,7 @@ export interface SessaoAgente {
  * PowerShell tambem fecha o texto em ‘ ’ ‚ ‛ (provado em 07/11/2026: o resto virava comando); elas
  * viram a aspa reta antes de dobrar.
  */
-const literalPowerShell = (texto: string): string =>
+export const literalPowerShell = (texto: string): string =>
   `'${texto.replace(/[‘’‚‛]/g, "'").replace(/'/g, "''")}'`
 
 /** O que mais vai na linha do Claude. `modelo` e `esforco` vem dos enums, nunca de texto livre. */
@@ -30,6 +31,8 @@ export interface ExtrasAgente {
   pastasExtras?: string[]
   /** Nome da sessao no app do Claude (`--remote-control`, A33): ligado, da para mandar prompt pelo celular. */
   celular?: string
+  /** Codex (T48.2): o servidor do Mãozinha por `-c`; a chave vai na variavel do terminal, nunca aqui. */
+  mcpCodex?: McpCodex
 }
 
 /** Nome no celular numa linha, sem aspas nem traco na frente (viraria opcao), ate 60 letras. */
@@ -43,7 +46,7 @@ export function nomeNoCelular(texto: string): string | null {
  * Aspas duplas viram aspas tipograficas (A25): o PowerShell 5.1 nao as protege ao passar o texto
  * para o claude.exe, que cortava a regra ali e recebia o resto ("**Claude") como primeira mensagem.
  */
-function semAspasDuplas(texto: string): string {
+export function semAspasDuplas(texto: string): string {
   let abertas = false
   return texto.replace(/"/g, () => {
     abertas = !abertas
@@ -81,8 +84,8 @@ function escolhasDoQuadro(extras: ExtrasAgente): string[] {
 
 /** Com conversa: retoma se ja existe, senao abre uma nova com o id que o Lousa escolheu. */
 export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras: ExtrasAgente = {}): string {
-  // Codex: so o programa, sem as opcoes do Claude (modelo, esforco, celular, regra, MCP); sessao fica para depois
-  if (provedor === 'codex') return 'codex\r'
+  // Codex (T48.2): regra e ferramentas por `-c`; modelo, esforco, celular e sessao ficam para depois (T48.3, T48.7)
+  if (provedor === 'codex') return `${comandoCodex(extras.regra, extras.mcpCodex)}\r`
   const partes = ['claude', ...argumentosDeArquivo(extras), ...escolhasDoQuadro(extras)]
   const regra = argumentoRegra(extras.regra)
   if (regra) partes.push(regra)

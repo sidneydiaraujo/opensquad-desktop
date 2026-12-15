@@ -224,9 +224,9 @@ describe('resolverAlvo: regra do kanban (D52)', () => {
     expect(comando('q8')?.split('\r')).toHaveLength(2)
   })
 
-  it('o Codex garante o kanban mas nao recebe a regra; terminal comum nem garante', () => {
+  it('o Codex garante o kanban e recebe a regra nas instrucoes (T48.2); terminal comum nem garante', () => {
     pedidos.length = 0
-    expect(comando('q3')).toBe('codex\r')
+    expect(comando('q3')).toBe("codex -c 'developer_instructions=Use o C:\\p\\O''Neil\\KANBAN.md. Seu nome: Codex 1.'\r")
     expect(comando('q4')).toBeUndefined()
     expect(pedidos).toEqual(['q3'])
   })
@@ -272,8 +272,17 @@ describe('resolverAlvo: regra dos colegas (A19)', () => {
     expect(comando('q9')).toMatch(/--append-system-prompt 'Você roda dentro do Mãozinha/)
   })
 
-  it('o Codex nao recebe nada disso', () => {
-    expect(comando('q3')).toBe('codex\r')
+  it('o Codex recebe a regra do kanban nas instrucoes, sem a dos colegas (T48.2)', () => {
+    expect(comando('q3')).toBe("codex -c 'developer_instructions=Use o KANBAN.md.'\r")
+  })
+
+  it('com o servidor, o Codex ganha a regra dos blocos e a chave so no ambiente (T48.2)', () => {
+    const comCodex: DepsAlvo = { ...comMcp, mcpCodexDoQuadro: () => ({ url: 'http://127.0.0.1:5000/mcp', chave: 'a'.repeat(64) }) }
+    const r = resolverAlvo({ tipo: 'quadro', quadroId: 'q3' }, comCodex)
+    expect(r.comandoInicial).toContain("bearer_token_env_var=MAOZINHA_MCP_CHAVE")
+    expect(r.comandoInicial).toMatch(/developer_instructions=Use o KANBAN\.md\. Na lousa do Mãozinha/)
+    expect(r.comandoInicial).not.toContain('a'.repeat(64))
+    expect(r.ambienteExtra).toEqual({ MAOZINHA_MCP_CHAVE: 'a'.repeat(64) })
   })
 })
 

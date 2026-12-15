@@ -50,6 +50,8 @@ export function registrarHandlersTerminais(
         return config ? agentes.prepararMcp(quadroId, config) : null
       },
       // KANBAN.md do projeto (D52): criado quando um agente abre, a regra vai para o Claude
+      // T48.2: o Codex recebe url e chave (a chave vai no ambiente do terminal, nunca na linha de comando)
+      mcpCodexDoQuadro: (quadroId) => mcp.enderecoDo(quadroId),
       kanbanDoQuadro: (quadro) =>
         prepararKanban(quadro, (id) => repos.obter(id), {
           aoCriar: (repoId) => vigia.avisarAgora(repoId, [ARQUIVO_KANBAN]),
@@ -59,7 +61,7 @@ export function registrarHandlersTerminais(
     const { bufferInicial } = terminais.abrir({
       terminalId: r.terminalId,
       cwd: r.cwd,
-      env: montarAmbiente(r.perfil, process.env, dados),
+      env: { ...montarAmbiente(r.perfil, process.env, dados), ...r.ambienteExtra },
       cols,
       rows,
       comandoInicial: semClaude ? undefined : r.comandoInicial,

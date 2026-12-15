@@ -60,19 +60,26 @@ export class ServidorMcp {
 
   /** O conteudo do `--mcp-config` do quadro (a chave e a mesma enquanto o app roda); null = sem servidor. */
   configDo(quadroId: string): object | null {
+    const endereco = this.enderecoDo(quadroId)
+    if (!endereco) return null
+    const servidor = {
+      type: 'http',
+      url: endereco.url,
+      headers: { Authorization: `Bearer ${endereco.chave}` },
+      timeout: PRAZO_CHAMADA_MS,
+    }
+    return { mcpServers: { [NOME_SERVIDOR]: servidor } }
+  }
+
+  /** Url e chave do quadro (a mesma enquanto o app roda); null = sem servidor. O Codex usa assim (T48.2). */
+  enderecoDo(quadroId: string): { url: string; chave: string } | null {
     if (!this.porta) return null
     let chave = [...this.chaves].find(([, id]) => id === quadroId)?.[0]
     if (!chave) {
       chave = randomBytes(32).toString('hex')
       this.chaves.set(chave, quadroId)
     }
-    const servidor = {
-      type: 'http',
-      url: `http://127.0.0.1:${this.porta}/mcp`,
-      headers: { Authorization: `Bearer ${chave}` },
-      timeout: PRAZO_CHAMADA_MS,
-    }
-    return { mcpServers: { [NOME_SERVIDOR]: servidor } }
+    return { url: `http://127.0.0.1:${this.porta}/mcp`, chave }
   }
 
   /** O quadro saiu da lousa: a chave dele nao vale mais. */

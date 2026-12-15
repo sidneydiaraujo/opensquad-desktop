@@ -25,6 +25,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
+**Fatia 48, Codex em paralelo (D100), em andamento** (`docs/plano/fatia-48-codex-paralelo.md`): T48.1 e T48.2 feitas (status da conta e agente com regra e ferramentas); T48.3 a T48.7 esperam o login do plano Codex. Aceite: 201 e 202.
+
 **Versão 0.5.5: lembrete do kanban a cada mensagem (D99).** Com o kanban ligado, o agente recebe junto de cada mensagem do usuário o lembrete de criar ou mover o card antes do primeiro passo, e a regra diz que toda tarefa entra (pesquisa, definição, código). Vale depois que o agente reabre. Aceite: item 200. Fica aberto: o login Google nos quadros de site (o Google recusa o navegador embutido; entrar por e-mail e senha do site funciona).
 
 **Versão 0.5.4: atualização que fechava e não instalava (D98).** O fork do `node-pty` ao fechar um terminal abria o Mãozinha de novo (a trava `runAsNode` da D61); agora o main reconhece o ajudante e só responde (`src/main/ajudantePty.ts`), e o instalador espera a pasta do app ficar sem processo (`build/installer.nsh`). De quebra, fechar um terminal volta a matar os programas de dentro dele. Aceite: item 199.

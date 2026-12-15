@@ -11,6 +11,7 @@ import { discoReal, observarReal } from '../arquivos/disco'
 import { ServicoArquivos } from '../arquivos/servico'
 import { VigiaArquivos } from '../arquivos/vigia'
 import { rodarGitReal } from '../copias/git'
+import { lerStatusCodex, localizarCodex } from '../perfis/contaCodex'
 import { ServicoCopias } from '../copias/servico'
 import { criarArmazem, type Armazem } from '../estado/armazem'
 import { log } from '../log'
@@ -54,8 +55,8 @@ export interface Base {
 
 async function lerContaReal(perfil: Perfil, home: string): Promise<StatusConta> {
   if (perfil.provedor === 'codex') {
-    // T1.4b (status do Codex) esta adiada: ver docs/ESTADO.md
-    return { logado: false, email: null, plano: null, erro: 'Leitura de contas Codex ainda não disponível' }
+    // T48.1: so logado ou nao, pelo proprio Codex (`codex login status`); o Mãozinha nunca le o auth.json
+    return lerStatusCodex(localizarCodex(pathDoProcesso(), existsSync), montarAmbiente(perfil, process.env), executarReal)
   }
   const exe = localizarClaude(home, pathDoProcesso(), existsSync)
   return lerStatusConta(exe, montarAmbiente(perfil, process.env), executarReal)
