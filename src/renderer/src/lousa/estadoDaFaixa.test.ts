@@ -46,19 +46,20 @@ describe('partesDaFaixa', () => {
     expect(partes?.dados?.palavra).toBe('Trabalhando')
   })
 
-  it('agente de outro provedor: sem estado, nada; com estado, so o estado e o anel', () => {
-    expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, aviso: undefined })).toBeNull()
+  it('agente Codex (T48.7): modelo e anel como o Claude, com ou sem estado; conta desconhecida, nada', () => {
+    expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, aviso: undefined })).toEqual({ dados: null, modelo: true, anel: true })
     expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, aviso: { estado: 'terminou' } })).toMatchObject({
-      modelo: false,
+      modelo: true,
       anel: true,
     })
+    expect(partesDaFaixa({ tipo: 'agente', provedor: undefined, encerrado: false, aviso: undefined })).toBeNull()
   })
 
   it('dormindo: "Dormindo" no lugar do estado (a pergunta some ate acordar), com modelo e anel', () => {
     const esperando = { estado: 'esperando' as const, motivo: 'permissao' as const }
     expect(partesDaFaixa({ ...claude, tipo: 'agente', dormindo: true, aviso: esperando })).toEqual({ dados: FAIXA_DORMINDO, modelo: true, anel: true })
     expect(FAIXA_DORMINDO).toMatchObject({ tom: 'dorme', icone: 'lua', detalhe: 'acorda quando você escrever' })
-    expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, dormindo: true, aviso: undefined })).toMatchObject({ modelo: false, anel: true })
+    expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, dormindo: true, aviso: undefined })).toMatchObject({ modelo: true, anel: true })
     // acordou: o aviso guardado volta a aparecer
     expect(partesDaFaixa({ ...claude, tipo: 'agente', dormindo: false, aviso: esperando })?.dados?.palavra).toBe('Esperando você')
     // encerrado vence dormindo
@@ -79,7 +80,7 @@ describe('partesDaFaixa', () => {
 
 describe('barrasDoEsforco', () => {
   it('de uma a quatro barras; xhigh e max enchem tudo', () => {
-    expect(['low', 'medium', 'high', 'xhigh', 'max'].map((e) => barrasDoEsforco(e as never))).toEqual([1, 2, 3, 4, 4])
+    expect(['low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map((e) => barrasDoEsforco(e as never))).toEqual([1, 2, 3, 4, 4, 4])
   })
 
   it('sem esforco conhecido, nenhuma acesa', () => {

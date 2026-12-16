@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StatusConta } from '../../../shared/model'
-import { linhaDaConta, resumoDoGit, semUsoNaConta } from './contaResumo'
+import { linhaDaConta, resumoDoGit } from './contaResumo'
 
 const conta = (parte: Partial<StatusConta>): StatusConta => ({ logado: true, email: null, plano: null, erro: null, ...parte })
 
@@ -14,12 +14,6 @@ describe('linhaDaConta', () => {
   })
   it('plano sem e-mail', () => {
     expect(linhaDaConta(conta({ plano: 'pro' }))).toBe('Logado · Plano Pro')
-  })
-})
-
-describe('semUsoNaConta', () => {
-  it('o uso nao aparece no Codex', () => {
-    expect(semUsoNaConta()).toBe('O uso do Codex ainda não aparece')
   })
 })
 

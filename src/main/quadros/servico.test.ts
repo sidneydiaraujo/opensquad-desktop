@@ -300,11 +300,18 @@ describe('ServicoQuadros.ajustar (T19.1)', () => {
     expect(estado().quadros[0]?.modelo).toBeUndefined()
   })
 
-  it('terminal comum ou agente Codex: recusa', () => {
-    const { servico } = montar()
+  it('terminal comum: recusa; Codex: so as trocas dele e o kanban (T48.7)', () => {
+    const { servico, estado } = montar()
     const t = servico.criar('r1', 'terminal', 'pessoal')
     const c = servico.criar('r1', 'agente', 'cx:x')
+    const claude = servico.criar('r1', 'agente', 'pessoal')
     expect(() => servico.ajustar(t.id, { modelo: 'opus' })).toThrow('Só um agente')
-    expect(() => servico.ajustar(c.id, { modelo: 'opus' })).toThrow('só o Claude')
+    expect(() => servico.ajustar(c.id, { modelo: 'opus' })).toThrow('do Claude')
+    expect(() => servico.ajustar(c.id, { celular: true })).toThrow('do Claude')
+    expect(() => servico.ajustar(claude.id, { modeloCodex: 'gpt-x' })).toThrow('do Codex')
+    expect(() => servico.ajustar(c.id, { modeloCodex: 'gpt x; rm' })).toThrow('Modelo desconhecido')
+    expect(() => servico.ajustar(c.id, { esforcoCodex: 'mega' as never })).toThrow('Esforço desconhecido')
+    servico.ajustar(c.id, { modeloCodex: 'gpt-6.3-astra', esforcoCodex: 'ultra', kanban: true })
+    expect(estado().quadros.find((q) => q.id === c.id)).toMatchObject({ modeloCodex: 'gpt-6.3-astra', esforcoCodex: 'ultra', kanban: true })
   })
 })

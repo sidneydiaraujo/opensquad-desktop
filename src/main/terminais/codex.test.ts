@@ -30,4 +30,16 @@ describe('comandoCodex (T48.2)', () => {
     expect(comandoCodex('Regra.', undefined, id)).toBe(`codex resume --disable tui_workspace -c check_for_update_on_startup=false -c 'developer_instructions=Regra.' ${id}`)
     expect(comandoCodex(undefined, undefined, 'x; rm')).toBe('codex --disable tui_workspace -c check_for_update_on_startup=false')
   })
+
+  it('modelo e esforco do quadro (T48.7): -m e model_reasoning_effort; valor fora da lista nao entra', () => {
+    const base = 'codex --disable tui_workspace -c check_for_update_on_startup=false'
+    expect(comandoCodex(undefined, undefined, undefined, { modelo: 'gpt-6.3-astra', esforco: 'ultra' })).toBe(
+      `${base} -m gpt-6.3-astra -c 'model_reasoning_effort=ultra'`,
+    )
+    const id = '00000000-0000-4000-8000-000000000001'
+    expect(comandoCodex(undefined, undefined, id, { modelo: 'gpt-x' })).toBe(
+      `codex resume --disable tui_workspace -c check_for_update_on_startup=false -m gpt-x ${id}`,
+    )
+    expect(comandoCodex(undefined, undefined, undefined, { modelo: 'gpt x; rm', esforco: 'mega' as never })).toBe(base)
+  })
 })

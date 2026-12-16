@@ -10,14 +10,15 @@ import { PapelDoQuadro } from './PapelDoQuadro'
 import { SinalPastaAmpla } from './PastaAmpla'
 
 /**
- * So no agente com o terminal aberto: kanban e celular (so Claude, A24 e A33) e colar print (T16.1).
+ * So no agente com o terminal aberto: kanban (Claude e Codex, A24 e T48.7), celular (so Claude, A33) e colar print
+ * (T16.1).
  * Modelo e anel de contexto moram na faixa de estado (FaixaEstado).
  */
 function ExtrasAgente(p: { quadro: Quadro; perfil: Perfil | undefined; acoes: AcoesLousa; kanban: BotaoKanban }): React.JSX.Element {
   const { quadro, perfil } = p
   return (
     <>
-      {perfil?.provedor === 'claude' && <KanbanDoQuadro {...p.kanban} />}
+      {perfil && <KanbanDoQuadro {...p.kanban} />}
       {perfil?.provedor === 'claude' && <CelularDoQuadro quadro={quadro} aoLigar={p.acoes.ligarCelular} />}
       <BotaoPrint quadroId={quadro.id} />
     </>

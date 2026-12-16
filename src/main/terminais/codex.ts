@@ -1,6 +1,7 @@
 // A linha do agente Codex (T48.2, D100). O Codex 0.175 aceita configuracao por `-c chave=valor`; valor que nao e TOML
 // vira texto literal, entao a regra vai sem aspas TOML (provado no PowerShell 5.1 com `codex debug prompt-input`).
 // Nada vai para a pasta da conta (CODEX_HOME): tudo e da linha de comando ou do ambiente do terminal.
+import { ESFORCOS_CODEX, FORMATO_MODELO_CODEX, type EsforcoCodex } from '../../shared/model'
 import { literalPowerShell, semAspasDuplas } from './comandos'
 
 /** O servidor do Mãozinha para o Codex: a chave Bearer vai em `VARIAVEL_CHAVE_MCP` no ambiente do terminal. */
@@ -34,15 +35,28 @@ function linhaDaRegra(regra: string | undefined): string | null {
   return linha ? semAspasDuplas(linha) : null
 }
 
+/** O modelo e o esforco escolhidos no cabecalho do quadro (T48.7); so valores conferidos chegam a linha. */
+export interface EscolhasCodex {
+  modelo?: string
+  esforco?: EsforcoCodex
+}
+
+function argumentosDasEscolhas(e: EscolhasCodex): string[] {
+  const args: string[] = []
+  if (e.modelo && FORMATO_MODELO_CODEX.test(e.modelo)) args.push(`-m ${e.modelo}`)
+  if (e.esforco && ESFORCOS_CODEX.includes(e.esforco)) args.push(opcao(`model_reasoning_effort=${e.esforco}`))
+  return args
+}
+
 const FORMATO_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
  * `codex` com o servidor do Mãozinha e as instrucoes extras (kanban, blocos); sem Enter. Com `retomar` (o id da
  * conversa que a vigia achou, T48.3): `codex resume <opcoes> <id>`, a mesma conversa.
  */
-export function comandoCodex(regra: string | undefined, mcp: McpCodex | undefined, retomar?: string): string {
+export function comandoCodex(regra: string | undefined, mcp: McpCodex | undefined, retomar?: string, escolhas: EscolhasCodex = {}): string {
   const id = retomar && FORMATO_ID.test(retomar) ? retomar : null
-  const partes = [...(id ? ['codex', 'resume'] : ['codex']), SEM_PAINEL, SEM_AVISO_DE_VERSAO]
+  const partes = [...(id ? ['codex', 'resume'] : ['codex']), SEM_PAINEL, SEM_AVISO_DE_VERSAO, ...argumentosDasEscolhas(escolhas)]
   if (mcp && /^http:\/\/127\.0\.0\.1:\d+\/mcp$/.test(mcp.url)) {
     partes.push(
       opcao(`${SERVIDOR}.url=${mcp.url}`),

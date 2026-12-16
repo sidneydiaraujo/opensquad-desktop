@@ -1,6 +1,6 @@
 // Faixa de estado do quadro (F5a): o que ela diz (palavra, icone, detalhe) e quando aparece.
 // Funcoes puras; o desenho e de FaixaEstado.tsx e quadro-estados.css.
-import type { AvisoAgente, Esforco, Provedor, TipoQuadro } from '../../../shared/model'
+import type { AvisoAgente, EsforcoCodex, Provedor, TipoQuadro } from '../../../shared/model'
 import type { NomeIcone } from '../componentes/icones'
 
 export type TomDaFaixa = 'trab' | 'esp' | 'ok' | 'erro' | 'dorme'
@@ -59,7 +59,7 @@ interface EntradaFaixa {
 export interface PartesDaFaixa {
   /** O estado do aviso; null = faixa neutra. */
   dados: DadosFaixa | null
-  /** Chip do modelo e esforco (so agente Claude). */
+  /** Chip do modelo e esforco (agente Claude ou Codex, T48.7). */
   modelo: boolean
   /** Anel do contexto (so agente). */
   anel: boolean
@@ -67,22 +67,22 @@ export interface PartesDaFaixa {
 
 /**
  * O que a faixa mostra; null = sem faixa. Agente aberto: sempre (neutra, so modelo e anel, enquanto nao ha
- * estado; um agente que nao e Claude, sem estado, nao tem nada a mostrar). Terminal comum: so se um agente
+ * estado; Claude e Codex iguais desde a T48.7; conta desconhecida, sem estado, nada). Terminal comum: so se um agente
  * rodando nele ja avisou o estado (o selo de antes); sem aviso, nada. Agente dormindo: "Dormindo" no lugar do
  * estado (a pergunta pendente volta ao acordar, porque o aviso guardado nao muda), com modelo e anel.
  */
 export function partesDaFaixa({ tipo, provedor, encerrado, dormindo, aviso }: EntradaFaixa): PartesDaFaixa | null {
   if (encerrado) return null
   const agente = tipo === 'agente'
-  const modelo = agente && provedor === 'claude'
+  const modelo = agente && provedor !== undefined
   if (dormindo && agente) return { dados: FAIXA_DORMINDO, modelo, anel: true }
   const dados = dadosDaFaixa(aviso)
   if (!dados && !modelo) return null
   return { dados, modelo, anel: agente }
 }
 
-/** Barrinhas acesas de 0 a 4 (a foto tem 4): max e xhigh acendem as quatro; sem esforco conhecido, nenhuma. */
-export function barrasDoEsforco(esforco: Esforco | null | undefined): number {
+/** Barrinhas acesas de 0 a 4 (a foto tem 4): xhigh, max e ultra (Codex) acendem as quatro; sem esforco, nenhuma. */
+export function barrasDoEsforco(esforco: EsforcoCodex | null | undefined): number {
   switch (esforco) {
     case 'low':
       return 1
@@ -92,6 +92,7 @@ export function barrasDoEsforco(esforco: Esforco | null | undefined): number {
       return 3
     case 'xhigh':
     case 'max':
+    case 'ultra':
       return 4
     default:
       return 0

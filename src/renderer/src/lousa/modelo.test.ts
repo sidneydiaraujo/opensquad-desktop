@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import type { PainelAgente } from '../../../shared/model'
-import { esforcoRecusado, familiaDoModelo, nomeCurto, rotuloDoEsforco, rotuloDoModelo } from './modelo'
+import { ESFORCOS_CODEX, type ModeloCodex, type PainelAgente } from '../../../shared/model'
+import {
+  esforcoDoClaude,
+  esforcoRecusado,
+  esforcosDoModeloCodex,
+  familiaDoModelo,
+  nomeCurto,
+  rotuloDoEsforco,
+  rotuloDoModelo,
+  rotuloDoModeloCodex,
+} from './modelo'
 
 const painel = (p: Partial<PainelAgente>): PainelAgente => ({
   modelo: null,
@@ -56,5 +65,31 @@ describe('esforcoRecusado', () => {
   it('pegou, ou sem pedido: nao avisa', () => {
     expect(esforcoRecusado(pedido, painel({ esforco: 'max', quando: 15_000 }))).toBe(false)
     expect(esforcoRecusado(null, painel({ esforco: 'high', quando: 15_000 }))).toBe(false)
+  })
+})
+
+describe('Codex (T48.7)', () => {
+  const lista: ModeloCodex[] = [
+    { id: 'gpt-a', nome: 'GPT-A', esforcos: ['low', 'ultra'], padrao: 'low' },
+    { id: 'gpt-b', nome: 'GPT-B', esforcos: ['medium'], padrao: 'medium' },
+  ]
+
+  it('o nome do modelo vem da lista da conta; o painel vale mais que o guardado', () => {
+    expect(rotuloDoModeloCodex('gpt-b', painel({ modelo: { id: 'gpt-a', nome: 'gpt-a' } }), lista)).toEqual({ texto: 'GPT-A', valendo: true })
+    expect(rotuloDoModeloCodex('gpt-b', undefined, lista)).toEqual({ texto: 'GPT-B', valendo: false })
+    expect(rotuloDoModeloCodex('gpt-novo', undefined, [])).toEqual({ texto: 'gpt-novo', valendo: false })
+    expect(rotuloDoModeloCodex(undefined, undefined, lista)).toEqual({ texto: 'modelo', valendo: false })
+  })
+
+  it('os niveis sao os do modelo; fora da lista, todos os do Codex', () => {
+    expect(esforcosDoModeloCodex('gpt-a', lista)).toEqual(['low', 'ultra'])
+    expect(esforcosDoModeloCodex('gpt-z', lista)).toEqual(ESFORCOS_CODEX)
+    expect(esforcosDoModeloCodex(null, [])).toEqual(ESFORCOS_CODEX)
+  })
+
+  it('ultra tem nome e nao vira nivel do Claude', () => {
+    expect(rotuloDoEsforco({}, painel({ esforco: 'ultra' }))).toEqual({ texto: 'ultra', valendo: true })
+    expect(esforcoDoClaude('ultra')).toBeNull()
+    expect(esforcoDoClaude('high')).toBe('high')
   })
 })

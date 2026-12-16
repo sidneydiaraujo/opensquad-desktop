@@ -2,7 +2,7 @@
 // <CODEX_HOME>\sessions\AAAA\MM\DD\rollout-<hora>-<id>.jsonl, uma linha JSON por evento: o comeco e o fim de
 // cada turno, o modelo, o uso do contexto e os limites do plano (5 h e semana). O Mãozinha so le esse
 // arquivo: nada de gancho, nada de flag e nada gravado na pasta da conta. Puro.
-import { ESFORCOS, type AvisoAgente, type Esforco, type Limite, type PainelAgente } from '../../../shared/model'
+import { ESFORCOS_CODEX, type AvisoAgente, type EsforcoCodex, type Limite, type PainelAgente } from '../../../shared/model'
 import type { LidoDoGancho } from '../estadoPorGancho'
 
 const MAIOR_MENSAGEM = 200
@@ -57,7 +57,8 @@ function contexto(info: unknown): PainelAgente['contexto'] | undefined {
   return { usado: porcento((tokens / tamanho) * 100), tamanho, tokens }
 }
 
-const esforco = (v: unknown): Esforco | null => ((ESFORCOS as readonly unknown[]).includes(v) ? (v as Esforco) : null)
+const esforco = (v: unknown): EsforcoCodex | null =>
+  (ESFORCOS_CODEX as readonly unknown[]).includes(v) ? (v as EsforcoCodex) : null
 
 function modeloEEsforco(modelo: unknown, esf: unknown): LidoDoCodex['painel'] | undefined {
   const id = texto(modelo)

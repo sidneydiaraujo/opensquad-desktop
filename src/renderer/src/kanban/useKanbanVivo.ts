@@ -86,8 +86,8 @@ export function useKanbanDoQuadro(
   kanban: KanbanVivo
   botao: BotaoKanban
 } {
-  // so o agente Claude com o terminal aberto (a etiqueta e filha do no do quadro)
-  const usa = quadro.tipo === 'agente' && perfil?.provedor === 'claude' && !semTerminal
+  // agente Claude ou Codex (T48.7) com o terminal aberto (a etiqueta e filha do no do quadro)
+  const usa = quadro.tipo === 'agente' && perfil !== undefined && !semTerminal
   const kanban = useKanbanVivo(quadro, usa)
   const { aberta, modo } = kanban.estado
   const botao: BotaoKanban = {

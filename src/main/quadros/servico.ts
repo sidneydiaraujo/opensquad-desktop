@@ -2,8 +2,6 @@
 // trabalhando numa pasta, com a sua propria conta (D11). Trocar a conta leva a conversa junto (D14).
 import { exigirDona } from '../compartilhado/validar'
 import {
-  ESFORCOS,
-  MODELOS,
   NOME_DO_PROVEDOR,
   type AjusteAgente,
   type EstadoSalvo,
@@ -17,6 +15,7 @@ import {
 import type { ServicoCopias } from '../copias/servico'
 import type { Armazem } from '../estado/armazem'
 import type { ServicoPerfis } from '../perfis/servico'
+import { aplicarAjuste } from './ajuste'
 import { FORMATO_SESSAO } from './sessoes'
 import { limparPapel } from '../../shared/time'
 import { semLinhasInvalidas } from '../time/servico'
@@ -212,21 +211,13 @@ export class ServicoQuadros {
     return quadro
   }
 
-  /** Guarda o modelo, o esforco e o kanban (A24) do agente Claude (T19.1); vale na proxima abertura tambem. */
+  /** Guarda modelo, esforco, kanban (A24) e celular do agente (T19.1, T48.7); vale na proxima abertura tambem. */
   ajustar(quadroId: string, mudanca: AjusteAgente): Quadro {
     const estado = this.deps.armazem.carregar()
     const quadro = estado.quadros.find((q) => q.id === quadroId)
     if (!quadro) throw new Error('Quadro não encontrado')
     if (quadro.tipo !== 'agente') throw new Error('Só um agente troca de modelo')
-    if (this.deps.perfis.obter(quadro.perfilId).provedor !== 'claude') {
-      throw new Error('Por enquanto só o Claude troca de modelo pela Mãozinha')
-    }
-    if (mudanca.modelo !== undefined && !MODELOS.includes(mudanca.modelo)) throw new Error('Modelo desconhecido')
-    if (mudanca.esforco !== undefined && !ESFORCOS.includes(mudanca.esforco)) throw new Error('Esforço desconhecido')
-    if (mudanca.modelo) quadro.modelo = mudanca.modelo
-    if (mudanca.esforco) quadro.esforco = mudanca.esforco
-    if (mudanca.kanban !== undefined) quadro.kanban = mudanca.kanban
-    if (mudanca.celular !== undefined) quadro.celular = mudanca.celular
+    aplicarAjuste(quadro, this.deps.perfis.obter(quadro.perfilId).provedor, mudanca)
     this.deps.armazem.salvar(estado)
     return quadro
   }

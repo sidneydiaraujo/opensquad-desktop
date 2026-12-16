@@ -38,6 +38,7 @@ import type {
   VistaSalva,
 } from './model'
 import type { ApiBlocos } from './ipcBlocos'
+import type { ApiCodex } from './ipcCodex'
 import type { ApiCompartilhado } from './ipcCompartilhado'
 import type { ApiKanban } from './ipcKanban'
 import type { ApiPreferencias } from './ipcPreferencias'
@@ -339,11 +340,10 @@ export interface LousaApi {
     /** O main hibernou o agente parado (R3.13): a tela troca o terminal pela capa "Dormindo". */
     aoDormir(cb: (quadroId: string) => void): () => void
   }
-  /** Repositorio compartilhado de cada conta (D68): a copia local, a lateral e o envio por clique. */
-  compartilhado: ApiCompartilhado
+  compartilhado: ApiCompartilhado // repositorio compartilhado de cada conta (D68)
   blocos: ApiBlocos // espaco de planejamento (F1, fatia 37)
   preferencias: ApiPreferencias // escolhas da tela guardadas no disco pelo main (Fatia 46)
   kanban: ApiKanban // kanban ao vivo da etiqueta do quadro (Fatia 47)
-  /** Quadros de site (CG-D, D91): o main cria a view; a tela so manda o `qual`, o id e um retangulo. */
-  site: SiteApi
+  site: SiteApi // quadros de site (CG-D, D91): o main cria a view; a tela so manda o `qual`, o id e um retangulo
+  codex: ApiCodex // os modelos da conta do quadro Codex (T48.7)
 }

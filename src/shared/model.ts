@@ -8,7 +8,7 @@ export type Provedor = (typeof PROVEDORES)[number] // Claude Code (Anthropic) ou
 
 export const NOME_DO_PROVEDOR: Record<Provedor, string> = { claude: 'Claude', codex: 'Codex' }
 
-/** So o Claude tem os extras do Mãozinha: anel, estado, compactar, hibernar, colegas, MCP, kanban, modelo e esforço. */
+/** Extras so do Claude: compactar, hibernar, colegas, celular. O Codex ja tem estado, anel, kanban, modelo e esforço (Fatia 48). */
 export const ehClaude = (provedor: Provedor | null | undefined): boolean => provedor === 'claude'
 
 export type PerfilId = string
@@ -130,6 +130,8 @@ export interface Quadro {
   sessaoId?: string   // conversa do Claude neste quadro (agente): o Lousa escolhe e retoma com --resume
   modelo?: Modelo     // agente Claude: escolhido no cabeçalho (T19.1); abre com --model
   esforco?: Esforco   // agente Claude: abre com --effort
+  modeloCodex?: string        // agente Codex: um modelo que a conta lista (T48.7); abre com -m
+  esforcoCodex?: EsforcoCodex // agente Codex: abre com -c model_reasoning_effort
   papel?: string      // nome no time de agentes ("Revisor"), até 40 letras (T29.1)
   kanban?: boolean    // agente: segue o KANBAN.md do projeto (A22); ausente = quadro de antes, usa o que já existe
   celular?: boolean   // agente Claude: abre com --remote-control, para mandar prompt pelo app do Claude no celular (A33, D71)
@@ -173,7 +175,17 @@ export type Esforco = (typeof ESFORCOS)[number]
 // alias aponta sempre para a versao mais nova da familia; familia nova = uma linha aqui.
 export const MODELOS = ['fable', 'opus', 'sonnet', 'haiku'] as const
 export type Modelo = (typeof MODELOS)[number]
-export interface AjusteAgente { modelo?: Modelo; esforco?: Esforco; kanban?: boolean; celular?: boolean } // kanban: A24; celular: A33
+// O Codex tem um nivel a mais (models_cache.json da conta, Codex 0.175) e modelos com nome livre (T48.7)
+export const ESFORCOS_CODEX = [...ESFORCOS, 'ultra'] as const
+export type EsforcoCodex = (typeof ESFORCOS_CODEX)[number]
+/** O nome de um modelo do Codex ("gpt-6.3-astra"): vai na linha de comando, entao so letra, numero, ponto e traco. */
+export const FORMATO_MODELO_CODEX = /^[a-z0-9][a-z0-9._-]{0,63}$/
+/** Um modelo que a conta Codex lista: nome e niveis, nada mais do arquivo. */
+export interface ModeloCodex { id: string; nome: string; esforcos: EsforcoCodex[]; padrao: EsforcoCodex | null }
+export interface AjusteAgente {
+  modelo?: Modelo; esforco?: Esforco; kanban?: boolean; celular?: boolean // kanban: A24; celular: A33
+  modeloCodex?: string; esforcoCodex?: EsforcoCodex // T48.7
+}
 /** agora = reabriu com a troca; aoVivo = trocou sem reabrir (esforco, D70); quandoParar = espera o agente; naAbertura = vale ao abrir. */
 export type QuandoAjusta = 'agora' | 'aoVivo' | 'quandoParar' | 'naAbertura'
 /** Compactar sozinho ao fim da tarefa (A17): escolha da engrenagem, que a tela conta ao main. */
@@ -189,7 +201,7 @@ export type AvisoPedidoColegas = { tipo: 'novo'; pedido: PedidoColegas } | { tip
 export interface Limite { usado: number; zeraEm: number | null }  // usado 0-100; zeraEm em ms
 export interface PainelAgente {
   modelo: { id: string; nome: string } | null
-  esforco: Esforco | null
+  esforco: EsforcoCodex | null // o Claude so usa os de Esforco; 'ultra' so vem do Codex
   /** usado 0-100; null antes da 1ª mensagem. tokens: da ultima chamada (0 sem dado). */
   contexto: { usado: number; tamanho: number; tokens?: number } | null
   limites: { cincoHoras: Limite | null; semana: Limite | null } | null // null = conta sem plano

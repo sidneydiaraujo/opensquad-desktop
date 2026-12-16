@@ -61,8 +61,10 @@ describe('lerLinhaCodex', () => {
     })
     expect(lerLinhaCodex(ajustes)).toEqual({ painel: { modelo: { id: 'gpt-x', nome: 'gpt-x' }, esforco: 'high' } })
     const turno = JSON.stringify({ type: 'turn_context', payload: { model: 'gpt-y', effort: 'ultra' } })
-    // esforco que o Mãozinha nao conhece fica sem selo
-    expect(lerLinhaCodex(turno)).toEqual({ painel: { modelo: { id: 'gpt-y', nome: 'gpt-y' }, esforco: null } })
+    // o Codex tem 'ultra'; um nivel que nenhum dos dois conhece fica sem selo
+    expect(lerLinhaCodex(turno)).toEqual({ painel: { modelo: { id: 'gpt-y', nome: 'gpt-y' }, esforco: 'ultra' } })
+    const estranho = JSON.stringify({ type: 'turn_context', payload: { model: 'gpt-y', effort: 'mega' } })
+    expect(lerLinhaCodex(estranho)).toEqual({ painel: { modelo: { id: 'gpt-y', nome: 'gpt-y' }, esforco: null } })
   })
 
   it('linha quebrada, desconhecida ou mensagem da conversa -> nada', () => {

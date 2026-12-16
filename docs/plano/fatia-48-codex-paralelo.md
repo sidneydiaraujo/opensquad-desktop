@@ -42,7 +42,8 @@ se tem lacunas, erros para corrigir, detalhes que precisam ser melhorados".
   ganchos pelo `-c` com `--dangerously-bypass-hook-trust` (estado completo, mas desliga a aprovação de ganchos naquela sessão).
 - **T48.5 (depois da T48.4):** `criar_colegas` com a conta: o líder escolhe "codex" e o colega nasce na conta Codex logada.
 - **T48.6 (depois do login):** uso do plano Codex no topo, se o Codex gravar os limites nos arquivos da sessão.
-- **T48.7:** modelo e esforço do Codex no cabeçalho (`-m`, `model_reasoning_effort`).
+- **T48.7 (feita, D102):** modelo e esforço do Codex no cabeçalho (`-m`, `model_reasoning_effort`), com a lista de modelos
+  da conta (`models_cache.json`, só leitura); o kanban e o uso no Novo quadro e nos Ajustes também passam a valer no Codex.
 - **L8 é decisão do Sidney:** ligar as skills por `[[skills.config]]` no `config.toml` da conta Codex (o Mãozinha não escreve
   lá) ou por junção em `~/.agents/skills` (que a conta da empresa também enxerga).
 

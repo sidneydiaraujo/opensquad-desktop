@@ -76,12 +76,22 @@ function contaDoQuadro(quadros: ServicoQuadros, quadroId: string): string | null
  * Troca de modelo/esforco (D49): reabrir e o momento `reabriu` do ciclo (fecha o terminal e apaga o
  * painel velho) e pede a tela para abrir de novo; o comando novo le o modelo salvo e retoma a conversa.
  */
+function ehDoCodex(b: Base, quadroId: string): boolean {
+  try {
+    return b.perfis.obter(b.quadros.obter(quadroId).perfilId).provedor === 'codex'
+  } catch {
+    return false
+  }
+}
+
 function montarAjustes(b: Base): FilaAjustes {
   return new FilaAjustes({
     aberto: (id) => b.terminais.estaAberto(id),
     aviso: (id) => b.terminais.aviso(id),
     pronto: (id) => b.terminais.pronto(id),
-    temClaude: b.temClaude,
+    // o Codex nao tem como conferir o processo: conta como rodando e reabre so pelo estado (parado ou pronto),
+    // nunca no meio de um trabalho (T48.7)
+    temClaude: (id) => (ehDoCodex(b, id) ? Promise.resolve(true) : b.temClaude(id)),
     reabrir: (id) => {
       b.ciclo.aconteceu('reabriu', id)
       enviarParaJanelas(IPC.agentesReabrir, { quadroId: id })

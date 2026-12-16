@@ -2,6 +2,7 @@ import type { PerfilComConta, Quadro } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
 import { AnelContexto } from './AnelContexto'
 import { partesDaFaixa, type DadosFaixa } from './estadoDaFaixa'
+import { ModeloCodex } from './ModeloCodex'
 import { ModeloDoQuadro } from './ModeloDoQuadro'
 import { useAtencao } from './useAtencao'
 
@@ -24,6 +25,11 @@ function Estado({ dados, frase }: { dados: DadosFaixa; frase: string | undefined
   )
 }
 
+/** O chip de modelo e esforco: o do Codex le a lista da conta (T48.7); o do Claude, os aliases. */
+function ChipModelo({ quadro, perfil }: Pick<Props, 'quadro' | 'perfil'>): React.JSX.Element {
+  return perfil?.provedor === 'codex' ? <ModeloCodex quadro={quadro} /> : <ModeloDoQuadro quadro={quadro} />
+}
+
 /**
  * Faixa de estado logo abaixo do cabecalho (F5a): icone + palavra do estado (Trabalhando, Esperando voce,
  * Pronto), a frase do aviso cortada com reticencias (inteira ao parar o mouse) e, so no agente, o chip do
@@ -42,7 +48,7 @@ export function FaixaEstado({ quadro, perfil, encerrado, dormindo }: Props): Rea
       <span className="faixa-detalhe" title={detalhe}>
         {detalhe}
       </span>
-      {partes.modelo && <ModeloDoQuadro quadro={quadro} />}
+      {partes.modelo && <ChipModelo quadro={quadro} perfil={perfil} />}
       {partes.anel && <AnelContexto quadroId={quadro.id} />}
     </div>
   )

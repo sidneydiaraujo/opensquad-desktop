@@ -2,7 +2,7 @@
 // (Claude ou Codex), o resumo (pasta, uso, git) e o "Editar", que abre o que o cartao antigo fazia: renomear,
 // atualizar, entrar, pasta livre, git e repositorio compartilhado. Mesmas chamadas de topo/useContas.ts.
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ehClaude, NOME_DO_PROVEDOR, type PerfilComConta } from '../../../shared/model'
+import { NOME_DO_PROVEDOR, type PerfilComConta } from '../../../shared/model'
 import { GitDaContaSecao } from '../componentes/GitDaConta'
 import { JanelaLogin } from '../componentes/JanelaLogin'
 import { PastaLivreSecao } from '../componentes/PastaLivre'
@@ -12,7 +12,7 @@ import { mensagemDe } from '../componentes/erro'
 import { abaDaConta } from '../lousa/abaDaConta'
 import { useUsoConta } from '../topo/UsoConta'
 import { avisoDeEmail, type Contas } from '../topo/useContas'
-import { linhaDaConta, resumoDoGit, semUsoNaConta } from './contaResumo'
+import { linhaDaConta, resumoDoGit } from './contaResumo'
 import { PlanoDaContaSecao } from './PlanoDaConta'
 
 interface Props {
@@ -85,8 +85,8 @@ function EdicaoBasica({ perfil, contas, aoEntrar }: { perfil: PerfilComConta; co
 
 function Resumo({ perfil }: { perfil: PerfilComConta }): React.JSX.Element {
   const uso = useUsoConta(perfil.id)
-  // so o Claude tem a linha de status com o uso; o Codex diz que nao aparece
-  const linhasDeUso = !ehClaude(perfil.provedor) ? [semUsoNaConta()] : uso ? [...uso.linhas, uso.visto] : ['Sem dado ainda']
+  // o Claude conta o uso pela linha de status; o Codex, pelo arquivo da conversa (D101)
+  const linhasDeUso = uso ? [...uso.linhas, uso.visto] : ['Sem dado ainda']
   return (
     <dl className="config-conta-resumo">
       <div>

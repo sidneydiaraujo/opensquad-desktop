@@ -68,9 +68,10 @@ function codexDoQuadro(quadro: Quadro, regra: string | null, deps: DepsAlvo, cod
   const regras = [regra, mcp ? REGRA_BLOCOS : null].filter(Boolean).join(' ')
   const mcpCodex = mcp ? { url: mcp.url, prazoSeg: PRAZO_CHAMADA_MS / 1000 } : undefined
   const sessao = codex.sessaoId ? { id: codex.sessaoId, existe: true } : undefined
+  const escolhas = { modelo: quadro.modeloCodex, esforco: quadro.esforcoCodex }
   return {
     codex,
-    comandoInicial: comandoAgente('codex', sessao, { regra: regras || undefined, mcpCodex }),
+    comandoInicial: comandoAgente('codex', sessao, { regra: regras || undefined, mcpCodex, codex: escolhas }),
     ...(mcp ? { ambienteExtra: { [VARIAVEL_CHAVE_MCP]: mcp.chave } } : {}),
   }
 }

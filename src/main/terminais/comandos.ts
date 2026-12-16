@@ -1,7 +1,7 @@
 // O que rodar no terminal para cada provedor (T2.3). \r = Enter.
 import { ESFORCOS, MODELOS, type Esforco, type Modelo, type Provedor } from '../../shared/model'
 import { FORMATO_SESSAO } from '../quadros/sessoes'
-import { comandoCodex, type McpCodex } from './codex'
+import { comandoCodex, type EscolhasCodex, type McpCodex } from './codex'
 
 /** Conversa do quadro (T6.1): `existe` = o Claude ja gravou algo com esse id nesta conta. */
 export interface SessaoAgente {
@@ -33,6 +33,8 @@ export interface ExtrasAgente {
   celular?: string
   /** Codex (T48.2): o servidor do Mãozinha por `-c`; a chave vai na variavel do terminal, nunca aqui. */
   mcpCodex?: McpCodex
+  /** Codex (T48.7): modelo e esforco do quadro. */
+  codex?: EscolhasCodex
 }
 
 /** Nome no celular numa linha, sem aspas nem traco na frente (viraria opcao), ate 60 letras. */
@@ -84,8 +86,8 @@ function escolhasDoQuadro(extras: ExtrasAgente): string[] {
 
 /** Com conversa: retoma se ja existe, senao abre uma nova com o id que o Lousa escolheu. */
 export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras: ExtrasAgente = {}): string {
-  // Codex (T48.2): regra e ferramentas por `-c`; retoma so conversa que existe na conta (T48.3); modelo e esforco: T48.7
-  if (provedor === 'codex') return `${comandoCodex(extras.regra, extras.mcpCodex, sessao?.existe ? sessao.id : undefined)}\r`
+  // Codex (T48.2): regra e ferramentas por `-c`; retoma so conversa que existe na conta (T48.3); modelo e esforco do quadro (T48.7)
+  if (provedor === 'codex') return `${comandoCodex(extras.regra, extras.mcpCodex, sessao?.existe ? sessao.id : undefined, extras.codex)}\r`
   const partes = ['claude', ...argumentosDeArquivo(extras), ...escolhasDoQuadro(extras)]
   const regra = argumentoRegra(extras.regra)
   if (regra) partes.push(regra)

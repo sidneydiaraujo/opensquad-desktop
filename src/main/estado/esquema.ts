@@ -2,7 +2,7 @@
 // (um quadro com sessao estranha, uma ligacao de uma versao futura) isolava o arquivo inteiro e a
 // lousa abria vazia. Agora o item ruim sai sozinho e o resto fica.
 import { z } from 'zod'
-import { ESFORCOS, MODELOS, PROVEDORES, SITE_IDS, type EstadoSalvo } from '../../shared/model'
+import { ESFORCOS, ESFORCOS_CODEX, FORMATO_MODELO_CODEX, MODELOS, PROVEDORES, SITE_IDS, type EstadoSalvo } from '../../shared/model'
 import { FORMATO_SESSAO } from '../quadros/sessoes'
 import { contaValida } from '../sites/conta'
 
@@ -44,6 +44,8 @@ const Quadro = z.object({
   // valor desconhecido (versao futura do CLI) vira "sem escolha", sem estragar o estado
   modelo: z.enum(MODELOS).optional().catch(undefined),
   esforco: z.enum(ESFORCOS).optional().catch(undefined),
+  modeloCodex: z.string().regex(FORMATO_MODELO_CODEX).optional().catch(undefined),
+  esforcoCodex: z.enum(ESFORCOS_CODEX).optional().catch(undefined),
   papel: z.string().max(40).optional(),
   kanban: z.boolean().optional(),
   celular: z.boolean().optional(),

@@ -1,4 +1,4 @@
-import { ehClaude, type PerfilComConta } from '../../../shared/model'
+import type { PerfilComConta } from '../../../shared/model'
 import { SeloPlano } from '../componentes/SeloPlano'
 import { useUsoConta } from '../topo/UsoConta'
 import { classeDaBolinha } from '../topo/bolinha'
@@ -8,8 +8,7 @@ import { detalheDaConta } from './NovoRegras'
 function CartaoConta(p: { perfil: PerfilComConta; marcada: boolean; aoMarcar(): void }): React.JSX.Element {
   const { perfil } = p
   const aba = abaDaConta(perfil)
-  const vista = useUsoConta(perfil.id)
-  const uso = ehClaude(perfil.provedor) ? vista : null
+  const uso = useUsoConta(perfil.id)
   const detalhe = detalheDaConta(aba.provedor, perfil.ehPadrao, uso?.barras[0]?.usado ?? null)
   return (
     <button
