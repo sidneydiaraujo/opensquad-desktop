@@ -25,6 +25,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
+**Versão 0.5.8: o quadro Codex com kanban, modelo e esforço (Fatia 48, T48.7, D102).** A 0.5.7 só mudou o Codex por dentro; a tela escondia dele o kanban e o modelo. Agora o quadro Codex tem o botão e a etiqueta do kanban ao vivo, o chip de modelo e esforço (a lista é a da própria conta, com "ultra"), o anel do contexto e o uso no Novo quadro e nos Ajustes. Trocar o modelo reabre o Codex na mesma conversa quando ele para. Celular, compactar, hibernar e colegas continuam só no Claude. **Ainda sem prova com o Codex de verdade na janela** (a mesma `codex-vivo` da 0.5.7); a troca pela linha de comando foi provada com `codex exec`. Aceite: 204.
+
 **Versão 0.5.7: uso de cada conta logada no topo, Codex incluído (Fatia 48, D101).** Um widget por conta logada (Claude ou Codex, ícone próprio), com barras vazias enquanto nenhum agente dela falou; o uso do Codex vem do arquivo da conversa da conta (só leitura). O quadro Codex abre sem o Command Center e sem o aviso de versão do Codex, e passa a ter estado e reabrir pela mesma leitura, **ainda sem prova com o Codex de verdade** (a prova `codex-vivo` espera o quadro do redacao-ia fechado). Aceite: 203.
 
 **Versão 0.5.6: conta Codex reconhece o login e o agente Codex nasce com a regra e as ferramentas (Fatia 48, D100).** O cartão da conta pergunta ao próprio Codex (`codex login status`) em vez de ficar sempre em "sem login" (a 0.5.5 mostrava "sem login" mesmo com o plano já logado). O quadro Codex abre com a regra do kanban, a dos blocos e as ferramentas do Mãozinha. Aceite: 201 e 202.
