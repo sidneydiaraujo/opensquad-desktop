@@ -2,7 +2,11 @@
 // T48.4 (D101), COM CODEX DE VERDADE (conta "Codex pessoal"; UMA mensagem curta ao modelo). O quadro x1 abre o Codex
 // com a regra e as ferramentas do Mãozinha; a vigia acha o arquivo da conversa dele. Confere: o estado passa por
 // trabalhando e termina em terminou, o painel traz modelo e limites, o uso da conta chega ao topo e a conversa
-// fica guardada no quadro (para o codex resume). Fotos: 1-aberto, 2-trabalhando, 3-fim.
+// fica guardada no quadro (para o codex resume). Depois (T48.7, D102), sem digitar nada: troca o modelo pelo main, o
+// quadro reabre com `codex resume <id> -m <modelo>` e a tela mostra o modelo novo.
+// Trava (prova de 15/12: o Enter levou a outra conversa da conta): so um Enter, e so com a pasta da prova e o texto
+// na caixa de mensagem; se a tela mostrar outra pasta, para sem tecla nenhuma. Fotos: 1-aberto, 2-trabalhando,
+// 3-fim, 4-reaberto.
 ;(async () => {
   const { espera } = prova
   const r = { erros: [], estados: [] }
@@ -26,28 +30,41 @@
   window.lousa.perfis.aoUso((uso) => usos.push(uso))
 
   await passo('abrir', async () => {
-    // as telas antes da conversa. O aviso de versao nova o comando ja desliga; se vier, so o Esc (o Enter instalaria
-    // pelo npm). A caixa do aviso fica na conversa depois: so conta enquanto as opcoes estao na tela. Um Esc a mais
-    // leva ao Command Center do Codex, onde o Enter abre outra conversa da conta: nunca repetir as cegas.
-    const aviso = () => /Update now/i.test(texto('x1')) && /Skip until next version/i.test(texto('x1'))
-    const confianca = () => /Trust and continue/i.test(texto('x1'))
-    const pronto = () => /\? for shortcuts|context left|Ctrl\+J|gpt-/i.test(texto('x1')) && !aviso() && !confianca()
-    r.abriu = await ate(() => aviso() || confianca() || pronto(), 200)
-    // a tecla logo que o menu aparece se perde (o Codex ainda nao le o teclado): espera e confere se sumiu
-    for (let i = 0; i < 3 && (aviso() || confianca()); i++) {
-      await espera(2500)
-      if (aviso()) {
-        r.pulouAviso = true
-        await window.lousa.terminais.escrever('x1', '\x1b')
-      } else if (confianca()) {
-        r.confiou = true
+    // as telas antes da conversa (prova de 16/12): a pergunta da pasta ("1. Trust and continue / 2. Back to Agent
+    // Command Center") e, se vier, o aviso de versao (o comando ja desliga: se vier, para). Responde a pasta so com
+    // o numero da opcao certa, nunca Enter nem Esc as cegas. A lista de conversas da conta (Command Center) e o perigo: la o Enter
+    // abre outra conversa. Se ela aparecer, a prova para sem tecla nenhuma.
+    const tela = () => texto('x1')
+    const aviso = () => /Update now/i.test(tela()) && /Skip until next version/i.test(tela())
+    const confianca = () => /Trust and continue/i.test(tela()) && /Back to Agent Command Center/i.test(tela())
+    const lista = () => /Agent command center\s+Group/i.test(tela()) || /enter open · n new/i.test(tela())
+    const caixa = () => /OpenAI Codex \(v[\d.]+\)/.test(tela()) && /Ask Codex to do anything|\? for shortcuts|context left|default ·/i.test(tela())
+    const pronto = () => caixa() && !aviso() && !confianca() && !lista()
+    let firme = 0
+    for (let i = 0; i < 240 && firme < 3; i++) {
+      await espera(1000)
+      if (lista()) throw new Error('o Codex mostrou a lista de conversas da conta; nenhuma tecla dada')
+      if (confianca()) {
+        // o numero so marca a opcao; o Enter confirma, e so com a seta na opcao 1 (a 2 leva a lista de conversas)
+        if ((r.confiou ?? 0) >= 2) throw new Error('a pergunta da pasta nao saiu; parou')
+        await espera(2500)
+        if (!/›\s*1\. Trust and continue/.test(tela())) await window.lousa.terminais.escrever('x1', '1')
+        await espera(800)
+        if (!/›\s*1\. Trust and continue/.test(tela())) throw new Error('a opcao 1 nao ficou marcada; nenhum Enter')
         await window.lousa.terminais.escrever('x1', '\r')
-      }
-      await ate(() => !aviso() && !confianca(), 20)
+        r.confiou = (r.confiou ?? 0) + 1
+        // a tela demora a redesenhar: espera a pergunta sumir antes de olhar de novo
+        await ate(() => !confianca(), 40)
+        firme = 0
+      } else if (aviso()) {
+        // o comando desliga o aviso; se ainda vier, a ordem das opcoes nao e conhecida: para sem tecla
+        throw new Error('o Codex mostrou o aviso de versao; nenhuma tecla dada')
+      } else firme = pronto() ? firme + 1 : 0
     }
-    r.pronto = await ate(pronto, 120)
-    // com menu na tela, letra mexe na selecao e o Enter escolhe outra opcao (Command Center): nao digita nada
-    if (!r.pronto || aviso() || confianca()) throw new Error('o Codex nao chegou a caixa de mensagem')
+    r.abriu = true
+    r.pronto = firme >= 3
+    r.telaAberta = tela().split('\n').filter((l) => l.trim()).slice(-14)
+    if (!r.pronto) throw new Error('o Codex nao chegou a caixa de mensagem')
     await prova.foto('1-aberto')
   })
 
@@ -56,18 +73,42 @@
     if (!r.pronto || r.erros.length > 0) return
     // o Codex ainda sobe o servidor do Mãozinha logo depois de abrir: espera antes de digitar
     await espera(4000)
-    await window.lousa.terminais.escrever('x1', 'Responda apenas com a palavra ok, sem usar ferramentas.')
-    await espera(1000)
-    // o Enter logo depois de abrir as vezes nao pega: repete ate o estado chegar (no maximo 2)
-    for (let i = 0; i < 2 && !r.trabalhou; i++) {
-      await window.lousa.terminais.escrever('x1', '\r')
-      r.trabalhou = await ate(() => r.estados.includes('trabalhando'), 60)
-      r.enters = i + 1
+    const MENSAGEM = 'Responda apenas com a palavra ok, sem usar ferramentas.'
+    await window.lousa.terminais.escrever('x1', MENSAGEM)
+    await espera(1500)
+    r.antesDoEnter = texto('x1').split('\n').filter((l) => l.trim()).slice(-14)
+    const naPasta = /pasta-demo/i.test(texto('x1'))
+    const naCaixa = texto('x1').includes('Responda apenas com a palavra ok')
+    if (!naPasta || !naCaixa || /redacao/i.test(texto('x1'))) {
+      throw new Error(`tela fora do esperado antes do Enter (pasta: ${naPasta}, caixa: ${naCaixa}); nenhuma tecla dada`)
     }
+    // UM Enter so: um segundo, se a tela tivesse ido para outra conversa, mandaria a mensagem para la
+    await window.lousa.terminais.escrever('x1', '\r')
+    r.enters = 1
+    r.trabalhou = await ate(() => r.estados.includes('trabalhando'), 80)
+    r.depoisDoEnter = texto('x1').split('\n').filter((l) => l.trim()).slice(-14)
     await prova.foto('2-trabalhando')
     r.terminou = await ate(() => r.estados.at(-1) === 'terminou', 480)
     await espera(1500)
     await prova.foto('3-fim')
+  })
+
+  await passo('trocar modelo', async () => {
+    if (!r.terminou || r.erros.length > 0) return
+    const conversa = await window.lousa.lousa.carregar().then((e) => e.quadros.find((q) => q.id === 'x1')?.sessaoId).catch(() => null)
+    r.conversa = conversa ?? null
+    r.quandoTroca = await window.lousa.agentes.ajustar('x1', { modeloCodex: 'gpt-6.2-sol', esforcoCodex: 'low' })
+    // o main fecha e a tela abre de novo; o Codex retomado mostra o modelo no cabecalho
+    // o comando digitado tambem tem "gpt-6.2-sol": so vale o rodape do Codex ("GPT-6.2-Sol low · <pasta>") e a
+    // resposta antiga ("ok") de volta na tela, sinal de que e a mesma conversa
+    const rodape = () => /GPT-6\.2-Sol\s+\w+\s+·/i.test(texto('x1'))
+    const mesmaConversa = () => /Responda apenas com a palavra ok/.test(texto('x1')) && !/Resuming session/.test(texto('x1'))
+    r.reabriu = await ate(() => rodape() && mesmaConversa(), 400)
+    r.rodapeNovo = rodape()
+    r.mesmaConversa = mesmaConversa()
+    await espera(1500)
+    await prova.foto('4-reaberto')
+    r.telaReaberta = texto('x1').split('\n').filter((l) => l.trim()).slice(0, 14)
   })
 
   r.painel = paineis.at(-1) ?? null
@@ -75,6 +116,6 @@
   r.comLimites = !!r.painel?.limites?.cincoHoras
   r.uso = usos.find((u) => u.perfilId === 'cx:codex-pessoal') ?? null
   r.tela = texto('x1').split('\n').filter((l) => l.trim()).slice(-12)
-  r.ok = r.erros.length === 0 && r.trabalhou && r.terminou && r.comModelo && r.comLimites && !!r.uso
+  r.ok = r.erros.length === 0 && r.trabalhou && r.terminou && r.comModelo && r.comLimites && !!r.uso && r.quandoTroca === 'agora' && r.reabriu
   return r
 })()
