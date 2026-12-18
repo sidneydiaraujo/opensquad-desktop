@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { PainelAgente } from '../../../shared/model'
 import type { LidoDoGancho } from '../estadoPorGancho'
-import { acharArquivoDaSessao, idDoArquivo, mesmaPasta, pastasRecentes } from './arquivos'
+import { acharArquivoDaSessao, conversaPrincipal, idDoArquivo, mesmaPasta, pastasRecentes } from './arquivos'
 import { VigiaCodex, type DiscoCodex } from './vigia'
 
 const HOME = 'C:\\h\\.codex-x'
@@ -10,9 +10,13 @@ const AGORA = new Date(2026, 11, 15, 14, 0).getTime()
 const HOJE = pastasRecentes(HOME, AGORA)[0] ?? ''
 const ID1 = '01a27ad1-99bc-7f41-a76e-3d321ec18379'
 const ID2 = '01a27ad1-99bc-7f41-a76e-3d321ec18380'
+const ID3 = '01a27ad1-99bc-7f41-a76e-3d321ec18381'
 const nome = (id: string): string => `rollout-2026-12-15T14-48-12-${id}.jsonl`
 
 const meta = (id: string, cwd: string): string => `${JSON.stringify({ type: 'session_meta', payload: { id, cwd } })}\n`
+/** O revisor "codex-auto-review": subagente na mesma pasta, com a conversa que o chamou. */
+const revisor = (id: string, cwd: string, pai: string): string =>
+  `${JSON.stringify({ type: 'session_meta', payload: { id, cwd, parent_thread_id: pai, source: { subagent: { other: 'guardian' } } } })}\n`
 const ev = (payload: object): string => `${JSON.stringify({ type: 'event_msg', payload })}\n`
 
 function discoFalso(): DiscoCodex & { arquivos: Map<string, string> } {
@@ -61,6 +65,17 @@ describe('arquivos do Codex', () => {
     expect(acharArquivoDaSessao(HOME, ID2, disco)).toBe(antigo)
     expect(acharArquivoDaSessao(HOME, ID1, disco)).toBeNull()
   })
+
+  it('conversa a retomar: a propria; a de quem chamou o revisor; null se sumiu', () => {
+    const { disco } = montar()
+    disco.arquivos.set(join(HOJE, nome(ID1)), meta(ID1, 'C:\\p'))
+    disco.arquivos.set(join(HOJE, nome(ID3)), revisor(ID3, 'C:\\p', ID1))
+    disco.arquivos.set(join(HOJE, nome(ID2)), revisor(ID2, 'C:\\p', '01a27ad1-0000-7f41-a76e-3d321ec18300'))
+    expect(conversaPrincipal(HOME, ID1, disco)).toBe(ID1)
+    expect(conversaPrincipal(HOME, ID3, disco)).toBe(ID1)
+    expect(conversaPrincipal(HOME, ID2, disco)).toBeNull() // o pai nao existe mais
+    expect(conversaPrincipal(HOME, '01a27ad1-1111-7f41-a76e-3d321ec18300', disco)).toBeNull()
+  })
 })
 
 describe('VigiaCodex', () => {
@@ -83,6 +98,42 @@ describe('VigiaCodex', () => {
     vigia.passo()
     expect(estados.at(-1)).toEqual(['q1', { aviso: { estado: 'terminou', mensagem: 'ok' } }])
     expect(paineis.at(-1)?.[1].limites?.cincoHoras).toEqual({ usado: 9, zeraEm: null })
+  })
+
+  it('o revisor na mesma pasta nao vira a conversa do quadro nem avisa terminou', () => {
+    const { disco, vigia, estados, sessoes } = montar()
+    vigia.acompanhar('q1', { home: HOME, cwd: 'C:\\proj' })
+    disco.arquivos.set(join(HOJE, nome(ID1)), meta(ID1, 'C:\\proj') + ev({ type: 'task_started' }))
+    vigia.passo()
+    disco.arquivos.set(join(HOJE, nome(ID3)), revisor(ID3, 'C:\\proj', ID1) + ev({ type: 'task_started' }) + ev({ type: 'task_complete' }))
+    vigia.passo()
+    expect(sessoes).toEqual([['q1', ID1]])
+    expect(estados).toEqual([['q1', { aviso: { estado: 'trabalhando' } }]])
+  })
+
+  it('o /compact pedido pelo Mãozinha termina em parado, sem alarme; o turno seguinte volta a avisar', () => {
+    const { disco, vigia, estados } = montar()
+    vigia.acompanhar('q1', { home: HOME, cwd: 'C:\\proj' })
+    const arquivo = join(HOJE, nome(ID1))
+    const mais = (s: string): void => void disco.arquivos.set(arquivo, (disco.arquivos.get(arquivo) ?? '') + s)
+    mais(meta(ID1, 'C:\\proj'))
+    vigia.passo()
+    vigia.pediuCompactar('q1')
+    mais(ev({ type: 'task_started' }) + `${JSON.stringify({ type: 'compacted', payload: {} })}\n` + ev({ type: 'task_complete' }))
+    vigia.passo()
+    expect(estados.at(-1)).toEqual(['q1', { aviso: { estado: 'parado' } }])
+    mais(ev({ type: 'task_started' }) + ev({ type: 'task_complete' }))
+    vigia.passo()
+    expect(estados.at(-1)).toEqual(['q1', { aviso: { estado: 'terminou' } }])
+  })
+
+  it('compactar pedido que nao aconteceu nao engole o proximo terminou', () => {
+    const { disco, vigia, estados } = montar()
+    vigia.acompanhar('q1', { home: HOME, cwd: 'C:\\proj' })
+    vigia.pediuCompactar('q1')
+    disco.arquivos.set(join(HOJE, nome(ID1)), meta(ID1, 'C:\\proj') + ev({ type: 'task_complete' }))
+    vigia.passo()
+    expect(estados).toEqual([['q1', { aviso: { estado: 'terminou' } }]])
   })
 
   it('linha pela metade espera o resto no proximo passo', () => {
@@ -120,11 +171,12 @@ describe('VigiaCodex', () => {
   })
 
   it('retomada: o historico so enche o painel; o estado vem do que chega depois', () => {
-    const { disco, vigia, estados, paineis } = montar()
+    const { disco, vigia, estados, paineis, sessoes } = montar()
     const antigo = join(HOME, 'sessions', '2026', '11', '02', nome(ID2))
     disco.arquivos.set(antigo, meta(ID2, 'C:\\proj') + ev({ type: 'thread_settings_applied', thread_settings: { model: 'gpt-x' } }) + ev({ type: 'task_complete' }))
     vigia.acompanhar('q1', { home: HOME, cwd: 'C:\\proj', sessaoId: ID2 })
     expect(estados).toEqual([])
+    expect(sessoes).toEqual([['q1', ID2]]) // fica guardada no quadro
     expect(paineis.at(-1)?.[1].modelo).toEqual({ id: 'gpt-x', nome: 'gpt-x' })
     disco.arquivos.set(antigo, `${disco.arquivos.get(antigo)}${ev({ type: 'task_started' })}`)
     vigia.passo()

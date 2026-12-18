@@ -203,6 +203,23 @@ describe('ServicoTerminais', () => {
     ])
   })
 
+  it('/compact do Codex (D103): o terminou que fecha o turno vira parado, pelo OSC ou pela vigia; o seguinte avisa', () => {
+    const { servico, ptys, estados } = montar()
+    servico.abrir({ ...pedido, status: true })
+    servico.compactando('t1')
+    ptys[0]!.emitir(']7501;state=working')
+    ptys[0]!.emitir(']7501;state=done') // o OSC do Codex chega primeiro
+    servico.anotarAviso('t1', { estado: 'parado' }) // a vigia, que tambem sabe do compact
+    servico.anotarAviso('t1', { estado: 'trabalhando' })
+    servico.anotarAviso('t1', { estado: 'terminou' })
+    expect(estados).toEqual([
+      ['t1', { estado: 'trabalhando' }],
+      ['t1', { estado: 'parado' }],
+      ['t1', { estado: 'trabalhando' }],
+      ['t1', { estado: 'terminou' }],
+    ])
+  })
+
   it('trabalhando e quieto por 30 s: parado (Esc e Ctrl+C nao avisam); saida nova recomeca a contar', () => {
     let relogio = 0
     const { servico, ptys, estados } = montar(undefined, () => relogio)

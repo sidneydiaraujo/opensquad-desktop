@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { AvisoAgente, Quadro } from '../../shared/model'
-import { compactar, GUARDAR_CAIXA, mostraMenuDoCompact, TEXTO_SEM_MENU, type DepsCompactar } from './compactar'
+import { compactar, GUARDAR_CAIXA, mostraMenuDoCompact, mostraMenuDoCompactCodex, TEXTO_SEM_MENU, type DepsCompactar } from './compactar'
 
 function deps(
   tipo: Quadro['tipo'],
   aviso: AvisoAgente | null,
-  { aberto = true, pronto = false, claude = true, menu = true } = {},
+  { aberto = true, pronto = false, claude = true, menu = true, codex = false } = {},
 ): DepsCompactar & { escrito: string[] } {
   const escrito: string[] = []
   return {
@@ -15,6 +15,8 @@ function deps(
     aviso: () => aviso,
     pronto: () => pronto,
     temClaude: async () => claude,
+    ehCodex: () => codex,
+    aoCompactarCodex: (id) => escrito.push(`[avisou a vigia ${id}]`),
     escrever: (_id, dados) => escrito.push(dados),
     esperar: async () => {},
     // marca quando a Lousa passou a olhar a saida: tem de ser antes de digitar o /compact
@@ -71,6 +73,32 @@ describe('compactar', () => {
   it('terminal comum ou terminal fechado: recusa', async () => {
     await expect(compactar(deps('terminal', { estado: 'parado' }), 'q1')).rejects.toThrow('Só um agente')
     await expect(compactar(deps('agente', { estado: 'parado' }, { aberto: false }), 'q1')).rejects.toThrow('não está aberto')
+  })
+})
+
+describe('compactar no Codex (T48.8)', () => {
+  it('parado: o /compact do proprio Codex, a vigia avisada antes do Enter, sem Ctrl+S e sem procurar o claude.exe', async () => {
+    const d = deps('agente', { estado: 'terminou' }, { codex: true, claude: false })
+    await compactar(d, 'q1')
+    expect(d.escrito).toEqual(['[olhando]', '/compact', '[avisou a vigia q1]', '\r'])
+  })
+
+  it('sem o menu (rascunho na caixa ou Codex fechado): apaga o que digitou, nao aperta Enter', async () => {
+    const d = deps('agente', { estado: 'parado' }, { codex: true, menu: false })
+    await expect(compactar(d, 'q1')).rejects.toThrow(TEXTO_SEM_MENU)
+    expect(d.escrito).toEqual(['[olhando]', '/compact', '\x7f'.repeat(8)])
+  })
+
+  it('trabalhando: recusa e nao escreve nada', async () => {
+    const d = deps('agente', { estado: 'trabalhando' }, { codex: true })
+    await expect(compactar(d, 'q1')).rejects.toThrow('Espere o agente parar')
+    expect(d.escrito).toEqual([])
+  })
+
+  it('acha a descricao do /compact do Codex, mesmo cortada pelo quadro estreito', () => {
+    const esc = String.fromCharCode(27)
+    expect(mostraMenuDoCompactCodex(`${esc}[1m/compact${esc}[0m   ${esc}[2msummarize conversation to prev…`)).toBe(true)
+    expect(mostraMenuDoCompactCodex('rascunho/compact')).toBe(false)
   })
 })
 

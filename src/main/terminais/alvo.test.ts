@@ -91,7 +91,7 @@ describe('resolverAlvo: quadro', () => {
   })
 
   it('Codex com conversa guardada retoma so se ela ainda esta na conta (T48.3); a vigia recebe a pasta da conta', () => {
-    const comArquivo: DepsAlvo = { ...deps, existeSessaoCodex: (home, id) => home === 'C:\\cx:x' && id === SESSAO }
+    const comArquivo: DepsAlvo = { ...deps, sessaoCodex: (home, id) => (home === 'C:\\cx:x' && id === SESSAO ? id : null) }
     const r = resolverAlvo({ tipo: 'quadro', quadroId: 'q14' }, comArquivo)
     expect(r.comandoInicial).toBe(`codex resume --disable tui_workspace -c check_for_update_on_startup=false ${SESSAO}\r`)
     expect(r.codex).toEqual({ home: 'C:\\cx:x', sessaoId: SESSAO })

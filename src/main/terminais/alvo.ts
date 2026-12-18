@@ -30,8 +30,8 @@ export interface DepsAlvo {
   obterRepo(id: string): Repo
   /** A conversa do quadro ja esta gravada na pasta desta conta? */
   existeSessao(configDir: string, sessaoId: string): boolean
-  /** A conversa do Codex ainda esta na pasta desta conta (T48.3)? */
-  existeSessaoCodex?(home: string, sessaoId: string): boolean
+  /** A conversa do Codex a retomar (T48.3): a guardada, ou a principal se a guardada for de um subagente; null = sumiu. */
+  sessaoCodex?(home: string, sessaoId: string): string | null
   /** Grava o settings da linha de status do agente (T17.2) e devolve o caminho; null = sem painel. */
   settingsDoAgente?(quadroId: string, somenteLeitura?: string[], lembrete?: string): string | null
   /** Garante o KANBAN.md do projeto (D52) e devolve a regra para o agente; null = sem kanban. */
@@ -50,7 +50,7 @@ function comandoDoQuadro(quadro: Quadro, perfil: Perfil, deps: DepsAlvo): DoComa
   // todo agente garante o kanban do projeto e recebe a regra (o Codex pelo developer_instructions, T48.2)
   const regra = deps.kanbanDoQuadro?.(quadro) ?? null
   if (!ehClaude(perfil.provedor)) {
-    const retomar = quadro.sessaoId && deps.existeSessaoCodex?.(perfil.configDir, quadro.sessaoId) ? quadro.sessaoId : undefined
+    const retomar = (quadro.sessaoId && deps.sessaoCodex?.(perfil.configDir, quadro.sessaoId)) || undefined
     return codexDoQuadro(quadro, regra, deps, { home: perfil.configDir, ...(retomar ? { sessaoId: retomar } : {}) })
   }
   const sessao = quadro.sessaoId

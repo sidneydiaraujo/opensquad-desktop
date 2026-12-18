@@ -1,6 +1,7 @@
 // Compactar a conversa de um agente (T18.1, D24). A tela so manda o id do quadro; o texto que vai
 // para o terminal e fixo e quem decide se pode e o main, pelo ultimo estado do OSC 7501 e pelo
-// sinal de pronto (D49), e so com o claude.exe rodando (sem ele, o texto cairia no PowerShell).
+// sinal de pronto (D49), e so com o claude.exe rodando (sem ele, o texto cairia no PowerShell). O Codex compacta pelo
+// proprio /compact dele (T48.8): nao ha como conferir o processo, mas sem o menu do comando nada e enviado.
 import { podeDigitar } from '../../shared/compactar'
 import { GUARDAR_CAIXA, PAUSA_ENTER_MS, TEXTO_MENU_COMPACT } from '../../shared/contratoClaude'
 import { apertarEnter } from '../../shared/digitar'
@@ -29,8 +30,21 @@ const SEQUENCIA = new RegExp(`${ESC}(\\][^${BEL}]*${BEL}|\\[[0-9;?<>=]*[ -/]*[@-
  * com "/" e o menu nao abre: a Lousa nao aperta Enter.
  */
 export function mostraMenuDoCompact(saida: string): boolean {
-  return saida.replace(SEQUENCIA, ' ').replace(/\s+/g, ' ').includes(TEXTO_MENU_COMPACT)
+  return semSequencias(saida).includes(TEXTO_MENU_COMPACT)
 }
+
+/**
+ * O menu de comandos do Codex 0.175 com o /compact: "summarize conversation to prevent hitting the context limit". Com
+ * o quadro estreito a frase pode vir cortada; o comeco basta. Com um rascunho na caixa, o "/compact" vai para o fim
+ * dele e o menu nao abre.
+ */
+export const TEXTO_MENU_COMPACT_CODEX = 'summarize conversation'
+
+export function mostraMenuDoCompactCodex(saida: string): boolean {
+  return semSequencias(saida).includes(TEXTO_MENU_COMPACT_CODEX)
+}
+
+const semSequencias = (saida: string): string => saida.replace(SEQUENCIA, ' ').replace(/\s+/g, ' ')
 
 export interface DepsCompactar {
   quadro(quadroId: string): Quadro
@@ -41,32 +55,50 @@ export interface DepsCompactar {
   pronto(terminalId: string): boolean
   /** O claude.exe ainda roda no terminal? Ele nao avisa quando sai (D39). */
   temClaude(terminalId: string): Promise<boolean>
+  /** O quadro e de uma conta Codex (T48.8)? */
+  ehCodex(quadroId: string): boolean
+  /** O Codex vai compactar: o fim desse turno nao e um "terminou" (vigia do Codex). */
+  aoCompactarCodex(quadroId: string): void
   escrever(terminalId: string, dados: string): void
   esperar(ms: number): Promise<void>
   /** Espera a saida do terminal satisfazer `achou` em ate `ms` (so o que chega daqui para a frente). */
   aguardarSaida(terminalId: string, achou: (saida: string) => boolean, ms: number): Promise<boolean>
 }
 
+/** Digita /compact e espera o menu; sem menu, apaga o que digitou e devolve false. */
+async function digitarComando(deps: DepsCompactar, id: string, achou: (saida: string) => boolean): Promise<boolean> {
+  const menu = deps.aguardarSaida(id, achou, ESPERA_MENU_MS)
+  deps.escrever(id, COMANDO)
+  if (await menu) return true
+  deps.escrever(id, APAGAR)
+  return false
+}
+
+const enter = (deps: DepsCompactar, id: string): Promise<void> =>
+  apertarEnter({ escrever: (dados) => deps.escrever(id, dados), esperar: deps.esperar })
+
 /**
- * Guarda a caixa (Ctrl+S), digita `/compact` e so aperta Enter se o menu do comando aparecer. Sem
- * menu, apaga o que digitou e aperta Ctrl+S de novo: a caixa volta como estava. Lanca com a frase
- * para a tela se nao puder.
+ * Claude: guarda a caixa (Ctrl+S), digita `/compact` e so aperta Enter se o menu do comando aparecer. Sem menu, apaga
+ * o que digitou e aperta Ctrl+S de novo: a caixa volta como estava. Codex: o rascunho fica na caixa (o comando vai
+ * para o fim dele e o menu nao abre). Lanca com a frase para a tela se nao puder.
  */
 export async function compactar(deps: DepsCompactar, quadroId: string): Promise<void> {
   const quadro = deps.quadro(quadroId)
   if (quadro.tipo !== 'agente') throw new Error('Só um agente compacta a conversa')
   if (!deps.aberto(quadro.id)) throw new Error('O terminal do agente não está aberto')
   if (!podeDigitar(deps.aviso(quadro.id)?.estado, deps.pronto(quadro.id))) throw new Error('Espere o agente parar')
+  if (deps.ehCodex(quadro.id)) {
+    if (!(await digitarComando(deps, quadro.id, mostraMenuDoCompactCodex))) throw new Error(TEXTO_SEM_MENU)
+    deps.aoCompactarCodex(quadro.id)
+    return enter(deps, quadro.id)
+  }
   if (!(await deps.temClaude(quadro.id))) throw new Error('O Claude não está rodando neste quadro')
   deps.escrever(quadro.id, GUARDAR_CAIXA)
   await deps.esperar(PAUSA_ENTER_MS)
-  const menu = deps.aguardarSaida(quadro.id, mostraMenuDoCompact, ESPERA_MENU_MS)
-  deps.escrever(quadro.id, COMANDO)
-  if (!(await menu)) {
-    deps.escrever(quadro.id, APAGAR)
+  if (!(await digitarComando(deps, quadro.id, mostraMenuDoCompact))) {
     await deps.esperar(PAUSA_ENTER_MS)
     deps.escrever(quadro.id, GUARDAR_CAIXA)
     throw new Error(TEXTO_SEM_MENU)
   }
-  await apertarEnter({ escrever: (dados) => deps.escrever(quadro.id, dados), esperar: deps.esperar })
+  await enter(deps, quadro.id)
 }

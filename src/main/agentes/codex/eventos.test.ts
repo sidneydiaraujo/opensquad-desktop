@@ -9,6 +9,16 @@ describe('lerLinhaCodex', () => {
     expect(lerLinhaCodex(linha)).toEqual({ sessao: { id: 'abc', cwd: 'C:\\p' } })
   })
 
+  it('session_meta de subagente (o revisor) nao e conversa do quadro: so diz quem chamou', () => {
+    const fonte = { subagent: { other: 'guardian' } }
+    const linha = JSON.stringify({ type: 'session_meta', payload: { id: 'r', cwd: 'C:\\p', parent_thread_id: 'abc', source: fonte } })
+    expect(lerLinhaCodex(linha)).toEqual({ subagente: { pai: 'abc' } })
+    const semPai = JSON.stringify({ type: 'session_meta', payload: { id: 'r', cwd: 'C:\\p', source: fonte } })
+    expect(lerLinhaCodex(semPai)).toEqual({ subagente: { pai: null } })
+    const cli = JSON.stringify({ type: 'session_meta', payload: { id: 'abc', cwd: 'C:\\p', source: 'cli' } })
+    expect(lerLinhaCodex(cli)).toEqual({ sessao: { id: 'abc', cwd: 'C:\\p' } })
+  })
+
   it('inicio, fim e interrupcao do turno viram trabalhando, terminou e parado', () => {
     expect(lerLinhaCodex(evento({ type: 'task_started' }))).toEqual({ estado: { aviso: { estado: 'trabalhando' } } })
     expect(lerLinhaCodex(evento({ type: 'task_complete', last_agent_message: 'Pronto.\n\nFeito' }))).toEqual({

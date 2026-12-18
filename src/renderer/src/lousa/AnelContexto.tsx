@@ -83,7 +83,7 @@ function PerguntaCompactar({
     >
       <span>Compactar a conversa agora?</span>
       <small className="apagado">
-        O Claude resume o que já foi dito e libera espaço.
+        O agente resume o que já foi dito e libera espaço.
       </small>
       {erro && <small className="anel-erro">{erro}</small>}
       <span className="anel-botoes">

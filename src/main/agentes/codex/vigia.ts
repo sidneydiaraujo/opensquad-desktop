@@ -5,18 +5,15 @@
 import { join } from 'node:path'
 import type { PainelAgente } from '../../../shared/model'
 import type { LidoDoGancho } from '../estadoPorGancho'
-import { acharArquivoDaSessao, idDoArquivo, mesmaPasta, pastasRecentes, type ListarPastas } from './arquivos'
+import { acharArquivoDaSessao, idDoArquivo, mesmaPasta, pastasRecentes, primeiraLinha, type LerArquivo, type ListarPastas } from './arquivos'
 import { lerLinhaCodex } from './eventos'
 
-/** A primeira linha (session_meta) leva as instrucoes base inteiras: pode passar de 64 KB. */
-const PRIMEIRA_LINHA = [64 * 1024, 2 * 1024 * 1024]
 /** Por passo, no maximo isto do arquivo (uma conversa retomada pode ter muitos MB). */
 const MAIOR_LEITURA = 4 * 1024 * 1024
 const NOVA_LINHA = 10
 
-export interface DiscoCodex extends ListarPastas {
+export interface DiscoCodex extends ListarPastas, LerArquivo {
   tamanho(arquivo: string): number | null // nao existe -> null
-  ler(arquivo: string, inicio: number, fim: number): Buffer
 }
 
 export interface DepsVigiaCodex {
@@ -40,6 +37,28 @@ interface Acompanhado {
   /** Arquivos das pastas recentes que ja foram vistos (os de antes de abrir nunca sao desta conversa). */
   conhecidos: Set<string>
   painel: Painel
+  /** O /compact que o Mãozinha digitou (T48.8): pedido, depois feito; o fim desse turno vira parado, sem alarme. */
+  compactacao: 'nenhuma' | 'pedida' | 'feita'
+}
+
+/** As linhas inteiras de um bloco: o painel juntado e o ultimo estado. */
+function lerLinhas(a: Acompanhado, texto: string, painel: Painel): { painel: Painel; estado: LidoDoGancho | undefined } {
+  let estado: LidoDoGancho | undefined
+  for (const linha of texto.split('\n')) {
+    const lido = lerLinhaCodex(linha)
+    if (lido.painel) painel = { ...painel, ...lido.painel }
+    estado = comCompactacao(a, lido) ?? estado
+  }
+  return { painel, estado }
+}
+
+/** O estado que sai de uma linha, conforme a compactacao pedida. */
+function comCompactacao(a: Acompanhado, lido: ReturnType<typeof lerLinhaCodex>): LidoDoGancho | undefined {
+  if (lido.compactou && a.compactacao === 'pedida') a.compactacao = 'feita'
+  if (!lido.estado || lido.estado.aviso.estado !== 'terminou') return lido.estado
+  const feita = a.compactacao === 'feita'
+  a.compactacao = 'nenhuma'
+  return feita ? { aviso: { estado: 'parado' } } : lido.estado
 }
 
 export class VigiaCodex {
@@ -51,13 +70,21 @@ export class VigiaCodex {
   acompanhar(quadroId: string, p: { home: string; cwd: string; sessaoId?: string }): void {
     const conhecidos = new Set<string>()
     for (const pasta of pastasRecentes(p.home, this.deps.agora())) for (const nome of this.deps.disco.listar(pasta)) conhecidos.add(join(pasta, nome))
-    const a: Acompanhado = { home: p.home, cwd: p.cwd, arquivo: null, posicao: 0, resto: Buffer.alloc(0), conhecidos, painel: VAZIO }
+    const a: Acompanhado = { home: p.home, cwd: p.cwd, arquivo: null, posicao: 0, resto: Buffer.alloc(0), conhecidos, painel: VAZIO, compactacao: 'nenhuma' }
     this.quadros.set(quadroId, a)
     const arquivo = p.sessaoId ? acharArquivoDaSessao(p.home, p.sessaoId, this.deps.disco) : null
-    if (!arquivo) return
+    if (!arquivo || !p.sessaoId) return
     a.arquivo = arquivo
+    // a conversa retomada fica guardada no quadro (corrige o id de um revisor guardado antes da 0.5.9)
+    this.deps.aoSessao(quadroId, p.sessaoId)
     // o historico so preenche o painel (modelo, limites); o estado dele ja passou
     this.lerNovo(quadroId, a, false)
+  }
+
+  /** O Mãozinha vai apertar Enter no /compact deste quadro. */
+  pediuCompactar(quadroId: string): void {
+    const a = this.quadros.get(quadroId)
+    if (a) a.compactacao = 'pedida'
   }
 
   esquecer(quadroId: string): void {
@@ -90,9 +117,10 @@ export class VigiaCodex {
       for (const nome of this.deps.disco.listar(pasta).sort()) {
         const arquivo = join(pasta, nome)
         if (a.conhecidos.has(arquivo) || !idDoArquivo(nome)) continue
-        const linha = this.primeiraLinha(arquivo)
+        const linha = primeiraLinha(this.deps.disco, arquivo)
         if (linha === null) continue // o Codex ainda esta escrevendo: tenta no proximo passo
         a.conhecidos.add(arquivo)
+        // o revisor (subagente) grava a conversa dele na mesma pasta: nao e um /new do quadro
         const sessao = lerLinhaCodex(linha).sessao
         if (!sessao || !mesmaPasta(sessao.cwd, a.cwd) || this.tomado(arquivo, quadroId)) continue
         a.arquivo = arquivo
@@ -101,16 +129,6 @@ export class VigiaCodex {
         this.deps.aoSessao(quadroId, sessao.id)
       }
     }
-  }
-
-  private primeiraLinha(arquivo: string): string | null {
-    for (const n of PRIMEIRA_LINHA) {
-      const buf = this.deps.disco.ler(arquivo, 0, n)
-      const fim = buf.indexOf(NOVA_LINHA)
-      if (fim >= 0) return buf.subarray(0, fim).toString('utf8')
-      if (buf.length < n) return null
-    }
-    return null
   }
 
   private lerNovo(quadroId: string, a: Acompanhado, comEstado: boolean): void {
@@ -130,11 +148,9 @@ export class VigiaCodex {
       const ultimaQuebra = bloco.lastIndexOf(NOVA_LINHA)
       a.resto = ultimaQuebra < 0 ? bloco : bloco.subarray(ultimaQuebra + 1)
       if (ultimaQuebra < 0) continue
-      for (const linha of bloco.subarray(0, ultimaQuebra).toString('utf8').split('\n')) {
-        const lido = lerLinhaCodex(linha)
-        if (lido.painel) painel = { ...painel, ...lido.painel }
-        if (lido.estado) ultimoEstado = lido.estado
-      }
+      const lido = lerLinhas(a, bloco.subarray(0, ultimaQuebra).toString('utf8'), painel)
+      painel = lido.painel
+      ultimoEstado = lido.estado ?? ultimoEstado
     }
     // varios eventos no mesmo passo: vale o ultimo (trabalhando -> terminou vira so terminou)
     if (comEstado && ultimoEstado) this.deps.aoEstado(quadroId, ultimoEstado)

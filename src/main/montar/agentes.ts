@@ -196,7 +196,7 @@ function montarPonte(
   })
 }
 
-function compactarCom(b: Base): (quadroId: string) => Promise<void> {
+function compactarCom(b: Base, vigiaCodex: () => VigiaCodex): (quadroId: string) => Promise<void> {
   return (quadroId) =>
     compactar(
       {
@@ -205,6 +205,12 @@ function compactarCom(b: Base): (quadroId: string) => Promise<void> {
         aviso: (id) => b.terminais.aviso(id),
         pronto: (id) => b.terminais.pronto(id),
         temClaude: b.temClaude,
+        ehCodex: (id) => ehDoCodex(b, id),
+        // o Codex avisa o fim do turno pelo OSC 7501 e pelo arquivo da conversa: os dois sabem do /compact
+        aoCompactarCodex: (id) => {
+          b.terminais.compactando(id)
+          vigiaCodex().pediuCompactar(id)
+        },
         escrever: (id, dados) => b.terminais.escrever(id, dados),
         esperar: b.esperar,
         aguardarSaida: (id, achou, ms) => b.terminais.aguardarSaida(id, achou, ms),
@@ -224,7 +230,8 @@ export function montarAgentes(b: Base, doTime: Tomada<DoTime>): Agentes {
   // o compactar sozinho nasce depois da ponte (le o % dela); o aviso do gancho so chega com tudo montado
   const aoCompactou = (id: string): void => compactarSozinho.aoCompactou(id)
   const agentes = montarPonte(b, { ajustes, usos, ondeEscreve, projetos: montarProjetos(b), doTime, aoCompactou })
-  const compactarAgora = compactarCom(b)
+  // a vigia do Codex nasce depois (precisa do doTime); o compactar so a chama num clique
+  const compactarAgora = compactarCom(b, () => codex)
   const compactarSozinho = new CompactarSozinho({
     usado: (id) => agentes.ultimo(id)?.contexto?.usado ?? null,
     ocupado: (id) => ajustes.pendente(id),

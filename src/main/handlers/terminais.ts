@@ -7,7 +7,7 @@ import { handle } from '../ipc'
 import { prepararKanban } from '../kanban/disco'
 import { ARQUIVO_KANBAN } from '../kanban/kanban'
 import { montarAmbiente } from '../perfis/ambiente'
-import { acharArquivoDaSessao } from '../agentes/codex/arquivos'
+import { conversaPrincipal } from '../agentes/codex/arquivos'
 import { discoDoCodex } from '../montar/codex'
 import { acharSessao } from '../quadros/sessoes'
 import { resolverAlvo } from '../terminais/alvo'
@@ -44,7 +44,7 @@ export function registrarHandlersTerminais(
       obterQuadro: (id) => quadros.comSessao(id),
       obterRepo: (id) => repos.obter(id),
       existeSessao: (configDir, sessaoId) => acharSessao(configDir, sessaoId) !== null,
-      existeSessaoCodex: (home, sessaoId) => acharArquivoDaSessao(home, sessaoId, discoDoCodex) !== null,
+      sessaoCodex: (home, sessaoId) => conversaPrincipal(home, sessaoId, discoDoCodex),
       // linha de status do agente (T17.2): grava o settings em <userData>\agentes
       settingsDoAgente: (quadroId, somenteLeitura, lembrete) => agentes.preparar(quadroId, somenteLeitura, lembrete),
       // a ferramenta de criar colegas (A19): url e chave do servidor do Mãozinha, so neste PC

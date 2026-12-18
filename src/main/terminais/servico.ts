@@ -49,6 +49,8 @@ interface Terminal {
   ouvintes: Descartavel[]
   leitor: LeitorStatus | null
   aviso: AvisoAgente | null
+  /** O Mãozinha deu Enter num /compact do Codex (D103): o "terminou" desse turno vira parado, sem alarme. */
+  compactando?: boolean
   /** O Claude ja desenhou a linha de status neste terminal (D49): pronto para receber. */
   pronto: boolean
   /** Quando chegou a ultima saida (ms): trabalhando, o Claude redesenha a tela sem parar (D63). */
@@ -114,11 +116,24 @@ export class ServicoTerminais {
     if (!t.leitor) return
     const { perguntas, avisos } = t.leitor.ler(dados)
     if (perguntas > 0 && !t.saiu) t.pty.write(respostaEmTeclas())
-    for (const aviso of avisos) {
+    for (const lido of avisos) {
+      const aviso = this.semAlarmeDoCompact(t, lido)
       if (mesmoAviso(t.aviso, aviso)) continue
       t.aviso = aviso
       this.ouvintes.aoEstado?.(terminalId, aviso)
     }
+  }
+
+  /** O proximo "terminou" deste quadro fecha um /compact pedido pelo Mãozinha (Codex, D103). */
+  compactando(terminalId: string): void {
+    const t = this.vivo(terminalId)
+    if (t) t.compactando = true
+  }
+
+  private semAlarmeDoCompact(t: Terminal, aviso: AvisoAgente): AvisoAgente {
+    if (!t.compactando || aviso.estado !== 'terminou') return aviso
+    t.compactando = false
+    return { estado: 'parado' }
   }
 
   /**
@@ -129,6 +144,7 @@ export class ServicoTerminais {
   anotarAviso(terminalId: string, aviso: AvisoAgente, seEstiver?: readonly AvisoAgente['estado'][]): void {
     const t = this.vivo(terminalId)
     if (!t?.leitor) return
+    aviso = this.semAlarmeDoCompact(t, aviso)
     if (t.aviso && t.aviso.estado === aviso.estado && t.aviso.motivo === aviso.motivo) return
     if (seEstiver && !(t.aviso && seEstiver.includes(t.aviso.estado))) return
     t.aviso = aviso

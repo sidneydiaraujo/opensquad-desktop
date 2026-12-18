@@ -13,6 +13,13 @@ const JANELA_SEMANA_MIN = 10080
 export interface LidoDoCodex {
   /** Da primeira linha (session_meta): o id para o `codex resume` e a pasta onde a conversa abriu. */
   sessao?: { id: string; cwd: string }
+  /**
+   * A primeira linha e de um subagente (o revisor "codex-auto-review" grava a conversa dele na mesma pasta, com
+   * um turno a cada aprovacao): nao e a conversa do quadro. `pai` = a conversa que o chamou, se veio.
+   */
+  subagente?: { pai: string | null }
+  /** O Codex resumiu a conversa (linha `compacted`): o /compact pedido pelo Mãozinha abre e fecha um turno so disso. */
+  compactou?: true
   estado?: LidoDoGancho
   /** Pedacos do painel (modelo, esforco, contexto, limites); a vigia junta com o anterior. */
   painel?: Partial<Omit<PainelAgente, 'quando'>>
@@ -99,6 +106,14 @@ function doEvento(p: Obj): LidoDoCodex {
   }
 }
 
+/** A primeira linha: a conversa do quadro, ou a de um subagente (o revisor). */
+function daSessao(p: Obj): LidoDoCodex {
+  if (ehObj(p.source) && 'subagent' in p.source) return { subagente: { pai: texto(p.parent_thread_id) ?? null } }
+  const id = texto(p.id)
+  const cwd = texto(p.cwd)
+  return id && cwd ? { sessao: { id, cwd } } : {}
+}
+
 /** Uma linha do arquivo da conversa -> o que muda; linha quebrada ou desconhecida -> {}. */
 export function lerLinhaCodex(linha: string): LidoDoCodex {
   let o: unknown
@@ -107,13 +122,10 @@ export function lerLinhaCodex(linha: string): LidoDoCodex {
   } catch {
     return {}
   }
+  if (ehObj(o) && o.type === 'compacted') return { compactou: true }
   if (!ehObj(o) || !ehObj(o.payload)) return {}
   const p = o.payload
-  if (o.type === 'session_meta') {
-    const id = texto(p.id)
-    const cwd = texto(p.cwd)
-    return id && cwd ? { sessao: { id, cwd } } : {}
-  }
+  if (o.type === 'session_meta') return daSessao(p)
   if (o.type === 'turn_context') {
     const painel = modeloEEsforco(p.model, p.effort ?? p.reasoning_effort)
     return painel ? { painel } : {}

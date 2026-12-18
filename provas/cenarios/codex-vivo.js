@@ -6,7 +6,8 @@
 // quadro reabre com `codex resume <id> -m <modelo>` e a tela mostra o modelo novo.
 // Trava (prova de 15/12: o Enter levou a outra conversa da conta): so um Enter, e so com a pasta da prova e o texto
 // na caixa de mensagem; se a tela mostrar outra pasta, para sem tecla nenhuma. Fotos: 1-aberto, 2-trabalhando,
-// 3-fim, 4-reaberto.
+// 3-fim, 4-reaberto. Por fim (T48.8), o anel compacta pelo /compact do proprio Codex: o fim desse turno vira parado,
+// sem alarme de terminou. Foto 5-compactado.
 ;(async () => {
   const { espera } = prova
   const r = { erros: [], estados: [] }
@@ -40,8 +41,11 @@
     const lista = () => /Agent command center\s+Group/i.test(tela()) || /enter open · n new/i.test(tela())
     const caixa = () => /OpenAI Codex \(v[\d.]+\)/.test(tela()) && /Ask Codex to do anything|\? for shortcuts|context left|default ·/i.test(tela())
     const pronto = () => caixa() && !aviso() && !confianca() && !lista()
+    // prova de 18/12: a caixa aparece e so depois vem a pergunta da pasta. Pronto = caixa firme por 3 s com o arquivo
+    // da conversa ja achado (o painel chegou, como no app), ou por 10 s sem ele
     let firme = 0
-    for (let i = 0; i < 240 && firme < 3; i++) {
+    const basta = () => (paineis.length > 0 ? 3 : 10)
+    for (let i = 0; i < 240 && firme < basta(); i++) {
       await espera(1000)
       if (lista()) throw new Error('o Codex mostrou a lista de conversas da conta; nenhuma tecla dada')
       if (confianca()) {
@@ -62,7 +66,7 @@
       } else firme = pronto() ? firme + 1 : 0
     }
     r.abriu = true
-    r.pronto = firme >= 3
+    r.pronto = firme >= basta()
     r.telaAberta = tela().split('\n').filter((l) => l.trim()).slice(-14)
     if (!r.pronto) throw new Error('o Codex nao chegou a caixa de mensagem')
     await prova.foto('1-aberto')
@@ -74,6 +78,11 @@
     // o Codex ainda sobe o servidor do Mãozinha logo depois de abrir: espera antes de digitar
     await espera(4000)
     const MENSAGEM = 'Responda apenas com a palavra ok, sem usar ferramentas.'
+    // prova de 18/12: a lista de conversas ("Agent command center") abriu sozinha depois da caixa; nao digita nela
+    r.telaAntesDeDigitar = texto('x1').split('\n').filter((l) => l.trim()).slice(-6)
+    if (/Agent command center/i.test(texto('x1')) || !/Ask Codex|\? for shortcuts/.test(texto('x1'))) {
+      throw new Error('a caixa do Codex nao esta na tela antes de digitar; nenhuma tecla dada')
+    }
     await window.lousa.terminais.escrever('x1', MENSAGEM)
     await espera(1500)
     r.antesDoEnter = texto('x1').split('\n').filter((l) => l.trim()).slice(-14)
@@ -111,11 +120,26 @@
     r.telaReaberta = texto('x1').split('\n').filter((l) => l.trim()).slice(0, 14)
   })
 
+  await passo('compactar', async () => {
+    if (!r.reabriu || r.erros.length > 0) return
+    await espera(3000)
+    const antes = r.estados.length
+    await window.lousa.agentes.compactar('x1')
+    r.compactarDigitou = true
+    const depois = () => r.estados.slice(antes)
+    r.compactou = await ate(() => depois().includes('trabalhando') && depois().at(-1) === 'parado', 480)
+    r.estadosDoCompact = depois()
+    await espera(1500)
+    await prova.foto('5-compactado')
+    r.telaCompactada = texto('x1').split('\n').filter((l) => l.trim()).slice(-10)
+  })
+
   r.painel = paineis.at(-1) ?? null
   r.comModelo = !!r.painel?.modelo
   r.comLimites = !!r.painel?.limites?.cincoHoras
   r.uso = usos.find((u) => u.perfilId === 'cx:codex-pessoal') ?? null
   r.tela = texto('x1').split('\n').filter((l) => l.trim()).slice(-12)
-  r.ok = r.erros.length === 0 && r.trabalhou && r.terminou && r.comModelo && r.comLimites && !!r.uso && r.quandoTroca === 'agora' && r.reabriu
+  r.ok = r.erros.length === 0 && r.trabalhou && r.terminou && r.comModelo && r.comLimites && !!r.uso && r.quandoTroca === 'agora' && r.reabriu &&
+    r.compactou && !r.estadosDoCompact.includes('terminou')
   return r
 })()
