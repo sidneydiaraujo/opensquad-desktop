@@ -105,6 +105,12 @@ branch `lousa/claude-49`; F1 a F4 na 0.4.18, F5 na 0.4.19, F6 na 0.4.20. Plano e
 Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Claude ou Codex) pelo
 "Mandar ao agente"; para um terminal comum (PowerShell) não há caminho, como a nota tinha.
 
+**Próxima leva de ajustes (guardados pelo Sidney, sem mexer ainda):**
+
+| Data | O quê | Pista |
+|---|---|---|
+| 20/12 | Menu "Modelo deste agente" do quadro Codex abre solto, longe do chip GPT, por cima de outros quadros (print do Sidney na 0.5.9, lousa com vários quadros e zoom) | Não investigado. Começar pelo `Seletor` usado em `src/renderer/src/lousa/ModeloCodex.tsx` (posição da lista com a lousa em zoom/arrastada); conferir se o do Claude (`ModeloDoQuadro.tsx`) tem o mesmo defeito |
+
 **Adiados ou guardados:**
 
 | Id | O quê | Por quê |
