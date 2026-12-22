@@ -110,7 +110,7 @@ Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Cl
 | Data | O quê | Pista |
 |---|---|---|
 | 20/12 | Menu "Modelo deste agente" do quadro Codex abre solto, longe do chip GPT, por cima de outros quadros (print do Sidney na 0.5.9, lousa com vários quadros e zoom) | Não investigado. Começar pelo `Seletor` usado em `src/renderer/src/lousa/ModeloCodex.tsx` (posição da lista com a lousa em zoom/arrastada); conferir se o do Claude (`ModeloDoQuadro.tsx`) tem o mesmo defeito |
-| 20/12 | Mãozinha lento: tela branca esperando o app responder depois de muitos cliques; a mão de agarrar a lousa demora a aparecer ao trocar da seta | Cenário do PC, medições e pistas em `docs/revisao/desempenho-2026-12-20.md`; o Sidney quer solução definitiva |
+| 20/12 e 22/12 | Mãozinha lento: tela branca esperando o app responder depois de muitos cliques; a mão de agarrar a lousa demora a aparecer ao trocar da seta; nome de arquivo citado no terminal demora a ficar clicável e abrir | Cenário do PC, medições e pistas em `docs/revisao/desempenho-2026-12-20.md`; o Sidney quer solução definitiva |
 
 **Adiados ou guardados:**
 

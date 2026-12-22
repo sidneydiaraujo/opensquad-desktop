@@ -7,6 +7,8 @@ Este arquivo guarda o que ele viu, o PC dele e as primeiras pistas. Nada foi mud
 
 1. **Tela branca:** depois de muitos cliques, a tela do Mãozinha fica branca e o Windows mostra que espera o app responder.
 2. **Mão de agarrar lenta:** ao trocar da seta para a mão (para arrastar a lousa), a mão demora muito a aparecer.
+3. **Arquivo citado no terminal demora (anotado em 22/12):** quando o agente lista arquivos (ex.: "Os arquivos estão em
+   C:\...\docs:" e, abaixo, só os nomes `- NOME.md`), demora muito até o nome virar clicável e o arquivo abrir.
 
 ## O PC (medido em 20/12, com o Mãozinha 0.5.9 instalado e aberto)
 
@@ -56,3 +58,16 @@ O main gasta 4% mesmo parado, sinal de leitura periódica (vigias de agente, kan
 - Gravar o desempenho no DevTools da tela durante os dois casos e anotar o que ocupa o tempo.
 - Só depois decidir a solução (exemplos: não redesenhar os quadros na troca de modo, pausar o desenho dos terminais
   fora da vista ou durante o arraste, dividir o WebGL, reduzir as leituras periódicas do main).
+
+## Pista forte do caso 3 (lida no código em 22/12; ainda não medida)
+
+Para sublinhar um nome de arquivo, a tela pergunta ao main se ele existe (`links.ts`, `paraXterm` → `arquivos:resolver`).
+Se o nome não é um caminho da pasta do quadro (caso do print: só o nome, e a pasta citada em outra linha), o main
+`resolver` (`src/main/arquivos/servico.ts`) chama `acharUnicoPeloFim` (`src/main/arquivos/busca.ts`), que **varre a pasta
+inteira com `readdirSync` (síncrono), até 20.000 itens, no processo main**. Isso acontece para cada nome, a cada linha
+que o mouse passa, sem guardar o resultado. Enquanto varre, o main não responde a mais nada: também pode ser a causa
+da **tela branca** (caso 1), porque a janela espera o main. Em pasta grande (ou em quadro aberto numa pasta ampla) piora.
+
+Caminhos para a solução definitiva (decidir depois de medir): fazer a busca fora do main ou assíncrona, guardar o
+resultado por nome até a pasta mudar (a vigia de arquivos já avisa), aproveitar a pasta citada na linha anterior, e
+não perguntar de novo a cada movimento do mouse.
