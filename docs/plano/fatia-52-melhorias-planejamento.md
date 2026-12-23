@@ -21,6 +21,9 @@ As setas livres (religar, curvar, soltar, espessura) são a Fatia 49.
 
 ## Parte 2: o que proponho, na ordem em que eu faria
 
+> **Reavaliada em 23/12/2026** depois do de-para com o Miro: agora são 17 melhorias, em levas, com protótipo clicável em
+> `docs/discovery/miro-planejamento/` (`prototipo.html` e `de-para.md`). A ordem abaixo é a antiga. Espera o Sidney escolher.
+
 | # | Melhoria | Para que serve | Tamanho |
 |---|---|---|---|
 | 1 | "Organizar o esquema": um botão arruma os blocos escolhidos em árvore ou fluxo, seguindo as setas | Esquema grande vira apresentação sem mexer bloco a bloco. É a maior diferença que sobra para o Miro | Grande; sem biblioteca nova só dá para uma versão simples (árvore e fluxo em camadas) |

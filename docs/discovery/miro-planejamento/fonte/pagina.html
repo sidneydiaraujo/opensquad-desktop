@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Protótipo da lousa de planejamento</title><style>/*CSS*/</style></head>
+<body>
+<main id="lousa" aria-label="Lousa">
+  <div id="mundo">
+    <div id="blocos"></div>
+    <svg id="svg"><defs>
+      <marker id="p-seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+      <marker id="p-aberta" viewBox="0 0 10 10" refX="8.500" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <marker id="p-bola" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.500" markerHeight="5.500" orient="auto-start-reverse"><path d="M1 5a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" fill="context-stroke"/></marker>
+      <marker id="p-losango" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="9.500" markerHeight="7" orient="auto-start-reverse"><path d="M0 5L7 1L14 5L7 9z" fill="context-stroke"/></marker>
+      <marker id="p-traco" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M5 0L5 10" fill="none" stroke="context-stroke" stroke-width="1.800" stroke-linecap="round"/></marker>
+    </defs><g id="linhas"></g><path id="previa" d=""/></svg>
+    <div id="rotulos"></div><div id="caixa-grupo" hidden></div><div id="laco" hidden></div><div id="foco"></div>
+    <button id="mais-na-seta" type="button" title="Encaixar um bloco aqui" aria-label="Encaixar um bloco aqui" hidden>+</button>
+  </div>
+  <p id="convite" hidden></p>
+</main>
+<header class="ilha marca"><b>Mãozinha</b><span>Protótipo, nada aqui mexe no app</span></header>
+<nav id="ferramentas" class="barra-ferramentas-bloco" aria-label="Ferramentas"></nav>
+<div id="zoom" class="ilha"><button type="button" data-z="0.8" aria-label="Afastar">−</button><span id="zoom-num">100%</span><button type="button" data-z="1.25" aria-label="Aproximar">+</button><button type="button" data-z="tudo" data-i="ajustar" title="Ver tudo (Alt+1)" aria-label="Ver tudo"></button><button type="button" id="tema" data-i="sol" title="Claro ou escuro" aria-label="Trocar entre claro e escuro"></button></div>
+<div id="barra" class="barra-selecao" role="toolbar" aria-label="Blocos selecionados" hidden></div>
+<div id="menu-seta" class="menu-conector" role="group" aria-label="Seta" hidden></div>
+<div id="colar" hidden></div>
+<div id="busca" class="ilha" role="search" hidden><span data-i="busca"></span><input placeholder="Procurar na lousa" aria-label="Procurar na lousa"><output></output><button type="button" data-anda="-1" data-i="sobe" aria-label="Anterior"></button><button type="button" data-anda="1" data-i="desce" aria-label="Próximo"></button><button type="button" data-fecha data-i="x" aria-label="Fechar"></button></div>
+<div id="aviso" role="status" hidden></div>
+<div id="palco"><span class="nome"></span><button type="button" data-slide="-1" aria-label="Página anterior">‹</button><span class="conta"></span><button type="button" data-slide="1" aria-label="Próxima página">›</button><button type="button" data-sair>Sair</button></div>
+<button id="esconder" type="button" title="Mostrar ou esconder o roteiro" aria-label="Mostrar ou esconder o roteiro" data-i="recolhe"></button>
+<aside id="roteiro" aria-label="Roteiro do protótipo">
+  <div class="topo-roteiro"><h2>Melhorias da lousa</h2><p>Escolha uma, teste na lousa ao lado e diga se quer. O ponto verde marca botão novo.</p><button type="button" id="abrir-depara">Ver o de-para com o Miro</button></div>
+  <div id="lista-melhorias"></div>
+  <div class="pe-roteiro"><button type="button" id="copiar-escolhas"></button></div>
+</aside>
+<dialog id="depara" aria-label="De-para com o Miro"><header><h2>Miro e Mãozinha, função por função</h2><button type="button" data-fechar aria-label="Fechar">×</button></header><div class="corpo"></div></dialog>
+<dialog id="lista" class="pequeno"><form method="dialog"><h2>Colar uma lista</h2><p>Uma linha por bloco. Espaços no começo da linha dizem de quem ela é filha.</p><textarea rows="11" aria-label="Lista"></textarea><footer><button type="button" data-fechar>Cancelar</button><button type="submit" class="principal">Continuar</button></footer></form></dialog>
+<dialog id="imagem" class="pequeno largo"><h2>Imagem do frame</h2><div class="previa"></div><footer><span class="medida"></span><button type="button" data-fundo aria-pressed="false">Sem fundo</button><button type="button" data-baixar>Baixar</button><button type="button" data-copiar class="principal">Copiar</button></footer></dialog>
+<dialog id="manual" class="pequeno"><h2>Suas escolhas</h2><p>O navegador não deixou copiar sozinho. Selecione e copie o texto.</p><textarea id="texto-escolhas" rows="7" aria-label="Suas escolhas"></textarea><footer><button type="button" data-fechar class="principal">Fechar</button></footer></dialog>
+<dialog id="atalhos" class="pequeno"><h2>Atalhos da lousa</h2><div class="colunas"><dl><dt>Criar</dt><dd><kbd>N</kbd> Sticky</dd><dd><kbd>S</kbd> Forma</dd><dd><kbd>T</kbd> Texto</dd><dd><kbd>L</kbd> Seta</dd><dd><kbd>F</kbd> Frame</dd><dd><kbd>Tab</kbd> Próximo, já ligado</dd><dd><kbd>Enter</kbd> Irmão</dd></dl><dl><dt>Mexer</dt><dd><kbd>Ctrl</kbd> <kbd>A</kbd> Escolher tudo</dd><dd><kbd>Ctrl</kbd> <kbd>B</kbd> Negrito</dd><dd><kbd>Ctrl</kbd> <kbd>D</kbd> Duplicar</dd><dd><kbd>Ctrl</kbd> <kbd>G</kbd> Agrupar</dd><dd><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> Travar</dd><dd><kbd>Ctrl</kbd> <kbd>Z</kbd> Desfazer</dd></dl><dl><dt>Andar</dt><dd><kbd>V</kbd> Selecionar ou mão</dd><dd><kbd>Ctrl</kbd> + seta: bloco vizinho</dd><dd><kbd>Ctrl</kbd> <kbd>F</kbd> Procurar</dd><dd><kbd>Alt</kbd> <kbd>1</kbd> Ver tudo</dd></dl></div><footer><button type="button" data-fechar class="principal">Fechar</button></footer></dialog>
+<script>/*JS*/</script>
+</body></html>
