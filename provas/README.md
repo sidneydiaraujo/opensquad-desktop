@@ -158,6 +158,7 @@ Um arquivo `cenarios/<nome>.js`:
 | `fluidez` (opções `brilho seis`) | demo | Fatia 50: tempo da troca seta/mão e do arraste com terminais trabalhando; a janela escondida não mede a placa de vídeo |
 | `preparo` | preparo | Fatia 51 (D105), **Claude e Codex de verdade**, sem mensagem: tela de preparo, confiança da pasta respondida sozinha, comando fora da tela, rascunho guardado |
 | `setas-livres` | casa | Fatia 49 (D106), opção `escuro`: religar a ponta guardando cor e rótulo, Ctrl+Z, Esc no meio do arraste, prender num lado, soltar no vazio, mesmo bloco só avisa, curvar e a curva acompanhar o bloco, "Endireitar", ferramenta Seta solta e grudada, arrastar a seta solta inteira; repete o religar com a lousa afastada e aproximada (alça sempre com 14 px na tela) | 1-escolhida, 2-destino-aceso, 3-dobrada, 4-estilos, 5-afastado, 6-perto |
+| `planejar` | casa | Fatia 52 (D107), opção `escuro`: as 16 formas, letra e negrito em blocos diferentes juntos, um Ctrl+Z por mudança, forma sem fundo, alinhar e distribuir, guia que gruda ao arrastar, linha pontilhada e letra do rótulo | 1-formas, 2-letra, 3-arrumar, 4-guia, 5-seta |
 
 O que já ensinou a escrever cenário:
 

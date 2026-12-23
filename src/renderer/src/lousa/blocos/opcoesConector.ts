@@ -25,6 +25,13 @@ export const ESPESSURAS_MENU: ReadonlyArray<{ valor: NonNullable<Conector['espes
 export const TRACOS: ReadonlyArray<{ valor: Conector['traco']; nome: string }> = [
   { valor: 'cheio', nome: 'Cheio' },
   { valor: 'tracejado', nome: 'Tracejado' },
+  { valor: 'pontilhado', nome: 'Pontilhado' },
+]
+
+export const LETRAS_ROTULO: ReadonlyArray<{ valor: NonNullable<Conector['letra']>; nome: string; texto: string }> = [
+  { valor: 'p', nome: 'Letra pequena', texto: 'P' },
+  { valor: 'm', nome: 'Letra média', texto: 'M' },
+  { valor: 'g', nome: 'Letra grande', texto: 'G' },
 ]
 
 /** Rotulo como o campo do menu o guarda: sem espaco nas pontas e no limite do documento. */
@@ -41,6 +48,7 @@ export function ajusteDoMenu(c: Conector, campos: CamposConector): Op | null {
     if (valor !== undefined && valor !== c[chave]) muda[chave] = valor
   }
   if (campos.espessura !== undefined && campos.espessura !== (c.espessura ?? 'media')) muda.espessura = campos.espessura
+  if (campos.letra !== undefined && campos.letra !== (c.letra ?? 'p')) muda.letra = campos.letra
   if (campos.dobra === null && c.dobra) muda.dobra = null
   if (campos.rotulo !== undefined) {
     const novo = rotuloLimpo(campos.rotulo)

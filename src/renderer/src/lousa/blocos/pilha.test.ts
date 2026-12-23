@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Bloco, DocumentoBlocos } from '../../../../shared/blocos'
+import { documentoVazio, type Bloco, type DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps, type Op } from '../../../../shared/blocos/ops'
 import {
   aposDesfazer,
@@ -108,5 +108,76 @@ describe('pilha', () => {
     expect(cor(d.doc, 'b')).toBe('amarelo')
     // so o que voltou de verdade pode ser refeito
     expect(d.pilha.desfeitos[0]?.fazer).toHaveLength(1)
+  })
+})
+
+describe('trocas seguidas no mesmo bloco (Fatia 52)', () => {
+  const bloco: Bloco = { id: 'a', tipo: 'sticky', texto: '', cor: 'amarelo', z: 0, rev: 0, origem: { de: 'usuario' }, caixa: { x: 0, y: 0, largura: 100, altura: 100 } }
+  const montar = () => {
+    let doc: DocumentoBlocos = { ...documentoVazio(), blocos: [bloco] }
+    let p = PILHA_VAZIA
+    const aplicar = (ops: Op[]) => {
+      const r = aplicarOps(doc, ops)
+      doc = r.doc
+      return r
+    }
+    const rev = () => doc.blocos[0]!.rev
+    return {
+      cor: () => (doc.blocos[0] as { cor: string }).cor,
+      texto: () => (doc.blocos[0] as { texto: string }).texto,
+      mudar: (campos: object, registra = true, chave?: string) => {
+        const ops: Op[] = [{ op: 'atualizar', id: 'a', revBase: rev(), campos }]
+        const r = aplicar(ops)
+        if (registra) p = registrar(p, { fazer: ops, desfazer: r.inversas, chave }, 1000)
+      },
+      desfazer: () => {
+        const t = paraDesfazer(p)!
+        const r = aplicar(t.passo.desfazer)
+        p = aposDesfazer(t.pilha, t.passo, r.inversas)
+        return r.recusadas.length
+      },
+      refazer: () => {
+        const t = paraRefazer(p)!
+        const r = aplicar(t.passo.fazer)
+        p = aposRefazer(t.pilha, t.passo, r.inversas)
+        return r.recusadas.length
+      },
+    }
+  }
+
+  it('cada Ctrl+Z volta uma, e o refazer anda de novo, quantas vezes quiser', () => {
+    const l = montar()
+    for (const cor of ['rosa', 'azul', 'verde']) l.mudar({ cor })
+    for (let vez = 0; vez < 2; vez++) {
+      const ida: string[] = []
+      for (let i = 0; i < 3; i++) {
+        expect(l.desfazer()).toBe(0)
+        ida.push(l.cor())
+      }
+      expect(ida).toEqual(['azul', 'rosa', 'amarelo'])
+      const volta: string[] = []
+      for (let i = 0; i < 3; i++) {
+        expect(l.refazer()).toBe(0)
+        volta.push(l.cor())
+      }
+      expect(volta).toEqual(['rosa', 'azul', 'verde'])
+    }
+  })
+
+  it('texto digitado em varios salvamentos no meio tambem', () => {
+    const l = montar()
+    l.mudar({ cor: 'rosa' })
+    l.mudar({ texto: 'o' }, true, 'texto:a')
+    l.mudar({ texto: 'oi' }, true, 'texto:a')
+    expect([l.desfazer(), l.texto(), l.desfazer(), l.cor()]).toEqual([0, '', 0, 'amarelo'])
+    expect([l.refazer(), l.cor(), l.refazer(), l.texto()]).toEqual([0, 'rosa', 0, 'oi'])
+  })
+
+  it('se outra mao mexeu no meio, o desfazer continua recusado', () => {
+    const l = montar()
+    l.mudar({ cor: 'rosa' })
+    l.mudar({ texto: 'do agente' }, false)
+    expect(l.desfazer()).toBe(1)
+    expect(l.texto()).toBe('do agente')
   })
 })

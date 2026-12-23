@@ -1,9 +1,9 @@
-// Mini caixa com as 7 formas, ao lado do botao "forma" da barra (T43.2): escolher uma arma a ferramenta com ela.
+// Mini caixa com as formas, ao lado do botao "forma" da barra (T43.2): escolher uma arma a ferramenta com ela.
 // Esc ou clicar fora fecha sem armar. O desenho de cada forma e o mesmo do bloco (IconeForma).
 import { useEffect, useRef, type JSX } from 'react'
 import { FORMAS, type TipoForma } from '../../../../shared/blocos'
 import { IconeForma } from '../blocos/BarraPecas'
-import { NOME_FORMA } from './formaArmada'
+import { NOME_FORMA } from '../blocos/barra'
 
 interface Props {
   /** A ultima forma usada (marcada), ou null se ainda nao se escolheu nenhuma. */

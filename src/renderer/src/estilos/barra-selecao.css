@@ -304,3 +304,30 @@
 .barra-menu button.barra-mandar-pergunta:hover {
   border-color: var(--marca);
 }
+
+/* letra, negrito, sem fundo e arrumar (Fatia 52) */
+.barra-letra-px {
+  min-width: 20px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--tinta);
+}
+.barra-negrito { font-size: 14px; font-weight: 800; }
+.barra-botao.ligado {
+  color: var(--marca-tx);
+  background: var(--marca);
+}
+.barra-menu-letras {
+  display: grid;
+  grid-template-columns: repeat(5, 38px);
+  gap: 4px;
+}
+.barra-menu-letras button { font-size: 13px; color: var(--tinta); }
+.barra-menu-letras button.atual { box-shadow: inset 0 0 0 1px var(--marca); }
+.barra-menu-arrumar {
+  display: grid;
+  grid-template-columns: repeat(5, 32px);
+  gap: 4px;
+}
+.barra-menu-arrumar button { width: 32px; height: 32px; }

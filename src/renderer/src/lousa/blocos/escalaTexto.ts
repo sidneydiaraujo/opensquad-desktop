@@ -6,9 +6,9 @@ import type { Op } from '../../../../shared/blocos/ops'
 
 const { min, max } = LIMITES_BLOCOS.escala
 
-/** A escala gravada no bloco (1 quando nao tem, ou nao e caixa de texto). */
+/** A escala gravada no bloco (1 quando nao tem). */
 export function escalaDoBloco(b: Bloco): number {
-  return b.tipo === 'texto' ? (b.escala ?? 1) : 1
+  return b.escala ?? 1
 }
 
 /** A escala depois de puxar o canto de `larguraAntes` para `larguraDepois`, dentro dos limites, com 3 casas. */

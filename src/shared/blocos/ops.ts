@@ -17,6 +17,7 @@ import {
   type TipoForma,
 } from '../blocos'
 import { ligacaoProibida, religado } from './conector'
+import { negritoDoBloco } from './letra'
 
 export interface CamposConteudo {
   texto?: string
@@ -27,11 +28,13 @@ export interface CamposConteudo {
   titulo?: string
   fonte?: Fonte
   escala?: number
+  negrito?: boolean
+  vazada?: boolean
   alinhar?: Alinhamento
 }
 
 /** Campos da linha que o menu e as alcas mudam (T39.1). `rotulo: ''` apaga o rotulo; `dobra: null` endireita. */
-export type CamposConector = Partial<Pick<Conector, 'cor' | 'estilo' | 'traco' | 'setas' | 'espessura'>> & { rotulo?: string; dobra?: Dobra | null }
+export type CamposConector = Partial<Pick<Conector, 'cor' | 'estilo' | 'traco' | 'setas' | 'espessura' | 'letra'>> & { rotulo?: string; dobra?: Dobra | null }
 
 export type Op =
   | { op: 'criar'; bloco: Bloco }
@@ -58,10 +61,10 @@ export interface Recusa {
 type Chave = keyof CamposConteudo
 /** Que campos de conteudo cada tipo de bloco tem. */
 export const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
-  sticky: ['texto', 'cor', 'fonte', 'alinhar'],
-  forma: ['texto', 'cor', 'forma', 'borda', 'fonte', 'alinhar'],
-  texto: ['texto', 'tamanho', 'fonte', 'escala', 'alinhar'],
-  frame: ['titulo', 'cor', 'alinhar'],
+  sticky: ['texto', 'cor', 'fonte', 'escala', 'negrito', 'alinhar'],
+  forma: ['texto', 'cor', 'forma', 'borda', 'vazada', 'fonte', 'escala', 'negrito', 'alinhar'],
+  texto: ['texto', 'tamanho', 'fonte', 'escala', 'negrito', 'alinhar'],
+  frame: ['titulo', 'cor', 'escala', 'alinhar'],
 }
 
 interface Passo {
@@ -102,9 +105,13 @@ function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: Ca
     const antes =
       chave === 'fonte' ? fonteDoBloco(atual)
       : chave === 'escala' ? (registro.escala ?? 1)
+      : chave === 'negrito' ? negritoDoBloco(atual)
+      : chave === 'vazada' ? (registro.vazada ?? false)
       : chave === 'alinhar' ? (atual.alinhar ?? ALINHAR_PADRAO[atual.tipo])
       : registro[chave]
-    if (valor === undefined || iguais(antes, valor)) continue
+    // o tamanho muda junto: o negrito que vinha so do "titulo" precisa ficar escrito
+    const escrever = chave === 'negrito' && novo.tamanho !== undefined
+    if (valor === undefined || (!escrever && iguais(antes, valor))) continue
     velho[chave] = antes
     novo[chave] = valor
   }
@@ -205,12 +212,13 @@ function desligar(doc: DocumentoBlocos, ids: string[]): Passo {
   }
 }
 
-const CAMPOS_CONECTOR = ['cor', 'estilo', 'traco', 'setas', 'rotulo', 'espessura', 'dobra'] as const
+const CAMPOS_CONECTOR = ['cor', 'estilo', 'traco', 'setas', 'rotulo', 'espessura', 'letra', 'dobra'] as const
 
 /** O valor de agora de um campo, com a ausencia escrita: sem rotulo = '', sem espessura = media, sem dobra = null. */
 function campoDoConector(c: Conector, chave: (typeof CAMPOS_CONECTOR)[number]): unknown {
   if (chave === 'rotulo') return c.rotulo ?? ''
   if (chave === 'espessura') return c.espessura ?? 'media'
+  if (chave === 'letra') return c.letra ?? 'p'
   if (chave === 'dobra') return c.dobra ?? null
   return c[chave]
 }

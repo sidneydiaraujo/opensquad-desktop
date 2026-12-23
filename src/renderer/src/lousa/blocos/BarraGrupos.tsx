@@ -1,11 +1,10 @@
 /*
- * Grupos de controles da barra da selecao (T38.5, F15b): cor (e borda), forma, "T" das fontes (e o tamanho do
- * texto) e o "..." com o que nao cabe na barra. Cada um abre o seu popover embaixo do botao.
+ * Grupos de controles da barra da selecao (T38.5, F15b): cor (e borda), forma, "T" das fontes e o "..." com o que nao cabe na barra. Cada um abre o seu popover embaixo do botao.
  */
 import type { JSX } from 'react'
 import { FORMAS } from '../../../../shared/blocos'
 import { Icone } from '../../componentes/Icone'
-import { NOME_FONTE, NOME_FORMA, NOME_TAMANHO, ORDEM_FONTES, TAMANHOS, corDaTecla } from './barra'
+import { NOME_FONTE, NOME_FORMA, ORDEM_FONTES, corDaTecla } from './barra'
 import { GradeAlinhar, IconeAlinhar } from './GradeAlinhar'
 import { Bolinha, Controle, IconeForma, itensCor, MenuBarra, type Grupo } from './BarraPecas'
 
@@ -19,6 +18,7 @@ export function GrupoCores({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
     return true
   }
   const comum = { aberto, abrir }
+  const vazada = !!r.vazadas?.every(Boolean)
   return (
     <>
       {r.cores && (
@@ -38,6 +38,11 @@ export function GrupoCores({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
             <Bolinha cores={r.bordas} anel />
           </Controle>
         </span>
+      )}
+      {r.vazadas && (
+        <button type="button" className={`barra-botao barra-vazada${vazada ? ' ligado' : ''}`} aria-pressed={vazada} title="Sem fundo, só o contorno" aria-label="Sem fundo" onClick={() => mudar({ vazada: !vazada })}>
+          <Icone nome="sem-fundo" />
+        </button>
       )}
     </>
   )
@@ -64,24 +69,16 @@ export function GrupoForma({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
   )
 }
 
-/** "T": abre o menu das fontes (nome escrito na propria fonte). So com textos, o tamanho vem ao lado; depois, a posicao do texto. */
+/** "T": abre o menu das fontes (nome escrito na propria fonte). Depois, a posicao do texto (o tamanho esta em BarraLetra.tsx). */
 export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Element {
   const unica = <T,>(v: T[] | null): T | null => (v?.length === 1 ? (v[0] ?? null) : null)
   const fonte = unica(r.fontes)
-  const tamanho = unica(r.tamanhos)
   const itensFonte = ORDEM_FONTES.map((f) => ({
     chave: f,
     rotulo: NOME_FONTE[f],
     atual: fonte === f,
     conteudo: (<><span className={`fonte-${f}`}>{NOME_FONTE[f]}</span>{fonte === f && <Icone nome="check" tamanho={14} />}</>),
     escolher: () => mudar({ fonte: f }),
-  }))
-  const itensTamanho = TAMANHOS.map((t) => ({
-    chave: t,
-    rotulo: `Tamanho ${NOME_TAMANHO[t]}`,
-    atual: tamanho === t,
-    conteudo: (<><span>{NOME_TAMANHO[t]}</span>{tamanho === t && <Icone nome="check" tamanho={14} />}</>),
-    escolher: () => mudar({ tamanho: t }),
   }))
   const comum = { aberto, abrir }
   const alinhamentos = r.alinhamentos ?? []
@@ -94,15 +91,6 @@ export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
             menu={<MenuBarra classe="barra-menu-fontes" itens={itensFonte} fechar={fechar} />}
           >
             <Icone nome="texto" />
-          </Controle>
-        </span>
-      )}
-      {r.tamanhos && (
-        <span data-menu="tamanho">
-          <Controle nome="tamanho" titulo="Tamanho do texto" classe="barra-fonte" {...comum}
-            menu={<MenuBarra classe="barra-menu-fontes" itens={itensTamanho} fechar={fechar} />}
-          >
-            <span className="barra-fonte-nome">{tamanho ? NOME_TAMANHO[tamanho] : '—'}</span>
           </Controle>
         </span>
       )}

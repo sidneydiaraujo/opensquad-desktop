@@ -1,7 +1,7 @@
 // estado: casa
 // T43.2 (F18b2): escolher a forma antes de desenhar. Documento de blocos vazio, terminais t1 e t2:
-// 1. clicar em "forma" na barra da esquerda NAO arma: abre, a direita do botao, a caixa com as 7 formas (retangulo,
-//    arredondado, elipse, losango, cilindro, hexagono, paralelogramo), sem camada de desenho e sem o botao aceso;
+// 1. clicar em "forma" na barra da esquerda NAO arma: abre, a direita do botao, a caixa com as 16 formas (retangulo,
+//    arredondado, elipse, losango, cilindro, hexagono, paralelogramo e as 9 da Fatia 52), sem camada de desenho e sem o botao aceso;
 // 2. escolher a elipse fecha a caixa, arma a ferramenta (botao aceso, camada de desenho) e o botao passa a mostrar a
 //    elipse;
 // 3. desenhar arrastando cria um bloco `forma` com `forma` elipse, na caixa desenhada, e a ferramenta volta ao modo;
@@ -126,8 +126,8 @@
 
   r.ok =
     r.erros.length === 0 &&
-    r.semFormaAntes && r.abriu && r.formas === 'retangulo,arredondado,elipse,losango,cilindro,hexagono,paralelogramo' &&
-    r.naoArmou && r.expandido === 'true' && r.marcadas === 0 && r.aDireita && r.colunas === 4 && r.desenhos === 7 &&
+    r.semFormaAntes && r.abriu && r.formas === 'retangulo,arredondado,elipse,losango,cilindro,hexagono,paralelogramo,trapezio,triangulo,pentagono,estrela,cruz,seta,documento,balao,nuvem' &&
+    r.naoArmou && r.expandido === 'true' && r.marcadas === 0 && r.aDireita && r.colunas === 4 && r.desenhos === 16 &&
     r.fechou && r.armou && r.botaoMostra === 'elipse' &&
     r.bloco.tipo === 'forma' && r.bloco.forma === 'elipse' && r.erroCaixa >= 0 && r.erroCaixa <= 2 && r.desarmou && r.botaoDepois === 'elipse' &&
     r.reabriu && r.elipseMarcada === 'elipse' && r.escFecha && r.escNaoArma && r.foraFecha && r.foraNaoArma && r.botaoFecha && r.nadaCriado &&

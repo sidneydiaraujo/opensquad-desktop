@@ -52,7 +52,7 @@ const ConectorNovo = z.object({
   para: z.string().min(1).max(64),
   rotulo: z.string().max(letras.rotulo).optional(),
   setas: z.enum(['fim', 'inicio', 'ambas', 'nenhuma']).optional(),
-  traco: z.enum(['cheio', 'tracejado']).optional(),
+  traco: z.enum(['cheio', 'tracejado', 'pontilhado']).optional(),
   estilo: z.enum(['reto', 'curvo', 'cotovelo']).optional(),
 })
 

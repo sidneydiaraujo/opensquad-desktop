@@ -86,3 +86,11 @@
   content: '';
   border-radius: 50%;
 }
+
+/* Guia de alinhamento ao arrastar (Fatia 52) */
+.guia-alinhar {
+  position: absolute;
+  z-index: 1300;
+  pointer-events: none;
+  background: var(--marca);
+}

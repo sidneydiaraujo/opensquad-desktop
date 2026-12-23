@@ -8,7 +8,7 @@ import type { CamposConteudo } from '../../../../shared/blocos/ops'
 import { andarMenu, NOME_COR, numeroDaCor, type ResumoBarra } from './barra'
 import { caminhoForma } from './formas'
 
-export type Menu = 'cor' | 'borda' | 'forma' | 'fonte' | 'tamanho' | 'alinhar' | 'mais'
+export type Menu = 'cor' | 'borda' | 'forma' | 'fonte' | 'tamanho' | 'alinhar' | 'arrumar' | 'mais'
 
 /** O que cada grupo de controles recebe. */
 export interface Grupo {

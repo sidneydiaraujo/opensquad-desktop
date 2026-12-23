@@ -6,9 +6,9 @@ import {
   type Bloco,
   type Cor,
   type Fonte,
-  type TamanhoTexto,
   type TipoForma,
 } from '../../../../shared/blocos'
+import { letraDoBloco, negritoDoBloco } from '../../../../shared/blocos/letra'
 import { alinhamentosDe } from './alinhar'
 
 /** Cada controle traz os valores diferentes da selecao, na ordem em que aparecem; null = o controle nao aparece. */
@@ -17,7 +17,12 @@ export interface ResumoBarra {
   bordas: Cor[] | null
   formas: TipoForma[] | null
   fontes: Fonte[] | null
-  tamanhos: TamanhoTexto[] | null
+  /** Tamanho da letra em px (todo bloco tem). */
+  letras: number[] | null
+  /** Quem tem fonte pode ser negrito; frame nao. */
+  negritos: boolean[] | null
+  /** Formas sem fundo. */
+  vazadas: boolean[] | null
   /** Onde o texto fica (todo bloco tem): um so = a selecao toda igual; o botao marca a celula so nesse caso. */
   alinhamentos: Alinhamento[] | null
 }
@@ -26,20 +31,22 @@ function distintos<T>(valores: T[]): T[] | null {
   return valores.length > 0 ? [...new Set(valores)] : null
 }
 
-/** Cor: quem tem cor (texto nao tem). Borda: as formas. Forma e tamanho: so se todos sao do tipo. Fonte: quem tem. */
+/** Cor: quem tem cor (texto nao tem). Borda: as formas. Forma: so se todos sao formas. Fonte: quem tem. */
 export function resumoBarra(blocos: Bloco[]): ResumoBarra {
   const cores: Cor[] = []
   const bordas: Cor[] = []
   const formas: TipoForma[] = []
   const fontes: Fonte[] = []
-  const tamanhos: TamanhoTexto[] = []
+  const negritos: boolean[] = []
+  const vazadas: boolean[] = []
   for (const b of blocos) {
     if (b.tipo !== 'texto') cores.push(b.cor)
     if (b.tipo === 'forma') {
       bordas.push(b.borda)
       formas.push(b.forma)
+      vazadas.push(b.vazada ?? false)
     }
-    if (b.tipo === 'texto') tamanhos.push(b.tamanho)
+    if (b.tipo !== 'frame') negritos.push(negritoDoBloco(b))
     const f = fonteDoBloco(b)
     if (f) fontes.push(f)
   }
@@ -49,7 +56,9 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
     bordas: distintos(bordas),
     formas: todos('forma') ? distintos(formas) : null,
     fontes: distintos(fontes),
-    tamanhos: todos('texto') ? distintos(tamanhos) : null,
+    letras: distintos(blocos.map(letraDoBloco)),
+    negritos: distintos(negritos),
+    vazadas: distintos(vazadas),
     alinhamentos: blocos.length > 0 ? alinhamentosDe(blocos) : null,
   }
 }
@@ -90,10 +99,16 @@ export const NOME_FORMA: Record<TipoForma, string> = {
   cilindro: 'Cilindro',
   hexagono: 'Hexágono',
   paralelogramo: 'Paralelogramo',
+  trapezio: 'Trapézio',
+  triangulo: 'Triângulo',
+  pentagono: 'Pentágono',
+  estrela: 'Estrela',
+  cruz: 'Cruz',
+  seta: 'Seta larga',
+  documento: 'Documento',
+  balao: 'Balão de fala',
+  nuvem: 'Nuvem',
 }
-
-export const NOME_TAMANHO: Record<TamanhoTexto, string> = { p: 'P', m: 'M', g: 'G', titulo: 'Título' }
-export const TAMANHOS: readonly TamanhoTexto[] = ['p', 'm', 'g', 'titulo']
 
 /** Tecla 1..9 e 0 com a fileira de cores aberta -> a cor (1 = primeira, 0 = decima). */
 export function corDaTecla(tecla: string): Cor | null {

@@ -74,7 +74,8 @@ function Seta({ id, conector, contexto, acoes, de, para, selected, markerStart, 
   const estilo = {
     stroke: corDoConector(conector, contexto),
     strokeWidth: selected ? grossura + 1 : grossura,
-    strokeDasharray: conector.traco === 'tracejado' ? '6 5' : undefined,
+    strokeDasharray: conector.traco === 'tracejado' ? `${3 * grossura} ${2.5 * grossura}` : conector.traco === 'pontilhado' ? `0.1 ${2.6 * grossura}` : undefined,
+    strokeLinecap: conector.traco === 'pontilhado' ? ('round' as const) : undefined,
     filter: selected ? 'drop-shadow(0 0 3px var(--marca))' : undefined,
   }
   return (
@@ -86,7 +87,7 @@ function Seta({ id, conector, contexto, acoes, de, para, selected, markerStart, 
         <EdgeLabelRenderer>
           {rotulo && (
             <div
-              className={`rotulo-conector nodrag nopan${contexto ? ' contexto' : ''}`}
+              className={`rotulo-conector nodrag nopan${contexto ? ' contexto' : ''}${conector.letra ? ` letra-${conector.letra}` : ''}`}
               data-conector={id}
               style={{ transform: `translate(-50%, -50%) translate(${meio.x}px, ${meio.y}px)` }}
             >

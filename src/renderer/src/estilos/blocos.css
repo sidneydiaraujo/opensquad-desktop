@@ -38,6 +38,8 @@
 /* Forma (T38.2): o desenho e um SVG do tamanho do no (BlocoForma); o texto fica na area util, por cima. */
 .bloco-forma-svg { position: absolute; inset: 0; overflow: visible; }
 .bloco-forma-texto { position: absolute; display: flex; }
+/* sem fundo, a letra fica sobre a lousa: usa a tinta do tema, nao a da cor do bloco */
+.bloco-forma.vazada { --bloco-tinta: var(--tinta); }
 .bloco-forma-texto .bloco-texto { padding: 0; }
 
 .bloco-livre {
@@ -106,7 +108,7 @@
 }
 .bloco-frame-titulo {
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--escala, 1));
   font-weight: 600;
   color: var(--tinta-2);
 }
@@ -119,7 +121,7 @@
   margin: 0;
   overflow: auto;
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--escala, 1));
   color: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -131,6 +133,8 @@
 .bloco-centro { display: flex; align-items: center; justify-content: center; text-align: center; }
 textarea.bloco-centro { display: block; text-align: center; }
 .bloco-leitura { cursor: inherit; }
+/* na forma, texto que nao cabe passa da borda em vez de ganhar barra de rolagem (Fatia 52) */
+.bloco-forma-texto .bloco-leitura { overflow: visible; }
 .bloco-livre .bloco-texto { font-size: inherit; }
 
 .bloco-md {
@@ -162,7 +166,7 @@ textarea.bloco-centro { display: block; text-align: center; }
 .rotulo-conector {
   position: absolute;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tinta);
   white-space: nowrap;
   pointer-events: all;
@@ -170,6 +174,9 @@ textarea.bloco-centro { display: block; text-align: center; }
   border: 1px solid var(--linha);
   border-radius: var(--r-pilula);
 }
+
+.rotulo-conector.letra-m { font-size: 16px; }
+.rotulo-conector.letra-g { padding: 2px 12px; font-size: 24px; }
 
 .rotulo-conector.contexto {
   color: var(--trab);

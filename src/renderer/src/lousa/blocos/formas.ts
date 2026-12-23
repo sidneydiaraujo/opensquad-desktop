@@ -1,6 +1,7 @@
-// Desenho das 7 formas (T38.1): caminho SVG e area util do texto. Puro, sem React: o BlocoForma so desenha.
+// Desenho das formas (T38.1; Fatia 52): caminho SVG e area util do texto. Puro, sem React: o BlocoForma so desenha.
 // Coordenadas no viewBox 0 0 l a; `e` e a folga para o traco nao ser cortado na borda da caixa.
 import type { TipoForma } from '../../../../shared/blocos'
+import { AREA_NOVA, cantosDaForma, NUVEM, type P } from './formasNovas'
 
 export interface Area {
   x: number
@@ -14,7 +15,7 @@ const n = (v: number): string => String(Math.round(v * 100) / 100)
 
 const ponto = (x: number, y: number): string => `${n(x)} ${n(y)}`
 
-function poligono(pontos: Array<[number, number]>): string {
+function poligono(pontos: ReadonlyArray<P>): string {
   return pontos.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${ponto(x, y)}`).join(' ') + ' Z'
 }
 
@@ -59,8 +60,6 @@ export function caminhoForma(forma: TipoForma, l: number, a: number, e = 1): str
       const ry = m.h / 2
       return `M ${ponto(x0, cy)} A ${n(rx)} ${n(ry)} 0 1 1 ${ponto(x1, cy)} A ${n(rx)} ${n(ry)} 0 1 1 ${ponto(x0, cy)} Z`
     }
-    case 'losango':
-      return poligono([[cx, y0], [x1, cy], [cx, y1], [x0, cy]])
     case 'cilindro': {
       const rx = m.w / 2
       const ry = m.tampa
@@ -72,14 +71,29 @@ export function caminhoForma(forma: TipoForma, l: number, a: number, e = 1): str
         `A ${n(rx)} ${n(ry)} 0 0 1 ${ponto(x0, fundo)} Z M ${ponto(x0, topo)} A ${n(rx)} ${n(ry)} 0 0 0 ${ponto(x1, topo)}`
       )
     }
-    case 'hexagono': {
-      const d = m.ponta
-      return poligono([[x0 + d, y0], [x1 - d, y0], [x1, cy], [x1 - d, y1], [x0 + d, y1], [x0, cy]])
+    case 'documento': {
+      // a barra de baixo ondula: desce a esquerda, sobe a direita
+      const [base, onda] = [y0 + m.h * 0.88, m.h * 0.24]
+      return `M ${ponto(x0, y0)} H ${n(x1)} V ${n(base)} Q ${ponto(x0 + m.w * 0.75, base - onda)} ${ponto(cx, base)} T ${ponto(x0, base)} Z`
     }
-    case 'paralelogramo': {
-      const k = m.incl
-      return poligono([[x0 + k, y0], [x1, y0], [x1 - k, y1], [x0, y1]])
+    case 'balao': {
+      const r = m.raio
+      const base = y0 + m.h * 0.8
+      return (
+        `M ${ponto(x0 + r, y0)} H ${n(x1 - r)} Q ${ponto(x1, y0)} ${ponto(x1, y0 + r)} V ${n(base - r)} Q ${ponto(x1, base)} ${ponto(x1 - r, base)} ` +
+        `H ${n(x0 + m.w * 0.42)} L ${ponto(x0 + m.w * 0.22, y1)} V ${n(base)} H ${n(x0 + r)} Q ${ponto(x0, base)} ${ponto(x0, base - r)} V ${n(y0 + r)} Q ${ponto(x0, y0)} ${ponto(x0 + r, y0)} Z`
+      )
     }
+    case 'nuvem': {
+      const p = NUVEM.map(([x, y]) => [x0 + x * m.w, y0 + y * m.h] as const)
+      const gomos = NUVEM.slice(1).map(([x, y], i) => {
+        const raio = 0.6 * Math.hypot(x - NUVEM[i]![0], y - NUVEM[i]![1])
+        return `A ${n(raio * m.w)} ${n(raio * m.h)} 0 0 1 ${ponto(p[i + 1]![0], p[i + 1]![1])}`
+      })
+      return `M ${ponto(p[0]![0], p[0]![1])} ${gomos.join(' ')} Z`
+    }
+    default:
+      return poligono((cantosDaForma(forma, m.w, m.h) ?? []).map(([x, y]) => [x0 + x, y0 + y] as const))
   }
 }
 
@@ -114,6 +128,13 @@ export function areaTexto(forma: TipoForma, l: number, a: number): Area {
       break
     case 'retangulo':
       break
+    default: {
+      const nova = AREA_NOVA[forma]
+      if (!nova) break
+      dy = h * nova.dy
+      w *= nova.w
+      h *= nova.h
+    }
   }
   const largura = Math.max(0, w - 2 * pad)
   const altura = Math.max(0, h - 2 * pad)

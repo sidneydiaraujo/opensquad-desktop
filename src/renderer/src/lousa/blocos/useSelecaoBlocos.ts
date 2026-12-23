@@ -4,8 +4,11 @@ import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
 import type { Posicao } from '../../../../shared/model'
 import { instanciar } from '../../../../shared/templates/instanciar'
 import type { Template } from '../../../../shared/templates/tipo'
+import { camposDaLetra, letraDoBloco, proximaLetra } from '../../../../shared/blocos/letra'
 import type { NoLousa } from '../nos'
+import { arrumar, type Arrumacao } from './arrumar'
 import { copiarBlocos, opsApagar, opsCriar, opsOrdem, planoApagar } from './colar'
+import { opsDasPontasNoFrame } from './setaLivre'
 import type { Enviar } from './useDesfazer'
 
 interface Opcoes {
@@ -27,6 +30,11 @@ export interface AcoesSelecao {
   frente(): void
   tras(): void
   mudar(campos: CamposConteudo): void
+  /** Letra de todos com este tamanho, ou um degrau acima ou abaixo a partir da de cada um (Fatia 52). */
+  letra(px: number): void
+  andarLetra(sentido: 1 | -1): void
+  /** Alinhar, distribuir, igualar. */
+  arrumar(como: Arrumacao): void
   /** Template na lousa (T41.3) num passo de desfazer, ja selecionado. Devolve quantos blocos entraram. */
   inserirTemplate(t: Template, canto: Posicao): Promise<number>
   /** "Abrir agente" com um bloco (T40.4): a janela do quadro novo, ligada a ele. */
@@ -104,13 +112,25 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
     [docRef, selecionados, enviar],
   )
 
-  const mudar = useCallback(
-    (campos: CamposConteudo) => {
+  const mudarCada = useCallback(
+    (campos: (b: Bloco) => CamposConteudo) => {
       // o main ignora o campo que o tipo nao tem (ex.: forma num sticky)
-      const ops = selecionados().map((b): Op => ({ op: 'atualizar', id: b.id, revBase: b.rev, campos }))
+      const ops = selecionados().map((b): Op => ({ op: 'atualizar', id: b.id, revBase: b.rev, campos: campos(b) }))
       if (ops.length > 0) void enviar(ops.slice(0, LIMITES_BLOCOS.opsPorChamada))
     },
     [selecionados, enviar],
+  )
+  const porBloco = useMemo(
+    () => ({
+      mudar: (campos: CamposConteudo) => mudarCada(() => campos),
+      letra: (px: number) => mudarCada((b) => camposDaLetra(b, px)),
+      andarLetra: (sentido: 1 | -1) => mudarCada((b) => camposDaLetra(b, proximaLetra(letraDoBloco(b), sentido))),
+      arrumar: (como: Arrumacao) => {
+        const caixas = arrumar(new Set(selecionados().map((b) => b.id)), docRef.current.blocos, como)
+        if (caixas.length > 0) void enviar([{ op: 'mover', caixas }, ...opsDasPontasNoFrame(docRef.current, caixas)])
+      },
+    }),
+    [mudarCada, selecionados, docRef, enviar],
   )
 
   const inserirTemplate = useCallback(
@@ -126,7 +146,7 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
   )
 
   return useMemo(
-    () => ({ apagar, copiar, colar, duplicar, frente: () => ordem('frente'), tras: () => ordem('tras'), mudar, inserirTemplate }),
-    [apagar, copiar, colar, duplicar, ordem, mudar, inserirTemplate],
+    () => ({ apagar, copiar, colar, duplicar, frente: () => ordem('frente'), tras: () => ordem('tras'), ...porBloco, inserirTemplate }),
+    [apagar, copiar, colar, duplicar, ordem, porBloco, inserirTemplate],
   )
 }

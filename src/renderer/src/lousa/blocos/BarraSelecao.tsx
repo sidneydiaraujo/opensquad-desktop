@@ -17,6 +17,7 @@ import '../../estilos/barra-selecao.css'
 import { resumoBarra } from './barra'
 import { Acao, Separador, useMenuAberto, type Grupo } from './BarraPecas'
 import { GrupoCores, GrupoForma, GrupoMais, GrupoTexto } from './BarraGrupos'
+import { GrupoArrumar, GrupoLetra } from './BarraLetra'
 import { MandarNaBarra } from './MandarNaBarra'
 import type { AcoesSelecao } from './useSelecaoBlocos'
 
@@ -51,6 +52,8 @@ export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element 
         <GrupoCores {...grupo} />
         <GrupoForma {...grupo} />
         <GrupoTexto {...grupo} />
+        <GrupoLetra {...grupo} letra={acoes.letra} andarLetra={acoes.andarLetra} />
+        <GrupoArrumar aberto={aberto} abrir={setAberto} fechar={fechar} quantos={blocos.length} arrumar={acoes.arrumar} />
         <Separador />
         <MandarNaBarra ids={ids} abrirAgente={acoes.abrirAgente} />
         <Separador />

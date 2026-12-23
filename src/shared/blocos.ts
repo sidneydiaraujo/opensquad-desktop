@@ -5,7 +5,10 @@ import type { Caixa } from './model'
 export type { Caixa }
 
 export type Cor = 'amarelo' | 'laranja' | 'vermelho' | 'rosa' | 'roxo' | 'azul' | 'verde' | 'cinza' | 'branco' | 'giz'
-export type TipoForma = 'retangulo' | 'arredondado' | 'elipse' | 'losango' | 'cilindro' | 'hexagono' | 'paralelogramo'
+export type TipoForma =
+  | 'retangulo' | 'arredondado' | 'elipse' | 'losango' | 'cilindro' | 'hexagono' | 'paralelogramo'
+  // Fatia 52
+  | 'triangulo' | 'pentagono' | 'trapezio' | 'estrela' | 'cruz' | 'seta' | 'nuvem' | 'documento' | 'balao'
 export type Lado = 'cima' | 'baixo' | 'esquerda' | 'direita'
 export type TamanhoTexto = 'p' | 'm' | 'g' | 'titulo'
 /** Onde o texto fica na caixa do bloco: a grade 3x3 da barra da selecao (T43.1). */
@@ -21,7 +24,10 @@ export type Fonte = 'arial' | 'leitura' | 'serifa' | 'titulo' | 'mono' | 'manusc
 export const FONTES: readonly Fonte[] = ['arial', 'leitura', 'serifa', 'titulo', 'mono', 'manuscrita', 'condensada', 'arredondada']
 /** A ordem da fileira de cores da barra. */
 export const CORES: readonly Cor[] = ['amarelo', 'laranja', 'vermelho', 'rosa', 'roxo', 'azul', 'verde', 'cinza', 'branco', 'giz']
-export const FORMAS: readonly TipoForma[] = ['retangulo', 'arredondado', 'elipse', 'losango', 'cilindro', 'hexagono', 'paralelogramo']
+export const FORMAS: readonly TipoForma[] = [
+  'retangulo', 'arredondado', 'elipse', 'losango', 'cilindro', 'hexagono', 'paralelogramo', 'trapezio',
+  'triangulo', 'pentagono', 'estrela', 'cruz', 'seta', 'documento', 'balao', 'nuvem',
+]
 
 export type OrigemBloco =
   | { de: 'usuario' }
@@ -38,12 +44,14 @@ interface BlocoBase {
 
 // `fonte` ausente = padrao do tipo (FONTE_PADRAO): o blocos.json da F1 continua valido sem migracao
 // `alinhar` ausente = o jeito de cada tipo (ALINHAR_PADRAO): idem, sem migracao
-export type BlocoSticky = BlocoBase & { tipo: 'sticky'; texto: string; cor: Cor; fonte?: Fonte; alinhar?: Alinhamento }
-export type BlocoForma = BlocoBase & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; fonte?: Fonte; alinhar?: Alinhamento }
-// `escala` ausente = 1: o canto da caixa de texto aumenta a letra junto (09/12); a lateral so muda a largura
-export type BlocoTexto = BlocoBase & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto; fonte?: Fonte; escala?: number; alinhar?: Alinhamento }
+// `escala` ausente = 1: multiplica a letra padrao do tipo (blocos/letra.ts); na caixa de texto o canto tambem a muda
+// `negrito` ausente = so o texto "titulo"; `vazada` = forma sem fundo, so o contorno
+type Letra = { fonte?: Fonte; escala?: number; negrito?: boolean; alinhar?: Alinhamento }
+export type BlocoSticky = BlocoBase & Letra & { tipo: 'sticky'; texto: string; cor: Cor }
+export type BlocoForma = BlocoBase & Letra & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; vazada?: boolean }
+export type BlocoTexto = BlocoBase & Letra & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto }
 /** No frame, `alinhar` posiciona o titulo: h ao longo da borda de cima; v: cima = fora, acima da borda; meio = em cima da borda; baixo = fora, abaixo da caixa. */
-export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor; alinhar?: Alinhamento }
+export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor; escala?: number; alinhar?: Alinhamento }
 export type Bloco = BlocoSticky | BlocoForma | BlocoTexto | BlocoFrame
 export type TipoBloco = Bloco['tipo']
 
@@ -90,6 +98,7 @@ export interface Dobra {
 }
 
 export type Espessura = 'fina' | 'media' | 'grossa'
+export type LetraRotulo = 'p' | 'm' | 'g'
 export const ESPESSURAS: readonly Espessura[] = ['fina', 'media', 'grossa']
 
 export interface Conector {
@@ -99,11 +108,13 @@ export interface Conector {
   rotulo?: string // ate 200
   cor: Cor
   estilo: 'reto' | 'curvo' | 'cotovelo'
-  traco: 'cheio' | 'tracejado'
+  traco: 'cheio' | 'tracejado' | 'pontilhado'
   setas: 'fim' | 'inicio' | 'ambas' | 'nenhuma'
   dobra?: Dobra
   /** Ausente = media (a linha de antes da Fatia 49). */
   espessura?: Espessura
+  /** Tamanho da letra do rotulo; ausente = p. */
+  letra?: LetraRotulo
   origem: OrigemBloco
 }
 
@@ -122,7 +133,7 @@ export const LIMITES_BLOCOS = {
   coordenada: 1_000_000,
   ladoMinimo: 8,
   letras: { sticky: 1000, forma: 2000, texto: 20000, frame: 120, rotulo: 200 },
-  /** Quanto a letra de uma caixa de texto encolhe ou cresce pelo canto (1 = o tamanho escolhido na barra). */
+  /** Quanto a letra encolhe ou cresce sobre a padrao do tipo. */
   escala: { min: 0.5, max: 12 },
 } as const
 

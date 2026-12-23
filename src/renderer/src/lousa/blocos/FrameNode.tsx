@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react'
 import type { Bloco } from '../../../../shared/blocos'
 import '../../estilos/blocos.css'
 import { estiloDoTituloFrame } from './alinhar'
@@ -39,7 +39,7 @@ export function FrameNode({ bloco, acoes, aoEditar }: Props): JSX.Element {
         <span className="bloco-frame-borda bloco-frame-esquerda" />
         <span className="bloco-frame-borda bloco-frame-direita" />
       </div>
-      <div className={`bloco-frame-titulo cor-${bloco.cor}`} style={bloco.alinhar ? estiloDoTituloFrame(bloco.alinhar) : undefined}>
+      <div className={`bloco-frame-titulo cor-${bloco.cor}`} style={{ ...(bloco.alinhar ? estiloDoTituloFrame(bloco.alinhar) : {}), '--escala': bloco.escala ?? 1 } as CSSProperties}>
         {editando ? (
           <input
             className="bloco-frame-campo nodrag nowheel"

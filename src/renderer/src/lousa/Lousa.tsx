@@ -19,6 +19,7 @@ import { BarraEnvio } from './BarraEnvio'
 import { AvisoLote } from './blocos/AvisoLote'
 import { BlocoNode } from './blocos/BlocoNode'
 import { ConectorEdge } from './blocos/ConectorEdge'
+import { LinhasGuia } from './blocos/LinhasGuia'
 import { PontaCentro } from './blocos/PontaCentro'
 import { ehAncora } from './blocos/setaLivre'
 import { useBlocos } from './blocos/useBlocos'
@@ -317,6 +318,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             <Ferramentas modo={modo} blocos={blocos} aoNovoQuadro={() => novo.abrirNoCentro()} />
             <Minimapa />
             {blocos.barra}
+            <LinhasGuia />
             {ampliado && <VeuAmpliado aoVoltar={ampliacao.voltar} />}
           </ReactFlow>
         </QuadroAmpliado.Provider>

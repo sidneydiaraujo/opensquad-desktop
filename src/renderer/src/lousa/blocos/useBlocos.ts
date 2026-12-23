@@ -10,6 +10,7 @@ import { BarraSelecao } from './BarraSelecao'
 import { consumirCantos, opsDeEscala } from './escalaTexto'
 import { useFontesProntas } from './fontesProntas'
 import { mesclarComTela, montarNosDeBlocos, type AcoesBloco, type BlocoNo } from './nosDeBlocos'
+import { useGuias } from './useGuias'
 import { useArrastarFrame } from './useArrastarFrame'
 import { lugarDoBloco } from './lugarDoBloco'
 import { marcarRecemCriado } from './recemCriados'
@@ -243,7 +244,10 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   // barra (desenhando) e Ctrl+K (no centro)
   const criarNaCaixa = useCriarBloco({ area, instancia, docRef, enviar, nosRef, avisar })
 
-  const expandirMudancas = useArrastarFrame(docRef, nosRef)
+  const zoom = useCallback(() => instancia.current?.getZoom() ?? 1, [instancia])
+  const grudar = useGuias(docRef, zoom)
+  const comFilhos = useArrastarFrame(docRef, nosRef)
+  const expandirMudancas = useCallback((m: NodeChange<NoLousa>[]) => comFilhos(grudar(m)), [comFilhos, grudar])
   const conectores = useConectores({ doc, nos, enviar, avisar })
   const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas: conectores.selecionadas })
   const escolherSeta = conectores.escolher

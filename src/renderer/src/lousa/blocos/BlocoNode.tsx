@@ -39,6 +39,10 @@ const classeFonte = (b: Bloco): string => {
   return f ? ` fonte-${f}` : ''
 }
 
+/** Tamanho e peso da letra do bloco (Fatia 52), herdados pelo campo e pela leitura. */
+const estiloDaLetra = (b: Bloco, escala = escalaDoBloco(b)): CSSProperties =>
+  ({ '--escala': escala, ...(b.tipo !== 'frame' && b.negrito !== undefined ? { fontWeight: b.negrito ? 700 : 400 } : {}) }) as CSSProperties
+
 /** Texto do bloco: duplo clique (ou clique no bloco ja selecionado) escreve; sai do campo (ou Esc) e guarda. Bloco novo e vazio ja abre escrevendo. */
 function useCampo(bloco: Bloco, acoes: AcoesBloco, texto: string) {
   const { texto: atual, setTexto, salvarJa } = useTextoSalvo(texto, (t) => acoes.salvarTexto(bloco.id, t))
@@ -84,7 +88,7 @@ function Campo(p: { c: ReturnType<typeof useCampo>; placeholder: string; classe:
 function Sticky({ bloco, acoes, selecionado, arrastando }: PropsConteudo<Extract<Bloco, { tipo: 'sticky' }>>): JSX.Element {
   const c = useCampo(bloco, acoes, bloco.texto)
   return (
-    <div className={`bloco bloco-sticky cor-${bloco.cor}${classeFonte(bloco)}`}>
+    <div className={`bloco bloco-sticky cor-${bloco.cor}${classeFonte(bloco)}`} style={estiloDaLetra(bloco)}>
       <Campo c={c} classe="bloco-texto" placeholder="Escreva aqui" no={{ selecionado, arrastando }} estilo={estiloDoTexto(bloco)} />
     </div>
   )
@@ -93,7 +97,7 @@ function Sticky({ bloco, acoes, selecionado, arrastando }: PropsConteudo<Extract
 function Forma({ bloco, acoes, largura, altura, selecionado, arrastando }: PropsConteudo<Extract<Bloco, { tipo: 'forma' }>>): JSX.Element {
   const c = useCampo(bloco, acoes, bloco.texto)
   return (
-    <BlocoForma bloco={bloco} largura={largura} altura={altura} classeFonte={classeFonte(bloco).trim()}>
+    <BlocoForma bloco={bloco} largura={largura} altura={altura} classeFonte={classeFonte(bloco).trim()} estilo={estiloDaLetra(bloco)}>
       <Campo c={c} classe="bloco-texto bloco-centro" placeholder="Texto" no={{ selecionado, arrastando }} estilo={estiloDoTexto(bloco)} />
     </BlocoForma>
   )
@@ -106,7 +110,7 @@ function Texto({ bloco, acoes, selecionado, arrastando, largura, noCanto }: Prop
   const clique = useCliqueEdita(selecionado, () => c.setEditando(true))
   const html = useMemo(() => (c.editando ? '' : renderizarMarkdown(c.atual)), [c.editando, c.atual])
   return (
-    <div className={`bloco bloco-livre tamanho-${bloco.tamanho}${classeFonte(bloco)}`} style={{ '--escala': escala } as CSSProperties}>
+    <div className={`bloco bloco-livre tamanho-${bloco.tamanho}${classeFonte(bloco)}`} style={estiloDaLetra(bloco, escala)}>
       {c.editando ? (
         <Campo c={c} classe="bloco-texto" placeholder="Escreva em markdown" no={{ selecionado, arrastando }} estilo={estiloDoTexto(bloco)} />
       ) : (

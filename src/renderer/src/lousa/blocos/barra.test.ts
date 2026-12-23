@@ -13,7 +13,7 @@ const frame = (id: string): Bloco => ({ ...base(id), tipo: 'frame', titulo: '', 
 describe('resumoBarra', () => {
   it('2 stickies da mesma cor: uma cor, fonte manuscrita, sem forma, borda nem tamanho', () => {
     expect(resumoBarra([sticky('a'), sticky('b')])).toEqual({
-      cores: ['amarelo'], bordas: null, formas: null, fontes: ['manuscrita'], tamanhos: null,
+      cores: ['amarelo'], bordas: null, formas: null, fontes: ['manuscrita'], letras: [14], negritos: [false], vazadas: null,
       alinhamentos: [{ h: 'esquerda', v: 'cima' }],
     })
   })
@@ -31,20 +31,20 @@ describe('resumoBarra', () => {
     expect(r.formas).toBeNull()
     expect(r.bordas).toEqual(['verde'])
   })
-  it('sticky + texto: fonte mista, cor so do sticky, sem tamanho', () => {
+  it('sticky + texto: fonte mista, cor so do sticky, as duas letras', () => {
     const r = resumoBarra([sticky('a'), texto('b')])
     expect(r.cores).toEqual(['amarelo'])
     expect(r.fontes).toEqual(['manuscrita', 'mono'])
-    expect(r.tamanhos).toBeNull()
+    expect(r.letras).toEqual([14, 15])
   })
-  it('so textos: tamanho aparece, cor nao', () => {
+  it('so textos: a letra em px aparece, cor nao', () => {
     const r = resumoBarra([texto('a'), texto('b', 'g')])
-    expect(r.tamanhos).toEqual(['m', 'g'])
+    expect(r.letras).toEqual([15, 20])
     expect(r.cores).toBeNull()
   })
   it('frame tem cor e nao tem fonte; vazio nao mostra nada', () => {
     expect(resumoBarra([frame('a')])).toMatchObject({ cores: ['cinza'], fontes: null })
-    expect(resumoBarra([])).toEqual({ cores: null, bordas: null, formas: null, fontes: null, tamanhos: null, alinhamentos: null })
+    expect(resumoBarra([])).toEqual({ cores: null, bordas: null, formas: null, fontes: null, letras: null, negritos: null, vazadas: null, alinhamentos: null })
   })
 })
 

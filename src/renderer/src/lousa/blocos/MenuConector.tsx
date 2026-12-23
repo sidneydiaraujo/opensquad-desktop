@@ -4,7 +4,7 @@ import type { CamposConector } from '../../../../shared/blocos/ops'
 import { Icone } from '../../componentes/Icone'
 import type { NomeIcone } from '../../componentes/icones'
 import { NOME_COR } from './barra'
-import { ESPESSURAS_MENU, ESTILOS, SETAS, TRACOS } from './opcoesConector'
+import { ESPESSURAS_MENU, ESTILOS, LETRAS_ROTULO, SETAS, TRACOS } from './opcoesConector'
 import '../../estilos/barra-selecao.css'
 import '../../estilos/menu-conector.css'
 import '../../estilos/time.css'
@@ -185,6 +185,9 @@ export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar,
         <button type="button" className="conta-menu-item" role="menuitem" onClick={() => setCampo(true)}>
           ✎ Escrever rótulo
         </button>
+      )}
+      {c.rotulo && !campo && (
+        <Linha rotulo="Letra" grupo="Letra do rótulo" escolhas={LETRAS_ROTULO} atual={c.letra ?? 'p'} escolher={(letra) => aoMudar({ letra })} />
       )}
       {c.dobra && (
         <button type="button" className="conta-menu-item" role="menuitem" onClick={() => aoMudar({ dobra: null })}>

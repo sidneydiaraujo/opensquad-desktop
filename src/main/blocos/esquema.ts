@@ -2,7 +2,7 @@
 // estado, R1.2): um bloco fora do formato sai e o resto fica. Texto passa por `semControles` (D73) antes de
 // ser guardado, porque pode vir de um agente e um dia vira tecla num terminal.
 import { z } from 'zod'
-import { LIMITES_BLOCOS, documentoVazio, type Bloco, type Conector, type DocumentoBlocos } from '../../shared/blocos'
+import { FORMAS, LIMITES_BLOCOS, documentoVazio, type TipoForma, type Bloco, type Conector, type DocumentoBlocos } from '../../shared/blocos'
 import type { Op } from '../../shared/blocos/ops'
 import { semControles } from '../../shared/digitar'
 
@@ -16,7 +16,7 @@ const Escala = z.number().finite().min(escala.min).max(escala.max)
 export const SchemaCaixa = z.object({ x: coord, y: coord, largura: lado, altura: lado })
 const Id = z.string().min(1).max(64)
 const Cor = z.enum(['amarelo', 'laranja', 'vermelho', 'rosa', 'roxo', 'azul', 'verde', 'cinza', 'branco', 'giz'])
-const Forma = z.enum(['retangulo', 'arredondado', 'elipse', 'losango', 'cilindro', 'hexagono', 'paralelogramo'])
+const Forma = z.enum(FORMAS as readonly [TipoForma, ...TipoForma[]])
 const Tamanho = z.enum(['p', 'm', 'g', 'titulo'])
 const Fonte = z.enum(['arial', 'leitura', 'serifa', 'titulo', 'mono', 'manuscrita', 'condensada', 'arredondada'])
 const Lado = z.enum(['cima', 'baixo', 'esquerda', 'direita'])
@@ -29,15 +29,18 @@ const Origem = z.union([
 
 const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem }
 
+const letra = { fonte: Fonte.optional(), escala: Escala.optional(), negrito: z.boolean().optional(), alinhar: Alinhar.optional() }
+
 export const SchemaBloco = z.discriminatedUnion('tipo', [
-  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, fonte: Fonte.optional(), alinhar: Alinhar.optional() }),
-  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, fonte: Fonte.optional(), alinhar: Alinhar.optional() }),
-  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, fonte: Fonte.optional(), escala: Escala.optional(), alinhar: Alinhar.optional() }),
-  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor, alinhar: Alinhar.optional() }),
+  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, ...letra }),
+  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, vazada: z.boolean().optional(), ...letra }),
+  z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, ...letra }),
+  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor, escala: Escala.optional(), alinhar: Alinhar.optional() }),
 ])
 
 const Estilo = z.enum(['reto', 'curvo', 'cotovelo'])
-const Traco = z.enum(['cheio', 'tracejado'])
+const Traco = z.enum(['cheio', 'tracejado', 'pontilhado'])
+const LetraRotulo = z.enum(['p', 'm', 'g'])
 const Setas = z.enum(['fim', 'inicio', 'ambas', 'nenhuma'])
 const Espessura = z.enum(['fina', 'media', 'grossa'])
 // Fatia 49: ponta presa (com o lugar onde o usuario a prendeu) ou solta na lousa
@@ -57,6 +60,7 @@ export const SchemaConector = z.object({
   setas: Setas,
   dobra: Dobra.optional(),
   espessura: Espessura.optional(),
+  letra: LetraRotulo.optional(),
   origem: Origem,
 })
 
@@ -69,12 +73,14 @@ const Campos = z.object({
   titulo: texto(letras.frame).optional(),
   fonte: Fonte.optional(),
   escala: Escala.optional(),
+  negrito: z.boolean().optional(),
+  vazada: z.boolean().optional(),
   alinhar: Alinhar.optional(),
 })
 
 /** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */
 const CamposConector = z
-  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional(), espessura: Espessura.optional(), dobra: Dobra.nullable().optional() })
+  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional(), espessura: Espessura.optional(), letra: LetraRotulo.optional(), dobra: Dobra.nullable().optional() })
   .strict()
   .refine((c) => Object.values(c).some((v) => v !== undefined), 'Nada para mudar')
 

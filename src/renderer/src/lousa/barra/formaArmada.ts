@@ -6,17 +6,6 @@ import type { TipoForma } from '../../../../shared/blocos'
 /** Sem escolha nenhuma ainda, a forma e o retangulo (o de antes da T43.2). */
 export const FORMA_PADRAO: TipoForma = 'retangulo'
 
-/** Nome de cada forma na caixa de escolha (dica e leitor de tela). */
-export const NOME_FORMA: Record<TipoForma, string> = {
-  retangulo: 'Retângulo',
-  arredondado: 'Arredondado',
-  elipse: 'Elipse',
-  losango: 'Losango',
-  cilindro: 'Cilindro',
-  hexagono: 'Hexágono',
-  paralelogramo: 'Paralelogramo',
-}
-
 /**
  * A forma com que a ferramenta fica armada: a escolhida agora; sem escolha (ex.: arma de novo), a ultima usada;
  * sem nenhuma das duas, o retangulo.

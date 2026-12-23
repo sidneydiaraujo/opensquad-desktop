@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FORMAS } from '../../../../shared/blocos'
-import { escolherForma, esquecerUltimaForma, FORMA_PADRAO, formaArmada, NOME_FORMA, ultimaForma } from './formaArmada'
+import { NOME_FORMA } from '../blocos/barra'
+import { escolherForma, esquecerUltimaForma, FORMA_PADRAO, formaArmada, ultimaForma } from './formaArmada'
 
 describe('escolher a forma antes de desenhar', () => {
   beforeEach(esquecerUltimaForma)
@@ -25,8 +26,8 @@ describe('escolher a forma antes de desenhar', () => {
     escolherForma('paralelogramo')
     expect(ultimaForma()).toBe('paralelogramo')
   })
-  it('as 7 formas tem nome na caixa', () => {
-    expect(FORMAS).toHaveLength(7)
+  it('as 16 formas tem nome na caixa', () => {
+    expect(FORMAS).toHaveLength(16)
     for (const f of FORMAS) expect(NOME_FORMA[f]).toBeTruthy()
   })
 })

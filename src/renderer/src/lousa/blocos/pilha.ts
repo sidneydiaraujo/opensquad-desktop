@@ -6,6 +6,8 @@ export interface Passo {
   desfazer: Op[]
   /** Junta edicoes seguidas do mesmo texto (ex.: 'texto:<id>'). */
   chave?: string
+  /** Rev de cada bloco antes do passo, quando ele junta varias edicoes (senao, o revBase do `fazer`). */
+  antes?: Record<string, number>
   /** Quando entrou (ms): so serve para juntar pela chave. */
   em?: number
 }
@@ -19,6 +21,17 @@ export const PILHA_VAZIA: Pilha = { feitos: [], desfeitos: [] }
 export const MAX_PASSOS = 100
 /** Edicoes com a mesma chave a menos disto do topo viram um passo so. */
 export const JUNTAR_MS = 2000
+
+const revsDe = (ops: Op[]): Record<string, number> => Object.fromEntries(ops.flatMap((o) => (o.op === 'atualizar' ? [[o.id, o.revBase]] : [])))
+
+/**
+ * Desfazer (ou refazer) tambem sobe o rev do bloco. O passo vizinho da pilha esperava o rev de antes; se era
+ * exatamente esse, quem mudou fomos nos: passa a esperar o novo. Se outra mao mexeu no meio, os numeros nao batem e a
+ * recusa continua valendo.
+ */
+function acompanharRev(ops: Op[], esperava: Record<string, number>, agora: Record<string, number>): Op[] {
+  return ops.map((o) => (o.op === 'atualizar' && agora[o.id] !== undefined && o.revBase === esperava[o.id] ? { ...o, revBase: agora[o.id]! } : o))
+}
 
 /** O `desfazer` do primeiro passo com o revBase do ultimo (o bloco subiu de rev a cada salvamento). */
 function desfazerJunto(primeiro: Op[], ultimo: Op[]): Op[] {
@@ -34,7 +47,7 @@ export function registrar(p: Pilha, passo: Passo, agora: number): Pilha {
   const topo = p.feitos[p.feitos.length - 1]
   const junta = !!passo.chave && topo?.chave === passo.chave && topo.em !== undefined && agora - topo.em <= JUNTAR_MS
   if (topo && junta) {
-    const unido: Passo = { fazer: passo.fazer, desfazer: desfazerJunto(topo.desfazer, passo.desfazer), chave: passo.chave, em: agora }
+    const unido: Passo = { fazer: passo.fazer, desfazer: desfazerJunto(topo.desfazer, passo.desfazer), chave: passo.chave, antes: topo.antes ?? revsDe(topo.fazer), em: agora }
     return { feitos: [...p.feitos.slice(0, -1), unido], desfeitos: [] }
   }
   const feitos = [...p.feitos, { ...passo, em: agora }]
@@ -57,12 +70,16 @@ export function paraRefazer(p: Pilha): { pilha: Pilha; passo: Passo } | null {
 export function aposDesfazer(p: Pilha, passo: Passo, inversas: Op[]): Pilha {
   if (inversas.length === 0) return p
   const refazer: Passo = { fazer: inversas, desfazer: passo.desfazer, chave: passo.chave }
-  return { ...p, desfeitos: [...p.desfeitos, refazer].slice(-MAX_PASSOS) }
+  const [antes, agora] = [passo.antes ?? revsDe(passo.fazer), revsDe(inversas)]
+  const feitos = p.feitos.map((f) => ({ ...f, desfazer: acompanharRev(f.desfazer, antes, agora) }))
+  return { feitos, desfeitos: [...p.desfeitos, refazer].slice(-MAX_PASSOS) }
 }
 
 /** Depois que o main respondeu ao refazer: as inversas viram o `desfazer` do passo, que volta aos feitos. */
 export function aposRefazer(p: Pilha, passo: Passo, inversas: Op[]): Pilha {
   if (inversas.length === 0) return p
   const feito: Passo = { fazer: passo.fazer, desfazer: inversas, chave: passo.chave }
-  return { ...p, feitos: [...p.feitos, feito].slice(-MAX_PASSOS) }
+  const [antes, agora] = [revsDe(passo.desfazer), revsDe(inversas)]
+  const desfeitos = p.desfeitos.map((d) => ({ ...d, fazer: acompanharRev(d.fazer, antes, agora) }))
+  return { desfeitos, feitos: [...p.feitos, feito].slice(-MAX_PASSOS) }
 }
