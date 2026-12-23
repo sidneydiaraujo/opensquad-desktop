@@ -113,6 +113,8 @@ Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Cl
 | 20/12 e 22/12 | Mãozinha lento: tela branca esperando o app responder depois de muitos cliques; a mão de agarrar a lousa demora a aparecer ao trocar da seta; nome de arquivo citado no terminal demora a ficar clicável e abrir | Cenário do PC, medições e pistas em `docs/revisao/desempenho-2026-12-20.md`; o Sidney quer solução definitiva |
 | 23/12 | Compactar pelo anel no quadro Codex dá erro quando há texto na caixa de escrita do Codex ("Não deu para compactar sem mexer no que está escrito…") | É a trava da T48.8 (D103): no Claude o rascunho é guardado com Ctrl+S antes do `/compact`; no Codex não achamos equivalente e o app recusa. Solução a decidir: achar o "guardar rascunho" do Codex, ou tirar o texto, compactar e devolvê-lo depois (`src/main/agentes/compactar.ts`) |
 
+**Proposta esperando o ok do Sidney (23/12): setas livres** na lousa de planejamento (religar a ponta, escolher onde encosta, curvar, seta solta). Análise e tarefas em `docs/plano/fatia-49-setas-livres.md`.
+
 **Adiados ou guardados:**
 
 | Id | O quê | Por quê |
