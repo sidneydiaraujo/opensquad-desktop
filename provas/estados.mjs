@@ -37,7 +37,7 @@ const terminal = (id, repoId, perfilId, x, largura) => ({
 
 const repo = (id, nome, caminho) => ({ id, nome, caminho, perfilPadraoId: 'principal' })
 
-export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar', 'agente-escreve', 'codex']
+export const ESTADOS = ['demo', 'casa', 'git', 'agente', 'contrato', 'time', 'repasse', 'juntar-time', 'fantasmas', 'livre', 'compartilhado', 'atualizar', 'agente-escreve', 'codex', 'preparo']
 
 /** Repositorio git com um commit; identidade e fim de linha locais (o autocrlf do PC nao vale aqui). */
 function criarRepo(pasta) {
@@ -237,6 +237,12 @@ export function estadoDe(nome, pastas, opcoes = []) {
     // T48.4: um agente Codex DE VERDADE na conta "Codex pessoal" (~/.codex-codex-pessoal, plano logado), com kanban
     const x1 = { ...terminal('x1', 'rd', 'cx:codex-pessoal', 40, 900), tipo: 'agente', titulo: 'Codex 1', kanban: true }
     return { ...base, repos: [{ ...demo, perfilPadraoId: 'cx:codex-pessoal' }], quadros: [x1], ultimoPerfilId: 'cx:codex-pessoal' }
+  }
+  if (nome === 'preparo') {
+    // Fatia 51: um Claude e um Codex DE VERDADE abrindo numa pasta nova (os dois perguntam se confiam nela)
+    const a1 = { ...terminal('a1', 'rd', 'pessoal', 40, 640), tipo: 'agente', titulo: 'Claude 1' }
+    const x1 = { ...terminal('x1', 'rd', 'cx:codex-pessoal', 720, 640), tipo: 'agente', titulo: 'Codex 1' }
+    return { ...base, repos: [demo], quadros: [a1, x1] }
   }
   if (nome === 'agente-escreve') {
     const agente = (id, perfilId, x) => ({ ...terminal(id, 'rd', perfilId, x, 620), tipo: 'agente', titulo: `Claude ${id.slice(1)}` })

@@ -17,6 +17,7 @@ import { ContaDoQuadro } from './ContaDoQuadro'
 import { FaixaEstado } from './FaixaEstado'
 import { PontaCentro } from './blocos/PontaCentro'
 import { CapaDormindo, useDormindo, type Sono } from './Dormindo'
+import { Preparando, usePreparo } from './Preparando'
 import { JanelaJuntar } from './JanelaJuntar'
 import type { AcoesLousa, QuadroNo } from './nos'
 import { EtiquetaKanban } from '../kanban/EtiquetaKanban'
@@ -50,6 +51,7 @@ function CapaQuadro({ quadro, repo }: { quadro: Quadro; repo: Repo }): React.JSX
  */
 interface PropsCorpo {
   quadro: Quadro
+  codex: boolean
   repo: Repo
   projeto: Repo | null
   acoes: AcoesLousa
@@ -61,7 +63,7 @@ interface PropsCorpo {
   aoEncerrado(encerrado: boolean): void
 }
 
-function CorpoQuadro({ quadro, repo, projeto, acoes, sono, ampliado, aoEncerrado }: PropsCorpo): React.JSX.Element {
+function CorpoQuadro({ quadro, codex, repo, projeto, acoes, sono, ampliado, aoEncerrado }: PropsCorpo): React.JSX.Element {
   const [geracao, setGeracao] = useState(0)
   const [saida, setSaida] = useState<{ chave: string; codigo: number } | null>(null)
   // trocar a conta ou acordar tambem remonta: a saida de um terminal antigo nao vale para o novo
@@ -78,6 +80,7 @@ function CorpoQuadro({ quadro, repo, projeto, acoes, sono, ampliado, aoEncerrado
       }),
     [quadro.id],
   )
+  const preparo = usePreparo(quadro.id, chave)
   // arquivo citado no terminal: so vira link se existe numa pasta salva (T8.3, R1.6, Fatia 50); procura primeiro na
   // pasta do quadro e no projeto em que o agente mexe
   const arquivos = {
@@ -99,10 +102,14 @@ function CorpoQuadro({ quadro, repo, projeto, acoes, sono, ampliado, aoEncerrado
         alvo={{ tipo: 'quadro', quadroId: quadro.id }}
         aoSair={(codigo) => setSaida({ chave, codigo })}
         aoAviso={(aviso) => atencao.aplicar(quadro.id, aviso)}
+        aoPreparo={preparo.mudar}
         arquivos={arquivos}
         zoom={ampliado ? 1 : zoom}
         capa={<CapaQuadro quadro={quadro} repo={repo} />}
       />
+      {preparo.fase && !encerrado && (
+        <Preparando key={`p${chave}`} fase={preparo.fase} agente={codex ? 'Codex' : 'Claude'} pasta={repo.nome} aoVer={preparo.ver} />
+      )}
       {encerrado && (
         <div className="quadro-encerrado nodrag" role="status">
           <span>Terminal encerrado (código {saida.codigo})</span>
@@ -206,7 +213,7 @@ export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsolute
           />
           <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} />
           <CorpoQuadro
-            quadro={quadro}
+            codex={perfil?.provedor === 'codex'} quadro={quadro}
             repo={repo}
             projeto={data.projeto}
             acoes={acoes}

@@ -9,8 +9,6 @@
   const { espera } = prova
   const q = (s) => document.querySelector(s)
   const r = {}
-  const texto = (id) =>
-    [...document.querySelectorAll(`[data-quadro="${id}"] .xterm-rows > div`)].map((d) => d.textContent).join('\n')
   const ate = async (condicao, vezes) => {
     for (let i = 0; i < vezes && !condicao(); i++) await espera(250)
     return condicao()
@@ -18,16 +16,11 @@
   const recebidos = []
   const parar = window.lousa.agentes.aoPainel((quadroId, painel) => recebidos.push({ quadroId, painel }))
 
+  // a pergunta da pasta: o main responde sozinho (Fatia 51, D105); aqui so se confere que respondeu
+  const fases = []
+  window.lousa.preparo.aoMudar((id, fase) => id === 'a1' && fases.push(fase))
   await ate(() => q('[data-quadro="a1"] .xterm-rows'), 200)
-  r.abriuComSettings = await ate(() => /--settings\s*'[^']*a1\.settings\.json'/.test(texto('a1').replace(/\n/g, '')), 80)
-  // pasta nova: o Claude pergunta se confia nela; leva a seta ao "Yes" e confirma
-  r.perguntouConfianca = await ate(() => /trust/i.test(texto('a1')), 120)
-  if (r.perguntouConfianca) {
-    await window.lousa.terminais.escrever('a1', '\x1b[B')
-    await espera(800)
-    r.setaNoSim = /❯\s*(\d\.\s*)?Yes/.test(texto('a1'))
-    if (r.setaNoSim) await window.lousa.terminais.escrever('a1', '\r')
-  }
+  r.respondeuConfianca = await ate(() => fases.includes('confiando') && fases.at(-1) === 'pronto', 160)
   r.chegou = await ate(() => recebidos.some((x) => x.quadroId === 'a1'), 160)
   await prova.foto('agente')
 
@@ -54,7 +47,7 @@
   parar()
 
   r.ok =
-    r.abriuComSettings &&
+    r.respondeuConfianca &&
     r.chegou &&
     !!r.painel?.modelo &&
     !!r.painel?.esforco &&

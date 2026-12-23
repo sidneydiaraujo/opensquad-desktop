@@ -39,11 +39,7 @@
 
   await passo('abrir', async () => {
     await ate(() => document.querySelector('[data-quadro="a1"] .xterm-rows') && /PS .*>/.test(texto('t1')), 200)
-    if (await ate(() => /trust/i.test(texto('a1')), 120)) {
-      await window.lousa.terminais.escrever('a1', '\x1b[B')
-      await ate(() => /❯\s*(\d\.\s*)?Yes/.test(texto('a1')), 20)
-      await window.lousa.terminais.escrever('a1', '\r')
-    }
+    // a pergunta da pasta: o main responde sozinho (Fatia 51)
     r.pronto = await ate(() => ultimoNivel() !== null, 160)
     r.nivelAntes = ultimoNivel()
     r.hashAntes = await hashDaConta('HASHA')

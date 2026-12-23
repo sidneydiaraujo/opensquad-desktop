@@ -41,6 +41,7 @@ import type { ApiBlocos } from './ipcBlocos'
 import type { ApiCodex } from './ipcCodex'
 import type { ApiCompartilhado } from './ipcCompartilhado'
 import type { ApiKanban } from './ipcKanban'
+import type { ApiPreparo, TerminalAberto } from './preparo'
 import type { ApiPreferencias } from './ipcPreferencias'
 import type { SiteApi } from './ipcSite'
 import type { TemaDaJanela } from './tema'
@@ -289,11 +290,7 @@ export interface LousaApi {
   }
   terminais: {
     /** `aviso` = ultimo estado do agente do quadro (null se nao mandou nenhum). */
-    abrir(
-      alvo: AlvoTerminal,
-      cols: number,
-      rows: number,
-    ): Promise<{ terminalId: string; bufferInicial: string; aviso: AvisoAgente | null }>
+    abrir(alvo: AlvoTerminal, cols: number, rows: number): Promise<TerminalAberto>
     escrever(terminalId: string, dados: string): Promise<void>
     redimensionar(terminalId: string, cols: number, rows: number): Promise<void>
     /** Encerra o terminal de login da conta, para o proximo "Entrar" comecar do zero. */
@@ -345,5 +342,6 @@ export interface LousaApi {
   preferencias: ApiPreferencias // escolhas da tela guardadas no disco pelo main (Fatia 46)
   kanban: ApiKanban // kanban ao vivo da etiqueta do quadro (Fatia 47)
   site: SiteApi // quadros de site (CG-D, D91): o main cria a view; a tela so manda o `qual`, o id e um retangulo
+  preparo: ApiPreparo // o agente abrindo (Fatia 51)
   codex: ApiCodex // os modelos da conta do quadro Codex (T48.7)
 }

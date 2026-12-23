@@ -173,6 +173,7 @@ function montarPonte(
     emitir: (quadroId, painel) => {
       enviarParaJanelas(IPC.agentesPainel, { quadroId, painel })
       // a primeira linha de status: o Claude esta pronto para receber (D49)
+      b.preparo.pronto(quadroId)
       if (b.terminais.marcarPronto(quadroId)) {
         void d.ajustes.aoPronto(quadroId)
         d.doTime.usar().aoPronto(quadroId)

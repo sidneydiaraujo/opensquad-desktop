@@ -35,11 +35,7 @@
 
   await passo('abrir e preparar', async () => {
     await ate(() => q('[data-quadro="a1"] .xterm-rows'), 200)
-    if (await ate(() => /trust/i.test(texto('a1')), 120)) {
-      await lousa.terminais.escrever('a1', '\x1b[B')
-      await ate(() => /❯\s*(\d\.\s*)?Yes/.test(texto('a1')), 20)
-      await lousa.terminais.escrever('a1', '\r')
-    }
+    // a pergunta da pasta: o main responde sozinho (Fatia 51)
     await ate(() => /❯/.test(texto('a1')) && /\? for shortcuts|bypass|accept edits|auto mode|plan mode|esc/i.test(texto('a1')), 160)
     await lousa.blocos.aplicar([
       {

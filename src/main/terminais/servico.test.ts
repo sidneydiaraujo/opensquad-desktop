@@ -91,12 +91,6 @@ describe('ServicoTerminais', () => {
     expect(servico.abrir(pedido).bufferInicial).toBe('56789ABCDE')
   })
 
-  it('escreve o comando inicial logo depois de abrir', () => {
-    const { servico, ptys } = montar()
-    servico.abrir({ ...pedido, comandoInicial: 'claude\r' })
-    expect(ptys[0]!.escritos).toEqual(['claude\r'])
-  })
-
   it('repassa dados e saida aos ouvintes; apos sair, fechar nao chama kill', () => {
     const { servico, ptys, dados, saidas } = montar()
     servico.abrir(pedido)

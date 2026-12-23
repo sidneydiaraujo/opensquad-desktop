@@ -27,6 +27,8 @@ import { copiarSessao } from '../quadros/sessoes'
 import { ServicoRepos } from '../repos/servico'
 import { rodarReal, temClaudeDentro } from '../terminais/filhos'
 import { LoteDeSaida } from '../terminais/lote'
+import { IPC_PREPARO } from '../../shared/preparo'
+import { PreparoDosAgentes } from '../terminais/preparo'
 import { ServicoTerminais } from '../terminais/servico'
 import { spawnReal } from '../terminais/spawnReal'
 import { enviarParaJanelas } from './janelas'
@@ -43,6 +45,8 @@ export interface Base {
   terminais: ServicoTerminais
   /** A saida dos terminais vai para a tela em lotes (Fatia 50). */
   saida: LoteDeSaida
+  /** Quem abre agora: responde a confianca da pasta e avisa a tela (Fatia 51). */
+  preparo: PreparoDosAgentes
   arquivos: ServicoArquivos
   vigia: VigiaArquivos
   /** Lista de arquivos de cada pasta, feita sem travar o main (Fatia 50): Ctrl+K e links do terminal. */
@@ -86,11 +90,15 @@ function temClaudeEm(terminais: ServicoTerminais): (quadroId: string) => Promise
   }
 }
 
-function criarTerminais(estadoDoAgente: Base['estadoDoAgente'], saida: LoteDeSaida): ServicoTerminais {
+function criarTerminais(estadoDoAgente: Base['estadoDoAgente'], saida: LoteDeSaida, preparo: () => PreparoDosAgentes): ServicoTerminais {
   return new ServicoTerminais(spawnReal, {
-    aoDados: (terminalId, dados) => saida.anotar(terminalId, dados),
+    aoDados: (terminalId, dados) => {
+      preparo().aoDados(terminalId, dados)
+      saida.anotar(terminalId, dados)
+    },
     aoSair: (terminalId, codigo) => {
       saida.despejar(terminalId)
+      preparo().mostrar(terminalId)
       log('info', `terminal saiu: ${terminalId} (código ${codigo})`)
       enviarParaJanelas(IPC.terminaisSaiu, { terminalId, codigo })
     },
@@ -116,7 +124,13 @@ export function montarBase(): Base {
   })
   const esperar = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
   const saida = new LoteDeSaida((terminalId, dados) => enviarParaJanelas(IPC.terminaisDados, { terminalId, dados }))
-  const terminais = criarTerminais(estadoDoAgente, saida)
+  const terminais: ServicoTerminais = criarTerminais(estadoDoAgente, saida, () => preparo)
+  const preparo = new PreparoDosAgentes({
+    home,
+    escrever: (id, dados) => terminais.escrever(id, dados),
+    avisar: (terminalId, fase) => enviarParaJanelas(IPC_PREPARO.mudou, { terminalId, fase }),
+    anotar: (mensagem) => log('info', mensagem),
+  })
   const copias = new ServicoCopias({ git: rodarGitReal, existe: existsSync, esperar })
   // tirar o quadro (removido, pasta fechada, trocou de conta) e o momento `saiu` do ciclo
   const fecharTerminal = (id: string): void => ciclo.aconteceu('saiu', id)
@@ -146,5 +160,5 @@ export function montarBase(): Base {
   const vigia = new VigiaArquivos(observarReal, (repoId, caminhos) =>
     enviarParaJanelas(IPC.arquivosMudou, { repoId, caminhos }),
   )
-  return { armazem, perfis, repos, quadros, terminais, saida, arquivos, vigia, indice, citados, ciclo, estadoDoAgente, tirouQuadro, portaBlocos, esperar, temClaude: temClaudeEm(terminais) }
+  return { armazem, perfis, repos, quadros, terminais, saida, preparo, arquivos, vigia, indice, citados, ciclo, estadoDoAgente, tirouQuadro, portaBlocos, esperar, temClaude: temClaudeEm(terminais) }
 }

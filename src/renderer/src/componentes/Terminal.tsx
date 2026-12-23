@@ -4,6 +4,7 @@ import { Terminal as XTerm, type ITheme } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
 import { useEffect, useRef, useState } from 'react'
 import type { AlvoTerminal, AvisoAgente } from '../../../shared/model'
+import type { FasePreparo } from '../../../shared/preparo'
 import '../estilos/terminal.css'
 import { guardarFonte, lerFonte, proximaFonte } from './fonte'
 import { BuscaTerminal } from './BuscaTerminal'
@@ -29,6 +30,8 @@ interface Props {
   aoSair?: (codigo: number) => void
   /** Ultimo estado do agente, que o main guardou enquanto a tela nao estava montada (T8.2). */
   aoAviso?: (aviso: AvisoAgente) => void
+  /** O agente estava abrindo quando a tela montou (Fatia 51); null = nao. */
+  aoPreparo?: (fase: FasePreparo | null) => void
   /** Arquivo citado no terminal vira link (T8.3), se existir numa pasta salva. */
   arquivos?: AcoesLink['arquivo']
   /** Zoom da lousa: o terminal redesenha a letra no tamanho da tela (A1). Sem ele, 100%. */
@@ -198,14 +201,14 @@ function ligarEventosNitidez(el: HTMLElement, nitidez: Nitidez): () => void {
  * Terminal xterm.js ligado a um terminal que vive no main (D8): desmontar
  * este componente NAO fecha o terminal, so para de mostrá-lo.
  */
-export function Terminal({ alvo, aoSair, aoAviso, arquivos, zoom = 1, capa }: Props): React.JSX.Element {
+export function Terminal({ alvo, aoSair, aoAviso, aoPreparo, arquivos, zoom = 1, capa }: Props): React.JSX.Element {
   const recipiente = useRef<HTMLDivElement>(null)
   const nitidez = useRef<Nitidez | null>(null)
   // Ctrl+F (T12.2): o xterm vivo fica aqui para a busca ler o historico
   const [busca, setBusca] = useState<XTerm | null>(null)
   const [pausado, setPausado] = useState(false)
-  const atual = useRef({ alvo, aoSair, aoAviso, arquivos, zoom })
-  atual.current = { alvo, aoSair, aoAviso, arquivos, zoom }
+  const atual = useRef({ alvo, aoSair, aoAviso, aoPreparo, arquivos, zoom })
+  atual.current = { alvo, aoSair, aoAviso, aoPreparo, arquivos, zoom }
   const chave = chaveDoAlvo(alvo)
 
   useEffect(() => {
@@ -235,6 +238,7 @@ export function Terminal({ alvo, aoSair, aoAviso, arquivos, zoom = 1, capa }: Pr
         if (!ativo) return
         terminalId = r.terminalId
         term.write(r.bufferInicial)
+        atual.current.aoPreparo?.(r.preparo)
         if (r.aviso) atual.current.aoAviso?.(r.aviso)
         // o primeiro ajuste (e o do zoom) vem antes do id e nao chega ao programa; e o terminal
         // que ja estava aberto continua com o tamanho da tela antiga: manda a medida de agora

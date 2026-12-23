@@ -49,6 +49,7 @@ const servicos = {
   mcp: { configDo: () => null },
   codex: { acompanhando: () => false, acompanhar: vi.fn() },
   saida: { despejar: vi.fn() },
+  preparo: { comecar: vi.fn(), fase: () => 'abrindo', segurar: () => false, mostrar: vi.fn(), redimensionar: vi.fn() },
 }
 registrarHandlersTerminais(servicos as never)
 

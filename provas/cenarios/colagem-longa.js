@@ -58,11 +58,7 @@
 
   await passo('abrir', async () => {
     await ate(() => document.querySelector('[data-quadro="a1"] .xterm-rows'), 200)
-    if (await ate(() => /trust/i.test(texto('a1')), 120)) {
-      await lousa.terminais.escrever('a1', '\x1b[B')
-      await ate(() => /❯\s*(\d\.\s*)?Yes/.test(texto('a1')), 20)
-      await lousa.terminais.escrever('a1', '\r')
-    }
+    // a pergunta da pasta: o main responde sozinho (Fatia 51)
     const paineis = []
     lousa.agentes.aoPainel((quadroId, painel) => quadroId === 'a1' && paineis.push(painel))
     r.pronto = await ate(() => paineis.length > 0, 160)

@@ -4,6 +4,8 @@ import { CicloDosQuadros, MOMENTOS, type Esquecivel } from './ciclo'
 
 export interface QuemGuardaPorQuadro {
   terminais: { fechar(quadroId: string): void }
+  /** Quem esta abrindo (Fatia 51): quadro fechado nao recebe mais resposta nenhuma. */
+  preparo: Esquecivel
   /** Linha de status (painel) do agente. */
   agentes: Esquecivel
   /** Vigia do arquivo da conversa do Codex (T48.4): recomeca quando o terminal reabre. */
@@ -29,6 +31,7 @@ export interface QuemGuardaPorQuadro {
 export function inscreverNoCiclo(ciclo: CicloDosQuadros, s: QuemGuardaPorQuadro): void {
   // fechar o terminal: em todo momento (o claude.exe sai junto)
   ciclo.inscrever('terminal', { esquecer: (id) => s.terminais.fechar(id) }, MOMENTOS)
+  ciclo.inscrever('preparo do agente', s.preparo, MOMENTOS)
   // o painel e a contagem do compactar recomecam quando o agente reabre ou acorda
   ciclo.inscrever('painel', s.agentes, MOMENTOS)
   ciclo.inscrever('vigia do Codex', s.codex, MOMENTOS)

@@ -59,6 +59,7 @@ export function montarVigiaCodex(b: Base, d: { usos: UsoDasContas; doTime: Tomad
     aoEstado: (id, lido) => b.terminais.anotarAviso(id, lido.aviso, lido.seEstiver),
     aoPainel: (quadroId, painel) => {
       enviarParaJanelas(IPC.agentesPainel, { quadroId, painel })
+      b.preparo.pronto(quadroId)
       // o arquivo da conversa apareceu: o Codex esta pronto para a fila do time
       if (b.terminais.marcarPronto(quadroId)) d.doTime.usar().aoPronto(quadroId)
       const perfilId = contaDe(b, quadroId)

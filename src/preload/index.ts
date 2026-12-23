@@ -6,6 +6,7 @@ import { IPC, type LousaApi } from '../shared/ipc'
 import { IPC_BLOCOS_ENVIAR } from '../shared/ipcBlocos'
 import { IPC_CODEX } from '../shared/ipcCodex'
 import { IPC_KANBAN } from '../shared/ipcKanban'
+import { IPC_PREPARO, type FasePreparo } from '../shared/preparo'
 import { apiSite } from './site'
 import type {
   AvisoAgente,
@@ -94,6 +95,10 @@ const api: LousaApi = {
     migrar: (valores) => ipcRenderer.invoke(IPC.preferenciasMigrar, { valores }),
     gravar: (chave, valor) => ipcRenderer.invoke(IPC.preferenciasGravar, { chave, valor }),
     salvar: () => ipcRenderer.invoke(IPC.preferenciasSalvar),
+  },
+  preparo: {
+    mostrar: (terminalId) => ipcRenderer.invoke(IPC_PREPARO.mostrar, { terminalId }),
+    aoMudar: (cb) => inscrever<{ terminalId: string; fase: FasePreparo }>(IPC_PREPARO.mudou, (p) => cb(p.terminalId, p.fase)),
   },
   codex: {
     modelos: (quadroId) => ipcRenderer.invoke(IPC_CODEX.modelos, { quadroId }),

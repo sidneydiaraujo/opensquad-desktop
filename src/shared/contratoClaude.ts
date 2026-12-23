@@ -4,7 +4,7 @@
 // se tudo passar, troque `VERSAO_CONFERIDA`. Item que mudou: corrija aqui e no codigo que o usa.
 
 /** Ultima versao do claude.exe em que a prova `contrato-claude` passou inteira. */
-export const VERSAO_CONFERIDA = '2.1.337'
+export const VERSAO_CONFERIDA = '2.1.357'
 
 /** Nome do processo filho do PowerShell do quadro (terminais/filhos.ts, perfis/conta.ts). T29.1, 21/10. */
 export const PROCESSO_CLAUDE = 'claude.exe'
@@ -111,6 +111,11 @@ export const CONTRATO_CLAUDE: readonly ItemDoContrato[] = [
   { item: 'Ctrl+S guarda e limpa a caixa', provadoEm: '2.1.317 (03/11)', prova: 'rascunho some da caixa com Ctrl+S' },
   { item: `pausa de ${PAUSA_ENTER_MS} ms antes do Enter (senao vira colagem)`, provadoEm: '2.1.30x (D21)', prova: 'manual (precisa mandar mensagem)' },
   { item: `trabalhando redesenha a tela; ${SILENCIO_DE_QUEM_PAROU_MS / 1000} s quieto = parou (Esc, Ctrl+C)`, provadoEm: '2.1.319 (09/11)', prova: 'manual (precisa mandar mensagem)' },
+  {
+    item: 'pergunta da pasta: "Trust this folder?", o caminho, "No, exit" marcado e "Yes, I trust this folder"; seta marca, Enter responde (terminais/preparo.ts)',
+    provadoEm: '2.1.357 (23/12, D105)',
+    prova: 'a prova `preparo` abre numa pasta nova e o Mãozinha responde sozinho',
+  },
   { item: 'wheelScrollAccelerationEnabled no --settings', provadoEm: '2.1.318 (04/11)', prova: 'o Claude abre com o settings sem aviso de chave invalida' },
   {
     item: '--add-dir le a pasta e permissions.deny Edit(//c/...) barra salvar nela; --add-dir engole o que vem depois (so opcoes com -- depois dele)',

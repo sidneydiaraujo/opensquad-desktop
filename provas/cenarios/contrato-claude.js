@@ -1,7 +1,7 @@
 // estado: contrato
 // R4.21, COM CLAUDE DE VERDADE (conta Pessoal, pede o ok do Sidney; NAO manda mensagem nenhuma).
 // Rode a cada atualizacao do Claude Code: confere o que src/shared/contratoClaude.ts supoe.
-// - o agente abre com o --settings da Lousa (com wheelScrollAccelerationEnabled) sem reclamar dele;
+// - o agente abre com o --settings da Lousa (com wheelScrollAccelerationEnabled) sem reclamar dele (a linha de status chegar prova que valeu);
 // - a linha de status chega (painel com modelo, esforco e limites);
 // - o t1 (mesma conta) ve um processo claude.exe rodando;
 // - "/compact" digitado sem Enter mostra "Free up context" no menu; os Backspaces apagam;
@@ -26,15 +26,11 @@
   const recebidos = []
   const parar = window.lousa.agentes.aoPainel((quadroId, painel) => recebidos.push({ quadroId, painel }))
 
+  // a pergunta da pasta: o main responde sozinho (Fatia 51, D105); aqui so se confere que respondeu
+  const fases = []
+  window.lousa.preparo.aoMudar((id, fase) => id === 'a1' && fases.push(fase))
   await ate(() => q('[data-quadro="a1"] .xterm-rows') && /PS .*>/.test(texto('t1')), 200)
-  r.abriuComSettings = await ate(() => /--settings\s*'[^']*a1\.settings\.json'/.test(texto('a1').replace(/\n/g, '')), 80)
-  r.perguntouConfianca = await ate(() => /trust/i.test(texto('a1')), 120)
-  if (r.perguntouConfianca) {
-    await window.lousa.terminais.escrever('a1', '\x1b[B')
-    // a seta demora a redesenhar: espera ela chegar no "Yes" antes do Enter
-    r.setaNoSim = await ate(() => /❯\s*(\d\.\s*)?Yes/.test(texto('a1')), 20)
-    if (r.setaNoSim) await window.lousa.terminais.escrever('a1', '\r')
-  }
+  r.respondeuConfianca = await ate(() => fases.includes('confiando') && fases.at(-1) === 'pronto', 160)
   r.linhaDeStatus = await ate(() => recebidos.some((x) => x.quadroId === 'a1' && x.painel?.modelo), 160)
   r.semAvisoDeSettings = !/invalid settings|unknown (setting|key)|settings error/i.test(texto('a1'))
   await prova.foto('1-aberto')
@@ -124,10 +120,8 @@
   await window.lousa.terminais.escrever('a1', 'exit\r')
   parar()
 
-  // abriuComSettings so informa: o Claude em tela cheia apaga a linha do comando; a linha de status
-  // chegar ja prova que o --settings da Lousa valeu
   r.ok =
-    r.setaNoSim &&
+    r.respondeuConfianca &&
     r.linhaDeStatus &&
     r.semAvisoDeSettings &&
     r.processos > 0 &&

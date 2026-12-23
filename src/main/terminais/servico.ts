@@ -30,7 +30,6 @@ export interface PedidoAbrir {
   env: Record<string, string>
   cols: number
   rows: number
-  comandoInicial?: string // ex.: 'claude\r'
   shell?: { arquivo: string; args: string[] } // padrao: powershell.exe -NoLogo
   /** Responde a pergunta OSC 7501 e acompanha o estado do agente (T8.1). So terminais de quadro. */
   status?: boolean
@@ -107,7 +106,6 @@ export class ServicoTerminais {
       }),
     )
     this.terminais.set(p.terminalId, terminal)
-    if (p.comandoInicial) pty.write(p.comandoInicial)
     return { bufferInicial: '', jaEstavaAberto: false }
   }
 

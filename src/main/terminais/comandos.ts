@@ -96,6 +96,22 @@ export function comandoAgente(provedor: Provedor, sessao?: SessaoAgente, extras:
   return sessao.existe ? `${base} --resume ${sessao.id}\r` : `${base} --session-id ${sessao.id}\r`
 }
 
+/** Variavel do terminal que leva a linha do agente; apagada antes de ele nascer, para nao passar adiante. */
+export const VARIAVEL_ABRIR = 'MAOZINHA_ABRIR'
+
+/**
+ * Abre o agente sem digitar nada no PowerShell (Fatia 51): antes a linha inteira do comando, com as regras, ficava
+ * escrita em azul no topo da conversa. O comando vai numa variavel (sem as aspas da linha de comando do Windows) e o
+ * `-NoExit` deixa o PowerShell vivo quando o agente sai, como antes.
+ */
+export function shellDoAgente(comando: string): { shell: { arquivo: string; args: string[] }; env: Record<string, string> } {
+  const abrir = `$c = $env:${VARIAVEL_ABRIR}; Remove-Item Env:${VARIAVEL_ABRIR}; Invoke-Expression $c`
+  return {
+    shell: { arquivo: 'powershell.exe', args: ['-NoLogo', '-NoExit', '-Command', abrir] },
+    env: { [VARIAVEL_ABRIR]: comando.replace(/\r$/, '') },
+  }
+}
+
 /** Marcador que o login escreve quando o programa (claude ou codex) nao esta instalado; a tela procura por ele. */
 export const MARCADOR_SEM_PROGRAMA = 'LOUSA-SEM-PROGRAMA'
 

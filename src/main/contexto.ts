@@ -42,7 +42,7 @@ export function criarContexto(): Contexto {
     ),
   })
   // quem esquece o quadro quando ele sai, reabre ou dorme (R4.18)
-  inscreverNoCiclo(base.ciclo, { terminais: base.terminais, ...agentes, ...time })
+  inscreverNoCiclo(base.ciclo, { terminais: base.terminais, preparo: base.preparo, ...agentes, ...time })
 
   return { ...base, ...agentes, ...time }
 }

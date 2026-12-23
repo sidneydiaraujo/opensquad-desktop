@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { z } from 'zod'
 import { IPC } from '../../shared/ipc'
+import { IPC_PREPARO } from '../../shared/preparo'
 import { semClaudeNaRodada } from '../cenario'
 import type { Contexto } from '../contexto'
 import { handle } from '../ipc'
@@ -11,6 +12,7 @@ import { conversaPrincipal } from '../agentes/codex/arquivos'
 import { discoDoCodex } from '../montar/codex'
 import { acharSessao } from '../quadros/sessoes'
 import { resolverAlvo } from '../terminais/alvo'
+import { shellDoAgente } from '../terminais/comandos'
 import { ehDigitacao } from '../time/repasse'
 
 const Tamanho = { cols: z.number().int().min(2).max(500), rows: z.number().int().min(2).max(500) }
@@ -22,7 +24,7 @@ const Abrir = z.object({ alvo: Alvo, ...Tamanho })
 const Escrever = z.object({ terminalId: z.string().min(1), dados: z.string().max(1_000_000) })
 const Redimensionar = z.object({ terminalId: z.string().min(1), ...Tamanho })
 
-type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp' | 'codex' | 'saida'>
+type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp' | 'codex' | 'saida' | 'preparo'>
 
 /** `mexeu`: o Sidney digitou num quadro (a hibernacao recomeca a contar, R3.13). */
 export function registrarHandlersTerminais(
@@ -30,7 +32,7 @@ export function registrarHandlersTerminais(
   mexeu: (quadroId: string) => void = () => undefined,
   seguirKanban: (arquivo: string) => void = () => undefined, // o rastreador do kanban ao vivo (Fatia 47)
 ): void {
-  const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp, codex, saida } = servicos
+  const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp, codex, saida, preparo } = servicos
   const home = app.getPath('home')
   const dados = app.getPath('userData') // login do gh de quem tem GitHub proprio (D42)
   // so numa prova com a opcao sem-claude: o agente abre sem o claude.exe de verdade
@@ -62,32 +64,37 @@ export function registrarHandlersTerminais(
         }),
     })
     saida.despejar(r.terminalId) // o que esta no historico nao chega de novo
-    const { bufferInicial } = terminais.abrir({
+    const doAgente = alvo.tipo === 'quadro' && !semClaude && r.comandoInicial ? shellDoAgente(r.comandoInicial) : null
+    const { bufferInicial, jaEstavaAberto } = terminais.abrir({
       terminalId: r.terminalId,
       cwd: r.cwd,
-      env: { ...montarAmbiente(r.perfil, process.env, dados), ...r.ambienteExtra },
+      env: { ...montarAmbiente(r.perfil, process.env, dados), ...r.ambienteExtra, ...doAgente?.env },
       cols,
       rows,
-      comandoInicial: semClaude ? undefined : r.comandoInicial,
-      shell: r.shell,
+      shell: doAgente?.shell ?? r.shell,
       status: alvo.tipo === 'quadro',
     })
+    if (doAgente && !jaEstavaAberto) preparo.comecar(r.terminalId, r.perfil.provedor, r.cwd, { cols, rows })
     // T48.4: o Codex nao tem ganchos; a vigia le o arquivo da conversa dele (abrir de novo o mesmo terminal: nada muda)
     if (r.codex && !codex.acompanhando(r.terminalId)) codex.acompanhar(r.terminalId, { home: r.codex.home, cwd: r.cwd, sessaoId: r.codex.sessaoId })
-    return { terminalId: r.terminalId, bufferInicial, aviso: terminais.aviso(r.terminalId) }
+    return { terminalId: r.terminalId, bufferInicial, aviso: terminais.aviso(r.terminalId), preparo: preparo.fase(r.terminalId) }
   })
   handle(IPC.terminaisFecharLogin, z.object({ perfilId: z.string().min(1) }), ({ perfilId }) =>
     terminais.fechar(`login:${perfilId}`),
   )
   handle(IPC.terminaisEscrever, Escrever, ({ terminalId, dados }) => {
     // so a tela chega aqui: digitacao do Sidney zera o freio do time (T30.1)
-    if (ehDigitacao(dados)) {
+    const digitou = ehDigitacao(dados)
+    if (digitou) {
       repasse.digitou(terminalId)
       mexeu(terminalId)
     }
+    if (preparo.segurar(terminalId, dados, digitou)) return
     terminais.escrever(terminalId, dados)
   })
-  handle(IPC.terminaisRedimensionar, Redimensionar, ({ terminalId, cols, rows }) =>
-    terminais.redimensionar(terminalId, cols, rows),
-  )
+  handle(IPC_PREPARO.mostrar, z.object({ terminalId: z.string().min(1) }), ({ terminalId }) => preparo.mostrar(terminalId))
+  handle(IPC.terminaisRedimensionar, Redimensionar, ({ terminalId, cols, rows }) => {
+    preparo.redimensionar(terminalId, cols, rows)
+    terminais.redimensionar(terminalId, cols, rows)
+  })
 }

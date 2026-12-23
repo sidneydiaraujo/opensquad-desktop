@@ -196,3 +196,6 @@ O que já ensinou a escrever cenário:
 A `pasta-demo` guarda o `.git` e o `node_modules` como `_git` e `_node_modules`, porque o
 git não aceita guardar os dois. O `rodar.mjs` devolve os nomes certos na cópia de cada
 rodada.
+| `links-terminal` | demo | Fatia 50 (D104): cliques apressados em nomes de arquivo com a tela redesenhada a cada 50 ms (com pasta, solto, com espaço, acento, de outro projeto) |
+| `fluidez` (opções `brilho seis`) | demo | Fatia 50: tempo da troca seta/mão e do arraste com terminais trabalhando; a janela escondida não mede a placa de vídeo |
+| `preparo` | preparo | Fatia 51 (D105), **Claude e Codex de verdade**, sem mensagem: tela de preparo, confiança da pasta respondida sozinha, comando fora da tela, rascunho guardado |
