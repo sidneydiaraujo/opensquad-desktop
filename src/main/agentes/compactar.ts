@@ -44,6 +44,42 @@ export function mostraMenuDoCompactCodex(saida: string): boolean {
   return semSequencias(saida).includes(TEXTO_MENU_COMPACT_CODEX)
 }
 
+/**
+ * O rascunho do Codex 0.175 (D108): UM Ctrl+C com texto na caixa limpa a caixa e guarda o texto no historico dela; a
+ * seta para cima traz de volta. Com a caixa vazia ele so avisa "ctrl + c again to quit": o segundo sairia do Codex,
+ * por isso a Lousa nunca manda dois.
+ */
+const GUARDAR_CODEX = '\x03'
+const CIMA = '\x1b[A'
+export const ESPERA_CODEX_MS = 1000
+const junto = (saida: string): string => saida.replace(SEQUENCIA, '').replace(/\s+/g, '')
+/** Nao havia rascunho (o aviso de sair) ou nem e o Codex que esta ali (o PowerShell deu outra linha). */
+const semRascunho = (saida: string): boolean => /againtoquit/i.test(junto(saida)) || /PS [A-Z]:\\/.test(semSequencias(saida))
+const mostraComando = (saida: string): boolean => junto(saida).includes(COMANDO)
+
+async function compactarCodex(deps: DepsCompactar, id: string): Promise<void> {
+  if (await digitarComando(deps, id, mostraMenuDoCompactCodex)) {
+    deps.aoCompactarCodex(id)
+    return enter(deps, id)
+  }
+  await deps.esperar(PAUSA_ENTER_MS)
+  const vazia = deps.aguardarSaida(id, semRascunho, ESPERA_CODEX_MS)
+  deps.escrever(id, GUARDAR_CODEX)
+  if (await vazia) throw new Error(TEXTO_SEM_MENU)
+  if (!(await digitarComando(deps, id, mostraMenuDoCompactCodex))) {
+    await deps.esperar(PAUSA_ENTER_MS)
+    deps.escrever(id, CIMA)
+    throw new Error(TEXTO_SEM_MENU)
+  }
+  deps.aoCompactarCodex(id)
+  await enter(deps, id)
+  await deps.esperar(ESPERA_CODEX_MS)
+  // o historico traz primeiro o proprio /compact; o rascunho e o anterior
+  const comando = deps.aguardarSaida(id, mostraComando, ESPERA_CODEX_MS)
+  deps.escrever(id, CIMA)
+  if (await comando) deps.escrever(id, CIMA)
+}
+
 const semSequencias = (saida: string): string => saida.replace(SEQUENCIA, ' ').replace(/\s+/g, ' ')
 
 export interface DepsCompactar {
@@ -79,8 +115,8 @@ const enter = (deps: DepsCompactar, id: string): Promise<void> =>
 
 /**
  * Claude: guarda a caixa (Ctrl+S), digita `/compact` e so aperta Enter se o menu do comando aparecer. Sem menu, apaga
- * o que digitou e aperta Ctrl+S de novo: a caixa volta como estava. Codex: o rascunho fica na caixa (o comando vai
- * para o fim dele e o menu nao abre). Lanca com a frase para a tela se nao puder.
+ * o que digitou e aperta Ctrl+S de novo: a caixa volta como estava. Codex: com rascunho o menu nao abre; ai a Lousa
+ * guarda o rascunho, compacta e o devolve (`compactarCodex`). Lanca com a frase para a tela se nao puder.
  */
 export async function compactar(deps: DepsCompactar, quadroId: string): Promise<void> {
   const quadro = deps.quadro(quadroId)
@@ -88,9 +124,7 @@ export async function compactar(deps: DepsCompactar, quadroId: string): Promise<
   if (!deps.aberto(quadro.id)) throw new Error('O terminal do agente não está aberto')
   if (!podeDigitar(deps.aviso(quadro.id)?.estado, deps.pronto(quadro.id))) throw new Error('Espere o agente parar')
   if (deps.ehCodex(quadro.id)) {
-    if (!(await digitarComando(deps, quadro.id, mostraMenuDoCompactCodex))) throw new Error(TEXTO_SEM_MENU)
-    deps.aoCompactarCodex(quadro.id)
-    return enter(deps, quadro.id)
+    return compactarCodex(deps, quadro.id)
   }
   if (!(await deps.temClaude(quadro.id))) throw new Error('O Claude não está rodando neste quadro')
   deps.escrever(quadro.id, GUARDAR_CAIXA)

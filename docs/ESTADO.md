@@ -25,6 +25,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
+**Pronto e sem versão ainda (23/12): Fatias 49 a 52, D104 a D108.** Links do terminal que abrem no primeiro clique e sem travar a janela (Fatia 50), tela "Estamos preparando tudo" com a confiança da pasta aceita sozinha (Fatia 51), setas livres (Fatia 49), letra, 16 formas, alinhar e guias (Fatia 52), compactar o Codex com texto na caixa e menus presos ao botão (D108). Só chegam ao app instalado com uma versão nova. Aceite: itens 206 a 214. Fica aberto: a tela branca não foi reproduzida; se voltar, olhar o registro do dia (`docs/revisao/desempenho-2026-12-20.md`).
+
 **Versão 0.5.9: Codex compacta pelo próprio `/compact` e sem "terminou" falso (Fatia 48, T48.8, D103).** O anel do quadro Codex digita o `/compact` do Codex (só dá Enter se o menu dele aparecer) e a compactação não dispara alarme. A vigia ignora as conversas do revisor `codex-auto-review`, que davam "terminou" a cada aprovação e tomavam o lugar da conversa do quadro (ao reabrir, volta para a conversa certa). Provado com o Codex de verdade (`codex-vivo`). Aceite: 205.
 
 **Versão 0.5.8: o quadro Codex com kanban, modelo e esforço (Fatia 48, T48.7, D102).** A 0.5.7 só mudou o Codex por dentro; a tela escondia dele o kanban e o modelo. Agora o quadro Codex tem o botão e a etiqueta do kanban ao vivo, o chip de modelo e esforço (a lista é a da própria conta, com "ultra"), o anel do contexto e o uso no Novo quadro e nos Ajustes. Trocar o modelo reabre o Codex na mesma conversa quando ele para. Celular, compactar, hibernar e colegas continuam só no Claude. **Ainda sem prova com o Codex de verdade na janela** (a mesma `codex-vivo` da 0.5.7); a troca pela linha de comando foi provada com `codex exec`. Aceite: 204.
@@ -105,15 +107,7 @@ branch `lousa/claude-49`; F1 a F4 na 0.4.18, F5 na 0.4.19, F6 na 0.4.20. Plano e
 Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Claude ou Codex) pelo
 "Mandar ao agente"; para um terminal comum (PowerShell) não há caminho, como a nota tinha.
 
-**Próxima leva de ajustes (guardados pelo Sidney, sem mexer ainda):**
-
-| Data | O quê | Pista |
-|---|---|---|
-| 20/12 | Menu "Modelo deste agente" do quadro Codex abre solto, longe do chip GPT, por cima de outros quadros (print do Sidney na 0.5.9, lousa com vários quadros e zoom) | Não investigado. Começar pelo `Seletor` usado em `src/renderer/src/lousa/ModeloCodex.tsx` (posição da lista com a lousa em zoom/arrastada); conferir se o do Claude (`ModeloDoQuadro.tsx`) tem o mesmo defeito |
-| 20/12 e 22/12 | Mãozinha lento: tela branca esperando o app responder depois de muitos cliques; a mão de agarrar a lousa demora a aparecer ao trocar da seta; nome de arquivo citado no terminal demora a ficar clicável e abrir | Cenário do PC, medições e pistas em `docs/revisao/desempenho-2026-12-20.md`; o Sidney quer solução definitiva |
-| 23/12 | Compactar pelo anel no quadro Codex dá erro quando há texto na caixa de escrita do Codex ("Não deu para compactar sem mexer no que está escrito…") | É a trava da T48.8 (D103): no Claude o rascunho é guardado com Ctrl+S antes do `/compact`; no Codex não achamos equivalente e o app recusa. Solução a decidir: achar o "guardar rascunho" do Codex, ou tirar o texto, compactar e devolvê-lo depois (`src/main/agentes/compactar.ts`) |
-
-**Proposta esperando o ok do Sidney (23/12): setas livres** na lousa de planejamento (religar a ponta, escolher onde encosta, curvar, seta solta). Análise e tarefas em `docs/plano/fatia-49-setas-livres.md`.
+**Esperando o Sidney (23/12):** escolher as próximas melhorias da lousa em `docs/plano/fatia-52-melhorias-planejamento.md` (parte 2).
 
 **Adiados ou guardados:**
 

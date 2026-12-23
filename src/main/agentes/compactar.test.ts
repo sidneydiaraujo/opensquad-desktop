@@ -83,10 +83,39 @@ describe('compactar no Codex (T48.8)', () => {
     expect(d.escrito).toEqual(['[olhando]', '/compact', '[avisou a vigia q1]', '\r'])
   })
 
-  it('sem o menu (rascunho na caixa ou Codex fechado): apaga o que digitou, nao aperta Enter', async () => {
-    const d = deps('agente', { estado: 'parado' }, { codex: true, menu: false })
+  /** O Codex de mentira: responde na ordem, com a saida que cada espera ve. */
+  const comSaidas = (...saidas: string[]) => {
+    const d = deps('agente', { estado: 'parado' }, { codex: true })
+    d.aguardarSaida = async (_id, achou) => achou(saidas.shift() ?? '')
+    return d
+  }
+  const MENU = 'summarize conversation to prevent'
+  const [CTRL_C, CIMA, APAGA] = ['\x03', '\x1b[A', '\x7f'.repeat(8)]
+
+  it('com rascunho: guarda, compacta e devolve o rascunho (D108)', async () => {
+    const d = comSaidas('rascunho/compact', 'Ask Codex to do anything', MENU, '› /compact')
+    await compactar(d, 'q1')
+    expect(d.escrito).toEqual(['/compact', APAGA, CTRL_C, '/compact', '[avisou a vigia q1]', '\r', CIMA, CIMA])
+  })
+
+  it('se o historico ja traz o rascunho na primeira, para nele', async () => {
+    const d = comSaidas('', '', MENU, '› meu rascunho')
+    await compactar(d, 'q1')
+    expect(d.escrito.slice(-2)).toEqual(['\r', CIMA])
+  })
+
+  it('guardou e o menu ainda nao veio: devolve o rascunho, sem Enter', async () => {
+    const d = comSaidas('', '', '')
     await expect(compactar(d, 'q1')).rejects.toThrow(TEXTO_SEM_MENU)
-    expect(d.escrito).toEqual(['[olhando]', '/compact', '\x7f'.repeat(8)])
+    expect(d.escrito).toEqual(['/compact', APAGA, CTRL_C, '/compact', APAGA, CIMA])
+  })
+
+  it('caixa vazia ou PowerShell no lugar do Codex: um Ctrl+C so, nada mais', async () => {
+    for (const saida of ['ctrl + c again to quit', '^C\r\nPS C:\\projeto> ']) {
+      const d = comSaidas('', saida)
+      await expect(compactar(d, 'q1')).rejects.toThrow(TEXTO_SEM_MENU)
+      expect(d.escrito).toEqual(['/compact', APAGA, CTRL_C])
+    }
   })
 
   it('trabalhando: recusa e nao escreve nada', async () => {

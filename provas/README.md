@@ -159,6 +159,8 @@ Um arquivo `cenarios/<nome>.js`:
 | `preparo` | preparo | Fatia 51 (D105), **Claude e Codex de verdade**, sem mensagem: tela de preparo, confiança da pasta respondida sozinha, comando fora da tela, rascunho guardado |
 | `setas-livres` | casa | Fatia 49 (D106), opção `escuro`: religar a ponta guardando cor e rótulo, Ctrl+Z, Esc no meio do arraste, prender num lado, soltar no vazio, mesmo bloco só avisa, curvar e a curva acompanhar o bloco, "Endireitar", ferramenta Seta solta e grudada, arrastar a seta solta inteira; repete o religar com a lousa afastada e aproximada (alça sempre com 14 px na tela) | 1-escolhida, 2-destino-aceso, 3-dobrada, 4-estilos, 5-afastado, 6-perto |
 | `planejar` | casa | Fatia 52 (D107), opção `escuro`: as 16 formas, letra e negrito em blocos diferentes juntos, um Ctrl+Z por mudança, forma sem fundo, alinhar e distribuir, guia que gruda ao arrastar, linha pontilhada e letra do rótulo | 1-formas, 2-letra, 3-arrumar, 4-guia, 5-seta |
+| `menu-solto` (opção `sem-claude`) | codex | D108: os menus do cabeçalho abrem junto do botão, fecham ao arrastar a lousa, ao girar a roda e ao mover o quadro, e sobem perto do rodapé |
+| `codex-rascunho` | codex | D108, **Codex de verdade**, sem mensagem (só o `/compact`): compactar com texto na caixa e o rascunho voltar, também uma colagem grande |
 
 O que já ensinou a escrever cenário:
 

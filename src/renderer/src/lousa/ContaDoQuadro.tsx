@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PerfilComConta, TipoQuadro } from '../../../shared/model'
 import { SeloPlano } from '../componentes/SeloPlano'
-import { useFecharFora } from '../componentes/useFecharFora'
+import { useMenuNoBotao } from '../componentes/useMenuNoBotao'
 import { abaDaConta } from './abaDaConta'
 
 interface Props {
@@ -80,18 +80,19 @@ function ListaContas(p: {
  * no ficaria sob outros quadros. Quem desenha a posicao (por cima do cartao) e o quadro-moldura.css.
  */
 export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.JSX.Element {
-  const [lugar, setLugar] = useState<{ x: number; y: number } | null>(null)
   const [escolhida, setEscolhida] = useState<PerfilComConta | null>(null)
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
-  const menu = useRef<HTMLDivElement>(null)
   const aba = abaDaConta(perfil)
-  const fechar = (): void => {
-    setLugar(null)
-    setEscolhida(null)
-    setErro(null)
-  }
-  useFecharFora(lugar !== null && !ocupado, menu, fechar)
+  const { aberto, menu, estilo, abrir, fechar } = useMenuNoBotao({
+    largura: LARGURA_MENU,
+    lado: 'direita',
+    preso: ocupado,
+    aoFechar: () => {
+      setEscolhida(null)
+      setErro(null)
+    },
+  })
 
   async function trocar(conta: PerfilComConta): Promise<void> {
     setOcupado(true)
@@ -110,10 +111,7 @@ export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.
       <button
         className="quadro-conta nodrag"
         title={`Quem paga este quadro: ${perfil?.conta.email ?? 'conta não encontrada'}. Clique para trocar.`}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          setLugar({ x: Math.min(r.right - LARGURA_MENU, window.innerWidth - LARGURA_MENU - 8), y: r.bottom + 4 })
-        }}
+        onClick={(e) => abrir(e.currentTarget)}
       >
         <span className={`aba-mono${aba.cheia ? '' : ' aba-mono-vazia'}`} aria-hidden="true">
           {aba.letra}
@@ -122,12 +120,12 @@ export function ContaDoQuadro({ perfil, contas, tipo, aoTrocar }: Props): React.
         {perfil && <SeloPlano perfil={perfil} />}
         {aba.provedor && <span className="aba-provedor">{aba.provedor}</span>}
       </button>
-      {lugar &&
+      {aberto &&
         createPortal(
           <div
             ref={menu}
             className="conta-menu"
-            style={{ left: Math.max(8, lugar.x), top: lugar.y, width: LARGURA_MENU }}
+            style={estilo}
           >
             {escolhida ? (
               <Confirmar

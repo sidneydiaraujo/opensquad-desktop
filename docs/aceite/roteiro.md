@@ -390,4 +390,16 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 202. Abra um agente na conta Codex num projeto com kanban: peça uma tarefa curta; o card dele aparece no KANBAN.md. Ligue um frame ao quadro e peça para ler: ele usa o `ler_blocos` do Mãozinha.
 - [ ] 203. Com a conta Codex logada, o topo mostra um widget para ela (ícone ">_") ao lado do Claude, com Sessão e Semana iguais ao `/status` do Codex; conta logada sem uso ainda aparece com as barras vazias.
 - [ ] 204. Num quadro Codex aberto: o botão do kanban aparece no cabeçalho e abre a etiqueta ao vivo; a faixa mostra o modelo e as barrinhas do esforço; a lista de modelos é a da conta (GPT-6.3-Astra, ...), e o esforço tem "ultra". Trocar o modelo com o Codex parado reabre o quadro na mesma conversa com o modelo novo (o `/status` do Codex confirma). O Novo quadro e os Ajustes da conta Codex mostram o uso em vez de "O uso do Codex ainda não aparece".
-- [ ] 205. Num quadro Codex parado, clicar no anel e em "Compactar": o próprio Codex resume a conversa (a tela dele mostra a compactação) e nenhum aviso de "terminou" aparece por isso. Com texto escrito na caixa, o compactar recusa e o texto fica como estava. Com o "codex-auto-review" ligado, pedir uma tarefa que precise de aprovações: o aviso de "terminou" só chega no fim da tarefa, não a cada revisão. Depois de fechar e reabrir o quadro, ele volta na conversa dele (não numa conversa vazia do revisor).
+- [ ] 205. Num quadro Codex parado, clicar no anel e em "Compactar": o próprio Codex resume a conversa (a tela dele mostra a compactação) e nenhum aviso de "terminou" aparece por isso. Com texto escrito na caixa, ver o item 213. Com o "codex-auto-review" ligado, pedir uma tarefa que precise de aprovações: o aviso de "terminou" só chega no fim da tarefa, não a cada revisão. Depois de fechar e reabrir o quadro, ele volta na conversa dele (não numa conversa vazia do revisor).
+
+## Leva de 23/12/2026 (Fatias 49 a 52, D104 a D108)
+
+- [ ] 206. **Links do terminal:** clique em nomes de arquivo que o agente citou, inclusive com ele trabalhando: `.md`, nome com espaço ou acento, nome sem a pasta. Todos abrem no primeiro clique.
+- [ ] 207. **Lentidão:** com vários agentes abertos, troque entre a seta e a mão, arraste a lousa e clique várias vezes seguidas. A janela não fica branca. Se ficar, anote a hora: o registro do dia guarda o que segurou o app.
+- [ ] 208. **Tela de preparo:** abra um agente Claude e um Codex numa pasta nova: aparece "Estamos preparando tudo", o texto azul não aparece e a pergunta de confiança da pasta é aceita sozinha.
+- [ ] 209. **Setas:** puxe a ponta de uma seta pronta até outro bloco; prenda num lado; puxe o meio para curvar; solte no vazio; use a ferramenta Seta da barra.
+- [ ] 210. **Letra:** escolha um sticky e uma forma juntos e use A−, o número, A+ e o B. Ctrl+Z volta uma mudança por vez.
+- [ ] 211. **Formas e linhas:** desenhe as novas (estrela, seta, nuvem, balão...), use "Sem fundo", a linha pontilhada e o rótulo grande.
+- [ ] 212. **Arrumar:** arraste um bloco perto do alinhamento de outro (a linha aparece e ele gruda; com Alt, não). Escolha três ou mais e use "Alinhar e distribuir".
+- [ ] 213. **Codex:** com texto escrito na caixa, compacte pelo anel: a conversa compacta e o texto volta para a caixa, sem ser enviado.
+- [ ] 214. **Menu do modelo:** abra o menu de modelo de um quadro e arraste a lousa: ele fecha. Com o quadro perto do rodapé, ele abre para cima.

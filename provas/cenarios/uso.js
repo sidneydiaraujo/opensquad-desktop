@@ -1,7 +1,7 @@
 // estado: demo
 // Fatia 20 (T20.1 + T20.2) e F44, sem Claude: o uso de cada conta vem pelo `prova.ipc('perfis:usoMudou')`,
 // como o main manda quando um agente da conta conta os limites (a juntada no main tem teste).
-// - ao abrir: `perfis.uso()` vazio, nenhuma tag no topo e o painel diz "Nenhuma conta PRO em uso";
+// - ao abrir: `perfis.uso()` vazio, nenhuma tag no topo e o painel diz "Nenhuma conta logada";
 // - a ilha do meio nao tem mais a bolinha com a letra das contas (so a tag das PRO, so quem tem dado);
 // - Principal 42% / 18%: a tag com duas barras (sessao em cima, semana embaixo), a dica "Sessão 42% · zera em 2h10"
 //   e a semana, o balao ao clicar e o painel da ilha com as duas barras e os numeros;
@@ -55,7 +55,7 @@
     quando: agora,
   })
   await ate(() => q('[data-conta="principal"].tag-uso'), 20)
-  // so quem tem dado e PRO: a Pessoal ainda nao tem tag
+  // D101: toda conta logada tem o widget, mesmo antes do primeiro dado
   r.pessoalSemTagAntes = !q('[data-conta="pessoal"].tag-uso')
   await prova.ipc('perfis:usoMudou', {
     perfilId: 'pessoal',
@@ -134,8 +134,8 @@
     r.semTagAoAbrir &&
     r.semLetrasNaIlha &&
     r.semChipDaPasta &&
-    r.painelSemPro === 'Nenhuma conta PRO em uso' &&
-    r.pessoalSemTagAntes &&
+    r.painelSemPro === 'Nenhuma conta logada' &&
+    !r.pessoalSemTagAntes &&
     JSON.stringify(r.principal) ===
       JSON.stringify([
         { largura: '42%', classe: 'uso-normal' },
@@ -166,7 +166,7 @@
     r.balaoFechou &&
     r.balaoPessoal.includes('visto há 2 h') &&
     r.balaoPessoalCinza &&
-    r.cotasNoPainel === 2 &&
+    r.cotasNoPainel === 3 &&
     r.painelVazioSumiu &&
     JSON.stringify(r.cotaPrincipal.barras) === JSON.stringify(['42% uso-normal', '18% uso-normal']) &&
     JSON.stringify(r.cotaPrincipal.numeros) === JSON.stringify(['42%', '18%']) &&

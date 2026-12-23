@@ -1,11 +1,11 @@
 // O botao do cabecalho que abre uma lista de escolha (modelo, esforco) e as barrinhas do esforco (T19.2, F5a).
 // Serve ao Claude (ModeloDoQuadro) e ao Codex (ModeloCodex).
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { QuandoAjusta } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
 import { Icone } from '../componentes/Icone'
-import { useFecharFora } from '../componentes/useFecharFora'
+import { useMenuNoBotao } from '../componentes/useMenuNoBotao'
 import type { Rotulo } from './modelo'
 import { TOTAL_DE_BARRAS } from './estadoDaFaixa'
 
@@ -34,13 +34,11 @@ export interface PropsSeletor<T extends string> {
 
 /** Botao "Opus" com a lista em portal, igual a aba da conta (dentro do no ficaria sob outros quadros). */
 export function Seletor<T extends string>(p: PropsSeletor<T>): React.JSX.Element {
-  const [lugar, setLugar] = useState<{ x: number; y: number } | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
-  const menu = useRef<HTMLDivElement>(null)
-  useFecharFora(lugar !== null, menu, () => setLugar(null))
+  const { aberto, menu, estilo, abrir, fechar } = useMenuNoBotao({ largura: LARGURA_MENU })
 
   const escolher = (valor: T): void => {
-    setLugar(null)
+    fechar()
     p.aoEscolher(valor)
       .then((quando) => setAviso(AVISO[quando]))
       .catch((e: unknown) => setAviso(mensagemDe(e)))
@@ -52,17 +50,14 @@ export function Seletor<T extends string>(p: PropsSeletor<T>): React.JSX.Element
       <button
         className={classe.filter(Boolean).join(' ')}
         title={[p.alerta, aviso, p.dica].filter(Boolean).join('\n')}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          setLugar({ x: Math.min(r.left, window.innerWidth - LARGURA_MENU - 8), y: r.bottom + 4 })
-        }}
+        onClick={(e) => abrir(e.currentTarget)}
       >
         {p.alerta && <Icone nome="alerta" tamanho={12} />}
         {p.desenho ?? p.rotulo.texto}
       </button>
-      {lugar &&
+      {aberto &&
         createPortal(
-          <div ref={menu} className="conta-menu" style={{ left: Math.max(8, lugar.x), top: lugar.y, width: LARGURA_MENU }}>
+          <div ref={menu} className="conta-menu" style={estilo}>
             <p className="conta-menu-titulo">{p.titulo}</p>
             {p.opcoes.map((valor) => (
               <button key={valor} className="conta-menu-item" aria-current={valor === p.atual} onClick={() => escolher(valor)}>

@@ -121,6 +121,7 @@ relativa ao repo, proteção contra `..` e junções), `kanban/` (`KANBAN.md` po
 - `componentes/Terminal.tsx`: um `useEffect` por chave (`quadro:<id>`), cada comportamento é `ligarX()` que
   devolve o desligar; desmontar **não** fecha o terminal do main; `nodrag nowheel`; puros `escala`, `nitidez`,
   `desenhista` (WebGL, até 14 contextos), `links`, `teclas`, `soltar`.
+- `componentes/useMenuNoBotao` + puro `lugarDoMenu`: todo menu em portal que nasce de um botão do quadro (D108).
 - `lousa/`: `Lousa.tsx` (React Flow, `nodeTypes` fixos fora do componente), `QuadroNode`, janelas
   (novo quadro, juntar, pedido de colegas, kanban, celular, modelo), hooks (`useEstadoLousa`, `useSalvarLayout`
   500 ms, `useLigacoes`…), puros (`nos`, `juntarNos`, `atencao`, `repasses`…), barramento `foco.ts`.
@@ -130,6 +131,9 @@ relativa ao repo, proteção contra `..` e junções), `kanban/` (`KANBAN.md` po
   (cor, borda, forma, fonte, tamanho); `fontesProntas` espera as fontes embutidas. Na `lousa/`: `useTeclasLousa`
   + puro `teclasLousa` (Delete, Ctrl+Z/Y/C/V/D só com foco na lousa), `useModoLousa`/`BotaoModo` (tecla V),
   `useTextoSalvo` (500 ms e na saída da edição). Tipos e ops em `src/shared/blocos.ts` e `shared/blocos/`.
+  Fatia 49 (setas livres): `CamadaSeta` + `arrastarSeta` (gesto das alças), puros `alvoDaSeta`, `contorno`, `caminho`,
+  `setaLivre`; ferramenta em `lousa/Ferramentas.tsx`. Fatia 52: `BarraLetra` + `shared/blocos/letra.ts` (letra em px),
+  `formasNovas`, `arrumar.ts` (alinhar, distribuir), `guias.ts` + `useGuias` + `LinhasGuia`.
   F3 (conectores e frames): `arestasConectores` (puro: pontas flutuantes na borda) + `useConectores`/`ConectorEdge`/
   `PontaCentro`; gesto de desenhar em `BolinhasBloco` + `useGestoConector` + puro `novoConector` (sticky solto no vazio);
   menu da linha em `MenuConector` + `useMenuConector` + puro `opcoesConector`; frames em `FrameNode`, puro `frames.ts`

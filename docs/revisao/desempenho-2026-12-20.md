@@ -71,3 +71,18 @@ da **tela branca** (caso 1), porque a janela espera o main. Em pasta grande (ou 
 Caminhos para a solução definitiva (decidir depois de medir): fazer a busca fora do main ou assíncrona, guardar o
 resultado por nome até a pasta mudar (a vigia de arquivos já avisa), aproveitar a pasta citada na linha anterior, e
 não perguntar de novo a cada movimento do mouse.
+
+## Resultado (23/12/2026, D104)
+
+A pista do caso 3 foi medida e corrigida. Cada nome de arquivo citado fazia o main ler a pasta inteira de uma vez, com a
+janela parada: 336 ms por nome na `lousa-ia` e 1.197 ms na `pessoal`. Com a lista de arquivos guardada e lida sem
+bloquear, a maior parada caiu para 9 ms e 45 ms.
+
+| Queixa | Depois da correção | Quanto dá para confiar |
+|---|---|---|
+| Clique em link falhando | 20 de 20 cliques com a tela redesenhada a cada 50 ms | Medido na janela de prova |
+| Tela branca com muitos cliques | A causa mais forte saiu | Pela leitura do código e pelas medições; **a tela branca em si não foi reproduzida** |
+| Seta para mão demorando | 10 ms com 6 quadros trabalhando | Medido, mas sem a placa de vídeo: a janela de prova fica escondida |
+
+Se a tela branca voltar, o registro do dia agora diz o que segurou o app por 200 ms ou mais (`travadas.ts`). Não foram
+medidos: o PC com duas telas de tamanhos diferentes e o PC ligado há mais de um mês.
