@@ -95,21 +95,22 @@ describe('montarArestasConectores', () => {
 
 describe('tamanhosDosNos', () => {
   it('measured vale mais que width/height, que valem mais que style', () => {
+    const data = { bloco: { tipo: 'sticky' } }
     const nos = [
-      { id: 'a', type: 'bloco', position: { x: 0, y: 0 }, data: {}, measured: { width: 10, height: 20 }, width: 1, height: 2 },
-      { id: 'b', type: 'bloco', position: { x: 0, y: 0 }, data: {}, width: 30, height: 40, style: { width: 3, height: 4 } },
+      { id: 'a', type: 'bloco', position: { x: 0, y: 0 }, data, measured: { width: 10, height: 20 }, width: 1, height: 2 },
+      { id: 'b', type: 'bloco', position: { x: 0, y: 0 }, data: { bloco: { tipo: 'forma', forma: 'losango' } }, width: 30, height: 40, style: { width: 3, height: 4 } },
       { id: 'c', type: 'quadro', position: { x: 0, y: 0 }, data: {}, style: { width: 50, height: 60 } },
-      { id: 'd', type: 'bloco', position: { x: 0, y: 0 }, data: {} },
+      { id: 'd', type: 'bloco', position: { x: 0, y: 0 }, data },
     ] as unknown as NoLousa[]
     const t = tamanhosDosNos(nos)
     expect(t.get('a')).toEqual({ largura: 10, altura: 20 })
-    expect(t.get('b')).toEqual({ largura: 30, altura: 40 })
+    expect(t.get('b')).toEqual({ largura: 30, altura: 40, forma: 'losango' })
     expect(t.get('c')).toEqual({ largura: 50, altura: 60 })
     expect(t.has('d')).toBe(false)
   })
 
   it('a chave muda com o tamanho e nao com a posicao', () => {
-    const no = { id: 'a', type: 'bloco', position: { x: 0, y: 0 }, data: {}, width: 10, height: 20 }
+    const no = { id: 'a', type: 'bloco', position: { x: 0, y: 0 }, data: { bloco: { tipo: 'sticky' } }, width: 10, height: 20 }
     const chave = chaveDosTamanhos(tamanhosDosNos([no] as unknown as NoLousa[]))
     const movido = chaveDosTamanhos(tamanhosDosNos([{ ...no, position: { x: 99, y: 9 } }] as unknown as NoLousa[]))
     const maior = chaveDosTamanhos(tamanhosDosNos([{ ...no, width: 11 }] as unknown as NoLousa[]))

@@ -34,7 +34,8 @@ describe('copiarBlocos', () => {
     const r = copiarBlocos([sticky('a', 0), sticky('b', 1)], [liga('c1', 'a', 'b'), liga('c2', 'a', 'x')], { vez: 1, zAcima: 5 }, seq)
     expect(r.conectores).toHaveLength(1)
     const ids = r.blocos.map((b) => b.id)
-    expect([r.conectores[0]?.de.id, r.conectores[0]?.para.id].every((id) => id && ids.includes(id))).toBe(true)
+    const c = r.conectores[0]!
+    expect([c.de, c.para].every((p) => p.tipo === 'bloco' && ids.includes(p.id))).toBe(true)
     expect(r.conectores[0]?.id).not.toBe('c1')
   })
 

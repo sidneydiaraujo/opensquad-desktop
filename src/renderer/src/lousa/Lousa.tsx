@@ -16,11 +16,11 @@ import type { EstadoTela, Ligacao, Quadro, Repo } from '../../../shared/model'
 import '../estilos/lousa.css'
 import '../estilos/novo.css'
 import { BarraEnvio } from './BarraEnvio'
-import { BarraFerramentas } from './barra/BarraFerramentas'
 import { AvisoLote } from './blocos/AvisoLote'
 import { BlocoNode } from './blocos/BlocoNode'
-import { CamadaDesenho } from './blocos/CamadaDesenho'
 import { ConectorEdge } from './blocos/ConectorEdge'
+import { PontaCentro } from './blocos/PontaCentro'
+import { ehAncora } from './blocos/setaLivre'
 import { useBlocos } from './blocos/useBlocos'
 import type { LotesDoAgente } from './blocos/useLotesDoAgente'
 import { marcarSelecionados, useUltimoQuadro } from './alvos'
@@ -29,7 +29,7 @@ import { aoPedirAviso, aoPedirFoco, aoPedirMostrar, aoPedirNovoQuadro, pedirTemp
 import { algumQuadroVisivel, type NoLousa } from './nos'
 import { NovoQuadro } from './NovoQuadro'
 import { dadosDaTela } from './linhas'
-import { ControleZoom } from './ControleZoom'
+import { Ferramentas } from './Ferramentas'
 import { Minimapa } from './Minimapa'
 import { LousaVazia } from './LousaVazia'
 import { mostrarLousaVazia } from './quandoVazia'
@@ -46,14 +46,14 @@ import { usePanoMeio } from './usePanoMeio'
 import { QuadroAmpliado, useAmpliar, type Ampliacao } from './useAmpliar'
 import { useLigacoes } from './useLigacoes'
 import { useLinhasDaLousa } from './fluxoLinhas'
-import { useModoLousa, type ModoDaLousa } from './useModoLousa'
+import { useModoLousa } from './useModoLousa'
 import { useSalvarLayout } from './useSalvarLayout'
 import { useCompensarEsquerda } from './useCompensarEsquerda'
 import { vistaSemEsconder } from './vistaLivre'
 import { modoDeCorDoFluxo, useTema } from '../temas/useTema'
 
 // Fora do componente: dentro dele o React Flow recriaria todos os nos a cada render.
-const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode, site: SiteNode }
+const nodeTypes = { quadro: QuadroNode, bloco: BlocoNode, site: SiteNode, ancora: () => <PontaCentro /> }
 const edgeTypes = { time: LinhaTime, conector: ConectorEdge }
 const OPCOES_FIXAS = {
   minZoom: 0.2,
@@ -62,6 +62,9 @@ const OPCOES_FIXAS = {
   deleteKeyCode: null,
   proOptions: { hideAttribution: true },
 } as const
+
+/** O zoom parado no CSS: as bolinhas de ligar ficam do mesmo tamanho na tela sem redesenhar bloco nenhum (Fatia 49). */
+const escreverZoom = (area: HTMLElement | null, zoom: number): void => area?.style.setProperty('--contra-zoom', String(Math.min(2.6, Math.max(0.7, 1 / zoom))))
 
 /** As opcoes fixas mais o modo de cor do React Flow, que segue o tema da tela (F1b). */
 function useOpcoesDoFluxo(): typeof OPCOES_FIXAS & { colorMode: 'light' | 'dark' } {
@@ -176,7 +179,7 @@ function juntarMudancas(
   aoMudarSites: (m: NodeChange<NoLousa>[]) => void,
 ): (m: NodeChange<NoLousa>[]) => void {
   return (m) => {
-    const todas = blocos.expandirMudancas(m)
+    const todas = blocos.expandirMudancas(m.filter((x) => !('id' in x) || !ehAncora(x.id)))
     aoMudar(todas)
     blocos.aoMudarNos(todas)
     aoMudarSites(todas)
@@ -211,27 +214,6 @@ function VeuAmpliado({ aoVoltar }: { aoVoltar(): void }): React.JSX.Element {
 /** Classe da lousa: o modo, o quadro ampliado (veu) e varios quadros selecionados (selo ✓, F6a). */
 function classeDaLousa(modo: string, ampliado: string | null, selecionados: number): string {
   return ['lousa', modo, ampliado ? 'lousa-ampliada' : '', selecionados >= 2 ? 'lousa-varios' : ''].filter(Boolean).join(' ')
-}
-
-/** Zoom no canto de baixo, a barra vertical na borda esquerda (0.4.19) e a camada de desenhar bloco (0.4.20). */
-function Ferramentas({ modo, blocos, aoNovoQuadro }: { modo: ModoDaLousa; blocos: ReturnType<typeof useBlocos>; aoNovoQuadro(): void }): React.JSX.Element {
-  const { armar } = modo
-  const desarmar = useCallback(() => armar(null), [armar])
-  return (
-    <>
-      <ControleZoom />
-      <BarraFerramentas
-        modo={modo.modo}
-        aoMudarModo={modo.definir}
-        armada={modo.armada}
-        aoArmar={armar}
-        aoNovoQuadro={aoNovoQuadro}
-        aoDesfazer={blocos.desfazer}
-        aoRefazer={blocos.refazer}
-      />
-      {modo.armada && <CamadaDesenho tipo={modo.armada} aoCriar={blocos.criarNaCaixa} aoSair={desarmar} />}
-    </>
-  )
 }
 
 /** A janelinha "Novo quadro" (duplo clique no vazio, ＋, Ctrl+K), com a conta e a pasta ja marcadas. */
@@ -286,6 +268,8 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
   const time = useLigacoes({ estado, setEstado, avisar: setAviso, instancia })
   const modo = useModoLousa()
   const { linhas, arestas } = useLinhasDaLousa(time.flow, blocos, instancia) // time ou conector (T39.4)
+  // as pontas soltas das setas entram so aqui, nunca no estado dos nos (Fatia 49)
+  const nosDaTela = useMemo(() => (blocos.ancoras.length > 0 ? [...nos, ...(blocos.ancoras as unknown as NoLousa[])] : nos), [nos, blocos.ancoras])
   // quadro fechado enquanto ampliado: sem veu
   const ampliado = nos.some((n) => n.id === ampliacao.ampliado) ? ampliacao.ampliado : null
   const desmarcar = useCallback(() => setNos((ns) => ns.map((n) => (n.selected ? { ...n, selected: false } : n))), [setNos])
@@ -303,20 +287,21 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
       {estado && (
         <QuadroAmpliado.Provider value={ampliado}>
           <ReactFlow
-            nodes={nos}
+            nodes={nosDaTela}
             {...linhas}
             {...modo.flow} {...opcoes}
             edges={arestas}
             onNodesChange={aoMudarTudo}
             // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado" e o veu
             onMoveStart={(evento) => evento && ampliacao.esquecer()}
-            onMoveEnd={(_, viewport) => aoMoverVista(viewport)}
+            onMoveEnd={(_, viewport) => (escreverZoom(area.current, viewport.zoom), aoMoverVista(viewport))}
             // clique no vazio da lousa fecha a gaveta solta; a fixa fica (F8c)
             onPaneClick={cliqueNaLousa}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             onInit={(i) => {
               instancia.current = i
+              escreverZoom(area.current, i.getZoom())
               enquadrarSeSumiu(i, estado)
               destravarDoTopo(i, area.current, estado, aoMoverVista)
             }}

@@ -36,7 +36,7 @@ const AVISO_NOVO = 'O arquivo de blocos é de uma versão mais nova do Mãozinha
 const AVISO_CHEIO = 'O documento de blocos passaria de 8 MB; a mudança foi recusada.'
 
 /** Operacoes que podem aumentar o documento (so nelas vale conferir o teto de 8 MB). */
-const CRESCE = new Set<Op['op']>(['criar', 'atualizar', 'ligar', 'ajustarConector'])
+const CRESCE = new Set<Op['op']>(['criar', 'atualizar', 'ligar', 'ajustarConector', 'religar'])
 
 function recusarTudo(ops: Op[], aviso: string): RespostaAplicar {
   return { inversas: [], recusadas: ops.map((_, indice): Recusa => ({ indice, motivo: 'limite' })), aviso }

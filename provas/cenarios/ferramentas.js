@@ -176,7 +176,7 @@
   r.ok =
     r.erros.length === 0 &&
     r.largura === 48 && r.distanciaDaBorda <= 16 && Math.abs(r.topo - 74) <= 2 && r.botoesDeGaveta === 'quadros,historico,arquivos' && !r.encostaNoZoom && !r.encostaNoMinimapa &&
-    r.botoes.join() === 'novo-quadro,selecionar,mover,sticky,texto,forma,frame,templates,desfazer,refazer' && r.tracos === 3 &&
+    r.botoes.join() === 'novo-quadro,selecionar,mover,sticky,texto,forma,seta,frame,templates,desfazer,refazer' && r.tracos === 3 &&
     r.acesos.join() === 'mover' && r.botoesDoZoom === 3 &&
     r.criados.every((c) => c.veio === c.tipo && c.armou && c.erro >= 0 && c.erro <= 2 && c.desarmou && c.emEdicao) &&
     r.criados.filter((c) => c.tipo !== 'texto').every((c) => c.previa) &&

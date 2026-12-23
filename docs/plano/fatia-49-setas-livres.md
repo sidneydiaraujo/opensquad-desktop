@@ -1,6 +1,6 @@
 # Fatia 49: setas livres na lousa de planejamento (23/12/2026)
 
-**Situação: proposta, espera o ok do Sidney. Nada implementado.**
+**Situação: feita em 23/12/2026 (D106), depois do "Pode iniciar tudo!" do Sidney. Falta o aceite dele no app instalado.**
 
 Pedido: a seta está "muito engessada para ligar a um bloco"; ele quer mover do jeito que quiser, ligar onde quiser
 (também em bloco que não nasceu daquele) e editar para onde a seta estica, move ou puxa, para o esquema ficar harmônico.

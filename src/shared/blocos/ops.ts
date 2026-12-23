@@ -9,11 +9,14 @@ import {
   type Caixa,
   type Conector,
   type Cor,
+  type Dobra,
   type DocumentoBlocos,
   type Fonte,
+  type Ponta,
   type TamanhoTexto,
   type TipoForma,
 } from '../blocos'
+import { ligacaoProibida, religado } from './conector'
 
 export interface CamposConteudo {
   texto?: string
@@ -27,8 +30,8 @@ export interface CamposConteudo {
   alinhar?: Alinhamento
 }
 
-/** Campos da linha que a barra muda (T39.1). `rotulo: ''` apaga o rotulo. */
-export type CamposConector = Partial<Pick<Conector, 'cor' | 'estilo' | 'traco' | 'setas'>> & { rotulo?: string }
+/** Campos da linha que o menu e as alcas mudam (T39.1). `rotulo: ''` apaga o rotulo; `dobra: null` endireita. */
+export type CamposConector = Partial<Pick<Conector, 'cor' | 'estilo' | 'traco' | 'setas' | 'espessura'>> & { rotulo?: string; dobra?: Dobra | null }
 
 export type Op =
   | { op: 'criar'; bloco: Bloco }
@@ -39,6 +42,7 @@ export type Op =
   | { op: 'ligar'; conector: Conector }
   | { op: 'desligar'; ids: string[] }
   | { op: 'ajustarConector'; id: string; campos: CamposConector }
+  | { op: 'religar'; id: string; de?: Ponta; para?: Ponta }
 
 /** quadros: ids dos quadros que existem. Sem ele (tela), ponta-quadro vale sempre (o main ja decidiu). */
 export interface ContextoOps {
@@ -165,20 +169,30 @@ function remover(doc: DocumentoBlocos, ids: string[]): Passo {
 }
 
 function pontaExiste(doc: DocumentoBlocos, p: Conector['de'], ctx: ContextoOps): boolean {
+  if (p.tipo === 'livre') return true
   if (p.tipo === 'quadro') return !ctx.quadros || ctx.quadros.has(p.id)
   return doc.blocos.some((b) => b.id === p.id)
 }
 
-/** Quadro com quadro e a linha do time (D39), nunca conector; e ninguem se liga a si mesmo. */
-const ligacaoProibida = (c: Conector): boolean => (c.de.tipo === 'quadro' && c.para.tipo === 'quadro') || c.de.id === c.para.id
+const cabe = (doc: DocumentoBlocos, c: Conector, ctx: ContextoOps): boolean =>
+  !ligacaoProibida(c.de, c.para) && pontaExiste(doc, c.de, ctx) && pontaExiste(doc, c.para, ctx)
 
 function ligar(doc: DocumentoBlocos, conector: Conector, ctx: ContextoOps): Passo {
   if (doc.conectores.some((c) => c.id === conector.id)) return { doc, inversas: [], recusa: { motivo: 'ja-existe' } }
-  if (ligacaoProibida(conector) || !pontaExiste(doc, conector.de, ctx) || !pontaExiste(doc, conector.para, ctx)) {
-    return { doc, inversas: [], recusa: { motivo: 'nao-existe' } }
-  }
+  if (!cabe(doc, conector, ctx)) return { doc, inversas: [], recusa: { motivo: 'nao-existe' } }
   if (doc.conectores.length >= LIMITES_BLOCOS.conectores) return { doc, inversas: [], recusa: { motivo: 'limite' } }
   return { doc: { ...doc, conectores: [...doc.conectores, conector] }, inversas: [{ op: 'desligar', ids: [conector.id] }] }
+}
+
+/** Troca uma ponta (ou as duas) sem perder a aparencia. A inversa devolve a seta inteira, com o dono de antes. */
+function religar(doc: DocumentoBlocos, id: string, novas: { de?: Ponta; para?: Ponta }, ctx: ContextoOps): Passo {
+  const atual = doc.conectores.find((c) => c.id === id)
+  const novo = atual && religado(atual, novas)
+  if (!novo || !cabe(doc, novo, ctx)) return { doc, inversas: [], recusa: { motivo: 'nao-existe' } }
+  return {
+    doc: { ...doc, conectores: doc.conectores.map((c) => (c.id === id ? novo : c)) },
+    inversas: [{ op: 'desligar', ids: [id] }, { op: 'ligar', conector: atual }],
+  }
 }
 
 function desligar(doc: DocumentoBlocos, ids: string[]): Passo {
@@ -191,7 +205,18 @@ function desligar(doc: DocumentoBlocos, ids: string[]): Passo {
   }
 }
 
-const CAMPOS_CONECTOR = ['cor', 'estilo', 'traco', 'setas', 'rotulo'] as const
+const CAMPOS_CONECTOR = ['cor', 'estilo', 'traco', 'setas', 'rotulo', 'espessura', 'dobra'] as const
+
+/** O valor de agora de um campo, com a ausencia escrita: sem rotulo = '', sem espessura = media, sem dobra = null. */
+function campoDoConector(c: Conector, chave: (typeof CAMPOS_CONECTOR)[number]): unknown {
+  if (chave === 'rotulo') return c.rotulo ?? ''
+  if (chave === 'espessura') return c.espessura ?? 'media'
+  if (chave === 'dobra') return c.dobra ?? null
+  return c[chave]
+}
+
+const mesmaDobra = (a: unknown, b: unknown): boolean =>
+  !!a && !!b && typeof a === 'object' && typeof b === 'object' && (a as Dobra).ao === (b as Dobra).ao && (a as Dobra).fora === (b as Dobra).fora
 
 function ajustarConector(doc: DocumentoBlocos, id: string, campos: CamposConector): Passo {
   const atual = doc.conectores.find((c) => c.id === id)
@@ -199,15 +224,14 @@ function ajustarConector(doc: DocumentoBlocos, id: string, campos: CamposConecto
   if (campos.rotulo !== undefined && campos.rotulo.length > LIMITES_BLOCOS.letras.rotulo) {
     return { doc, inversas: [], recusa: { motivo: 'limite' } }
   }
-  const velho: Record<string, string> = {}
+  const velho: Record<string, unknown> = {}
   const depois: Record<string, unknown> = { ...atual }
   for (const chave of CAMPOS_CONECTOR) {
     const valor = campos[chave]
-    // rotulo ausente e rotulo '' sao o mesmo: sem rotulo
-    const antes = chave === 'rotulo' ? (atual.rotulo ?? '') : atual[chave]
-    if (valor === undefined || valor === antes) continue
+    const antes = campoDoConector(atual, chave)
+    if (valor === undefined || valor === antes || mesmaDobra(valor, antes)) continue
     velho[chave] = antes
-    if (chave === 'rotulo' && valor === '') delete depois.rotulo
+    if (valor === '' || valor === null) delete depois[chave]
     else depois[chave] = valor
   }
   if (Object.keys(velho).length === 0) return { doc, inversas: [] }
@@ -227,6 +251,7 @@ const APLICADORES: { [K in Op['op']]: (doc: DocumentoBlocos, op: Extract<Op, { o
   ligar: (d, o, ctx) => ligar(d, o.conector, ctx),
   desligar: (d, o) => desligar(d, o.ids),
   ajustarConector: (d, o) => ajustarConector(d, o.id, o.campos),
+  religar: (d, o, ctx) => religar(d, o.id, o, ctx),
 }
 
 /**

@@ -33,7 +33,7 @@ export function fimDoConector(
 ): FimConector {
   if (arrasto < CLIQUE_PX) return { faz: 'nada' }
   if (!sobre) return { faz: 'sticky', ponto }
-  if (sobre.id === de.id) return { faz: 'nada' }
+  if (de.tipo !== 'livre' && sobre.id === de.id) return { faz: 'nada' }
   if (de.tipo === 'quadro' && sobre.tipo === 'quadro') return { faz: 'avisar', texto: TEXTO_QUADRO_QUADRO }
   return { faz: 'ligar', para: { tipo: sobre.tipo, id: sobre.id } }
 }

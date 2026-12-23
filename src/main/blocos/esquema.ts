@@ -39,7 +39,13 @@ export const SchemaBloco = z.discriminatedUnion('tipo', [
 const Estilo = z.enum(['reto', 'curvo', 'cotovelo'])
 const Traco = z.enum(['cheio', 'tracejado'])
 const Setas = z.enum(['fim', 'inicio', 'ambas', 'nenhuma'])
-const Ponta = z.object({ tipo: z.enum(['bloco', 'quadro']), id: Id, lado: Lado.optional() })
+const Espessura = z.enum(['fina', 'media', 'grossa'])
+// Fatia 49: ponta presa (com o lugar onde o usuario a prendeu) ou solta na lousa
+const Ponta = z.union([
+  z.object({ tipo: z.enum(['bloco', 'quadro']), id: Id, lado: Lado.optional(), em: z.number().min(0).max(1).optional() }),
+  z.object({ tipo: z.literal('livre'), x: coord, y: coord }),
+])
+const Dobra = z.object({ ao: z.number().finite().min(-20).max(20), fora: coord })
 export const SchemaConector = z.object({
   id: Id,
   de: Ponta,
@@ -49,6 +55,8 @@ export const SchemaConector = z.object({
   estilo: Estilo,
   traco: Traco,
   setas: Setas,
+  dobra: Dobra.optional(),
+  espessura: Espessura.optional(),
   origem: Origem,
 })
 
@@ -66,7 +74,7 @@ const Campos = z.object({
 
 /** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */
 const CamposConector = z
-  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional() })
+  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional(), espessura: Espessura.optional(), dobra: Dobra.nullable().optional() })
   .strict()
   .refine((c) => Object.values(c).some((v) => v !== undefined), 'Nada para mudar')
 
@@ -79,6 +87,7 @@ export const SchemaOp = z.discriminatedUnion('op', [
   z.object({ op: z.literal('ligar'), conector: SchemaConector }),
   z.object({ op: z.literal('desligar'), ids: z.array(Id).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
   z.object({ op: z.literal('ajustarConector'), id: Id, campos: CamposConector }),
+  z.object({ op: z.literal('religar'), id: Id, de: Ponta.optional(), para: Ponta.optional() }),
 ])
 
 export const SchemaOps = z.array(SchemaOp).min(1).max(LIMITES_BLOCOS.opsPorChamada)
@@ -142,7 +151,7 @@ export function lerBlocos(bruto: unknown): LeituraBlocos {
   const blocos = lerItens(migrado.blocos, SchemaBloco, perdidos) as Bloco[]
   const ids = new Set(blocos.map((b) => b.id))
   const conectores = lerItens(migrado.conectores, SchemaConector, perdidos).filter((c) => {
-    const ok = [c.de, c.para].every((p) => p.tipo === 'quadro' || ids.has(p.id))
+    const ok = [c.de, c.para].every((p) => p.tipo !== 'bloco' || ids.has(p.id))
     if (!ok) perdidos.n++
     return ok
   }) as Conector[]

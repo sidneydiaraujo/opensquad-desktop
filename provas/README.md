@@ -154,6 +154,10 @@ Um arquivo `cenarios/<nome>.js`:
 | `eventos([...])` | O main manda teclas e mouse de verdade (`sendInputEvent`): `{ type: 'keyDown', keyCode: 'V', modifiers: ['control'] }`, `{ type: 'mouseDown', x, y, button, clickCount }` |
 | `ipc(canal, dados)` | O main manda um evento para a tela, como se viesse dele (ex.: `arquivos:mudou`) |
 | `imagemNaArea()` | O main põe um print de 1 ponto na área de transferência (a tela só copia texto) |
+| `links-terminal` | demo | Fatia 50 (D104): cliques apressados em nomes de arquivo com a tela redesenhada a cada 50 ms (com pasta, solto, com espaço, acento, de outro projeto) |
+| `fluidez` (opções `brilho seis`) | demo | Fatia 50: tempo da troca seta/mão e do arraste com terminais trabalhando; a janela escondida não mede a placa de vídeo |
+| `preparo` | preparo | Fatia 51 (D105), **Claude e Codex de verdade**, sem mensagem: tela de preparo, confiança da pasta respondida sozinha, comando fora da tela, rascunho guardado |
+| `setas-livres` | casa | Fatia 49 (D106), opção `escuro`: religar a ponta guardando cor e rótulo, Ctrl+Z, Esc no meio do arraste, prender num lado, soltar no vazio, mesmo bloco só avisa, curvar e a curva acompanhar o bloco, "Endireitar", ferramenta Seta solta e grudada, arrastar a seta solta inteira; repete o religar com a lousa afastada e aproximada (alça sempre com 14 px na tela) | 1-escolhida, 2-destino-aceso, 3-dobrada, 4-estilos, 5-afastado, 6-perto |
 
 O que já ensinou a escrever cenário:
 
@@ -196,6 +200,3 @@ O que já ensinou a escrever cenário:
 A `pasta-demo` guarda o `.git` e o `node_modules` como `_git` e `_node_modules`, porque o
 git não aceita guardar os dois. O `rodar.mjs` devolve os nomes certos na cópia de cada
 rodada.
-| `links-terminal` | demo | Fatia 50 (D104): cliques apressados em nomes de arquivo com a tela redesenhada a cada 50 ms (com pasta, solto, com espaço, acento, de outro projeto) |
-| `fluidez` (opções `brilho seis`) | demo | Fatia 50: tempo da troca seta/mão e do arraste com terminais trabalhando; a janela escondida não mede a placa de vídeo |
-| `preparo` | preparo | Fatia 51 (D105), **Claude e Codex de verdade**, sem mensagem: tela de preparo, confiança da pasta respondida sozinha, comando fora da tela, rascunho guardado |

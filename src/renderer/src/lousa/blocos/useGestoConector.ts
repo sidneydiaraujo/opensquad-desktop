@@ -6,6 +6,7 @@ import { novoIdBloco, type DocumentoBlocos, type Ponta } from '../../../../share
 import type { Posicao } from '../../../../shared/model'
 import { fimDoConector } from '../despachoLinha'
 import type { NoLousa } from '../nos'
+import { acenderAlvo, motivoDoNao, noSobPonteiro } from './alvoDaSeta'
 import { marcarRecemCriado } from './recemCriados'
 import { conectorPadrao, jaLigados } from '../../../../shared/blocos/conector'
 import { opsStickyLigado, TEXTO_JA_LIGADOS } from './novoConector'
@@ -31,34 +32,29 @@ const pontoDo = (e: MouseEvent | TouchEvent): Posicao => {
 const pontaDoTipo = (tipo: string | undefined, id: string): Ponta | null =>
   tipo === 'bloco' || tipo === 'quadro' ? { tipo, id } : null
 
-type Sob = { id: string; tipo: 'bloco' | 'quadro' } | null | 'fora'
-
-/** O no debaixo do ponteiro; 'fora' quando o ponteiro esta num painel (controles, minimapa, barra) ou fora da lousa. */
-function noSobPonteiro(ponto: Posicao): Sob {
-  const alvo = document.elementFromPoint(ponto.x, ponto.y)
-  if (!alvo || !alvo.closest('.react-flow') || alvo.closest('.react-flow__panel')) return 'fora'
-  const no = alvo.closest<HTMLElement>('.react-flow__node')
-  const id = no?.dataset.id
-  if (!no || !id) return null
-  if (no.classList.contains('react-flow__node-bloco')) return { id, tipo: 'bloco' }
-  if (no.classList.contains('react-flow__node-quadro')) return { id, tipo: 'quadro' }
-  return 'fora'
-}
-
 export function useGestoConector({ instancia, docRef, enviar, avisar }: Deps): GestoConector {
   const inicio = useRef<{ ponto: Posicao; de: Ponta } | null>(null)
+  // o destino acende enquanto o mouse passa por cima (Fatia 49)
+  const seguir = useCallback((e: PointerEvent) => {
+    const de = inicio.current?.de
+    const sob = de ? noSobPonteiro({ x: e.clientX, y: e.clientY }) : null
+    acenderAlvo(de && sob && sob !== 'fora' && !motivoDoNao(de, sob) ? sob.id : null)
+  }, [])
 
   const onConnectStart = useCallback<OnConnectStart>(
     (evento, { nodeId }) => {
       const no = nodeId ? instancia.current?.getNode(nodeId) : undefined
       const de = no ? pontaDoTipo(no.type, no.id) : null
       inicio.current = de ? { ponto: pontoDo(evento), de } : null
+      if (de) window.addEventListener('pointermove', seguir)
     },
-    [instancia],
+    [instancia, seguir],
   )
 
   const onConnectEnd = useCallback<OnConnectEnd>(
     (evento) => {
+      window.removeEventListener('pointermove', seguir)
+      acenderAlvo(null)
       const comeco = inicio.current
       inicio.current = null
       if (!comeco) return
@@ -79,7 +75,7 @@ export function useGestoConector({ instancia, docRef, enviar, avisar }: Deps): G
       if (jaLigados(docRef.current.conectores, comeco.de, fim.para)) return avisar(TEXTO_JA_LIGADOS)
       void enviar([{ op: 'ligar', conector: conectorPadrao(novoIdBloco(), comeco.de, fim.para) }])
     },
-    [instancia, docRef, enviar, avisar],
+    [instancia, docRef, enviar, avisar, seguir],
   )
 
   return useMemo(() => ({ onConnectStart, onConnectEnd }), [onConnectStart, onConnectEnd])

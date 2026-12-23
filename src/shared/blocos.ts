@@ -71,7 +71,26 @@ export function fonteDoBloco(b: Bloco): Fonte | null {
   return b.tipo === 'frame' ? null : (b.fonte ?? FONTE_PADRAO[b.tipo])
 }
 
-export type Ponta = { tipo: 'bloco'; id: string; lado?: Lado } | { tipo: 'quadro'; id: string; lado?: Lado }
+/**
+ * Ponta presa a um bloco ou terminal. Sem `lado`, o app escolhe o lado sozinho e ele acompanha os blocos; com `lado`,
+ * fica onde o usuario prendeu, em `em` (0 a 1 ao longo do lado, do canto de cima ou da esquerda; ausente = meio).
+ */
+export type PontaPresa = { tipo: 'bloco' | 'quadro'; id: string; lado?: Lado; em?: number }
+/** Ponta solta no vazio da lousa (Fatia 49): so desenho, nao liga nada para o agente. */
+export type PontaLivre = { tipo: 'livre'; x: number; y: number }
+export type Ponta = PontaPresa | PontaLivre
+
+/**
+ * Por onde a linha passa quando o usuario a puxou (Fatia 49), em relacao as duas pontas: `ao` = quanto do caminho
+ * (0 a 1), `fora` = px para o lado. Relativa, a dobra acompanha quando um bloco muda de lugar.
+ */
+export interface Dobra {
+  ao: number
+  fora: number
+}
+
+export type Espessura = 'fina' | 'media' | 'grossa'
+export const ESPESSURAS: readonly Espessura[] = ['fina', 'media', 'grossa']
 
 export interface Conector {
   id: string
@@ -82,6 +101,9 @@ export interface Conector {
   estilo: 'reto' | 'curvo' | 'cotovelo'
   traco: 'cheio' | 'tracejado'
   setas: 'fim' | 'inicio' | 'ambas' | 'nenhuma'
+  dobra?: Dobra
+  /** Ausente = media (a linha de antes da Fatia 49). */
+  espessura?: Espessura
   origem: OrigemBloco
 }
 

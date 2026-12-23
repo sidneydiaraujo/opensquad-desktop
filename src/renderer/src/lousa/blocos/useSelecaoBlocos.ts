@@ -38,7 +38,7 @@ const MUITOS = `Dá para colar até ${LIMITES_BLOCOS.opsPorChamada} blocos e lig
 /** Acoes sobre os blocos selecionados (T38.4). Cada acao e uma chamada `aplicar` = um passo de desfazer.
  * A area de copia e a memoria da sessao (nao a area de transferencia do Windows). */
 export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas }: Opcoes): AcoesSelecao {
-  const area = useRef<{ blocos: Bloco[]; conectores: Conector[]; vez: number } | null>(null)
+  const area = useRef<{ blocos: Bloco[]; conectores: Conector[]; soltas: ReadonlySet<string>; vez: number } | null>(null)
   // depois de colar ou duplicar, a selecao passa para as copias quando elas chegarem do main
   const aSelecionar = useRef<Set<string> | null>(null)
 
@@ -54,12 +54,15 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
     return docRef.current.blocos.filter((b) => ids.has(b.id))
   }, [nosRef, docRef])
 
+  const setasEscolhidas = useCallback(() => new Set(arestasSelecionadas().map((a) => a.id)), [arestasSelecionadas])
+
   const criarCopias = useCallback(
-    (blocos: Bloco[], conectores: Conector[], vez: number) => {
+    (blocos: Bloco[], conectores: Conector[], vez: number, soltas: ReadonlySet<string>) => {
       const zAcima = docRef.current.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
-      const copia = copiarBlocos(blocos, conectores, { vez, zAcima })
+      const copia = copiarBlocos(blocos, conectores, { vez, zAcima, soltas })
       const ops = opsCriar(copia)
       if (ops.length > LIMITES_BLOCOS.opsPorChamada) return avisar(MUITOS)
+      if (ops.length === 0) return
       aSelecionar.current = new Set(copia.blocos.map((b) => b.id))
       void enviar(ops)
     },
@@ -76,20 +79,22 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
 
   const copiar = useCallback(() => {
     const blocos = selecionados()
-    if (blocos.length > 0) area.current = { blocos, conectores: docRef.current.conectores, vez: 0 }
-  }, [selecionados, docRef])
+    const soltas = setasEscolhidas()
+    if (blocos.length > 0 || soltas.size > 0) area.current = { blocos, conectores: docRef.current.conectores, soltas, vez: 0 }
+  }, [selecionados, docRef, setasEscolhidas])
 
   const colar = useCallback(() => {
     const a = area.current
     if (!a) return
     a.vez += 1
-    criarCopias(a.blocos, a.conectores, a.vez)
+    criarCopias(a.blocos, a.conectores, a.vez, a.soltas)
   }, [criarCopias])
 
   const duplicar = useCallback(() => {
     const blocos = selecionados()
-    if (blocos.length > 0) criarCopias(blocos, docRef.current.conectores, 1)
-  }, [selecionados, criarCopias, docRef])
+    const soltas = setasEscolhidas()
+    if (blocos.length > 0 || soltas.size > 0) criarCopias(blocos, docRef.current.conectores, 1, soltas)
+  }, [selecionados, criarCopias, docRef, setasEscolhidas])
 
   const ordem = useCallback(
     (para: 'frente' | 'tras') => {

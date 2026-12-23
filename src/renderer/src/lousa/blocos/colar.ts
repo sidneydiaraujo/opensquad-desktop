@@ -1,16 +1,18 @@
 // Copiar, colar, duplicar e ordem dos blocos (T38.4). Puro: quem manda ao main e o useSelecaoBlocos.
-import { novoIdBloco, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
+import { novoIdBloco, type Bloco, type Conector, type DocumentoBlocos, type Ponta } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
+import { andar } from './setaLivre'
 
 /** Quanto cada colagem desloca a copia (em x e em y). */
 export const DESLOCA = 24
 
 /** Copias dos blocos com ids novos, deslocadas (+24, +24) por vez, em cima de tudo (z a partir de zAcima),
- * rev 0, origem usuario. Conectores entre blocos copiados viram conectores entre as copias (os outros nao). */
+ * rev 0, origem usuario. Conectores entre blocos copiados viram conectores entre as copias (os outros nao). Seta com
+ * uma ponta solta vai se o bloco da outra ponta foi; solta nas duas, so se ela mesma foi escolhida (`soltas`). */
 export function copiarBlocos(
   blocos: Bloco[],
   conectores: Conector[],
-  { vez, zAcima }: { vez: number; zAcima: number },
+  { vez, zAcima, soltas }: { vez: number; zAcima: number; soltas?: ReadonlySet<string> },
   novoId: () => string = novoIdBloco,
 ): { blocos: Bloco[]; conectores: Conector[] } {
   const d = DESLOCA * vez
@@ -22,15 +24,17 @@ export function copiarBlocos(
     ids.set(b.id, id)
     return { ...b, id, caixa: { ...b.caixa, x: b.caixa.x + d, y: b.caixa.y + d }, z: zAcima + i, rev: 0, origem: { de: 'usuario' } }
   })
-  const ligacoes = conectores
-    .filter((c) => c.de.tipo === 'bloco' && c.para.tipo === 'bloco' && ids.has(c.de.id) && ids.has(c.para.id))
-    .map((c): Conector => ({
-      ...c,
-      id: novoId(),
-      de: { ...c.de, id: ids.get(c.de.id)! },
-      para: { ...c.para, id: ids.get(c.para.id)! },
-      origem: { de: 'usuario' },
-    }))
+  const ponta = (p: Ponta): Ponta | null => {
+    if (p.tipo === 'livre') return andar(p, d, d)
+    const id = p.tipo === 'bloco' ? ids.get(p.id) : undefined
+    return id ? { ...p, id } : null
+  }
+  const ligacoes = conectores.flatMap((c): Conector[] => {
+    const [de, para] = [ponta(c.de), ponta(c.para)]
+    if (!de || !para) return []
+    if (de.tipo === 'livre' && para.tipo === 'livre' && !soltas?.has(c.id)) return []
+    return [{ ...c, id: novoId(), de, para, origem: { de: 'usuario' } }]
+  })
   return { blocos: copias, conectores: ligacoes }
 }
 

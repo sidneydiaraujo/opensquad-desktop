@@ -157,6 +157,7 @@ export const ICONES = {
   desce: [{ t: 'path', d: 'm6 9 6 6 6-6' }],
   cima: [{ t: 'path', d: 'm18 15-6-6-6 6' }],
   dir: [{ t: 'path', d: 'm9 18 6-6-6-6' }],
+  'seta-solta': [{ t: 'path', d: 'M5 19 19 5M10 5h9v9' }],
   'seta-dir': [{ t: 'path', d: 'M5 12h14M12 5l7 7-7 7' }],
   copia: [
     { t: 'rect', x: 8, y: 8, width: 14, height: 14, rx: 2 },

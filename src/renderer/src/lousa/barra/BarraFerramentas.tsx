@@ -7,7 +7,7 @@ import { Fragment, useCallback, useState, type JSX } from 'react'
 import '../../estilos/barra-ferramentas.css'
 import { alternarGaveta } from '../../lateral/gaveta'
 import { useGaveta } from '../../lateral/useGaveta'
-import { pedirTemplates, type TipoBlocoNovo } from '../foco'
+import { pedirTemplates, type FerramentaDeDesenho } from '../foco'
 import type { ModoLousa } from '../modoLousa'
 import type { TipoForma } from '../../../../shared/blocos'
 import { EscolhaForma } from './EscolhaForma'
@@ -18,8 +18,8 @@ import { IconeFerramenta, IconeGaveta } from './IconesBarra'
 interface Props {
   modo: ModoLousa
   aoMudarModo(modo: ModoLousa): void
-  armada: TipoBlocoNovo | null
-  aoArmar(tipo: TipoBlocoNovo): void
+  armada: FerramentaDeDesenho | null
+  aoArmar(tipo: FerramentaDeDesenho): void
   aoNovoQuadro(): void
   aoDesfazer(): void
   aoRefazer(): void

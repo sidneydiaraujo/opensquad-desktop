@@ -1,6 +1,6 @@
 import type { NodeChange, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import { createElement, useCallback, useEffect, useMemo, useRef, type Dispatch, type JSX, type RefObject, type SetStateAction } from 'react'
-import { novoIdBloco, TAMANHO_NOVO, type Bloco, type Caixa, type DocumentoBlocos, type TipoForma } from '../../../../shared/blocos'
+import { novoIdBloco, TAMANHO_NOVO, type Bloco, type Caixa, type DocumentoBlocos, type Ponta, type TipoForma } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import { aoPedirNovoBloco, type TipoBlocoNovo } from '../foco'
 import { caixaDoNo } from '../nos'
@@ -19,6 +19,8 @@ import { useLotesDoAgente, useReceberLotes, type LotesDoAgente } from './useLote
 import { useSelecaoBlocos, type AcoesSelecao } from './useSelecaoBlocos'
 import { useTeclasLousa } from '../useTeclasLousa'
 import type { ArestaConector } from './arestasConectores'
+import { conectorPadrao } from '../../../../shared/blocos/conector'
+import { opsDasPontasNoFrame, type AncoraNo } from './setaLivre'
 import { useConectores } from './useConectores'
 import { useTemplates } from '../templates/useTemplates'
 import { useGestoConector } from './useGestoConector'
@@ -158,6 +160,10 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   selecao: AcoesSelecao
   barra: JSX.Element
   conectores: ArestaConector[]
+  /** Pontas soltas das setas: nos invisiveis so para o <ReactFlow> (Fatia 49). */
+  ancoras: AncoraNo[]
+  /** Ferramenta Seta (Fatia 49): nasce ja escolhida, com as alcas. */
+  criarSeta(de: Ponta, para: Ponta): void
   /** Gesto de desenhar (T39.4), cliques no menu da linha e selecao da linha (T39.5). */
   gesto: FluxoConector
   menu: JSX.Element | null
@@ -228,7 +234,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
       // caixa de texto solta pelo canto: a letra vai na mesma chamada (um Ctrl+Z desfaz os dois)
       const cantos = consumirCantos(terminou)
       const larguras = new Map(agora.filter((n) => cantos.has(n.id)).map((n) => [n.id, caixaDoNo(n).largura]))
-      const ops = [...(op ? [op] : []), ...opsDeEscala(cantos, larguras, docRef.current)]
+      const ops = [...(op ? [op] : []), ...(op?.op === 'mover' ? opsDasPontasNoFrame(docRef.current, op.caixas) : []), ...opsDeEscala(cantos, larguras, docRef.current)]
       if (ops.length > 0) void enviar(ops)
     },
     [enviar, docRef],
@@ -238,8 +244,16 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   const criarNaCaixa = useCriarBloco({ area, instancia, docRef, enviar, nosRef, avisar })
 
   const expandirMudancas = useArrastarFrame(docRef, nosRef)
-  const conectores = useConectores({ doc, nos })
+  const conectores = useConectores({ doc, nos, enviar, avisar })
   const selecao = useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas: conectores.selecionadas })
+  const escolherSeta = conectores.escolher
+  const criarSeta = useCallback(
+    (de: Ponta, para: Ponta) => {
+      const conector = conectorPadrao(novoIdBloco(), de, para)
+      void enviar([{ op: 'ligar', conector }]).then((r) => r && r.inversas.length > 0 && escolherSeta(conector.id))
+    },
+    [enviar, escolherSeta],
+  )
   // um keydown na janela; so age quando a tecla e da lousa (foco fora de campo, terminal e janela)
   useTeclasLousa({ desfazer, refazer, apagar: selecao.apagar, copiar: selecao.copiar, colar: selecao.colar, duplicar: selecao.duplicar })
 
@@ -247,7 +261,7 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: comAbrir(selecao, docRef, abrirAgente) })
   const templates = useTemplates({ instancia, area, nos, inserir: selecao.inserirTemplate, avisar })
   const { gesto, menu } = useGestoEMenu({ instancia, doc, docRef, enviar, avisar, aoMudarArestas: conectores.aoMudarArestas })
-  return { aoMudarNos, expandirMudancas, selecao, barra, conectores: conectores.arestas, gesto, menu, templates, lotes, desfazer, refazer, criarNaCaixa }
+  return { aoMudarNos, expandirMudancas, selecao, barra, conectores: conectores.arestas, ancoras: conectores.ancoras, criarSeta, gesto, menu, templates, lotes, desfazer, refazer, criarNaCaixa }
 }
 
 /** Puxar seta de um bloco (T39.3) e o menu do conector (T39.4), juntos no formato que o ReactFlow pede. */

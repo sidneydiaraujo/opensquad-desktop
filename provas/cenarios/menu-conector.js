@@ -1,7 +1,7 @@
 // estado: casa
 // Fatia 39, T39.5 (selecionar e mudar a linha):
 // 1. dois stickies e um conector A->B (reto, cheio, verde, seta no fim) por `aplicar`;
-// 2. clique na linha: ela fica selecionada e o menu abre no ponto do clique;
+// 2. clique na linha: ela fica selecionada e o menu abre ao lado do clique, inteiro dentro da janela (Fatia 49);
 // 3. troca estilo, seta, traco, cor e rotulo pelo menu: cada troca grava no documento;
 // 4. cinco Ctrl+Z voltam as cinco trocas, uma por vez, na ordem inversa;
 // 5. duplo clique na linha abre o menu ja no campo do rotulo e nao abre o "Novo quadro";
@@ -82,7 +82,7 @@
   r.menuAbriu = await ate(() => !!menu(), 12)
   r.selecionada = !!q('.react-flow__edge[data-id="c_ab"]')?.classList.contains('selected')
   const caixa = menu()?.getBoundingClientRect()
-  r.menuNoClique = !!caixa && Math.abs(caixa.left - m.x) <= 2 && Math.abs(caixa.top - m.y) <= 2
+  r.menuNoClique = !!caixa && Math.abs(caixa.left - m.x) <= 18 && caixa.top >= 0 && caixa.bottom <= innerHeight
   await prova.foto('1-menu')
 
   // 3. as cinco trocas, conferindo o documento depois de cada uma

@@ -6,6 +6,7 @@ import { TEMPLATES } from '../../../../shared/templates'
 import { CATEGORIAS, type Template } from '../../../../shared/templates/tipo'
 import { Icone } from '../../componentes/Icone'
 import '../../estilos/templates.css'
+import { useEsc } from '../PecasJanela'
 import { CartaoTemplate } from './CartaoTemplate'
 import { filtrarTemplates, type Chip } from './filtro'
 
@@ -33,12 +34,11 @@ export function PainelTemplates({ aoEscolher, aoFechar }: Props): JSX.Element {
   const lista = useMemo(() => filtrarTemplates(TEMPLATES, busca, chip), [busca, chip])
   useFocoDeVolta()
   useEffect(() => campo.current?.focus(), [])
+  // na janela, nao no painel: com o cursor em outro lugar o Esc tambem fecha
+  useEsc(aoFechar)
 
   function aoTecla(e: React.KeyboardEvent): void {
-    if (e.key === 'Escape') {
-      e.stopPropagation()
-      aoFechar()
-    } else if (e.key === 'Enter' && e.target === campo.current && lista[0]) {
+    if (e.key === 'Enter' && e.target === campo.current && lista[0]) {
       aoEscolher(lista[0])
     }
   }

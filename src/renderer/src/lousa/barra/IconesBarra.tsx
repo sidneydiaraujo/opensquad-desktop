@@ -14,6 +14,7 @@ const NOME: Record<IdFerramenta, NomeIcone> = {
   sticky: 'nota',
   texto: 'texto',
   forma: 'formas',
+  seta: 'seta-solta',
   frame: 'frame',
   templates: 'tpl',
   desfazer: 'desfaz',

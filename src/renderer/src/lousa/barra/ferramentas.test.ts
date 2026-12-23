@@ -9,7 +9,7 @@ describe('barra de ferramentas', () => {
     expect(GRUPOS.map((g) => g.map((f) => f.id))).toEqual([
       ['novo-quadro'],
       ['selecionar', 'mover'],
-      ['sticky', 'texto', 'forma', 'frame', 'templates'],
+      ['sticky', 'texto', 'forma', 'seta', 'frame', 'templates'],
       ['desfazer', 'refazer'],
     ])
     expect(new Set(todas.map((f) => f.id)).size).toBe(todas.length)
@@ -26,8 +26,8 @@ describe('barra de ferramentas', () => {
     expect(ferramentaAtiva('texto', 'mover', 'forma')).toBe(false)
     expect(ferramentaAtiva('mover', 'mover', null)).toBe(true)
   })
-  it('os quatro do meio criam bloco; os outros nao', () => {
-    expect(todas.filter((f) => criaBloco(f.id)).map((f) => f.id)).toEqual(['sticky', 'texto', 'forma', 'frame'])
+  it('os do meio armam o desenho (blocos e seta); os outros nao', () => {
+    expect(todas.filter((f) => criaBloco(f.id)).map((f) => f.id)).toEqual(['sticky', 'texto', 'forma', 'seta', 'frame'])
   })
   it('o novo quadro e o primeiro botao, nao acende como modo nem arma ferramenta, e a dica ensina o duplo clique', () => {
     expect(todas[0]?.id).toBe('novo-quadro')

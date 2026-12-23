@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent as TeclaReact } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type JSX, type KeyboardEvent as TeclaReact, type RefObject } from 'react'
 import { CORES, LIMITES_BLOCOS, type Conector } from '../../../../shared/blocos'
 import type { CamposConector } from '../../../../shared/blocos/ops'
 import { Icone } from '../../componentes/Icone'
 import type { NomeIcone } from '../../componentes/icones'
 import { NOME_COR } from './barra'
-import { ESTILOS, SETAS, TRACOS } from './opcoesConector'
+import { ESPESSURAS_MENU, ESTILOS, SETAS, TRACOS } from './opcoesConector'
 import '../../estilos/barra-selecao.css'
 import '../../estilos/menu-conector.css'
 import '../../estilos/time.css'
@@ -49,16 +49,35 @@ function useFecharFora(aoFechar: () => void) {
       if (!caixa.current?.contains(e.target as Node)) aoFechar()
     }
     const esc = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') aoFechar()
+      if (e.key !== 'Escape' || (e.target as Element | null)?.tagName === 'INPUT') return
+      // o primeiro Esc fecha so o menu: a seta continua escolhida, com as alcas a vista (Fatia 49)
+      e.stopPropagation()
+      aoFechar()
     }
     document.addEventListener('mousedown', fora)
-    document.addEventListener('keydown', esc)
+    document.addEventListener('keydown', esc, true)
     return () => {
       document.removeEventListener('mousedown', fora)
-      document.removeEventListener('keydown', esc)
+      document.removeEventListener('keydown', esc, true)
     }
   }, [aoFechar])
   return caixa
+}
+
+/** Vao entre o clique e o menu, para ele nao cobrir a alca de curvar; e entre o menu e a borda da janela. */
+const VAO = 16
+
+/** O menu sempre inteiro dentro da janela: perto do rodape ou da direita, ele abre para o outro lado do clique. */
+function useCaberNaJanela(caixa: RefObject<HTMLDivElement | null>, x: number, y: number): { left: number; top: number } {
+  const [lugar, setLugar] = useState({ left: x + VAO, top: y + VAO })
+  useLayoutEffect(() => {
+    const r = caixa.current?.getBoundingClientRect()
+    if (!r) return
+    const eixo = (p: number, tamanho: number, janela: number): number =>
+      p + VAO + tamanho + VAO / 2 <= janela ? p + VAO : Math.max(VAO / 2, Math.min(p - VAO - tamanho, janela - tamanho - VAO / 2))
+    setLugar({ left: eixo(x, r.width, window.innerWidth), top: eixo(y, r.height, window.innerHeight) })
+  }, [caixa, x, y])
+  return lugar
 }
 
 /** Uma escolha de um segmento: o nome (title e, nos icones, texto so para leitor de tela) e o desenho opcional. */
@@ -124,12 +143,14 @@ function CampoRotulo(p: { inicial: string; guardar(texto: string): void; cancela
 export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar, aoFechar }: Props): JSX.Element {
   const caixa = useFecharFora(aoFechar)
   const [campo, setCampo] = useState(escrevendo)
+  const lugar = useCaberNaJanela(caixa, x, y)
   // aberto pelo duplo clique: cancelar o campo fecha o menu; aberto pelo clique, volta aos itens
   const cancelar = escrevendo ? aoFechar : () => setCampo(false)
   return (
-    <div ref={caixa} className="conta-menu menu-conector" role="menu" aria-label="Linha" style={{ left: x, top: y }}>
+    <div ref={caixa} className="conta-menu menu-conector" role="menu" aria-label="Linha" style={lugar}>
       <Linha rotulo="Tipo" grupo="Estilo" escolhas={TIPOS} atual={c.estilo} escolher={(estilo) => aoMudar({ estilo })} />
       <Linha rotulo="Traço" grupo="Traço" escolhas={TRACOS} atual={c.traco} escolher={(traco) => aoMudar({ traco })} />
+      <Linha rotulo="Espessura" grupo="Espessura" escolhas={ESPESSURAS_MENU} atual={c.espessura ?? 'media'} escolher={(espessura) => aoMudar({ espessura })} />
       <Linha rotulo="Ponta" grupo="Seta" escolhas={PONTAS} atual={c.setas} escolher={(setas) => aoMudar({ setas })} />
       <div className="menu-conector-grupo" role="group" aria-label="Cor">
         <span className="menu-conector-nome">Cor</span>
@@ -163,6 +184,11 @@ export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar,
       ) : (
         <button type="button" className="conta-menu-item" role="menuitem" onClick={() => setCampo(true)}>
           ✎ Escrever rótulo
+        </button>
+      )}
+      {c.dobra && (
+        <button type="button" className="conta-menu-item" role="menuitem" onClick={() => aoMudar({ dobra: null })}>
+          ↔ Endireitar
         </button>
       )}
       <button type="button" className="conta-menu-item menu-linha-remover" role="menuitem" onClick={aoApagar}>

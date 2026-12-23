@@ -16,6 +16,12 @@ export const SETAS: ReadonlyArray<{ valor: Conector['setas']; nome: string }> = 
   { valor: 'ambas', nome: 'As duas' },
 ]
 
+export const ESPESSURAS_MENU: ReadonlyArray<{ valor: NonNullable<Conector['espessura']>; nome: string }> = [
+  { valor: 'fina', nome: 'Fina' },
+  { valor: 'media', nome: 'Média' },
+  { valor: 'grossa', nome: 'Grossa' },
+]
+
 export const TRACOS: ReadonlyArray<{ valor: Conector['traco']; nome: string }> = [
   { valor: 'cheio', nome: 'Cheio' },
   { valor: 'tracejado', nome: 'Tracejado' },
@@ -29,11 +35,13 @@ export const rotuloLimpo = (texto: string): string => texto.trim().slice(0, LIMI
  * passo do Ctrl+Z). Rotulo vazio apaga o rotulo.
  */
 export function ajusteDoMenu(c: Conector, campos: CamposConector): Op | null {
-  const muda: Record<string, string> = {}
+  const muda: Record<string, unknown> = {}
   for (const chave of ['cor', 'estilo', 'traco', 'setas'] as const) {
     const valor = campos[chave]
     if (valor !== undefined && valor !== c[chave]) muda[chave] = valor
   }
+  if (campos.espessura !== undefined && campos.espessura !== (c.espessura ?? 'media')) muda.espessura = campos.espessura
+  if (campos.dobra === null && c.dobra) muda.dobra = null
   if (campos.rotulo !== undefined) {
     const novo = rotuloLimpo(campos.rotulo)
     if (novo !== (c.rotulo ?? '')) muda.rotulo = novo
