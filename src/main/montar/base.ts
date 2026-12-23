@@ -7,7 +7,9 @@ import { existsSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { IPC } from '../../shared/ipc'
 import type { AvisoAgente, Perfil, StatusConta } from '../../shared/model'
-import { discoReal, observarReal } from '../arquivos/disco'
+import { discoReal, listarSemTravar, mudouEm, observarReal } from '../arquivos/disco'
+import { ProcuradorDeCitados } from '../arquivos/citados'
+import { IndiceArquivos } from '../arquivos/indice'
 import { ServicoArquivos } from '../arquivos/servico'
 import { VigiaArquivos } from '../arquivos/vigia'
 import { rodarGitReal } from '../copias/git'
@@ -24,6 +26,7 @@ import { ServicoQuadros } from '../quadros/servico'
 import { copiarSessao } from '../quadros/sessoes'
 import { ServicoRepos } from '../repos/servico'
 import { rodarReal, temClaudeDentro } from '../terminais/filhos'
+import { LoteDeSaida } from '../terminais/lote'
 import { ServicoTerminais } from '../terminais/servico'
 import { spawnReal } from '../terminais/spawnReal'
 import { enviarParaJanelas } from './janelas'
@@ -38,8 +41,13 @@ export interface Base {
   repos: ServicoRepos
   quadros: ServicoQuadros
   terminais: ServicoTerminais
+  /** A saida dos terminais vai para a tela em lotes (Fatia 50). */
+  saida: LoteDeSaida
   arquivos: ServicoArquivos
   vigia: VigiaArquivos
+  /** Lista de arquivos de cada pasta, feita sem travar o main (Fatia 50): Ctrl+K e links do terminal. */
+  indice: IndiceArquivos
+  citados: ProcuradorDeCitados
   /** Quem esquece o quadro quando ele sai, reabre ou dorme (R4.18): os servicos se inscrevem no fim. */
   ciclo: CicloDosQuadros
   /** Quem recebe o estado do agente (R4.19), ligado depois de montar agentes e time. */
@@ -78,10 +86,11 @@ function temClaudeEm(terminais: ServicoTerminais): (quadroId: string) => Promise
   }
 }
 
-function criarTerminais(estadoDoAgente: Base['estadoDoAgente']): ServicoTerminais {
+function criarTerminais(estadoDoAgente: Base['estadoDoAgente'], saida: LoteDeSaida): ServicoTerminais {
   return new ServicoTerminais(spawnReal, {
-    aoDados: (terminalId, dados) => enviarParaJanelas(IPC.terminaisDados, { terminalId, dados }),
+    aoDados: (terminalId, dados) => saida.anotar(terminalId, dados),
     aoSair: (terminalId, codigo) => {
+      saida.despejar(terminalId)
       log('info', `terminal saiu: ${terminalId} (código ${codigo})`)
       enviarParaJanelas(IPC.terminaisSaiu, { terminalId, codigo })
     },
@@ -106,7 +115,8 @@ export function montarBase(): Base {
     criarPasta: (caminho) => mkdirSync(caminho, { recursive: true }),
   })
   const esperar = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
-  const terminais = criarTerminais(estadoDoAgente)
+  const saida = new LoteDeSaida((terminalId, dados) => enviarParaJanelas(IPC.terminaisDados, { terminalId, dados }))
+  const terminais = criarTerminais(estadoDoAgente, saida)
   const copias = new ServicoCopias({ git: rodarGitReal, existe: existsSync, esperar })
   // tirar o quadro (removido, pasta fechada, trocou de conta) e o momento `saiu` do ciclo
   const fecharTerminal = (id: string): void => ciclo.aconteceu('saiu', id)
@@ -123,8 +133,18 @@ export function montarBase(): Base {
     aoTirarQuadro,
   })
   const arquivos = new ServicoArquivos({ repos, ...discoReal })
+  const indice = new IndiceArquivos(listarSemTravar)
+  const citados = new ProcuradorDeCitados({
+    repos: () => repos.listar(),
+    home,
+    // primeiro o disco sem travar (quase tudo que nao existe para aqui); so entao a conferencia de dentro da pasta
+    existe: async (repoId, relativo) =>
+      (await mudouEm(join(repos.obter(repoId).caminho, relativo))) !== null && arquivos.dentroEExiste(repoId, relativo),
+    mudouEm: async (repo, relativo) => (await mudouEm(join(repo.caminho, relativo))) ?? 0,
+    indice,
+  })
   const vigia = new VigiaArquivos(observarReal, (repoId, caminhos) =>
     enviarParaJanelas(IPC.arquivosMudou, { repoId, caminhos }),
   )
-  return { armazem, perfis, repos, quadros, terminais, arquivos, vigia, ciclo, estadoDoAgente, tirouQuadro, portaBlocos, esperar, temClaude: temClaudeEm(terminais) }
+  return { armazem, perfis, repos, quadros, terminais, saida, arquivos, vigia, indice, citados, ciclo, estadoDoAgente, tirouQuadro, portaBlocos, esperar, temClaude: temClaudeEm(terminais) }
 }

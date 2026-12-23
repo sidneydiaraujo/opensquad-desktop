@@ -48,6 +48,7 @@ const servicos = {
   vigia: { avisarAgora: vi.fn() },
   mcp: { configDo: () => null },
   codex: { acompanhando: () => false, acompanhar: vi.fn() },
+  saida: { despejar: vi.fn() },
 }
 registrarHandlersTerminais(servicos as never)
 

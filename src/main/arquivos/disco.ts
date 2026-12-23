@@ -1,8 +1,10 @@
 // O disco de verdade para o ServicoArquivos e o VigiaArquivos (T7.1).
 import { shell } from 'electron'
 import { readdirSync, readFileSync, realpathSync, statSync, watch } from 'node:fs'
+import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ItemArquivo } from '../../shared/model'
+import type { ListarSemTravar } from './indice'
 import type { DepsArquivos } from './servico'
 import type { Observar } from './vigia'
 
@@ -25,6 +27,23 @@ function listarPasta(caminho: string): ItemArquivo[] {
     nome: d.name,
     pasta: d.isDirectory() || (d.isSymbolicLink() && ehPasta(join(caminho, d.name))),
   }))
+}
+
+/** A mesma lista sem bloquear o main (indice.ts): so le o tipo de quem e atalho. */
+export const listarSemTravar: ListarSemTravar = async (caminho) => {
+  const entradas = await readdir(caminho, { withFileTypes: true })
+  return Promise.all(
+    entradas.map(async (d) => {
+      if (!d.isSymbolicLink()) return { nome: d.name, pasta: d.isDirectory() }
+      const pasta = await stat(join(caminho, d.name)).then((s) => s.isDirectory(), () => true)
+      return { nome: d.name, pasta, atalho: true }
+    }),
+  )
+}
+
+/** Quando o arquivo mudou (ms), sem bloquear; null = nao existe ou nao e arquivo. */
+export async function mudouEm(caminho: string): Promise<number | null> {
+  return stat(caminho).then((s) => (s.isFile() ? s.mtimeMs : null), () => null)
 }
 
 export const discoReal: Omit<DepsArquivos, 'repos'> = {

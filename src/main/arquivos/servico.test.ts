@@ -89,7 +89,7 @@ describe('ServicoArquivos', () => {
   })
 })
 
-describe('ServicoArquivos.resolver (R1.6)', () => {
+describe('ServicoArquivos.dentroEExiste (R1.6)', () => {
   const { servico } = montar(
     { [join(RAIZ, 'docs', 'ESTADO.md')]: texto('x'), [join(RAIZ, 'leia.md')]: texto('y') },
     {
@@ -101,18 +101,15 @@ describe('ServicoArquivos.resolver (R1.6)', () => {
     },
   )
 
-  it('existe como foi citado: ele mesmo, com barra normal', () => {
-    expect(servico.resolver('r1', 'docs\\ESTADO.md')).toBe('docs/ESTADO.md')
-    expect(servico.resolver('r1', 'leia.md')).toBe('leia.md')
+  it('existe dentro da pasta', () => {
+    expect(servico.dentroEExiste('r1', 'docs\\ESTADO.md')).toBe(true)
+    expect(servico.dentroEExiste('r1', 'leia.md')).toBe(true)
   })
 
-  it('nome solto que mora numa subpasta: o unico que termina com ele', () => {
-    expect(servico.resolver('r1', 'ESTADO.md')).toBe('docs/ESTADO.md')
-  })
-
-  it('nao existe, ou sai da pasta: null (nao vira link)', () => {
-    expect(servico.resolver('r1', 'sumiu.md')).toBeNull()
-    expect(servico.resolver('r1', '../fora.md')).toBeNull()
+  it('nao existe, e pasta, ou sai da pasta: nao vira link', () => {
+    expect(servico.dentroEExiste('r1', 'sumiu.md')).toBe(false)
+    expect(servico.dentroEExiste('r1', 'docs')).toBe(false)
+    expect(servico.dentroEExiste('r1', '../fora.md')).toBe(false)
   })
 })
 
@@ -129,7 +126,7 @@ describe('ServicoArquivos e atalhos (R2.11)', () => {
     expect(() => servico.ler('r1', 'atalho/segredo.json')).toThrow('Arquivo fora da pasta')
     expect(() => servico.listar('r1', 'atalho')).toThrow('Arquivo fora da pasta')
     expect(() => servico.mostrarNaPasta('r1', 'atalho/segredo.json')).toThrow('Arquivo fora da pasta')
-    expect(servico.resolver('r1', 'atalho/segredo.json')).toBeNull()
+    expect(servico.dentroEExiste('r1', 'atalho/segredo.json')).toBe(false)
   })
 
   it('atalho que continua dentro da pasta segue valendo', () => {

@@ -318,8 +318,8 @@ export interface LousaApi {
     vigiar(pastas: Array<{ repoId: string; relativo: string }>): Promise<void>
     /** Ctrl+K (T12.1): arquivos das pastas da lista cujo nome combina (ate 30). */
     buscar(texto: string): Promise<Array<{ repoId: string; relativo: string }>>
-    /** Caminho citado no terminal: o arquivo que existe na pasta (ele mesmo ou o unico que termina com ele); null = nao e link. */
-    resolver(repoId: string, relativo: string): Promise<string | null>
+    /** Textos citados no terminal: o arquivo que existe numa pasta salva, na mesma ordem; null = nao e link (citados.ts). */
+    resolver(repoIds: string[], textos: string[], pastas: string[]): Promise<Array<{ repoId: string; relativo: string } | null>>
     aoMudar(cb: (repoId: string, caminhos: string[]) => void): () => void
   }
   /** O que cada agente Claude conta pela linha de status: modelo, esforco, contexto, uso (T17.2, D24). */

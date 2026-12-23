@@ -29,7 +29,7 @@ interface Props {
   aoSair?: (codigo: number) => void
   /** Ultimo estado do agente, que o main guardou enquanto a tela nao estava montada (T8.2). */
   aoAviso?: (aviso: AvisoAgente) => void
-  /** Caminho citado no terminal vira link (T8.3); `aceita` = esta dentro da pasta do quadro. */
+  /** Arquivo citado no terminal vira link (T8.3), se existir numa pasta salva. */
   arquivos?: AcoesLink['arquivo']
   /** Zoom da lousa: o terminal redesenha a letra no tamanho da tela (A1). Sem ele, 100%. */
   zoom?: number
@@ -47,11 +47,14 @@ const abrirUrl = (url: string): void => void window.lousa.arquivos.abrirLink(url
 function abrirUri(uri: string, acoes: AcoesLink): void {
   const arquivo = arquivoDeUri(uri)
   if (arquivo === null) acoes.abrirUrl(uri)
-  else
-    void acoes.arquivo
-      ?.resolver(arquivo)
-      .then((relativo) => relativo && acoes.arquivo?.abrir(relativo))
-      .catch(() => undefined)
+  else if (acoes.arquivo) {
+    const { memoria, repoIds, abrir } = acoes.arquivo
+    const pergunta = { repoIds, pastas: [] }
+    void memoria.pedir(pergunta, [arquivo]).then(() => {
+      const achado = memoria.sabe(pergunta, arquivo)
+      if (achado) abrir(achado)
+    })
+  }
 }
 
 /** Linhas que a rolagem guarda (T8.4): uma sessao longa do Claude passa das 1.000 do padrao. */
@@ -243,7 +246,7 @@ export function Terminal({ alvo, aoSair, aoAviso, arquivos, zoom = 1, capa }: Pr
 
     const digitou = term.onData(escrever)
     const desligarTeclas = ligarTeclas(term, el, escrever, () => setBusca(term))
-    const links = ligarLinks(term, acoesLink)
+    const links = ligarLinks(term, el, acoesLink)
     const desligarSoltar = ligarSoltar(el, (texto) => term.paste(texto))
     const nitido = ligarNitidez(el, term, lerFonte(chave), { reajustar: tamanho.reajustar, aoPausar: setPausado })
     nitido.zoom(atual.current.zoom)
@@ -272,11 +275,8 @@ export function Terminal({ alvo, aoSair, aoAviso, arquivos, zoom = 1, capa }: Pr
     }
   }, [chave])
 
-  // o zoom muda a cada quadro de animacao da lousa: redesenha so quando parar
-  useEffect(() => {
-    const t = window.setTimeout(() => nitidez.current?.zoom(zoom), 150)
-    return () => window.clearTimeout(t)
-  }, [zoom])
+  // chega ja parado (useZoomParado); ampliar e voltar valem na hora
+  useEffect(() => nitidez.current?.zoom(zoom), [zoom])
 
   return (
     <div className="terminal-moldura">

@@ -2,7 +2,6 @@
 // o caminho absoluto e montado aqui, a partir do repo salvo, e nunca sai da pasta dele.
 import type { Abertura, ConteudoArquivo, ItemArquivo } from '../../shared/model'
 import type { ServicoRepos } from '../repos/servico'
-import { acharUnicoPeloFim } from './busca'
 import {
   BYTES_AMOSTRA,
   LIMITE_TEXTO,
@@ -92,16 +91,12 @@ export class ServicoArquivos {
     this.deps.mostrarNaPasta(this.absoluto(repoId, relativo))
   }
 
-  /**
-   * R1.6: o caminho que o agente citou, como arquivo que existe nesta pasta; null = nao vira link.
-   * Existe como esta: ele mesmo. Senao, o unico arquivo da pasta que termina com ele.
-   */
-  resolver(repoId: string, relativo: string): string | null {
+  /** O arquivo existe e continua dentro da pasta salva? Para o link do terminal (R1.6); nunca lanca. */
+  dentroEExiste(repoId: string, relativo: string): boolean {
     try {
-      if (this.deps.tamanho(this.absoluto(repoId, relativo)) !== null) return relativo.replace(/\\/g, '/')
+      return this.deps.tamanho(this.absoluto(repoId, relativo)) !== null
     } catch {
-      return null // fora da pasta
+      return false // fora da pasta
     }
-    return acharUnicoPeloFim(repoId, relativo, (r, rel) => this.listar(r, rel))
   }
 }

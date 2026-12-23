@@ -1,9 +1,8 @@
-import { NodeResizer, useStore, type NodeProps } from '@xyflow/react'
+import { NodeResizer, type NodeProps } from '@xyflow/react'
 import { useContext, useEffect, useState } from 'react'
 import type { Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
-import { caminhoNoRepo } from '../componentes/links'
-import { resolverArquivo } from '../componentes/resolverLink'
+import { memoriaDeLinks } from '../componentes/resolverLink'
 import { Terminal } from '../componentes/Terminal'
 import '../estilos/quadro-moldura.css'
 import '../estilos/quadro-cabecalho.css'
@@ -25,6 +24,7 @@ import { useKanbanDoQuadro } from '../kanban/useKanbanVivo'
 import { RodapeQuadro } from './RodapeQuadro'
 import { QuadroAmpliado } from './useAmpliar'
 import { useEstiloAmpliado } from './useEstiloAmpliado'
+import { useZoomParado } from './useZoomParado'
 import { atencao, useAtencao, useMapaAtencao } from './useAtencao'
 
 /**
@@ -51,6 +51,7 @@ function CapaQuadro({ quadro, repo }: { quadro: Quadro; repo: Repo }): React.JSX
 interface PropsCorpo {
   quadro: Quadro
   repo: Repo
+  projeto: Repo | null
   acoes: AcoesLousa
   /** Hibernado (R3.13): sem terminal ate acordar; acordar remonta e o main abre de novo. */
   sono: Sono
@@ -60,14 +61,14 @@ interface PropsCorpo {
   aoEncerrado(encerrado: boolean): void
 }
 
-function CorpoQuadro({ quadro, repo, acoes, sono, ampliado, aoEncerrado }: PropsCorpo): React.JSX.Element {
+function CorpoQuadro({ quadro, repo, projeto, acoes, sono, ampliado, aoEncerrado }: PropsCorpo): React.JSX.Element {
   const [geracao, setGeracao] = useState(0)
   const [saida, setSaida] = useState<{ chave: string; codigo: number } | null>(null)
   // trocar a conta ou acordar tambem remonta: a saida de um terminal antigo nao vale para o novo
   const chave = `${quadro.perfilId}:${geracao}:${sono.despertares}`
   const encerrado = saida?.chave === chave
-  // so o zoom (nao a posicao): arrastar a lousa nao redesenha o quadro
-  const zoom = useStore((s) => s.transform[2])
+  // so o zoom parado: nem arrastar nem dar zoom na lousa refaz o quadro
+  const zoom = useZoomParado()
   useEffect(() => aoEncerrado(encerrado), [encerrado, aoEncerrado])
   // o main fechou o agente para ele voltar com o modelo novo, na mesma conversa (D49)
   useEffect(
@@ -77,14 +78,12 @@ function CorpoQuadro({ quadro, repo, acoes, sono, ampliado, aoEncerrado }: Props
       }),
     [quadro.id],
   )
-  // caminho citado no terminal: so os de dentro da pasta do quadro viram link (T8.3), e so se o
-  // arquivo existe (R1.6: 35 cliques em "Arquivo não encontrado" em duas semanas)
+  // arquivo citado no terminal: so vira link se existe numa pasta salva (T8.3, R1.6, Fatia 50); procura primeiro na
+  // pasta do quadro e no projeto em que o agente mexe
   const arquivos = {
-    resolver: async (texto: string) => {
-      const relativo = caminhoNoRepo(repo.caminho, texto)
-      return relativo ? resolverArquivo(repo.id, relativo) : null
-    },
-    abrir: (relativo: string) => acoes.abrirArquivo(repo.id, relativo),
+    repoIds: projeto && projeto.id !== repo.id ? [repo.id, projeto.id] : [repo.id],
+    memoria: memoriaDeLinks,
+    abrir: ({ repoId, relativo }: { repoId: string; relativo: string }) => acoes.abrirArquivo(repoId, relativo),
   }
   if (sono.dormindo) {
     return (
@@ -206,7 +205,15 @@ export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsolute
             kanban={botaoKanban}
           />
           <FaixaEstado quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} />
-          <CorpoQuadro quadro={quadro} repo={repo} acoes={acoes} sono={sono} ampliado={ampliado} aoEncerrado={setEncerrado} />
+          <CorpoQuadro
+            quadro={quadro}
+            repo={repo}
+            projeto={data.projeto}
+            acoes={acoes}
+            sono={sono}
+            ampliado={ampliado}
+            aoEncerrado={setEncerrado}
+          />
           <RodapeQuadro quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} aoAcordar={sono.acordar} />
           {juntando && (
             <JanelaJuntar

@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import { log } from './log'
 import { paginaDoApp } from './paginaDoApp'
 import { isTrustedUrl } from './security'
+import { cronometrar } from './travadas'
 
 const pagina = paginaDoApp()
 
@@ -21,7 +22,7 @@ export function handle<S extends z.ZodType, R>(
       throw new Error(`IPC recusado: origem fora do app (${canal})`)
     }
     try {
-      return await executar(schema.parse(bruto))
+      return await cronometrar(canal, () => executar(schema.parse(bruto)))
     } catch (erro) {
       // vai para o arquivo de registros (T8.6); a tela recebe o mesmo erro de sempre
       log('warn', `canal ${canal} falhou: ${erro instanceof Error ? erro.message : String(erro)}`)

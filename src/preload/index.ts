@@ -143,7 +143,7 @@ const api: LousaApi = {
     abrirLink: (url) => ipcRenderer.invoke(IPC.arquivosAbrirLink, { url }),
     vigiar: (pastas) => ipcRenderer.invoke(IPC.arquivosVigiar, { pastas }),
     buscar: (texto) => ipcRenderer.invoke(IPC.arquivosBuscar, { texto }),
-    resolver: (repoId, relativo) => ipcRenderer.invoke(IPC.arquivosResolver, { repoId, relativo }),
+    resolver: (repoIds, textos, pastas) => ipcRenderer.invoke(IPC.arquivosResolver, { repoIds, textos, pastas }),
     aoMudar: (cb) => inscrever<{ repoId: string; caminhos: string[] }>(IPC.arquivosMudou, (p) => cb(p.repoId, p.caminhos)),
   },
   agentes: {

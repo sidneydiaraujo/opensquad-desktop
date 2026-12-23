@@ -76,6 +76,10 @@ export function criarJanelaPrincipal(opcoes: Opcoes): BrowserWindow {
       evento.preventDefault()
     }
   })
+  // Fatia 50: a tela branca deixa rastro no registro do dia
+  janela.on('unresponsive', () => log('warn', 'a tela parou de responder'))
+  janela.on('responsive', () => log('info', 'a tela voltou a responder'))
+  janela.webContents.on('render-process-gone', (_e, d) => log('error', `o processo da tela caiu: ${d.reason} (código ${d.exitCode})`))
   if (opcoes.lembrarEm) lembrarAoFechar(janela, opcoes.lembrarEm)
   if (opcoes.mostrar) {
     janela.once('ready-to-show', () => {

@@ -22,7 +22,7 @@ const Abrir = z.object({ alvo: Alvo, ...Tamanho })
 const Escrever = z.object({ terminalId: z.string().min(1), dados: z.string().max(1_000_000) })
 const Redimensionar = z.object({ terminalId: z.string().min(1), ...Tamanho })
 
-type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp' | 'codex'>
+type Servicos = Pick<Contexto, 'terminais' | 'perfis' | 'quadros' | 'repos' | 'agentes' | 'repasse' | 'vigia' | 'mcp' | 'codex' | 'saida'>
 
 /** `mexeu`: o Sidney digitou num quadro (a hibernacao recomeca a contar, R3.13). */
 export function registrarHandlersTerminais(
@@ -30,7 +30,7 @@ export function registrarHandlersTerminais(
   mexeu: (quadroId: string) => void = () => undefined,
   seguirKanban: (arquivo: string) => void = () => undefined, // o rastreador do kanban ao vivo (Fatia 47)
 ): void {
-  const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp, codex } = servicos
+  const { terminais, perfis, quadros, repos, agentes, repasse, vigia, mcp, codex, saida } = servicos
   const home = app.getPath('home')
   const dados = app.getPath('userData') // login do gh de quem tem GitHub proprio (D42)
   // so numa prova com a opcao sem-claude: o agente abre sem o claude.exe de verdade
@@ -61,6 +61,7 @@ export function registrarHandlersTerminais(
           aoSeguir: seguirKanban,
         }),
     })
+    saida.despejar(r.terminalId) // o que esta no historico nao chega de novo
     const { bufferInicial } = terminais.abrir({
       terminalId: r.terminalId,
       cwd: r.cwd,

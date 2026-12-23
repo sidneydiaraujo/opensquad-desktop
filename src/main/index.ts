@@ -37,6 +37,7 @@ import { iniciarRegistros } from './registros'
 import { siteDeProva } from './sites/lista'
 import { iniciarSmoke } from './smoke'
 import { criarJanelaPrincipal } from './window'
+import { vigiarTravadas } from './travadas'
 
 /** <userData>\logs: com --user-data-dir (testes) os registros vao junto para a pasta de teste. */
 const pastaDosRegistros = (): string => join(app.getPath('userData'), 'logs')
@@ -121,11 +122,12 @@ function registrarCanais(): void {
   // Fatia 47: o kanban ao vivo; o rastreador segue o KANBAN.md de cada agente que abre
   const rastreadorDoKanban = registrarHandlersKanban(contexto, join(app.getPath('userData'), 'kanban-vivo'))
   registrarHandlersTerminais(contexto, (id) => hibernacao.mexeu(id), rastreadorDoKanban.seguir)
-  registrarHandlersArquivos(contexto.arquivos, contexto.vigia, contexto.repos)
+  registrarHandlersArquivos(contexto)
   registrarHandlersAgentes(contexto)
   iniciarPonte(contexto)
   // ferramenta de criar colegas (A19): sem o servidor, os agentes so abrem sem ela
   contexto.mcp.iniciar().catch((erro: unknown) => log('warn', 'o servidor dos agentes não abriu', erro))
+  const pararVigiaDeTravadas = vigiarTravadas()
   let despejado = false
   let encerrado = false
   app.on('before-quit', (evento) => {
@@ -143,6 +145,7 @@ function registrarCanais(): void {
     if (encerrado) return
     encerrado = true
     pararHibernacao()
+    pararVigiaDeTravadas()
     rastreadorDoKanban.parar()
     sites.fecharTudo()
     compartilhado.parar()
