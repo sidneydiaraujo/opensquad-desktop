@@ -1,6 +1,7 @@
 // O que o Ctrl+K oferece (T12.1): ir a um quadro, abrir um quadro numa pasta, abrir um arquivo.
 import type { PerfilComConta, Quadro, Repo, VistaSalva } from '../../../shared/model'
 import { pontuar } from '../../../shared/pontuar'
+import type { IdSecao } from '../config/secoes'
 import type { Janela } from '../lousa/esquema/janelas'
 import type { TipoBlocoNovo } from '../lousa/foco'
 import type { PedidoVista } from '../lousa/vistas'
@@ -14,6 +15,8 @@ export type ItemPaleta =
   | { tipo: 'lateral'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'templates'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'janela'; chave: string; titulo: string; detalhe: string; janela: Janela }
+  | { tipo: 'telaLimpa'; chave: string; titulo: string; detalhe: string }
+  | { tipo: 'ajustes'; chave: string; titulo: string; detalhe: string; secao: IdSecao }
   | { tipo: 'vista'; chave: string; titulo: string; detalhe: string; pedido: PedidoVista }
 
 const MAXIMO_LOCAIS = 12
@@ -100,6 +103,8 @@ export function itensDeAcao(consulta: string): ItemPaleta[] {
     { tipo: 'janela', chave: 'acao:lista', titulo: 'Lista vira blocos', detalhe: 'Cole tópicos ou uma tabela (planejamento)', janela: { qual: 'lista' } },
     { tipo: 'janela', chave: 'acao:apresentar', titulo: 'Apresentar os frames', detalhe: 'Cada frame vira uma página em tela cheia (planejamento)', janela: { qual: 'apresentar' } },
     { tipo: 'janela', chave: 'acao:atalhos', titulo: 'Atalhos da lousa', detalhe: 'A lista de teclas do planejamento', janela: { qual: 'atalhos' } },
+    { tipo: 'telaLimpa', chave: 'acao:limpa', titulo: 'Tela limpa', detalhe: 'Esconde todos os botões, para apresentar; use de novo para voltar' },
+    { tipo: 'ajustes', chave: 'acao:ambiente', titulo: 'Escolher o que aparece na tela', detalhe: 'Mostrar ou esconder cada botão (Meu espaço)', secao: 'ambiente' },
     // A32: mais espaco para a lousa
     { tipo: 'lateral', chave: 'acao:lateral', titulo: 'Recolher ou mostrar a lateral', detalhe: 'Pastas e histórico; mais espaço para a lousa' },
   ]

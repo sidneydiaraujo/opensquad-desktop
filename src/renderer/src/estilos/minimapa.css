@@ -50,6 +50,7 @@
 }
 
 .minimapa-recolher,
+.minimapa-botao,
 .minimapa-bolinha {
   display: grid;
   place-items: center;
@@ -60,12 +61,14 @@
   cursor: pointer;
 }
 
-.minimapa-recolher {
+.minimapa-recolher,
+.minimapa-botao {
   width: 26px;
   height: 26px;
   border-radius: var(--raio-g);
 }
 
+.minimapa-botao:hover,
 .minimapa-recolher:hover,
 .minimapa-bolinha:hover {
   color: var(--tinta);
@@ -73,11 +76,16 @@
 }
 
 .minimapa-recolher:focus-visible,
+.minimapa-botao:focus-visible,
 .minimapa-bolinha:focus-visible,
 .minimapa-vista:focus-visible,
 .controle-zoom-botao:focus-visible {
   outline: 2px solid var(--marca);
   outline-offset: 1px;
+}
+
+.minimapa-olho[aria-pressed='true'] {
+  color: var(--marca);
 }
 
 /* recolhido: so uma bolinha no mesmo canto; translucida como o mapa */

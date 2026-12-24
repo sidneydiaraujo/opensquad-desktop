@@ -3,13 +3,14 @@
 // a atualizacao e a engrenagem que abre a janela de Configuracoes (config/JanelaConfig.tsx). A versao fica no texto da tela (o smoke procura).
 import { useEffect, useState } from 'react'
 import type { Ligacao, Quadro, Repo } from '../../../shared/model'
+import { useNaTela } from '../ambiente/ambiente'
 import { Icone } from '../componentes/Icone'
 import { LuvinhaDoApp } from '../componentes/Luvinha'
 import '../estilos/topo.css'
 import { ultimoQuadro } from '../lousa/alvos'
 import { aoPedirFoco } from '../lousa/foco'
 import { AvisoAtualizacao } from './AvisoAtualizacao'
-import { Avisos } from './Avisos'
+import { Avisos, type AvisosProps } from './Avisos'
 import { Ilha } from './Ilha'
 import type { Contas } from './useContas'
 
@@ -45,6 +46,10 @@ function useQuadroEmFoco(): string | null {
   return foco
 }
 
+function AvisosDoFoco(p: Omit<AvisosProps, 'foco'>): React.JSX.Element {
+  return <Avisos {...p} foco={useQuadroEmFoco()} />
+}
+
 export function BarraTopo({
   contas,
   versao,
@@ -55,28 +60,32 @@ export function BarraTopo({
   aoAbrirPaleta,
   aoAbrirConfig,
 }: Props): React.JSX.Element {
-  const foco = useQuadroEmFoco()
+  const naTela = useNaTela()
 
   return (
     <header className="topo">
-      <div className="ilha topo-marca-ilha" title={motor} data-sobre-lousa>
-        <LuvinhaDoApp quadros={quadros} tamanho={30} className="topo-luva" />
-        <span className="topo-marca">Mãozinha</span>
-        {/* o smoke procura "Sidi v<versao>" no texto da tela: fica para o leitor de tela, fora da vista */}
-        <span className="topo-versao topo-leitor">{versao}</span>
-      </div>
+      {/* o smoke procura "Sidi v<versao>" no texto da tela: fica para o leitor de tela, fora da vista */}
+      <span className="topo-versao topo-leitor">{versao}</span>
+      {naTela('marca') && (
+        <div className="ilha topo-marca-ilha" title={motor} data-sobre-lousa>
+          <LuvinhaDoApp quadros={quadros} tamanho={30} className="topo-luva" />
+          <span className="topo-marca">Mãozinha</span>
+        </div>
+      )}
 
       <Ilha contas={contas} quadros={quadros} repos={repos} ligacoes={ligacoes} />
 
       <div className="ilha topo-direita" data-sobre-lousa>
-        <button className="topo-busca" onClick={aoAbrirPaleta} title="Buscar quadro, pasta, arquivo ou comando">
-          <Icone nome="busca" tamanho={16} />
-          Buscar ou comandar
-          <kbd>Ctrl K</kbd>
-        </button>
-        <Avisos quadros={quadros} ligacoes={ligacoes} perfis={contas.perfis} foco={foco} />
-        <AvisoAtualizacao />
-        <button
+        {naTela('busca') && (
+          <button className="topo-busca" onClick={aoAbrirPaleta} title="Buscar quadro, pasta, arquivo ou comando">
+            <Icone nome="busca" tamanho={16} />
+            Buscar ou comandar
+            <kbd>Ctrl K</kbd>
+          </button>
+        )}
+        {naTela('avisos') && <AvisosDoFoco quadros={quadros} ligacoes={ligacoes} perfis={contas.perfis} />}
+        {naTela('atualizacao') && <AvisoAtualizacao />}
+        {naTela('engrenagem') && <button
           className="topo-engrenagem ilha-bt-ic"
           title="Configurações (Ctrl+,)"
           aria-label="Contas e configurações"
@@ -85,7 +94,7 @@ export function BarraTopo({
           onClick={aoAbrirConfig}
         >
           <Icone nome="ajustes" />
-        </button>
+        </button>}
       </div>
     </header>
   )

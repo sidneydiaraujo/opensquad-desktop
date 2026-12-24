@@ -4,6 +4,7 @@
 // O da forma (T43.2) abre antes uma caixa com as 7 formas; escolher uma arma a ferramenta com ela.
 import { Panel } from '@xyflow/react'
 import { Fragment, useCallback, useState, type JSX } from 'react'
+import { useNaTela } from '../../ambiente/ambiente'
 import '../../estilos/barra-ferramentas.css'
 import { alternarGaveta } from '../../lateral/gaveta'
 import { useGaveta } from '../../lateral/useGaveta'
@@ -26,14 +27,18 @@ interface Props {
   aoRefazer(): void
 }
 
+type NaTela = ReturnType<typeof useNaTela>
+
 // o clique nao tira o foco da lousa: as teclas (V, Ctrl+Z) seguem valendo depois
 const naoTirarFoco = (e: React.MouseEvent): void => e.preventDefault()
 
-function BotoesDeGaveta(): JSX.Element {
+function BotoesDeGaveta({ naTela }: { naTela: NaTela }): JSX.Element | null {
   const aberta = useGaveta()
+  const botoes = BOTOES_GAVETA.filter((b) => naTela(`gaveta-${b.gaveta}`))
+  if (botoes.length === 0) return null
   return (
     <div className="barra-ferramentas-bloco barra-gavetas" role="group" aria-label="Gavetas">
-      {BOTOES_GAVETA.map(({ gaveta, titulo }) => (
+      {botoes.map(({ gaveta, titulo }) => (
         <button
           key={gaveta}
           type="button"
@@ -81,7 +86,9 @@ function Botao({ f, ativa, aberto, forma, aoClicar }: PropsBotao): JSX.Element {
   )
 }
 
-export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQuadro, aoDesfazer, aoRefazer }: Props): JSX.Element {
+export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQuadro, aoDesfazer, aoRefazer }: Props): JSX.Element | null {
+  const naTela = useNaTela()
+  const grupos = GRUPOS.map((g) => g.filter((f) => naTela(f.id))).filter((g) => g.length > 0)
   const [escolhendo, setEscolhendo] = useState(false)
   const ultima = useUltimaForma()
   const fechar = useCallback(() => setEscolhendo(false), [])
@@ -103,11 +110,12 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQua
     else if (id === 'refazer') aoRefazer()
     else janela.por({ qual: id === 'procurar' ? 'buscar' : id })
   }
+  if (grupos.length === 0 && !BOTOES_GAVETA.some((b) => naTela(`gaveta-${b.gaveta}`))) return null
   return (
     <Panel position="top-left" className="barra-ferramentas" data-sobre-lousa role="toolbar" aria-orientation="vertical" aria-label="Ferramentas da lousa">
-      <BotoesDeGaveta />
-      <div className="barra-ferramentas-bloco">
-        {GRUPOS.map((grupo, i) => (
+      <BotoesDeGaveta naTela={naTela} />
+      {grupos.length > 0 && <div className="barra-ferramentas-bloco">
+        {grupos.map((grupo, i) => (
           <Fragment key={grupo[0]?.id}>
             {i > 0 && <span className="barra-ferramentas-traco" aria-hidden="true" />}
             {grupo.map((f) => {
@@ -122,7 +130,7 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQua
             })}
           </Fragment>
         ))}
-      </div>
+      </div>}
     </Panel>
   )
 }

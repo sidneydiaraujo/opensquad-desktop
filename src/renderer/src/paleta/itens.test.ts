@@ -63,6 +63,11 @@ describe('itensDeAcao', () => {
     expect(itensDeAcao('zzz')).toEqual([])
   })
 
+  it('tela limpa e a escolha do que aparece (Fatia 54)', () => {
+    expect(itensDeAcao('tela limpa').map((i) => i.tipo)).toEqual(['telaLimpa'])
+    expect(itensDeAcao('esconder').map((i) => i.chave)).toContain('acao:ambiente')
+  })
+
   it('"lateral" e "recolher" acham a acao de recolher a lateral (A32)', () => {
     expect(itensDeAcao('lateral').map((i) => i.tipo)).toEqual(['lateral'])
     expect(itensDeAcao('recolher').map((i) => i.tipo)).toEqual(['lateral'])

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppInfo } from '../../shared/ipc'
 import type { Ligacao, Quadro, Repo } from '../../shared/model'
+import { alternarTelaLimpa } from './ambiente/ambiente'
 import { Abertura } from './componentes/Abertura'
 import { mensagemDe } from './componentes/erro'
 import { JanelaConfig } from './config/JanelaConfig'
-import { useConfig } from './config/useConfig'
+import { pedirConfig, useConfig } from './config/useConfig'
 import { Lateral } from './lateral/Lateral'
 import { alternarLateral } from './lateral/recolher'
 import { Leitor } from './leitor/Leitor'
@@ -105,7 +106,7 @@ export function App(): React.JSX.Element {
           <AvisoBranches />
         </main>
       </div>
-      {config.aberta && <JanelaConfig contas={contas} versao={info?.version ?? ''} aoFechar={config.fechar} />}
+      {config.aberta && <JanelaConfig inicial={config.secao} contas={contas} versao={info?.version ?? ''} aoFechar={config.fechar} />}
       <PedidoColegas repos={pastas.repos} quadros={pastas.quadros} perfis={contas.perfis ?? []} />
       {paleta.aberta && (
         <Paleta
@@ -120,6 +121,8 @@ export function App(): React.JSX.Element {
             else if (item.tipo === 'mensagem') void mandarAosAlvos(item.texto)
             else if (item.tipo === 'novoBloco') pedirNovoBloco(item.bloco)
             else if (item.tipo === 'janela') janela.por(item.janela)
+            else if (item.tipo === 'telaLimpa') alternarTelaLimpa()
+            else if (item.tipo === 'ajustes') pedirConfig(item.secao)
             else if (item.tipo === 'lateral') alternarLateral()
             else if (item.tipo === 'templates') pedirTemplates()
             else if (item.tipo === 'vista') pedirVista(item.pedido)

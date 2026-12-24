@@ -9,6 +9,7 @@ import './config.css'
 import './config-secoes.css'
 import './config-ajustes.css'
 import { RodapeSalvar } from './RodapeSalvar'
+import { SecaoAmbiente } from './SecaoAmbiente'
 import { SecaoAgentes } from './SecaoAgentes'
 import { SecaoAparencia } from './SecaoAparencia'
 import { SecaoAtalhos } from './SecaoAtalhos'
@@ -28,6 +29,7 @@ interface Props {
 
 const ICONE: Record<IdSecao, NomeIcone> = {
   aparencia: 'paleta',
+  ambiente: 'olho',
   contas: 'pessoas',
   terminal: 'term',
   agentes: 'robo',
@@ -37,6 +39,7 @@ const ICONE: Record<IdSecao, NomeIcone> = {
 
 const SUBTITULO: Record<IdSecao, string> = {
   aparencia: 'Vale para a lousa inteira. Muda na hora, sem reiniciar.',
+  ambiente: 'Escolha o que fica na tela. Muda na hora e vale para as próximas vezes.',
   contas: 'Cada quadro nasce numa conta. Uma não enxerga a pasta da outra.',
   terminal: 'Fonte, tamanho e cores dos terminais. Vale na hora para todos os quadros.',
   agentes: 'O anel de contexto de cada agente e o uso das contas na barra de cima.',
@@ -52,6 +55,8 @@ function Conteudo({ id, contas, versao }: { id: IdSecao; contas: Contas; versao:
       return <SecaoAparencia />
     case 'contas':
       return <SecaoContas contas={contas} />
+    case 'ambiente':
+      return <SecaoAmbiente />
     case 'terminal':
       return <SecaoTerminal />
     case 'agentes':

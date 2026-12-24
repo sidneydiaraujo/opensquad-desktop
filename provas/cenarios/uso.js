@@ -35,7 +35,8 @@
     }))
 
   await ate(() => q('.topo-ilha'), 120)
-  r.usoAoAbrir = await window.lousa.perfis.uso()
+  // o uso do Codex vem do arquivo da conta de verdade deste PC (D101): aqui so interessa o Claude, que comeca vazio
+  r.usoAoAbrir = (await window.lousa.perfis.uso()).filter((u) => !u.perfilId.startsWith('cx:'))
   r.semTagAoAbrir = !q('.topo-tag-uso') && !q('[data-conta].tag-uso')
   r.semLetrasNaIlha = !q('.topo-contas') && !q('.icone-conta') && !q('.topo-ilha .ilha-mono')
   r.semChipDaPasta = !q('.topo-pasta')
@@ -56,6 +57,7 @@
   })
   await ate(() => q('[data-conta="principal"].tag-uso'), 20)
   // D101: toda conta logada tem o widget, mesmo antes do primeiro dado
+  await ate(() => q('[data-conta="pessoal"].tag-uso'), 60) // o login de cada conta demora a ser lido
   r.pessoalSemTagAntes = !q('[data-conta="pessoal"].tag-uso')
   await prova.ipc('perfis:usoMudou', {
     perfilId: 'pessoal',

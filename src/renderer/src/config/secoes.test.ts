@@ -11,7 +11,7 @@ describe('normalizar', () => {
 
 describe('buscarSecoes', () => {
   it('busca vazia devolve todas, na ordem da foto', () => {
-    expect(ids('')).toEqual(['aparencia', 'contas', 'terminal', 'agentes', 'atalhos', 'atualizacao'])
+    expect(ids('')).toEqual(['aparencia', 'ambiente', 'contas', 'terminal', 'agentes', 'atalhos', 'atualizacao'])
     expect(ids('   ')).toHaveLength(SECOES.length)
   })
 
@@ -20,6 +20,8 @@ describe('buscarSecoes', () => {
     ['ESCURO', 'aparencia'],
     ['cor', 'aparencia'],
     ['atalho', 'atalhos'],
+    ['ocultar', 'ambiente'],
+    ['apresentação', 'ambiente'],
     ['versão', 'atualizacao'],
     ['versao', 'atualizacao'],
     ['fonte', 'terminal'],

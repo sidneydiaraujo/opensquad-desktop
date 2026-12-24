@@ -143,6 +143,8 @@ relativa ao repo, proteção contra `..` e junções), `kanban/` (`KANBAN.md` po
   Fatia 53 (esquemas, D109): `src/renderer/src/lousa/esquema/`. Ações em `useEsquema`; teclas em `useTeclasEsquema`; o que abre por cima
   da lousa em `PorCimaDaLousa` (quem pede usa os armazéns de `janelas.ts`); PNG do frame em `pintar.ts`; contas puras em `teclado`, `naSeta`,
   `visual`, `listaColada`, `procurar`, `ligar`. A conta de organizar é dos dois lados: `src/shared/blocos/organizar.ts`, `arranjo.ts`, `ramos.ts`.
+- `ambiente/` (Fatia 54, D110): `elementos.ts` lista tudo o que pode sair da tela (botão novo na tela entra aqui); `ambiente.ts` guarda os
+  escondidos, a tela limpa e dá `useNaTela()`. A seção dos Ajustes é `config/SecaoAmbiente.tsx`; os botões do mapa, `Minimapa.tsx`.
 - `lateral/`, `explorador/` (árvore lida só quando abre), `leitor/` (markdown-it com `html: false`), `paleta/`
   (Ctrl+K na captura), `topo/` (contas, uso, aparência, prontos, atualização), `estilos/` (CSS puro por área).
 

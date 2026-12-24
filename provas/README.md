@@ -161,6 +161,8 @@ Um arquivo `cenarios/<nome>.js`:
 | `planejar` | casa | Fatia 52 (D107), opção `escuro`: as 16 formas, letra e negrito em blocos diferentes juntos, um Ctrl+Z por mudança, forma sem fundo, alinhar e distribuir, guia que gruda ao arrastar, linha pontilhada e letra do rótulo | 1-formas, 2-letra, 3-arrumar, 4-guia, 5-seta |
 | `esquema` | casa | Fatia 53 (D109), opção `escuro`: organizar para a direita e em mapa, Tab/Enter/Esc/Ctrl+seta, letras de ferramenta e "?", o "+" da seta, trocar o tipo, lista copiada que vira esquema | 1-menu-organizar a 9-esquema |
 | `esquema-arrumar` | casa | Fatia 53 (D109), opção `escuro`: letra que cabe, etiqueta, grupo, trava, pontas, seta repetida, pincel, ramo recolhido, busca, frame em PNG (copiar e baixar) e apresentar | 1-travado a 9-palco-2, Entrega.png |
+| `ambiente` | casa | Fatia 54 (D110), opção `escuro`: Ajustes › Meu espaço, só três de planejamento, tela limpa pelo olho do mapa, esconder tudo e voltar pelo mapa, Ctrl+vírgula e Ctrl+K | 1-tudo a 6-so-a-bolinha |
+| `ambiente-custo` (opções `brilho seis`) | casa | Fatia 54: seis pares alternados, tudo na tela contra tela limpa (zoom, avisos chegando, elementos, animações); não mede a placa de vídeo |
 | `menu-solto` (opção `sem-claude`) | codex | D108: os menus do cabeçalho abrem junto do botão, fecham ao arrastar a lousa, ao girar a roda e ao mover o quadro, e sobem perto do rodapé |
 | `codex-rascunho` | codex | D108, **Codex de verdade**, sem mensagem (só o `/compact`): compactar com texto na caixa e o rascunho voltar, também uma colagem grande |
 

@@ -1,6 +1,6 @@
-// As seis secoes da janela de Configuracoes (F9a) e a busca entre elas. Puro: sem tela, sem armazenamento.
+// As sete secoes da janela de Configuracoes (F9a) e a busca entre elas. Puro: sem tela, sem armazenamento.
 
-export type IdSecao = 'aparencia' | 'contas' | 'terminal' | 'agentes' | 'atalhos' | 'atualizacao'
+export type IdSecao = 'aparencia' | 'ambiente' | 'contas' | 'terminal' | 'agentes' | 'atalhos' | 'atualizacao'
 
 export interface Secao {
   id: IdSecao
@@ -15,6 +15,11 @@ export const SECOES: Secao[] = [
     id: 'aparencia',
     titulo: 'Aparência',
     palavras: ['tema', 'claro', 'escuro', 'cor', 'cores', 'destaque', 'turquesa', 'azul', 'roxo', 'rosa', 'verde', 'grafite', 'visual', 'noite'],
+  },
+  {
+    id: 'ambiente',
+    titulo: 'Meu espaço',
+    palavras: ['espaco', 'ambiente', 'mostrar', 'esconder', 'ocultar', 'botoes', 'ferramentas', 'planejamento', 'zoom', 'mapa', 'apresentar', 'apresentacao', 'tela limpa', 'icone'],
   },
   {
     id: 'contas',

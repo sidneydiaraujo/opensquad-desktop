@@ -5,7 +5,9 @@
 import { MiniMap } from '@xyflow/react'
 import { useState } from 'react'
 import '../estilos/minimapa.css'
+import { alternarTelaLimpa, useAmbiente } from '../ambiente/ambiente'
 import { Icone } from '../componentes/Icone'
+import { pedirConfig } from '../config/useConfig'
 import { gravarLigada, lerLigada } from '../preferencia'
 import { chamaAtencao } from './atencao'
 import { corNoMapa } from './blocos/corNoMapa'
@@ -105,6 +107,24 @@ function Vistas(): React.JSX.Element {
   )
 }
 
+/** O olho deixa a tela limpa e a devolve; sem a engrenagem no topo, ela mora aqui: o mapa e o que sempre fica (Fatia 54). */
+function BotoesDoEspaco(): React.JSX.Element {
+  const ambiente = useAmbiente()
+  const dica = ambiente.limpa ? 'Mostrar os botões de novo' : 'Tela limpa: esconder os botões para apresentar'
+  return (
+    <>
+      {ambiente.escondidos.has('engrenagem') && !ambiente.limpa && (
+        <button className="minimapa-botao minimapa-ajustes" title="Escolher o que aparece na tela (Ctrl+,)" aria-label="Escolher o que aparece na tela" onClick={() => pedirConfig('ambiente')}>
+          <Icone nome="ajustes" tamanho={16} />
+        </button>
+      )}
+      <button className="minimapa-botao minimapa-olho" title={dica} aria-label={dica} aria-pressed={ambiente.limpa} onClick={alternarTelaLimpa}>
+        <Icone nome={ambiente.limpa ? 'olho-nao' : 'olho'} tamanho={16} />
+      </button>
+    </>
+  )
+}
+
 export function Minimapa(): React.JSX.Element {
   const [recolhido, setRecolhido] = useState(() => lerLigada(CHAVE_MINIMAPA))
   const mudar = (valor: boolean): void => {
@@ -131,6 +151,7 @@ export function Minimapa(): React.JSX.Element {
           <Icone nome="mapa" tamanho={16} />
           Mapa
         </span>
+        <BotoesDoEspaco />
         <button
           className="minimapa-recolher"
           title="Recolher o minimapa"

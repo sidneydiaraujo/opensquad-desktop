@@ -25,6 +25,8 @@ const ICONE: Record<ItemPaleta['tipo'], NomeIcone> = {
   vista: 'mapa',
   templates: 'tpl',
   janela: 'marcador',
+  telaLimpa: 'olho',
+  ajustes: 'ajustes',
 }
 
 /** Arquivos do main, 150 ms depois da ultima tecla (a busca anda pelas pastas). */

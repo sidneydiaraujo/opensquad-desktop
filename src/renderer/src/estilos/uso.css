@@ -20,6 +20,7 @@
 }
 
 /* as duas ilhas ficam lado a lado no fluxo da caixa: vence o `position: absolute` de .ilha (topo.css, que carrega depois) */
+.topo-contadores > .ilha,
 .topo-ilha-caixa > .ilha {
   position: relative;
 }

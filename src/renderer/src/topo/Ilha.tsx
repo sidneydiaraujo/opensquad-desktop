@@ -3,6 +3,7 @@
 // contas PRO mora na tag ao lado da ilha (TagUsoPro, F44). As regras sao as de sempre (atencao.ts, prontos.ts).
 import { useCallback, useRef, useState } from 'react'
 import type { Ligacao, PerfilComConta, Quadro, Repo } from '../../../shared/model'
+import { useNaTela } from '../ambiente/ambiente'
 import { Icone } from '../componentes/Icone'
 import { useFecharFora } from '../componentes/useFecharFora'
 import { abaDaConta } from '../lousa/abaDaConta'
@@ -169,7 +170,20 @@ function Painel({
   )
 }
 
-export function Ilha({ contas, quadros, repos, ligacoes }: Props): React.JSX.Element {
+/** O centro do topo: cada metade so existe se estiver na tela (Fatia 54). */
+export function Ilha(p: Props): React.JSX.Element | null {
+  const naTela = useNaTela()
+  const [contadores, uso] = [naTela('contadores'), naTela('uso')]
+  if (!contadores && !uso) return null
+  return (
+    <div className="topo-ilha-caixa" data-sobre-lousa>
+      {contadores && <Contadores {...p} />}
+      {uso && <TagUsoPro contas={p.contas} />}
+    </div>
+  )
+}
+
+function Contadores({ contas, quadros, repos, ligacoes }: Props): React.JSX.Element {
   const mapa = useMapaAtencao()
   const [painel, setPainel] = useState(false)
   const caixa = useRef<HTMLDivElement>(null)
@@ -187,7 +201,7 @@ export function Ilha({ contas, quadros, repos, ligacoes }: Props): React.JSX.Ele
   }
 
   return (
-    <div className="topo-ilha-caixa" ref={caixa} data-sobre-lousa>
+    <div className="topo-contadores" ref={caixa}>
       <div
         className="ilha topo-ilha"
         data-destaque={resumo.destaque ?? undefined}
@@ -212,7 +226,6 @@ export function Ilha({ contas, quadros, repos, ligacoes }: Props): React.JSX.Ele
           <Icone nome="desce" tamanho={15} />
         </button>
       </div>
-      <TagUsoPro contas={contas} />
       {painel && <Painel itens={resumo.colunas} perfis={perfis} aoIr={ir} />}
     </div>
   )

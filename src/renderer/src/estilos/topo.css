@@ -168,3 +168,13 @@
   width: 100%;
 }
 
+
+/* so agrupa os contadores e o painel deles: a caixa de fora continua sendo a referencia de lugar (Fatia 54) */
+.topo-contadores {
+  display: contents;
+}
+
+/* tudo o que mora na ilha da direita foi escondido */
+.topo-direita:empty {
+  display: none;
+}

@@ -72,15 +72,18 @@
     await espera(800)
     r.depois = olhar()
 
+    // a letra do terminal acompanha o zoom da lousa (a prova abre em 80%): 14 vira 11
+    const zoom = new DOMMatrix(getComputedStyle(q('.react-flow__viewport')).transform).a
+    const naTela = (px) => `${Math.round(px * zoom)}px`
     return (
       r.desenhos.every((d) => d === 'dom') &&
       r.antes.fonte.includes('Cascadia Code') &&
-      r.antes.tamanho === '14px' &&
+      r.antes.tamanho === naTela(14) &&
       r.abyss.fundo === 'rgb(0, 12, 24)' &&
       r.abyss.texto === 'rgb(204, 204, 204)' &&
       r.abyss.fundo !== r.antes.fundo &&
       r.mudado.fonte.startsWith('Consolas') &&
-      r.mudado.tamanho === '15px' &&
+      r.mudado.tamanho === naTela(15) &&
       r.mudado.altura > r.abyss.altura &&
       r.guardado?.paleta === 'abyss' &&
       r.guardado?.tamanho === 15 &&

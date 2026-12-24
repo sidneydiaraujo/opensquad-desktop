@@ -412,3 +412,9 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 221. **Recolher e procurar:** passe o mouse num bloco com outros depois dele e clique no "−"; Ctrl+F acha até o que está recolhido.
 - [ ] 222. **Frame:** copie como imagem e cole no WhatsApp ou no Word; baixe o PNG; apresente e ande com as setas do teclado.
 - [ ] 223. **Atalhos:** aperte "?" na lousa.
+
+## Meu espaço (Fatia 54, D110)
+
+- [ ] 224. **Escolher:** em Ajustes › Meu espaço, deixe só 3 ferramentas de planejamento e tire a marca do Mãozinha. A tela muda na hora; feche e reabra o app: continua igual.
+- [ ] 225. **Apresentar:** clique no olho do mapa: sobra só a lousa e o mapa. Outro clique devolve exatamente o que você tinha escolhido.
+- [ ] 226. **Voltar:** esconda tudo, inclusive a engrenagem: ela aparece no mapa. Ctrl+vírgula e Ctrl+K também funcionam.
