@@ -1,7 +1,8 @@
 // O que o agente recebe quando o usuario manda blocos (F4, T40.1): a selecao vira um markdown legivel e depois o
 // esquema em JSON (inspirado no JSON Canvas 1.0). Puro, sem relogio nem sorteio: o mesmo doc da o mesmo texto.
-import type { Bloco, Conector, DocumentoBlocos } from '../blocos'
+import { NOME_ETIQUETA, type Bloco, type Conector, type DocumentoBlocos } from '../blocos'
 import { semControles } from '../digitar'
+import { deParaBlocos } from './conector'
 import { contem, dentroDoFrame } from './geometria'
 
 export const TETO_CONTEXTO = { blocos: 60, letras: 12_000 } as const
@@ -77,12 +78,11 @@ function numerar(blocos: Bloco[]): Item[] {
 function linhas(conectores: readonly Conector[], curtoDe: ReadonlyMap<string, string>): Linha[] {
   const saida: Linha[] = []
   for (const c of conectores) {
-    if (c.de.tipo !== 'bloco' || c.para.tipo !== 'bloco') continue
-    const de = curtoDe.get(c.de.id)
-    const para = curtoDe.get(c.para.id)
+    const pontas = deParaBlocos(c)
+    const de = pontas && curtoDe.get(pontas.de)
+    const para = pontas && curtoDe.get(pontas.para)
     if (!de || !para) continue
-    const [a, b] = c.setas === 'inicio' ? [para, de] : [de, para]
-    saida.push({ curto: `c${saida.length + 1}`, de: a, para: b, ...(c.rotulo ? { rotulo: c.rotulo } : {}) })
+    saida.push({ curto: `c${saida.length + 1}`, de, para, ...(c.rotulo ? { rotulo: c.rotulo } : {}) })
   }
   return saida
 }
@@ -99,13 +99,17 @@ function textoDe(b: Bloco): string {
   return b.tipo === 'frame' ? b.titulo : b.texto
 }
 
-/** `- [b2] forma losango: Vale a pena? → sim: [b3], não: [b6]` */
+/** As etiquetas do bloco como texto: `Urgente, Dúvida`; '' sem nenhuma. */
+export const etiquetasDe = (b: Bloco): string => (b.tipo === 'frame' ? '' : (b.etiquetas ?? []).map((e) => NOME_ETIQUETA[e]).join(', '))
+
+/** `- [b2] forma losango (Urgente): Vale a pena? → sim: [b3], não: [b6]` */
 function linhaDoBloco(item: Item, saidas: Linha[]): string {
   const b = item.bloco
   const qual = b.tipo === 'forma' ? `forma ${b.forma}` : b.tipo === 'texto' ? 'texto' : `${b.tipo} ${b.cor}`
   const texto = umaLinha(textoDe(b)) || '(vazio)'
+  const etiquetas = etiquetasDe(b)
   const minhas = saidas.filter((l) => l.de === item.curto).map((l) => (l.rotulo ? `${umaLinha(l.rotulo)}: [${l.para}]` : `[${l.para}]`))
-  return `- [${item.curto}] ${qual}: ${texto}${minhas.length > 0 ? ` → ${minhas.join(', ')}` : ''}`
+  return `- [${item.curto}] ${qual}${etiquetas ? ` (${etiquetas})` : ''}: ${texto}${minhas.length > 0 ? ` → ${minhas.join(', ')}` : ''}`
 }
 
 function markdown(itens: Item[], saidas: Linha[]): string[] {
@@ -138,6 +142,7 @@ function json(itens: Item[], saidas: Linha[]): string {
     ...(b.tipo === 'forma' ? { shape: b.forma } : {}),
     ...(frame ? { frame } : {}),
     ...(b.tipo === 'frame' ? { label: b.titulo } : { text: b.texto }),
+    ...(etiquetasDe(b) ? { tags: etiquetasDe(b).split(', ') } : {}),
   }))
   const edges = saidas.map((l) => ({ id: l.curto, fromNode: l.de, toNode: l.para, ...(l.rotulo ? { label: l.rotulo } : {}) }))
   // fechamento seguro: um `</json-canvas>` dentro de um bloco nao fecha a secao (o JSON continua valido)

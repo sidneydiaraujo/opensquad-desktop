@@ -2,7 +2,7 @@
 // estado, R1.2): um bloco fora do formato sai e o resto fica. Texto passa por `semControles` (D73) antes de
 // ser guardado, porque pode vir de um agente e um dia vira tecla num terminal.
 import { z } from 'zod'
-import { FORMAS, LIMITES_BLOCOS, documentoVazio, type TipoForma, type Bloco, type Conector, type DocumentoBlocos } from '../../shared/blocos'
+import { DESENHOS_PONTA, ETIQUETAS, FORMAS, LIMITES_BLOCOS, documentoVazio, type DesenhoPonta, type Etiqueta, type TipoForma, type Bloco, type Conector, type DocumentoBlocos } from '../../shared/blocos'
 import type { Op } from '../../shared/blocos/ops'
 import { semControles } from '../../shared/digitar'
 
@@ -27,13 +27,17 @@ const Origem = z.union([
   z.object({ de: z.literal('template'), templateId: Id }),
 ])
 
-const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem }
+// Fatia 53: grupo, trava, ramo guardado, etiquetas e letra que se ajusta
+const Sim = z.boolean().optional()
+const Grupo = z.string().max(64).optional()
+const Etiquetas = z.array(z.enum(ETIQUETAS as readonly [Etiqueta, ...Etiqueta[]])).max(ETIQUETAS.length).optional()
+const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem, grupo: Grupo, travado: Sim }
 
-const letra = { fonte: Fonte.optional(), escala: Escala.optional(), negrito: z.boolean().optional(), alinhar: Alinhar.optional() }
+const letra = { recolhido: Sim, etiquetas: Etiquetas, fonte: Fonte.optional(), escala: Escala.optional(), negrito: z.boolean().optional(), alinhar: Alinhar.optional() }
 
 export const SchemaBloco = z.discriminatedUnion('tipo', [
-  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, ...letra }),
-  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, vazada: z.boolean().optional(), ...letra }),
+  z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, caber: Sim, ...letra }),
+  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, vazada: Sim, caber: Sim, ...letra }),
   z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, ...letra }),
   z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor, escala: Escala.optional(), alinhar: Alinhar.optional() }),
 ])
@@ -49,6 +53,7 @@ const Ponta = z.union([
   z.object({ tipo: z.literal('livre'), x: coord, y: coord }),
 ])
 const Dobra = z.object({ ao: z.number().finite().min(-20).max(20), fora: coord })
+const DesenhoPonta = z.enum(DESENHOS_PONTA as readonly [DesenhoPonta, ...DesenhoPonta[]])
 export const SchemaConector = z.object({
   id: Id,
   de: Ponta,
@@ -61,6 +66,9 @@ export const SchemaConector = z.object({
   dobra: Dobra.optional(),
   espessura: Espessura.optional(),
   letra: LetraRotulo.optional(),
+  pontaDe: DesenhoPonta.optional(),
+  pontaPara: DesenhoPonta.optional(),
+  auto: Sim,
   origem: Origem,
 })
 
@@ -76,13 +84,21 @@ const Campos = z.object({
   negrito: z.boolean().optional(),
   vazada: z.boolean().optional(),
   alinhar: Alinhar.optional(),
+  caber: Sim,
+  etiquetas: Etiquetas,
+  grupo: Grupo,
+  travado: Sim,
+  recolhido: Sim,
 })
 
 /** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */
 const CamposConector = z
-  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional(), espessura: Espessura.optional(), letra: LetraRotulo.optional(), dobra: Dobra.nullable().optional() })
+  .object({ cor: Cor.optional(), estilo: Estilo.optional(), traco: Traco.optional(), setas: Setas.optional(), rotulo: texto(letras.rotulo).optional(), espessura: Espessura.optional(), letra: LetraRotulo.optional(), dobra: Dobra.nullable().optional(), pontaDe: DesenhoPonta.optional(), pontaPara: DesenhoPonta.optional() })
   .strict()
   .refine((c) => Object.values(c).some((v) => v !== undefined), 'Nada para mudar')
+
+const LugarNoBloco = z.object({ lado: Lado, em: z.number().min(0).max(1).optional() }).nullable()
+const SetaAjeitada = z.object({ id: Id, de: LugarNoBloco, para: LugarNoBloco, dobra: Dobra.nullable(), auto: z.boolean() })
 
 export const SchemaOp = z.discriminatedUnion('op', [
   z.object({ op: z.literal('criar'), bloco: SchemaBloco }),
@@ -94,6 +110,8 @@ export const SchemaOp = z.discriminatedUnion('op', [
   z.object({ op: z.literal('desligar'), ids: z.array(Id).min(1).max(LIMITES_BLOCOS.opsPorChamada * 10) }),
   z.object({ op: z.literal('ajustarConector'), id: Id, campos: CamposConector }),
   z.object({ op: z.literal('religar'), id: Id, de: Ponta.optional(), para: Ponta.optional() }),
+  z.object({ op: z.literal('virar'), id: Id, revBase: z.number().int().min(0), bloco: SchemaBloco }),
+  z.object({ op: z.literal('ajeitarSetas'), setas: z.array(SetaAjeitada).min(1).max(LIMITES_BLOCOS.conectores) }),
 ])
 
 export const SchemaOps = z.array(SchemaOp).min(1).max(LIMITES_BLOCOS.opsPorChamada)

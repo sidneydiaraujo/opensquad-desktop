@@ -34,21 +34,38 @@ export type OrigemBloco =
   | { de: 'agente'; quadroId: string; lote: string }
   | { de: 'template'; templateId: string }
 
+/** Situacao marcada pelo usuario (Fatia 53): aparece como ficha no bloco e vai como texto para o agente. */
+export type Etiqueta = 'feito' | 'fazendo' | 'duvida' | 'urgente'
+export const ETIQUETAS: readonly Etiqueta[] = ['feito', 'fazendo', 'duvida', 'urgente']
+export const NOME_ETIQUETA: Record<Etiqueta, string> = { feito: 'Feito', fazendo: 'Fazendo', duvida: 'Dúvida', urgente: 'Urgente' }
+
 interface BlocoBase {
   id: string // 'b_' + aleatorio
   caixa: Caixa
   z: number // camada entre blocos (os quadros ficam sempre acima)
   rev: number // sobe a cada mudanca de conteudo (texto, cor, forma); nao sobe ao mover
   origem: OrigemBloco
+  // Fatia 53, todos ausentes por padrao. `grupo`, `travado` e `recolhido` sao arrumacao: nao sobem o `rev`
+  /** Blocos com o mesmo grupo se escolhem e se movem juntos. */
+  grupo?: string
+  /** Nao move, nao apaga e fica fora do laco. */
+  travado?: boolean
+}
+
+/** So o que tem texto proprio (frame nao): ramo guardado e etiquetas. */
+interface DoEsquema {
+  /** O que vem depois deste bloco pelas setas esta guardado (blocos/ramos.ts). O agente le tudo do mesmo jeito. */
+  recolhido?: boolean
+  etiquetas?: Etiqueta[]
 }
 
 // `fonte` ausente = padrao do tipo (FONTE_PADRAO): o blocos.json da F1 continua valido sem migracao
 // `alinhar` ausente = o jeito de cada tipo (ALINHAR_PADRAO): idem, sem migracao
 // `escala` ausente = 1: multiplica a letra padrao do tipo (blocos/letra.ts); na caixa de texto o canto tambem a muda
-// `negrito` ausente = so o texto "titulo"; `vazada` = forma sem fundo, so o contorno
-type Letra = { fonte?: Fonte; escala?: number; negrito?: boolean; alinhar?: Alinhamento }
-export type BlocoSticky = BlocoBase & Letra & { tipo: 'sticky'; texto: string; cor: Cor }
-export type BlocoForma = BlocoBase & Letra & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; vazada?: boolean }
+// `negrito` ausente = so o texto "titulo"; `vazada` = forma sem fundo, so o contorno; `caber` = a letra encolhe ate o texto caber
+type Letra = DoEsquema & { fonte?: Fonte; escala?: number; negrito?: boolean; alinhar?: Alinhamento }
+export type BlocoSticky = BlocoBase & Letra & { tipo: 'sticky'; texto: string; cor: Cor; caber?: boolean }
+export type BlocoForma = BlocoBase & Letra & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; vazada?: boolean; caber?: boolean }
 export type BlocoTexto = BlocoBase & Letra & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto }
 /** No frame, `alinhar` posiciona o titulo: h ao longo da borda de cima; v: cima = fora, acima da borda; meio = em cima da borda; baixo = fora, abaixo da caixa. */
 export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor; escala?: number; alinhar?: Alinhamento }
@@ -101,6 +118,10 @@ export type Espessura = 'fina' | 'media' | 'grossa'
 export type LetraRotulo = 'p' | 'm' | 'g'
 export const ESPESSURAS: readonly Espessura[] = ['fina', 'media', 'grossa']
 
+/** O desenho de uma ponta da seta (Fatia 53). Se ela existe ou nao, quem diz e `setas`. */
+export type DesenhoPonta = 'seta' | 'aberta' | 'bola' | 'losango' | 'traco'
+export const DESENHOS_PONTA: readonly DesenhoPonta[] = ['seta', 'aberta', 'bola', 'losango', 'traco']
+
 export interface Conector {
   id: string
   de: Ponta
@@ -115,6 +136,11 @@ export interface Conector {
   espessura?: Espessura
   /** Tamanho da letra do rotulo; ausente = p. */
   letra?: LetraRotulo
+  /** Desenho da ponta do comeco e do fim; ausente = seta. */
+  pontaDe?: DesenhoPonta
+  pontaPara?: DesenhoPonta
+  /** Os lados vieram do "Organizar": mexer num dos blocos com o mouse solta a seta de novo. */
+  auto?: boolean
   origem: OrigemBloco
 }
 

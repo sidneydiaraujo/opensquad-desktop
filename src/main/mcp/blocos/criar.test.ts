@@ -186,3 +186,43 @@ describe('planejarCriacao: alinhar (T43.1)', () => {
     for (const b of criados(r.ops)) expect(SchemaBloco.safeParse(b).success).toBe(true)
   })
 })
+
+describe('organizar (Fatia 53)', () => {
+  const b = (ref: string, extra: Partial<BlocoPedido> = {}): BlocoPedido => ({ ref, tipo: 'forma', texto: ref, ...extra })
+  const p = pedido({ organizar: 'direita', blocos: ['a', 'b', 'c', 'd'].map((r) => b(r)), conectores: [{ de: 'a', para: 'b' }, { de: 'a', para: 'c' }, { de: 'b', para: 'd', rotulo: 'sim' }] })
+
+  it('sem x nem y: nada se cobre, tudo dentro do frame, e as setas seguem o fluxo', () => {
+    const r = ok(doc(), p)
+    const [fr, ...blocos] = criados(r.ops)
+    expect(blocos).toHaveLength(4)
+    for (const x of blocos) {
+      expect(contem(fr!.caixa, x.caixa)).toBe(true)
+      for (const y of blocos) if (x !== y) expect(cruzam(x.caixa, y.caixa)).toBe(false)
+      expect(SchemaBloco.safeParse(x).success).toBe(true)
+    }
+    expect(ligados(r.ops)[0]).toMatchObject({ de: { lado: 'direita' }, para: { lado: 'esquerda' } })
+    const a = aplicarOps(doc(), r.ops, { quadros: new Set(['a1']) })
+    expect(a.recusadas).toEqual([])
+    expect(aplicarOps(a.doc, a.inversas).doc.blocos).toEqual([])
+  })
+  it('num frame que ja tem algo: entra embaixo, o frame cresce e o que havia nao se mexe', () => {
+    const meu: OrigemBloco = { de: 'agente', quadroId: 'a1', lote: 'l_velho' }
+    const d = doc([frame('b_f', { x: 1000, y: 0, largura: 400, altura: 300 }, meu), sticky('b_s', [1040, 40], meu)], [aoQuadro('k', 'b_f')])
+    const r = ok(d, { ...p, frame: 'b_f' })
+    const depois = aplicarOps(d, r.ops, { quadros: new Set(['a1']) }).doc.blocos
+    const fr = depois.find((x) => x.id === 'b_f')!
+    expect(depois.find((x) => x.id === 'b_s')!.caixa).toMatchObject({ x: 1040, y: 40 })
+    for (const x of criados(r.ops)) {
+      expect(contem(fr.caixa, x.caixa)).toBe(true)
+      expect(cruzam(x.caixa, sticky('b_s', [1040, 40]).caixa)).toBe(false)
+    }
+  })
+  it('sem x e y e sem organizar, explica como acertar; frame dentro tambem', () => {
+    expect(erro(doc(), pedido({ blocos: [b('a')] }))).toContain('organizar')
+    expect(erro(doc(), pedido({ organizar: 'mapa', blocos: [{ ref: 'f', tipo: 'frame', titulo: 'x' }] }))).toContain('não mande frames')
+  })
+  it('letra, negrito e etiquetas valem; a letra encolhe ate caber', () => {
+    const novos = criados(ok(doc(), pedido({ blocos: [s('a', 0, 0, { letra: 28, negrito: true, etiquetas: ['urgente'] })] })).ops)
+    expect(novos[1]).toMatchObject({ escala: 2, negrito: true, etiquetas: ['urgente'], caber: true })
+  })
+})

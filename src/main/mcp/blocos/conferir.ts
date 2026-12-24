@@ -13,6 +13,15 @@ function conferirTamanho(pedido: PedidoCriar): string | null {
   return null
 }
 
+/** Sem "organizar" o agente da os lugares; com ele, o app da, e frame dentro do desenho nao tem como ser arrumado. */
+function conferirLugares(pedido: PedidoCriar): string | null {
+  if (pedido.organizar) {
+    return pedido.blocos.some((p) => p.tipo === 'frame') ? 'Com "organizar", não mande frames em blocos: faça uma chamada por frame.' : null
+  }
+  const sem = pedido.blocos.find((p) => p.x === undefined || p.y === undefined)
+  return sem ? `O bloco "${sem.ref}" está sem x e y. Mande os dois ou use "organizar" (direita, baixo ou mapa) para o app calcular os lugares.` : null
+}
+
 function conferirTemplate(pedido: PedidoCriar): string | null {
   if (pedido.template === undefined) return pedido.blocos.length === 0 ? 'Nada para criar: mande ao menos um bloco ou um template.' : null
   if (!templatePorId(pedido.template)) return `Template "${pedido.template}" não existe.`
@@ -55,5 +64,5 @@ function conferirRefs(alcance: ReadonlySet<string>, pedido: PedidoCriar): string
 
 /** A primeira recusa do pedido, ou null se ele pode virar ops. */
 export function conferir(doc: DocumentoBlocos, quadroId: string, alcance: ReadonlySet<string>, pedido: PedidoCriar): string | null {
-  return conferirTamanho(pedido) ?? conferirTemplate(pedido) ?? conferirLugar(doc, quadroId, alcance, pedido) ?? conferirRefs(alcance, pedido)
+  return conferirTamanho(pedido) ?? conferirTemplate(pedido) ?? conferirLugares(pedido) ?? conferirLugar(doc, quadroId, alcance, pedido) ?? conferirRefs(alcance, pedido)
 }

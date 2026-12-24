@@ -1,7 +1,8 @@
 // As 3 ferramentas da lousa para o agente (F6, T42.4): nomes, esquemas zod (que tambem viram o JSON Schema do
 // `tools/list`), as descricoes e a regra que vai no prompt. Puro. Limites e donos na D81.
 import { z } from 'zod'
-import { CORES, FONTES, FORMAS, LIMITES_BLOCOS, type Cor as TCor, type Fonte as TFonte, type TipoForma } from '../../../shared/blocos'
+import { CORES, ETIQUETAS, FONTES, FORMAS, LIMITES_BLOCOS, type Cor as TCor, type Etiqueta, type Fonte as TFonte, type TipoForma } from '../../../shared/blocos'
+import { DIRECOES, type Direcao } from '../../../shared/blocos/organizar'
 import { TEMPLATES } from '../../../shared/templates'
 import { LIMITE_ATUALIZAR } from './atualizar'
 import { LIMITES_CRIAR, MARGEM_FRAME } from './criar'
@@ -28,6 +29,9 @@ const conteudo = {
   borda: Cor.optional().describe('Cor da borda (só forma).'),
   fonte: Fonte.optional(),
   tamanho: Tamanho.optional().describe('Só texto: p, m, g ou titulo.'),
+  letra: z.number().finite().min(8).max(200).optional().describe('Tamanho da letra em px (padrão 14; 20 a 28 para títulos). Vale o que couber: ela encolhe até o texto caber.'),
+  negrito: z.boolean().optional(),
+  etiquetas: z.array(z.enum(ETIQUETAS as readonly [Etiqueta, ...Etiqueta[]])).max(ETIQUETAS.length).optional().describe('Situação do bloco: feito, fazendo, duvida, urgente. Só quando o pedido falar disso.'),
   alinhar: Alinhar.optional().describe(
     'Onde o texto fica na caixa: h (esquerda, centro, direita) e v (cima, meio, baixo). No frame, posiciona o título. Sem isso, cada tipo mantém o seu jeito (a forma centra).',
   ),
@@ -41,8 +45,8 @@ const BlocoNovo = z.object({
   ref: z.string().min(1).max(40).describe('Nome curto seu para este bloco nesta chamada (ex.: "inicio"); os conectores usam a ref.'),
   tipo: z.enum(['sticky', 'forma', 'texto', 'frame']),
   ...conteudo,
-  x: Num.describe(`Posição dentro do frame: 0,0 é o canto de cima à esquerda do interior (${MARGEM_FRAME} da borda).`),
-  y: Num,
+  x: Num.optional().describe(`Sem "organizar", obrigatório. Posição dentro do frame: 0,0 é o canto de cima à esquerda do interior (${MARGEM_FRAME} da borda).`),
+  y: Num.optional(),
   largura: Lado.optional(),
   altura: Lado.optional(),
 })
@@ -64,6 +68,9 @@ export const ArgumentosCriarBlocos = z.object({
     .enum(TEMPLATES.map((t) => t.id) as [string, ...string[]])
     .optional()
     .describe(`Um modelo pronto, sozinho: ${TEMPLATES.map((t) => `${t.id} (${t.nome})`).join(', ')}.`),
+  organizar: z.enum(DIRECOES as readonly [Direcao, ...Direcao[]]).optional().describe(
+    'O app calcula os lugares pelas setas, sem nada encostar: direita (fluxo), baixo (hierarquia) ou mapa (mapa mental). Com ele, não mande x e y. Prefira isto sempre que os blocos forem ligados por setas.',
+  ),
   blocos: z.array(BlocoNovo).max(LIMITES_CRIAR.blocos).default([]),
   conectores: z.array(ConectorNovo).max(LIMITES_CRIAR.conectores).default([]),
 })
@@ -83,7 +90,7 @@ export const ArgumentosAtualizar = z.object({ blocos: z.array(ItemAtualizar).min
 /** A frase que volta quando o argumento nao passa no esquema (com o primeiro campo errado, para o agente acertar). */
 export const RECUSA_ARGUMENTOS: Record<string, string> = {
   [LER]: 'Pedido recusado: pagina é um número inteiro a partir de 1.',
-  [CRIAR_BLOCOS]: `Pedido recusado: até ${LIMITES_CRIAR.blocos} blocos (cada um com ref, tipo, x e y) e ${LIMITES_CRIAR.conectores} conectores por chamada; textos dentro do limite.`,
+  [CRIAR_BLOCOS]: `Pedido recusado: até ${LIMITES_CRIAR.blocos} blocos (cada um com ref e tipo; x e y ou organizar) e ${LIMITES_CRIAR.conectores} conectores por chamada; textos dentro do limite.`,
   [ATUALIZAR_BLOCOS]: `Pedido recusado: blocos é uma lista de 1 a ${LIMITE_ATUALIZAR} itens, cada um com id e rev.`,
 }
 
@@ -101,14 +108,14 @@ const DESCRICAO_LER =
 const DESCRICAO_CRIAR =
   'Desenha na lousa do Mãozinha: stickies, formas, textos e conectores, num frame. Se o usuário ligou um frame ' +
   'vazio ao seu quadro, passe o id dele em "frame" e desenhe dentro. Sem "frame", nasce um frame ' +
-  'novo, num lugar livre perto do seu quadro (ou do bloco "perto") e ligado a ele. As posições x e y são ' +
-  'relativas ao interior do frame. Dê uma ref a cada bloco e ligue com conectores por ref. Com "template", vem um ' +
+  'novo, num lugar livre perto do seu quadro (ou do bloco "perto") e ligado a ele. Num fluxo, mapa ou hierarquia, ' +
+  'use "organizar" em vez de x e y: o app põe cada bloco no lugar. Sem ele, x e y são relativos ao interior do frame. Dê uma ref a cada bloco e ligue com conectores por ref. Com "template", vem um ' +
   `modelo pronto inteiro. Até ${LIMITES_CRIAR.blocos} blocos por chamada; para mais, chame de novo com o mesmo ` +
   'frame. Responde o id de cada ref. Prefira desenhar a descrever em texto quando o usuário pedir um fluxo, mapa ' +
   'ou quadro na lousa.'
 
 const DESCRICAO_ATUALIZAR =
-  'Muda texto, cor, forma, fonte, tamanho, alinhamento do texto ou caixa (coordenadas absolutas) de blocos que VOCÊ criou na lousa do ' +
+  'Muda texto, cor, forma, fonte, tamanho, letra, negrito, etiquetas, alinhamento do texto ou caixa (coordenadas absolutas) de blocos que VOCÊ criou na lousa do ' +
   'Mãozinha. Blocos do usuário ou de outro agente são recusados: crie um bloco novo ligado a eles. Mande a rev ' +
   `que leu; se o bloco mudou depois, a resposta traz o texto atual. Até ${LIMITE_ATUALIZAR} blocos por chamada. ` +
   'Não apaga blocos: o usuário apaga.'

@@ -9,6 +9,7 @@ import {
   type Conector,
   type Cor,
   type DocumentoBlocos,
+  type Etiqueta,
   type Fonte,
   type OrigemBloco,
   type Ponta,
@@ -17,12 +18,15 @@ import {
   type TipoForma,
 } from '../../../shared/blocos'
 import { conectorPadrao } from '../../../shared/blocos/conector'
-import type { Op } from '../../../shared/blocos/ops'
+import { camposDaLetra } from '../../../shared/blocos/letra'
+import { aplicarOps, type Op } from '../../../shared/blocos/ops'
+import type { Direcao } from '../../../shared/blocos/organizar'
 import { semControles } from '../../../shared/digitar'
 import { templatePorId } from '../../../shared/templates'
 import { instanciar, tamanhoDo } from '../../../shared/templates/instanciar'
 import type { Template } from '../../../shared/templates/tipo'
 import { alcanceDoQuadro } from './alcance'
+import { abaixoDoQueHa, ajeitarCriacao, comLugares } from './comOrganizar'
 import { conferir } from './conferir'
 import { cruzam, lugarLivre } from './lugar'
 
@@ -43,8 +47,13 @@ export interface BlocoPedido {
   fonte?: Fonte
   tamanho?: TamanhoTexto
   alinhar?: Alinhamento
-  x: number
-  y: number
+  /** Letra em px, como na barra da tela. */
+  letra?: number
+  negrito?: boolean
+  etiquetas?: Etiqueta[]
+  /** Obrigatorios sem `organizar` (o conferir cobra). */
+  x?: number
+  y?: number
   largura?: number
   altura?: number
 }
@@ -63,6 +72,8 @@ export interface PedidoCriar {
   frame?: string
   perto?: string
   template?: string
+  /** O app calcula os lugares pelas setas; x e y sao ignorados. */
+  organizar?: Direcao
   blocos: BlocoPedido[]
   conectores: ConectorPedido[]
 }
@@ -107,8 +118,8 @@ const noTeto = (v: number): number => Math.round(Math.min(LIMITES_BLOCOS.coorden
 function caixaDo(p: BlocoPedido, zero: { x: number; y: number }): Caixa {
   const padrao = TAMANHO_NOVO[p.tipo]
   return {
-    x: noTeto(zero.x + Math.max(0, p.x)),
-    y: noTeto(zero.y + Math.max(0, p.y)),
+    x: noTeto(zero.x + Math.max(0, p.x ?? 0)),
+    y: noTeto(zero.y + Math.max(0, p.y ?? 0)),
     largura: noTeto(Math.max(LIMITES_BLOCOS.ladoMinimo, p.largura ?? padrao.largura)),
     altura: noTeto(Math.max(LIMITES_BLOCOS.ladoMinimo, p.altura ?? padrao.altura)),
   }
@@ -128,14 +139,27 @@ const FAZER: { [T in TipoBloco]: (base: Base, p: BlocoPedido) => Bloco } = {
   frame: (base, p) => ({ ...base, tipo: 'frame', titulo: texto(p.titulo ?? p.texto, L.frame), cor: p.cor ?? 'cinza', ...alinharDe(p) }),
 }
 
+/** Letra, negrito, etiquetas e a letra que encolhe ate caber: o agente nao mede texto, entao nada dele sai cortado. */
+function comLetra(b: Bloco, p: BlocoPedido): Bloco {
+  const letra = p.letra === undefined ? null : camposDaLetra(b, p.letra)
+  if (b.tipo === 'frame') return letra ? { ...b, escala: letra.escala } : b
+  return {
+    ...b,
+    ...(letra ?? {}),
+    ...(p.negrito === undefined ? {} : { negrito: p.negrito }),
+    ...(p.etiquetas && p.etiquetas.length > 0 ? { etiquetas: [...new Set(p.etiquetas)] } : {}),
+    ...(b.tipo === 'texto' ? {} : { caber: true }),
+  } as Bloco
+}
+
 /** Tamanho do frame que cabe todos os blocos do pedido (posicoes relativas), com a margem. */
 function tamanhoDoFrame(blocos: readonly BlocoPedido[]): { largura: number; altura: number } {
   let largura = 0
   let altura = 0
   for (const p of blocos) {
     const t = TAMANHO_NOVO[p.tipo]
-    largura = Math.max(largura, Math.max(0, p.x) + (p.largura ?? t.largura))
-    altura = Math.max(altura, Math.max(0, p.y) + (p.altura ?? t.altura))
+    largura = Math.max(largura, Math.max(0, p.x ?? 0) + (p.largura ?? t.largura))
+    altura = Math.max(altura, Math.max(0, p.y ?? 0) + (p.altura ?? t.altura))
   }
   return {
     largura: Math.round(Math.max(FRAME_MINIMO.largura, largura + 2 * MARGEM_FRAME)),
@@ -225,7 +249,7 @@ function blocosDoPedido(pl: Plano, frame: Bloco, pedido: PedidoCriar): Desenho {
   // como o desenho nasce em lugar livre, ficar acima de tudo nao cobre bloco de ninguem
   const ordem = [...pedido.blocos.filter((p) => p.tipo === 'frame'), ...pedido.blocos.filter((p) => p.tipo !== 'frame')]
   const blocos = ordem.map((p, i) => {
-    const b = FAZER[p.tipo]({ id: pl.ctx.novoId(), caixa: caixaDo(p, zero), z: pl.zs.maior + 1 + i, rev: 0, origem: pl.origem }, p)
+    const b = comLetra(FAZER[p.tipo]({ id: pl.ctx.novoId(), caixa: caixaDo(p, zero), z: pl.zs.maior + 1 + i, rev: 0, origem: pl.origem }, p), p)
     refs.set(p.ref, b.id)
     nomes.set(b.id, p.ref)
     return b
@@ -247,12 +271,24 @@ function planoDe(doc: DocumentoBlocos, quadroId: string, ctx: ContextoCriar, ped
   }
 }
 
+const tamanhoPedido = (p: BlocoPedido): { largura: number; altura: number } => {
+  const { largura, altura } = caixaDo(p, { x: 0, y: 0 })
+  return { largura, altura }
+}
+
+/** Com "organizar", os lugares saem das setas; sem ele, o pedido fica como veio. */
+function comOrganizar(doc: DocumentoBlocos, p: PedidoCriar): PedidoCriar {
+  if (!p.organizar) return p
+  return { ...p, blocos: comLugares(p.blocos, p.conectores, p.organizar, tamanhoPedido, abaixoDoQueHa(doc, p.frame, MARGEM_FRAME)) }
+}
+
 const NEGATIVAS = 'Posições negativas viraram 0 (o 0,0 é o canto de dentro do frame).'
 
 /** Pedido -> ops de um lote. Nao toca o documento: quem aplica e o servico (que ainda confere os limites dele). */
-export function planejarCriacao(doc: DocumentoBlocos, quadroId: string, ctx: ContextoCriar, pedido: PedidoCriar): Criacao {
+export function planejarCriacao(doc: DocumentoBlocos, quadroId: string, ctx: ContextoCriar, cru: PedidoCriar): Criacao {
+  const pedido = comOrganizar(doc, cru)
   const pl = planoDe(doc, quadroId, ctx, pedido)
-  const erro = conferir(doc, quadroId, pl.alcance, pedido)
+  const erro = conferir(doc, quadroId, pl.alcance, cru)
   if (erro) return { ok: false, erro }
   const t = pedido.template === undefined ? undefined : templatePorId(pedido.template)
   if (t) return doTemplate(pl, t)
@@ -261,13 +297,18 @@ export function planejarCriacao(doc: DocumentoBlocos, quadroId: string, ctx: Con
   const { blocos, refs, nomes } = blocosDoPedido(pl, frame, pedido)
   const novos = novo ? [frame, ...blocos] : blocos
   const cresceu = novo ? {} : crescer(pl, frame, blocos.map((b) => b.caixa))
-  const negativas = pedido.blocos.some((p) => p.x < 0 || p.y < 0)
+  const negativas = pedido.blocos.some((p) => (p.x ?? 0) < 0 || (p.y ?? 0) < 0)
   const avisos = [...(cresceu.aviso ? [cresceu.aviso] : []), ...(negativas ? [NEGATIVAS] : []), ...sobreposicoes(novos, nomes)]
   const id = (ponta: string): string => refs.get(ponta) ?? ponta
   const conectores = pedido.conectores.map((c) =>
     ligacao(ctx.novoId(), { tipo: 'bloco', id: id(c.de) }, { tipo: 'bloco', id: id(c.para) }, extraDo(c, pl.origem)),
   )
   if (novo) conectores.push(aoQuadro(pl, frame.id))
-  const ops = [...criarOps(novos), ...(cresceu.op ? [cresceu.op] : []), ...ligarOps(conectores)]
-  return { ok: true, ops, lote: ctx.lote, frameId: frame.id, refs, blocos: novos, avisos }
+  const comum = { ok: true as const, lote: ctx.lote, frameId: frame.id, refs, avisos }
+  if (pedido.organizar) {
+    const cresceuOps = cresceu.op ? [cresceu.op] : []
+    const a = ajeitarCriacao(aplicarOps(doc, cresceuOps).doc, novos, conectores, pedido.organizar, ctx.quadros)
+    return { ...comum, blocos: a.blocos, ops: [...criarOps(a.blocos), ...cresceuOps, ...a.mover, ...ligarOps(a.conectores)] }
+  }
+  return { ...comum, blocos: novos, ops: [...criarOps(novos), ...(cresceu.op ? [cresceu.op] : []), ...ligarOps(conectores)] }
 }

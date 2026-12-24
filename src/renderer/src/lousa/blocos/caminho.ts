@@ -1,14 +1,12 @@
 // O desenho inteiro de uma seta (Fatia 49): de onde sai, por onde passa e onde chega. Puro: o ConectorEdge so pinta.
 // Sem dobra, os caminhos sao os do React Flow, como antes; com dobra, a linha passa pelo ponto que o usuario puxou.
 import { getBezierPath, getSmoothStepPath, getStraightPath, Position } from '@xyflow/react'
-import type { Conector, Dobra, Lado, TipoForma } from '../../../../shared/blocos'
+import type { Conector, Lado, TipoForma } from '../../../../shared/blocos'
+import { dobraDoPonto, pontoDaDobra, type Ponto } from '../../../../shared/blocos/dobra'
 import { pontoNaBorda } from './contorno'
 import { ladoMaisPerto, type Retangulo } from './pontas'
 
-export interface Ponto {
-  x: number
-  y: number
-}
+export { dobraDoPonto, pontoDaDobra, type Ponto }
 
 /** Uma ponta como a tela a ve agora: a caixa onde encosta (0x0 se solta) e o lugar preso, se houver. */
 export interface PontaNaTela {
@@ -33,25 +31,6 @@ const n = (v: number): number => Math.round(v * 100) / 100
 const deitado = (l: Lado): boolean => l === 'esquerda' || l === 'direita'
 const centro = (p: PontaNaTela): Ponto => ({ x: p.caixa.cx, y: p.caixa.cy })
 const noPonto = (p: Ponto): Retangulo => ({ cx: p.x, cy: p.y, largura: 0, altura: 0 })
-
-/** O ponto da dobra na lousa. A base e o centro das duas pontas: nao muda quando a seta troca de lado. */
-export function pontoDaDobra(a: Ponto, b: Ponto, dobra: Dobra): Ponto {
-  const [dx, dy] = [b.x - a.x, b.y - a.y]
-  const compr = Math.hypot(dx, dy) || 1
-  return { x: a.x + dx * dobra.ao - (dy / compr) * dobra.fora, y: a.y + dy * dobra.ao + (dx / compr) * dobra.fora }
-}
-
-/** A dobra que faz a linha passar em `p`; quase na linha reta (menos de `imã` px) = nenhuma. */
-export function dobraDoPonto(a: Ponto, b: Ponto, p: Ponto, ima = 0): Dobra | null {
-  const [dx, dy] = [b.x - a.x, b.y - a.y]
-  const compr = Math.hypot(dx, dy)
-  if (compr < 1) return null
-  const [px, py] = [p.x - a.x, p.y - a.y]
-  const fora = (px * -dy + py * dx) / compr
-  const ao = (px * dx + py * dy) / (compr * compr)
-  if (Math.abs(fora) < ima && ao > 0 && ao < 1) return null
-  return { ao: Math.min(20, Math.max(-20, Math.round(ao * 1000) / 1000)), fora: Math.round(fora) }
-}
 
 /** Linha de cantos retos, arredondados sem passar da metade de cada trecho. */
 export function cantosArredondados(pontos: Ponto[], raio = RAIO): string {

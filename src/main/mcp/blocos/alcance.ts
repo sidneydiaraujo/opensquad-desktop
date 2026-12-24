@@ -1,6 +1,8 @@
 // O que um agente enxerga da lousa (F6, T42.1): o alcance do quadro e a leitura paginada. Puro; o main chama a cada
 // `ler_blocos`. Regra na D81: so entra o que o usuario ligou ao quadro (e o que o proprio agente criou).
 import type { Bloco, Conector, DocumentoBlocos, PontaPresa } from '../../../shared/blocos'
+import { sentido } from '../../../shared/blocos/conector'
+import { etiquetasDe } from '../../../shared/blocos/contexto'
 import { contem, dentroDoFrame } from '../../../shared/blocos/geometria'
 import { semControles } from '../../../shared/digitar'
 
@@ -91,13 +93,15 @@ function linhaDoBloco(b: Bloco, quadroId: string, frame: Bloco | undefined): str
   const dono = ehDoQuadro(b, quadroId) ? 'seu' : b.origem.de === 'agente' ? 'de outro agente' : 'do usuário'
   const onde = frame ? ` · no frame ${frame.id}` : ''
   const conteudo = b.tipo === 'frame' ? `titulo ${JSON.stringify(b.titulo)}` : `texto ${JSON.stringify(b.texto)}`
-  return `- ${b.id} · ${descricao(b)} · rev ${b.rev} · ${dono} · caixa x=${Math.round(x)} y=${Math.round(y)} ${Math.round(largura)}×${Math.round(altura)}${onde} · ${conteudo}`
+  const etiquetas = etiquetasDe(b)
+  return `- ${b.id} · ${descricao(b)}${etiquetas ? ` · etiquetas ${etiquetas}` : ''} · rev ${b.rev} · ${dono} · caixa x=${Math.round(x)} y=${Math.round(y)} ${Math.round(largura)}×${Math.round(altura)}${onde} · ${conteudo}`
 }
 
 type ConectorDeBlocos = Conector & { de: PontaPresa; para: PontaPresa }
 
 function linhaDoConector(c: ConectorDeBlocos): string {
-  const seta = c.setas === 'inicio' ? '←' : c.setas === 'ambas' ? '↔' : c.setas === 'nenhuma' ? '—' : '→'
+  const s = sentido(c)
+  const seta = s === 'inicio' ? '←' : s === 'ambas' ? '↔' : s === 'nenhuma' ? '—' : '→'
   const rotulo = c.rotulo ? ` · rótulo ${JSON.stringify(c.rotulo)}` : ''
   return `- ${c.id}: ${c.de.id} ${seta} ${c.para.id}${rotulo}`
 }

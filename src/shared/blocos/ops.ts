@@ -9,8 +9,10 @@ import {
   type Caixa,
   type Conector,
   type Cor,
+  type DesenhoPonta,
   type Dobra,
   type DocumentoBlocos,
+  type Etiqueta,
   type Fonte,
   type Ponta,
   type TamanhoTexto,
@@ -18,6 +20,7 @@ import {
 } from '../blocos'
 import { ligacaoProibida, religado } from './conector'
 import { negritoDoBloco } from './letra'
+import { ajeitarSetas, iguais, virarBloco, type SetaAjeitada } from './opsExtras'
 
 export interface CamposConteudo {
   texto?: string
@@ -31,10 +34,16 @@ export interface CamposConteudo {
   negrito?: boolean
   vazada?: boolean
   alinhar?: Alinhamento
+  caber?: boolean
+  etiquetas?: Etiqueta[]
+  /** '' = sem grupo. */
+  grupo?: string
+  travado?: boolean
+  recolhido?: boolean
 }
 
 /** Campos da linha que o menu e as alcas mudam (T39.1). `rotulo: ''` apaga o rotulo; `dobra: null` endireita. */
-export type CamposConector = Partial<Pick<Conector, 'cor' | 'estilo' | 'traco' | 'setas' | 'espessura' | 'letra'>> & { rotulo?: string; dobra?: Dobra | null }
+export type CamposConector = Partial<Pick<Conector, 'cor' | 'estilo' | 'traco' | 'setas' | 'espessura' | 'letra'>> & { rotulo?: string; dobra?: Dobra | null; pontaDe?: DesenhoPonta; pontaPara?: DesenhoPonta }
 
 export type Op =
   | { op: 'criar'; bloco: Bloco }
@@ -46,6 +55,10 @@ export type Op =
   | { op: 'desligar'; ids: string[] }
   | { op: 'ajustarConector'; id: string; campos: CamposConector }
   | { op: 'religar'; id: string; de?: Ponta; para?: Ponta }
+  /** Troca o tipo (sticky, forma, texto) sem perder id, lugar nem setas (Fatia 53). */
+  | { op: 'virar'; id: string; revBase: number; bloco: Bloco }
+  /** Lados e dobra de muitas setas de uma vez: o "Organizar" (Fatia 53). */
+  | { op: 'ajeitarSetas'; setas: SetaAjeitada[] }
 
 /** quadros: ids dos quadros que existem. Sem ele (tela), ponta-quadro vale sempre (o main ja decidiu). */
 export interface ContextoOps {
@@ -61,11 +74,16 @@ export interface Recusa {
 type Chave = keyof CamposConteudo
 /** Que campos de conteudo cada tipo de bloco tem. */
 export const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
-  sticky: ['texto', 'cor', 'fonte', 'escala', 'negrito', 'alinhar'],
-  forma: ['texto', 'cor', 'forma', 'borda', 'vazada', 'fonte', 'escala', 'negrito', 'alinhar'],
-  texto: ['texto', 'tamanho', 'fonte', 'escala', 'negrito', 'alinhar'],
-  frame: ['titulo', 'cor', 'escala', 'alinhar'],
+  sticky: ['texto', 'cor', 'fonte', 'escala', 'negrito', 'alinhar', 'caber', 'etiquetas', 'grupo', 'travado', 'recolhido'],
+  forma: ['texto', 'cor', 'forma', 'borda', 'vazada', 'fonte', 'escala', 'negrito', 'alinhar', 'caber', 'etiquetas', 'grupo', 'travado', 'recolhido'],
+  texto: ['texto', 'tamanho', 'fonte', 'escala', 'negrito', 'alinhar', 'etiquetas', 'grupo', 'travado', 'recolhido'],
+  frame: ['titulo', 'cor', 'escala', 'alinhar', 'grupo', 'travado'],
 }
+
+/** Campos da Fatia 53 e o que vale sem eles: o valor padrao sai do documento em vez de ficar escrito. */
+const PADRAO: Partial<Record<Chave, unknown>> = { caber: false, etiquetas: [], grupo: '', travado: false, recolhido: false }
+/** Arrumacao da lousa: mudar isto nao faz o agente perder a vez (o `rev` fica). */
+const SEM_REV: ReadonlySet<string> = new Set(['grupo', 'travado', 'recolhido'])
 
 interface Passo {
   doc: DocumentoBlocos
@@ -82,33 +100,28 @@ function criar(doc: DocumentoBlocos, bloco: Bloco): Passo {
   return { doc: { ...doc, blocos: [...doc.blocos, bloco] }, inversas: [{ op: 'remover', ids: [bloco.id] }] }
 }
 
-/** Valor simples por igualdade; o alinhamento (objeto) pelos dois eixos. */
-function iguais(a: unknown, b: unknown): boolean {
-  if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {
-    const x = a as Record<string, unknown>
-    const y = b as Record<string, unknown>
-    return x.h === y.h && x.v === y.v
-  }
-  return a === b
+/** O valor de um campo agora. Ausente vale o padrao, escrito: na inversa, um `undefined` seria ignorado. */
+function valorDe(b: Bloco, chave: Chave): unknown {
+  if (chave === 'fonte') return fonteDoBloco(b)
+  if (chave === 'negrito') return negritoDoBloco(b)
+  if (chave === 'alinhar') return b.alinhar ?? ALINHAR_PADRAO[b.tipo]
+  const gravado = (b as unknown as Record<string, unknown>)[chave]
+  if (chave === 'escala') return gravado ?? 1
+  if (chave === 'vazada') return gravado ?? false
+  return gravado ?? PADRAO[chave]
 }
 
 function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: CamposConteudo): Passo {
   const atual = doc.blocos.find((b) => b.id === id)
   if (!atual) return { doc, inversas: [], recusa: { motivo: 'nao-existe' } }
-  if (atual.rev !== revBase) return { doc, inversas: [], recusa: { motivo: 'rev-velha', atual } }
+  // so arrumacao (grupo, trava, ramo) nao briga com quem escreveu no meio tempo
+  const soArrumacao = Object.entries(campos).every(([c, v]) => v === undefined || SEM_REV.has(c))
+  if (!soArrumacao && atual.rev !== revBase) return { doc, inversas: [], recusa: { motivo: 'rev-velha', atual } }
   const velho: Record<string, unknown> = {}
   const novo: Record<string, unknown> = {}
-  const registro = atual as unknown as Record<string, unknown>
   for (const chave of CAMPOS_DO_TIPO[atual.tipo]) {
     const valor = campos[chave]
-    // fonte, escala e alinhar ausentes valem a padrao: a inversa leva o valor explicito (um `undefined` seria ignorado)
-    const antes =
-      chave === 'fonte' ? fonteDoBloco(atual)
-      : chave === 'escala' ? (registro.escala ?? 1)
-      : chave === 'negrito' ? negritoDoBloco(atual)
-      : chave === 'vazada' ? (registro.vazada ?? false)
-      : chave === 'alinhar' ? (atual.alinhar ?? ALINHAR_PADRAO[atual.tipo])
-      : registro[chave]
+    const antes = valorDe(atual, chave)
     // o tamanho muda junto: o negrito que vinha so do "titulo" precisa ficar escrito
     const escrever = chave === 'negrito' && novo.tamanho !== undefined
     if (valor === undefined || (!escrever && iguais(antes, valor))) continue
@@ -116,7 +129,9 @@ function atualizar(doc: DocumentoBlocos, id: string, revBase: number, campos: Ca
     novo[chave] = valor
   }
   if (Object.keys(novo).length === 0) return { doc, inversas: [] }
-  const depois = { ...atual, ...novo, rev: atual.rev + 1 } as Bloco
+  const rev = Object.keys(novo).every((c) => SEM_REV.has(c)) ? atual.rev : atual.rev + 1
+  const depois = { ...atual, ...novo, rev } as Bloco
+  for (const chave of Object.keys(novo) as Chave[]) if (chave in PADRAO && iguais(novo[chave], PADRAO[chave])) delete (depois as unknown as Record<string, unknown>)[chave]
   return {
     doc: { ...doc, blocos: doc.blocos.map((b) => (b.id === id ? depois : b)) },
     // a inversa tambem sobe o rev: ele so cresce, para um atualizar velho nunca passar por cima de um novo
@@ -212,7 +227,7 @@ function desligar(doc: DocumentoBlocos, ids: string[]): Passo {
   }
 }
 
-const CAMPOS_CONECTOR = ['cor', 'estilo', 'traco', 'setas', 'rotulo', 'espessura', 'letra', 'dobra'] as const
+const CAMPOS_CONECTOR = ['cor', 'estilo', 'traco', 'setas', 'rotulo', 'espessura', 'letra', 'dobra', 'pontaDe', 'pontaPara'] as const
 
 /** O valor de agora de um campo, com a ausencia escrita: sem rotulo = '', sem espessura = media, sem dobra = null. */
 function campoDoConector(c: Conector, chave: (typeof CAMPOS_CONECTOR)[number]): unknown {
@@ -220,11 +235,9 @@ function campoDoConector(c: Conector, chave: (typeof CAMPOS_CONECTOR)[number]): 
   if (chave === 'espessura') return c.espessura ?? 'media'
   if (chave === 'letra') return c.letra ?? 'p'
   if (chave === 'dobra') return c.dobra ?? null
+  if (chave === 'pontaDe' || chave === 'pontaPara') return c[chave] ?? 'seta'
   return c[chave]
 }
-
-const mesmaDobra = (a: unknown, b: unknown): boolean =>
-  !!a && !!b && typeof a === 'object' && typeof b === 'object' && (a as Dobra).ao === (b as Dobra).ao && (a as Dobra).fora === (b as Dobra).fora
 
 function ajustarConector(doc: DocumentoBlocos, id: string, campos: CamposConector): Passo {
   const atual = doc.conectores.find((c) => c.id === id)
@@ -237,16 +250,34 @@ function ajustarConector(doc: DocumentoBlocos, id: string, campos: CamposConecto
   for (const chave of CAMPOS_CONECTOR) {
     const valor = campos[chave]
     const antes = campoDoConector(atual, chave)
-    if (valor === undefined || valor === antes || mesmaDobra(valor, antes)) continue
+    if (valor === undefined || iguais(valor, antes)) continue
     velho[chave] = antes
     if (valor === '' || valor === null) delete depois[chave]
     else depois[chave] = valor
   }
   if (Object.keys(velho).length === 0) return { doc, inversas: [] }
+  // curvada a mao, a seta nao volta sozinha quando um bloco se mexe
+  if ('dobra' in velho) delete depois.auto
   return {
     doc: { ...doc, conectores: doc.conectores.map((c) => (c.id === id ? (depois as unknown as Conector) : c)) },
     inversas: [{ op: 'ajustarConector', id, campos: velho as CamposConector }],
   }
+}
+
+function virar(doc: DocumentoBlocos, id: string, revBase: number, bloco: Bloco): Passo {
+  const atual = doc.blocos.find((b) => b.id === id)
+  const depois = atual && virarBloco(atual, bloco)
+  if (!atual || !depois) return { doc, inversas: [], recusa: { motivo: 'nao-existe' } }
+  if (atual.rev !== revBase) return { doc, inversas: [], recusa: { motivo: 'rev-velha', atual } }
+  return {
+    doc: { ...doc, blocos: doc.blocos.map((b) => (b.id === id ? depois : b)) },
+    inversas: [{ op: 'virar', id, revBase: depois.rev, bloco: atual }],
+  }
+}
+
+function ajeitar(doc: DocumentoBlocos, setas: SetaAjeitada[]): Passo {
+  const { conectores, antes } = ajeitarSetas(doc.conectores, setas)
+  return { doc: antes.length > 0 ? { ...doc, conectores } : doc, inversas: antes.length > 0 ? [{ op: 'ajeitarSetas', setas: antes }] : [] }
 }
 
 type Aplicador = (doc: DocumentoBlocos, op: never, ctx: ContextoOps) => Passo
@@ -260,6 +291,8 @@ const APLICADORES: { [K in Op['op']]: (doc: DocumentoBlocos, op: Extract<Op, { o
   desligar: (d, o) => desligar(d, o.ids),
   ajustarConector: (d, o) => ajustarConector(d, o.id, o.campos),
   religar: (d, o, ctx) => religar(d, o.id, o, ctx),
+  virar: (d, o) => virar(d, o.id, o.revBase, o.bloco),
+  ajeitarSetas: (d, o) => ajeitar(d, o.setas),
 }
 
 /**

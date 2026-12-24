@@ -1,6 +1,8 @@
 // O `atualizar_blocos` (F6, T42.3): o agente so muda o que ele mesmo criou (D81). Puro: monta as ops e, depois do
 // `aplicar`, a resposta item a item. Conteudo vira `atualizar` (com a rev do agente); caixa vira `mover`.
 import { LIMITES_BLOCOS, type Bloco, type Caixa, type DocumentoBlocos } from '../../../shared/blocos'
+import { opsSoltarSetas } from '../../../shared/blocos/arranjo'
+import { camposDaLetra } from '../../../shared/blocos/letra'
 import { CAMPOS_DO_TIPO, type CamposConteudo, type Op } from '../../../shared/blocos/ops'
 import { semControles } from '../../../shared/digitar'
 import type { RespostaAplicar } from '../../../shared/ipcBlocos'
@@ -15,6 +17,8 @@ export interface ItemAtualizar extends CamposConteudo {
   y?: number
   largura?: number
   altura?: number
+  /** Letra em px, como na barra da tela. */
+  letra?: number
 }
 
 export interface PlanoAtualizacao {
@@ -29,7 +33,7 @@ export interface PlanoAtualizacao {
 
 export type Atualizacao = ({ ok: true } & PlanoAtualizacao) | { ok: false; erro: string }
 
-const CHAVES: ReadonlyArray<keyof CamposConteudo> = ['texto', 'titulo', 'cor', 'forma', 'borda', 'fonte', 'tamanho', 'alinhar']
+const CHAVES: ReadonlyArray<keyof CamposConteudo> = ['texto', 'titulo', 'cor', 'forma', 'borda', 'fonte', 'tamanho', 'alinhar', 'negrito', 'etiquetas']
 const L = LIMITES_BLOCOS.letras
 
 const conteudoDe = (b: Bloco): string => (b.tipo === 'frame' ? `o título atual é ${JSON.stringify(b.titulo)}` : `o texto atual é ${JSON.stringify(b.texto)}`)
@@ -41,6 +45,7 @@ function recusaDoItem(b: Bloco | undefined, item: ItemAtualizar, quadroId: strin
     const dono = b.origem.de === 'usuario' ? 'do usuário' : 'de outro agente'
     return `${item.id}: recusado: bloco ${dono}; crie um bloco novo ligado a ele.`
   }
+  if (b.travado) return `${item.id}: recusado: o usuário travou este bloco; peça para ele destravar.`
   if (b.rev !== item.rev) return `${item.id}: rev velha (a atual é ${b.rev}); ${conteudoDe(b)}. Mande de novo com rev ${b.rev}.`
   return null
 }
@@ -60,6 +65,9 @@ function camposDo(b: Bloco, item: ItemAtualizar): { campos: CamposConteudo; igno
     else if (chave === 'titulo') campos.titulo = limpar(String(valor), L.frame)
     else campos[chave] = valor
   }
+  // a letra vira a escala do tipo (e, se o tamanho mudou junto, sobre ele)
+  if (item.letra !== undefined) Object.assign(campos, camposDaLetra((campos.tamanho ? { ...b, tamanho: campos.tamanho } : b) as Bloco, item.letra), item.negrito === undefined ? {} : { negrito: item.negrito })
+  if (b.tipo === 'frame') delete campos.negrito
   return { campos: campos as CamposConteudo, ignorados }
 }
 
@@ -108,6 +116,8 @@ export function planejarAtualizacao(doc: DocumentoBlocos, quadroId: string, iten
     }
     plano.linhas.push(plano.mapa.at(-1) === i ? null : `${item.id}: nada para mudar${ignorados.length > 0 ? ` (o ${b.tipo} não tem ${ignorados.join(', ')})` : ''}.`)
   })
+  // seta presa pelo "organizar" volta a escolher o lado quando um bloco dela muda de lugar
+  plano.ops.push(...opsSoltarSetas(doc, plano.ops.flatMap((o) => (o.op === 'mover' ? o.caixas.map((c) => c.id) : []))))
   return { ok: true, ...plano }
 }
 

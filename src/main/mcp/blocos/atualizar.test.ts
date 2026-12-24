@@ -115,3 +115,14 @@ describe('planejarAtualizacao: alinhar (T43.1)', () => {
     ])
   })
 })
+
+describe('Fatia 53', () => {
+  it('muda letra, negrito e etiquetas', () => {
+    const { depois } = rodar([{ id: 'b_meu', rev: 3, letra: 28, negrito: true, etiquetas: ['feito'] }])
+    expect(depois.blocos[0]).toMatchObject({ escala: 2, negrito: true, etiquetas: ['feito'], rev: 4 })
+  })
+  it('bloco que o usuario travou e recusado', () => {
+    const travado = { ...DOC, blocos: DOC.blocos.map((b) => (b.id === 'b_meu' ? { ...b, travado: true } : b)) }
+    expect(rodar([{ id: 'b_meu', rev: 3, texto: 'x' }], travado).texto).toContain('o usuário travou')
+  })
+})

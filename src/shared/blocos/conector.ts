@@ -1,6 +1,25 @@
 // Conector padrao e linha repetida (T39.4, movidos para o shared na T40.1): a tela usa no gesto e o main ao ligar
 // o bloco ao agente que ele abriu. Puro.
-import type { Conector, Ponta, PontaLivre, PontaPresa } from '../blocos'
+import type { Conector, DesenhoPonta, Ponta, PontaLivre, PontaPresa } from '../blocos'
+
+/** Bola, losango e traco marcam a ponta, mas nao dizem para onde a seta vai (Fatia 53). */
+const aponta = (d: DesenhoPonta | undefined): boolean => d === undefined || d === 'seta' || d === 'aberta'
+
+/** Para onde a seta aponta, para quem a le (o agente, o "Organizar", o ramo guardado). */
+export function sentido(c: Pick<Conector, 'setas' | 'pontaDe' | 'pontaPara'>): Conector['setas'] {
+  const inicio = (c.setas === 'inicio' || c.setas === 'ambas') && aponta(c.pontaDe)
+  const fim = (c.setas === 'fim' || c.setas === 'ambas') && aponta(c.pontaPara)
+  if (inicio && fim) return 'ambas'
+  if (inicio) return 'inicio'
+  if (fim) return 'fim'
+  return c.setas === 'ambas' ? 'nenhuma' : c.setas
+}
+
+/** Os dois blocos de uma seta, na ordem em que ela se le; null se uma ponta e terminal ou esta solta. */
+export function deParaBlocos(c: Conector): { de: string; para: string } | null {
+  if (c.de.tipo !== 'bloco' || c.para.tipo !== 'bloco') return null
+  return sentido(c) === 'inicio' ? { de: c.para.id, para: c.de.id } : { de: c.de.id, para: c.para.id }
+}
 
 export const presa = (p: Ponta): p is PontaPresa => p.tipo !== 'livre'
 
@@ -54,5 +73,7 @@ export function religado(c: Conector, novas: { de?: Ponta; para?: Ponta }): Cone
   const de = novas.de ? copiaDaPonta(novas.de) : c.de
   const para = novas.para ? copiaDaPonta(novas.para) : c.para
   const mudou = !mesmoAlvo(de, c.de) || !mesmoAlvo(para, c.para)
-  return { ...c, de, para, origem: mudou ? { de: 'usuario' } : c.origem }
+  // presa a mao, a seta deixa de ser a do "Organizar" (Fatia 53)
+  const { auto: _auto, ...resto } = c
+  return { ...resto, de, para, origem: mudou ? { de: 'usuario' } : c.origem }
 }

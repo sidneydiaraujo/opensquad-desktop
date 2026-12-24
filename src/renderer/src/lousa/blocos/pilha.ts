@@ -22,7 +22,10 @@ export const MAX_PASSOS = 100
 /** Edicoes com a mesma chave a menos disto do topo viram um passo so. */
 export const JUNTAR_MS = 2000
 
-const revsDe = (ops: Op[]): Record<string, number> => Object.fromEntries(ops.flatMap((o) => (o.op === 'atualizar' ? [[o.id, o.revBase]] : [])))
+/** As ops que so valem para uma versao do bloco (trocar o tipo tambem, Fatia 53). */
+const temRev = (o: Op): o is Extract<Op, { op: 'atualizar' | 'virar' }> => o.op === 'atualizar' || o.op === 'virar'
+
+const revsDe = (ops: Op[]): Record<string, number> => Object.fromEntries(ops.flatMap((o) => (temRev(o) ? [[o.id, o.revBase]] : [])))
 
 /**
  * Desfazer (ou refazer) tambem sobe o rev do bloco. O passo vizinho da pilha esperava o rev de antes; se era
@@ -30,7 +33,7 @@ const revsDe = (ops: Op[]): Record<string, number> => Object.fromEntries(ops.fla
  * recusa continua valendo.
  */
 function acompanharRev(ops: Op[], esperava: Record<string, number>, agora: Record<string, number>): Op[] {
-  return ops.map((o) => (o.op === 'atualizar' && agora[o.id] !== undefined && o.revBase === esperava[o.id] ? { ...o, revBase: agora[o.id]! } : o))
+  return ops.map((o) => (temRev(o) && agora[o.id] !== undefined && o.revBase === esperava[o.id] ? { ...o, revBase: agora[o.id]! } : o))
 }
 
 /** O `desfazer` do primeiro passo com o revBase do ultimo (o bloco subiu de rev a cada salvamento). */
