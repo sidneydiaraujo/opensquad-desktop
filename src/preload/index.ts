@@ -3,7 +3,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { Op } from '../shared/blocos/ops'
 import { IPC, type LousaApi } from '../shared/ipc'
-import { IPC_BLOCOS_ENVIAR } from '../shared/ipcBlocos'
+import { IPC_BLOCOS_COPIAR_IMAGEM, IPC_BLOCOS_ENVIAR } from '../shared/ipcBlocos'
 import { IPC_CODEX } from '../shared/ipcCodex'
 import { IPC_KANBAN } from '../shared/ipcKanban'
 import { IPC_PREPARO, type FasePreparo } from '../shared/preparo'
@@ -89,6 +89,7 @@ const api: LousaApi = {
     aplicar: (ops) => ipcRenderer.invoke(IPC.blocosAplicar, { ops }),
     aoMudar: (cb) => inscrever<{ ops: Op[] }>(IPC.blocosMudou, (p) => cb(p.ops)),
     enviar: (blocoIds, quadroIds, pedido) => ipcRenderer.invoke(IPC_BLOCOS_ENVIAR, { blocoIds, quadroIds, pedido }),
+    copiarImagem: (png) => ipcRenderer.invoke(IPC_BLOCOS_COPIAR_IMAGEM, { png }),
   },
   preferencias: {
     ler: () => ipcRenderer.invoke(IPC.preferenciasLer),

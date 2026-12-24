@@ -1,6 +1,6 @@
 // O que o menu da linha (T39.5) manda ao main e quais linhas estao selecionadas. Puro: so dados, sem React.
 import type { EdgeChange } from '@xyflow/react'
-import { LIMITES_BLOCOS, type Conector } from '../../../../shared/blocos'
+import { LIMITES_BLOCOS, type Conector, type DesenhoPonta } from '../../../../shared/blocos'
 import type { CamposConector, Op } from '../../../../shared/blocos/ops'
 
 export const ESTILOS: ReadonlyArray<{ valor: Conector['estilo']; nome: string }> = [
@@ -9,12 +9,28 @@ export const ESTILOS: ReadonlyArray<{ valor: Conector['estilo']; nome: string }>
   { valor: 'cotovelo', nome: 'Cotovelo' },
 ]
 
-export const SETAS: ReadonlyArray<{ valor: Conector['setas']; nome: string }> = [
+export type Ponta = DesenhoPonta | 'nenhuma'
+export const PONTAS: ReadonlyArray<{ valor: Ponta; nome: string }> = [
   { valor: 'nenhuma', nome: 'Nenhuma' },
-  { valor: 'fim', nome: 'Fim' },
-  { valor: 'inicio', nome: 'Início' },
-  { valor: 'ambas', nome: 'As duas' },
+  { valor: 'seta', nome: 'Seta' },
+  { valor: 'aberta', nome: 'Seta aberta' },
+  { valor: 'bola', nome: 'Bolinha' },
+  { valor: 'losango', nome: 'Losango' },
+  { valor: 'traco', nome: 'Traço' },
 ]
+
+type Qual = 'de' | 'para'
+const tem = (c: Conector, qual: Qual): boolean => c.setas === 'ambas' || c.setas === (qual === 'de' ? 'inicio' : 'fim')
+
+/** A ponta de um lado da seta, como o menu a mostra (Fatia 53). */
+export const pontaDaSeta = (c: Conector, qual: Qual): Ponta => (tem(c, qual) ? ((qual === 'de' ? c.pontaDe : c.pontaPara) ?? 'seta') : 'nenhuma')
+
+/** Trocar um lado sem mexer no outro. */
+export function camposDaPonta(c: Conector, qual: Qual, ponta: Ponta): CamposConector {
+  const [de, para] = [qual === 'de' ? ponta !== 'nenhuma' : tem(c, 'de'), qual === 'para' ? ponta !== 'nenhuma' : tem(c, 'para')]
+  const setas = de && para ? 'ambas' : de ? 'inicio' : para ? 'fim' : 'nenhuma'
+  return ponta === 'nenhuma' ? { setas } : { setas, [qual === 'de' ? 'pontaDe' : 'pontaPara']: ponta }
+}
 
 export const ESPESSURAS_MENU: ReadonlyArray<{ valor: NonNullable<Conector['espessura']>; nome: string }> = [
   { valor: 'fina', nome: 'Fina' },
@@ -48,6 +64,7 @@ export function ajusteDoMenu(c: Conector, campos: CamposConector): Op | null {
     if (valor !== undefined && valor !== c[chave]) muda[chave] = valor
   }
   if (campos.espessura !== undefined && campos.espessura !== (c.espessura ?? 'media')) muda.espessura = campos.espessura
+  for (const ponta of ['pontaDe', 'pontaPara'] as const) if (campos[ponta] !== undefined && campos[ponta] !== (c[ponta] ?? 'seta')) muda[ponta] = campos[ponta]
   if (campos.letra !== undefined && campos.letra !== (c.letra ?? 'p')) muda.letra = campos.letra
   if (campos.dobra === null && c.dobra) muda.dobra = null
   if (campos.rotulo !== undefined) {

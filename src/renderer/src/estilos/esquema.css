@@ -1,0 +1,278 @@
+/* Ferramentas do esquema (Fatia 53): o que aparece em volta dos blocos e por cima da lousa. */
+
+/* ---- em volta do bloco ---- */
+.bloco-fichas {
+  position: absolute;
+  bottom: -13px;
+  left: 8px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.bloco-ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  font: 600 10px var(--f-corpo);
+  color: var(--tinta);
+  white-space: nowrap;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-pilula);
+}
+.bloco-ficha i { width: 6px; height: 6px; border-radius: 50%; }
+
+.bloco-tranca {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  color: var(--tinta-2);
+  pointer-events: auto;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: 50%;
+}
+.react-flow__node.bloco-travado { cursor: default; }
+.react-flow__node.bloco-travado.selected { outline: 1.5px dashed var(--tinta-3); outline-offset: 4px; }
+
+/* o botao do ramo: some ate o mouse passar; recolhido, o numero fica sempre a vista */
+/* na borda de baixo, a direita: as setas (que ficam por cima dos blocos) saem dos meios dos lados e tomariam o clique */
+.bloco-ramo {
+  position: absolute;
+  right: 18px;
+  bottom: -13px;
+  z-index: 5;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  font: 700 11px/1 var(--f-corpo);
+  color: var(--tinta-2);
+  /* sempre clicavel: o mouse em cima dele ja o mostra (e parte do bloco) */
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--r-pilula);
+  opacity: 0;
+  scale: var(--contra-zoom, 1);
+  transform-origin: right center;
+}
+.bloco-ramo::before { position: absolute; inset: -6px; content: ''; }
+.react-flow__node:hover > .bloco-ramo,
+.bloco-ramo.fechado,
+.bloco-ramo:focus-visible { opacity: 1; }
+.bloco-ramo:hover { color: var(--tinta); border-color: var(--marca); }
+.bloco-ramo.fechado { color: var(--marca-tx); background: var(--marca); border-color: transparent; }
+.bloco-ramo:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+
+/* os blocos deslizam ate o lugar novo; as setas somem no caminho porque ja nascem no destino */
+[data-deslizando] .react-flow__node-bloco:not(.dragging) { transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1); }
+[data-deslizando] :is(.react-flow__edges, .react-flow__edgelabel-renderer) { opacity: 0.15; }
+
+:root[data-pincel] .react-flow, :root[data-pincel] .react-flow * { cursor: crosshair !important; }
+
+/* o "+" no meio da seta */
+.mais-na-seta {
+  position: absolute;
+  z-index: 1200;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font: 600 18px/20px var(--f-corpo);
+  color: var(--marca-tx);
+  pointer-events: all;
+  cursor: pointer;
+  background: var(--marca);
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+}
+.mais-na-seta:hover { background: var(--marca-hover); }
+
+/* ---- por cima da lousa ---- */
+.escolha-aviso,
+.busca-lousa,
+.palco-lousa {
+  position: fixed;
+  left: 50%;
+  z-index: 34;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  box-shadow: var(--sombra-2);
+}
+.escolha-aviso {
+  bottom: 22px;
+  min-height: 44px;
+  padding: 6px 8px 6px 16px;
+  font-size: 13px;
+  color: var(--chao);
+  background: var(--tinta);
+}
+.escolha-aviso button {
+  height: 30px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--chao) 18%, transparent);
+  border: 0;
+  border-radius: var(--raio);
+}
+.escolha-aviso button:hover { background: color-mix(in srgb, var(--chao) 30%, transparent); }
+
+.busca-lousa {
+  top: 66px;
+  gap: 4px;
+  height: 44px;
+  padding: 0 6px 0 14px;
+  color: var(--tinta-2);
+  background: var(--papel);
+}
+.busca-lousa input { width: 220px; font: 14px var(--f-corpo); color: var(--tinta); background: none; border: 0; outline: 0; }
+.busca-lousa output { min-width: 48px; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.busca-lousa button,
+.palco-lousa button {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  font: inherit;
+  color: var(--tinta-2);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+}
+.busca-lousa button:hover, .palco-lousa button:hover:not(:disabled) { color: var(--tinta); background: var(--papel-2); }
+.busca-lousa button svg.vira { rotate: 180deg; }
+
+/* ---- janelas ---- */
+.janela-esquema-fundo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgb(20 20 25 / 45%); }
+.janela-esquema {
+  width: min(520px, 92vw);
+  max-height: 90vh;
+  padding: 22px 24px;
+  overflow: auto;
+  box-sizing: border-box;
+  color: var(--tinta);
+  background: var(--papel);
+  border-radius: 20px;
+  box-shadow: var(--sombra-2);
+}
+.janela-esquema.larga { width: min(860px, 92vw); }
+.janela-esquema.atalhos { width: min(760px, 92vw); }
+.janela-esquema h2 { margin: 0; font: 600 20px var(--f-titulo); }
+.janela-esquema p { margin: 4px 0 12px; font-size: 13px; color: var(--tinta-2); }
+.janela-esquema textarea {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  font: 14px/1.5 var(--f-corpo);
+  color: inherit;
+  background: var(--papel-2);
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  resize: vertical;
+}
+.janela-esquema footer { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 16px; }
+.janela-esquema footer span { margin-right: auto; font-size: 12px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.janela-esquema footer button {
+  height: 38px;
+  padding: 0 16px;
+  font: 600 13px var(--f-corpo);
+  color: var(--tinta);
+  cursor: pointer;
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+}
+.janela-esquema footer button:hover { background: var(--papel-3); }
+.janela-esquema footer button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--marca); }
+.janela-esquema footer button.principal { color: var(--marca-tx); background: var(--marca); border-color: transparent; }
+.janela-esquema footer button.principal:hover { background: var(--marca-hover); }
+.janela-esquema footer button:disabled { cursor: default; opacity: 0.5; }
+.janela-esquema :is(button, textarea):focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+
+.lista-jeitos { display: grid; gap: 6px; }
+.lista-jeitos button {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  font: 14px var(--f-corpo);
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+}
+.lista-jeitos button:hover { border-color: var(--marca); }
+.lista-jeitos span { font-size: 12px; color: var(--tinta-2); }
+
+.imagem-previa { margin-top: 14px; padding: 16px; background: repeating-conic-gradient(var(--papel-3) 0 25%, var(--papel-2) 0 50%) 0 0 / 20px 20px; border-radius: 12px; }
+.imagem-previa canvas { display: block; max-width: 100%; max-height: 52vh; margin: auto; }
+
+.atalhos-colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 14px; }
+.atalhos-colunas dl { margin: 0; }
+.atalhos-colunas dt { margin-bottom: 8px; font-weight: 600; }
+.atalhos-colunas dd { margin: 0 0 9px; font-size: 13px; }
+.atalhos-colunas kbd,
+.barra-menu kbd {
+  padding: 1px 6px;
+  font: 600 11px var(--f-corpo);
+  color: var(--tinta-2);
+  background: var(--papel);
+  border: 1px solid var(--linha-forte);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+/* ---- apresentar: a lousa ocupa a janela inteira e so o frame da vez aparece ---- */
+:root[data-apresentando] .lousa { position: fixed; inset: 0; z-index: 50; background: var(--chao); }
+:root[data-apresentando] :is(.react-flow__panel, .react-flow__minimap, .minimapa, .minimapa-bolinha, .react-flow__node-toolbar, .bolinha-bloco, .bloco-ramo, .bloco-frame-titulo, .envio, .lousa-aviso, .lotes-avisos) { display: none !important; }
+/* apresentando, o mouse nao mexe na lousa: so nos botoes do palco */
+.palco-vidro { position: fixed; inset: 0; z-index: 54; }
+.palco-moldura { position: absolute; z-index: 1300; pointer-events: none; box-shadow: 0 0 0 99999px var(--chao); }
+.palco-lousa { bottom: 18px; z-index: 55; height: 48px; padding: 0 8px 0 18px; color: var(--tinta); background: var(--papel); }
+.palco-lousa strong { max-width: 40vw; overflow: hidden; font: 600 15px var(--f-titulo); text-overflow: ellipsis; white-space: nowrap; }
+.palco-lousa span { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.palco-lousa button:disabled { cursor: default; opacity: 0.3; }
+.palco-lousa button.sair { padding: 0 12px; font-size: 13px; font-weight: 600; }
+
+/* ---- barra da selecao ---- */
+.barra-botao.barra-larga { gap: 6px; padding: 0 10px; font-size: 13px; }
+.barra-travado { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 13px; }
+.barra-menu p { grid-column: 1 / -1; margin: 0; padding: 6px 8px 2px; font-size: 12px; color: var(--tinta-2); }
+.barra-menu button.linha { grid-column: 1 / -1; justify-content: flex-start; gap: 8px; width: auto; height: 32px; padding: 0 8px; font-size: 13px; color: var(--tinta); white-space: nowrap; }
+.barra-menu button.linha > :last-child:is(kbd, .marcado) { margin-left: auto; }
+.barra-menu button.linha.atual { background: color-mix(in srgb, var(--marca) 14%, transparent); }
+.barra-menu-organizar { left: auto; right: -80px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; width: 262px; }
+.barra-menu-organizar button:not(.linha) { height: 32px; }
+.barra-menu-virar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 220px; }
+.barra-menu-virar button { height: 34px; font-size: 13px; color: var(--tinta); }
+.barra-menu-virar button.meia { grid-column: span 2; gap: 8px; }
+.barra-menu-virar button.atual { box-shadow: inset 0 0 0 1px var(--marca); }
+.barra-menu-etiquetas { display: flex; flex-direction: column; width: 150px; }
+.barra-menu-etiquetas i { width: 9px; height: 9px; border-radius: 50%; }
+.barra-menu-mais.barra-menu { min-width: 262px; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-deslizando] .react-flow__node-bloco:not(.dragging) { transition: none; }
+}
+

@@ -14,6 +14,10 @@ export interface RespostaAplicar {
 /** Mandar blocos ao agente (F4, T40.2). */
 export const IPC_BLOCOS_ENVIAR = 'blocos:enviar'
 
+/** PNG de um frame para a area de transferencia do Windows (Fatia 53): a tela nao tem permissao de escrever imagem nela. */
+export const IPC_BLOCOS_COPIAR_IMAGEM = 'blocos:copiarImagem'
+export const MAIOR_PNG = 60_000_000
+
 export interface RespostaEnviar {
   /** Quadros que receberam (ou que vao receber quando pararem, no Claude). */
   enviados: string[]
@@ -31,4 +35,6 @@ export interface ApiBlocos {
   aoMudar(cb: (ops: Op[]) => void): () => void
   /** Manda a selecao (ids de bloco) aos agentes (ids de quadro), com a frase do usuario. O main monta o texto. */
   enviar(blocoIds: string[], quadroIds: string[], pedido?: string): Promise<RespostaEnviar>
+  /** false = o main nao reconheceu a imagem. */
+  copiarImagem(png: Uint8Array): Promise<boolean>
 }

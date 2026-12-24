@@ -1,9 +1,10 @@
+import { clipboard, nativeImage } from 'electron'
 import { z } from 'zod'
 import type { DocumentoBlocos } from '../../shared/blocos'
 import type { Op } from '../../shared/blocos/ops'
 import { MAIOR_PEDIDO } from '../../shared/blocos/contexto'
 import { IPC } from '../../shared/ipc'
-import { IPC_BLOCOS_ENVIAR, type RespostaAplicar } from '../../shared/ipcBlocos'
+import { IPC_BLOCOS_COPIAR_IMAGEM, IPC_BLOCOS_ENVIAR, MAIOR_PNG, type RespostaAplicar } from '../../shared/ipcBlocos'
 import type { Nota, Quadro } from '../../shared/model'
 import { discoReal } from '../blocos/arquivo'
 import { ligarBlocoAoAgente } from '../blocos/abrir'
@@ -59,6 +60,13 @@ export function registrarHandlersBlocos(
   handle(IPC_BLOCOS_ENVIAR, SchemaEnviar, async (pedido) => {
     await carga
     return enviarBlocos({ ...envio, doc: () => servico.listar().doc }, pedido)
+  })
+  // so escreve, e so imagem: nada da area de transferencia volta para a tela por aqui
+  handle(IPC_BLOCOS_COPIAR_IMAGEM, z.object({ png: z.instanceof(Uint8Array).refine((p) => p.byteLength <= MAIOR_PNG) }), ({ png }) => {
+    const imagem = nativeImage.createFromBuffer(Buffer.from(png))
+    if (imagem.isEmpty()) return false
+    clipboard.writeImage(imagem)
+    return true
   })
   // quadro tirado antes de o arquivo terminar de ler: o carregar ja limpa no fim
   const limparQuadros = (): void => void carga.then(() => servico.limparQuadros())

@@ -1,12 +1,11 @@
 /*
- * Grupos de controles da barra da selecao (T38.5, F15b): cor (e borda), forma, "T" das fontes e o "..." com o que nao cabe na barra. Cada um abre o seu popover embaixo do botao.
+ * Grupos de controles da barra da selecao (T38.5, F15b): cor (e borda) e "T" das fontes. O tipo do bloco e o "..." estao em esquema/BarraEsquema.tsx. Cada um abre o seu popover embaixo do botao.
  */
 import type { JSX } from 'react'
-import { FORMAS } from '../../../../shared/blocos'
 import { Icone } from '../../componentes/Icone'
-import { NOME_FONTE, NOME_FORMA, ORDEM_FONTES, corDaTecla } from './barra'
+import { NOME_FONTE, ORDEM_FONTES, corDaTecla } from './barra'
 import { GradeAlinhar, IconeAlinhar } from './GradeAlinhar'
-import { Bolinha, Controle, IconeForma, itensCor, MenuBarra, type Grupo } from './BarraPecas'
+import { Bolinha, Controle, itensCor, MenuBarra, type Grupo } from './BarraPecas'
 
 /** Cor do bloco e, nas formas, cor da borda (anel). Teclas 1..9 e 0 com a fileira aberta. */
 export function GrupoCores({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Element {
@@ -48,27 +47,6 @@ export function GrupoCores({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
   )
 }
 
-export function GrupoForma({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Element | null {
-  const formas = r.formas
-  if (!formas) return null
-  const itens = FORMAS.map((f) => ({
-    chave: f,
-    rotulo: NOME_FORMA[f],
-    atual: formas.length === 1 && formas[0] === f,
-    conteudo: <IconeForma forma={f} tamanho={32} />,
-    escolher: () => mudar({ forma: f }),
-  }))
-  return (
-    <span data-menu="forma">
-      <Controle nome="forma" titulo="Forma" aberto={aberto} abrir={abrir}
-        menu={<MenuBarra classe="barra-menu-formas" itens={itens} fechar={fechar} />}
-      >
-        <IconeForma forma={formas[0] ?? 'retangulo'} />
-      </Controle>
-    </span>
-  )
-}
-
 /** "T": abre o menu das fontes (nome escrito na propria fonte). Depois, a posicao do texto (o tamanho esta em BarraLetra.tsx). */
 export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Element {
   const unica = <T,>(v: T[] | null): T | null => (v?.length === 1 ? (v[0] ?? null) : null)
@@ -104,28 +82,5 @@ export function GrupoTexto({ r, aberto, abrir, fechar, mudar }: Grupo): JSX.Elem
         </span>
       )}
     </>
-  )
-}
-
-/** "...": o que nao cabe na barra (ordem de empilhar). Cada item e uma acao da selecao, sem perder nenhuma. */
-export function GrupoMais({ aberto, abrir, fechar, frente, tras }: Pick<Grupo, 'aberto' | 'abrir' | 'fechar'> & { frente(): void; tras(): void }): JSX.Element {
-  const itens = [
-    { chave: 'frente', rotulo: 'Trazer para a frente', icone: 'frente' as const, escolher: frente },
-    { chave: 'tras', rotulo: 'Mandar para trás', icone: 'tras' as const, escolher: tras },
-  ].map((i) => ({
-    chave: i.chave,
-    rotulo: i.rotulo,
-    atual: false,
-    conteudo: (<><Icone nome={i.icone} /><span>{i.rotulo}</span></>),
-    escolher: i.escolher,
-  }))
-  return (
-    <span data-menu="mais">
-      <Controle nome="mais" titulo="Mais ações" aberto={aberto} abrir={abrir}
-        menu={<MenuBarra classe="barra-menu-mais" itens={itens} fechar={fechar} />}
-      >
-        <Icone nome="mais-h" />
-      </Controle>
-    </span>
   )
 }

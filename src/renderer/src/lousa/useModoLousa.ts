@@ -25,12 +25,20 @@ export function useModoLousa(): ModoDaLousa {
   const [modo, setModo] = useState<ModoLousa>('mover')
   const [armada, setArmada] = useState<FerramentaDeDesenho | null>(null)
   const alternar = useCallback(() => setModo(outroModo), [])
-  useTeclasLousa({ alternarModo: alternar })
   const definir = useCallback((m: ModoLousa) => {
     setArmada(null)
     setModo(m)
   }, [])
   const armar = useCallback((t: FerramentaDeDesenho | null) => setArmada((atual) => (t === atual ? null : t)), [])
+  // uma letra por ferramenta (Fatia 53); a mesma letra de novo larga
+  useTeclasLousa({
+    alternarModo: alternar,
+    armarSticky: () => armar('sticky'),
+    armarTexto: () => armar('texto'),
+    armarForma: () => armar('forma'),
+    armarSeta: () => armar('seta'),
+    armarFrame: () => armar('frame'),
+  })
   const classe = armada ? `modo-${modo} desenhando` : `modo-${modo}`
   return { modo, flow: propsDoModo(modo), classe, definir, armada, armar }
 }

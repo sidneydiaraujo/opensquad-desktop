@@ -8,8 +8,8 @@ import { fimDoConector } from '../despachoLinha'
 import type { NoLousa } from '../nos'
 import { acenderAlvo, motivoDoNao, noSobPonteiro } from './alvoDaSeta'
 import { marcarRecemCriado } from './recemCriados'
-import { conectorPadrao, jaLigados } from '../../../../shared/blocos/conector'
-import { opsStickyLigado, TEXTO_JA_LIGADOS } from './novoConector'
+import type { Ligar } from '../esquema/ligar'
+import { opsStickyLigado } from './novoConector'
 import type { Enviar } from './useDesfazer'
 
 interface Deps {
@@ -17,6 +17,8 @@ interface Deps {
   docRef: RefObject<DocumentoBlocos>
   enviar: Enviar
   avisar(texto: string): void
+  /** Cria a seta, ou pergunta quando ja existe uma ali (Fatia 53). */
+  ligar: Ligar
 }
 
 export interface GestoConector {
@@ -32,7 +34,7 @@ const pontoDo = (e: MouseEvent | TouchEvent): Posicao => {
 const pontaDoTipo = (tipo: string | undefined, id: string): Ponta | null =>
   tipo === 'bloco' || tipo === 'quadro' ? { tipo, id } : null
 
-export function useGestoConector({ instancia, docRef, enviar, avisar }: Deps): GestoConector {
+export function useGestoConector({ instancia, docRef, enviar, avisar, ligar }: Deps): GestoConector {
   const inicio = useRef<{ ponto: Posicao; de: Ponta } | null>(null)
   // o destino acende enquanto o mouse passa por cima (Fatia 49)
   const seguir = useCallback((e: PointerEvent) => {
@@ -71,11 +73,9 @@ export function useGestoConector({ instancia, docRef, enviar, avisar }: Deps): G
         void enviar(opsStickyLigado(docRef.current, comeco.de, fim.ponto, { bloco, conector: novoIdBloco() }))
         return
       }
-      if (fim.faz !== 'ligar') return
-      if (jaLigados(docRef.current.conectores, comeco.de, fim.para)) return avisar(TEXTO_JA_LIGADOS)
-      void enviar([{ op: 'ligar', conector: conectorPadrao(novoIdBloco(), comeco.de, fim.para) }])
+      if (fim.faz === 'ligar') ligar(comeco.de, fim.para)
     },
-    [instancia, docRef, enviar, avisar, seguir],
+    [instancia, docRef, enviar, avisar, ligar, seguir],
   )
 
   return useMemo(() => ({ onConnectStart, onConnectEnd }), [onConnectStart, onConnectEnd])

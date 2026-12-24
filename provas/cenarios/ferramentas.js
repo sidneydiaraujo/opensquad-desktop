@@ -176,13 +176,13 @@
   r.ok =
     r.erros.length === 0 &&
     r.largura === 48 && r.distanciaDaBorda <= 16 && Math.abs(r.topo - 74) <= 2 && r.botoesDeGaveta === 'quadros,historico,arquivos' && !r.encostaNoZoom && !r.encostaNoMinimapa &&
-    r.botoes.join() === 'novo-quadro,selecionar,mover,sticky,texto,forma,seta,frame,templates,desfazer,refazer' && r.tracos === 3 &&
+    r.botoes.join() === 'novo-quadro,selecionar,mover,sticky,texto,forma,seta,frame,templates,lista,desfazer,refazer,procurar,atalhos' && r.tracos === 3 &&
     r.acesos.join() === 'mover' && r.botoesDoZoom === 3 &&
     r.criados.every((c) => c.veio === c.tipo && c.armou && c.erro >= 0 && c.erro <= 2 && c.desarmou && c.emEdicao) &&
     r.criados.filter((c) => c.tipo !== 'texto').every((c) => c.previa) &&
     r.escCancela && r.botaoDesarma && r.naoCriou && r.acesoDepois === 'mover' &&
     r.desfez && r.saiuOFrame && r.refez && r.painel && r.fechou &&
-    r.dica.texto === '"Sticky: clique ou arraste na lousa"' && r.dica.opacidade === '1' &&
+    r.dica.texto === '"Sticky (N): clique ou arraste na lousa"' && r.dica.opacidade === '1' &&
     r.novoQuadroDica === 'Novo quadro (ou dois cliques na lousa)' && r.novoQuadroNaoAcende && r.novoQuadroAbriu && r.novoQuadroFechou
   return r
 })()

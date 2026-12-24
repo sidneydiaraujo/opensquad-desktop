@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { useCallback, useMemo, useRef, type RefObject } from 'react'
+import { opsSoltarSetas } from '../../../../shared/blocos/arranjo'
+import { comRamos, guardadosPor } from '../../../../shared/blocos/ramos'
+import { oQueColar } from '../esquema/colagem'
+import { janela } from '../esquema/janelas'
 import { LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
 import type { Posicao } from '../../../../shared/model'
@@ -12,10 +16,9 @@ import { opsDasPontasNoFrame } from './setaLivre'
 import type { Enviar } from './useDesfazer'
 
 interface Opcoes {
-  nos: NoLousa[]
   nosRef: RefObject<NoLousa[]>
   docRef: RefObject<DocumentoBlocos>
-  setNos: Dispatch<SetStateAction<NoLousa[]>>
+  escolherAoChegar(ids: string[]): void
   enviar: Enviar
   avisar(texto: string): void
   /** Linhas selecionadas (T39.5): o Delete apaga as de conector junto com os blocos. */
@@ -41,26 +44,35 @@ export interface AcoesSelecao {
   abrirAgente?(blocoId: string): void
 }
 
+/** A letra que se ve agora: no bloco que encolhe a letra, ela e menor que a gravada. */
+function letraNaTela(b: Bloco): number {
+  const el = 'caber' in b && b.caber ? document.querySelector(`.react-flow__node[data-id="${CSS.escape(b.id)}"] .bloco-texto`) : null
+  return el ? Math.round(parseFloat(getComputedStyle(el).fontSize)) : letraDoBloco(b)
+}
+
+/** Escolher a letra na mao desliga o "encolher ate caber". */
+const comLetra = (b: Bloco, px: number): CamposConteudo => ({ ...camposDaLetra(b, px), ...('caber' in b && b.caber ? { caber: false } : {}) })
+
+/** Copiar um bloco recolhido copia tambem o ramo que ele guarda. */
+function comGuardados(doc: DocumentoBlocos, blocos: Bloco[]): Bloco[] {
+  const guardados = guardadosPor(doc)
+  const ids = new Set(blocos.flatMap((b) => [b.id, ...(guardados.get(b.id) ?? [])]))
+  return doc.blocos.filter((b) => ids.has(b.id))
+}
+
+const TRAVADO = 'Travado não apaga. Destrave antes, com Ctrl+Shift+L.'
 const MUITOS = `Dá para colar até ${LIMITES_BLOCOS.opsPorChamada} blocos e ligações de uma vez`
 
 /** Acoes sobre os blocos selecionados (T38.4). Cada acao e uma chamada `aplicar` = um passo de desfazer.
  * A area de copia e a memoria da sessao (nao a area de transferencia do Windows). */
-export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, arestasSelecionadas }: Opcoes): AcoesSelecao {
-  const area = useRef<{ blocos: Bloco[]; conectores: Conector[]; soltas: ReadonlySet<string>; vez: number } | null>(null)
-  // depois de colar ou duplicar, a selecao passa para as copias quando elas chegarem do main
-  const aSelecionar = useRef<Set<string> | null>(null)
-
-  useEffect(() => {
-    const ids = aSelecionar.current
-    if (!ids || !nos.some((n) => ids.has(n.id))) return
-    aSelecionar.current = null
-    setNos((atuais) => atuais.map((n) => (ids.has(n.id) === !!n.selected ? n : { ...n, selected: ids.has(n.id) })))
-  }, [nos, setNos])
+export function useSelecaoBlocos({ nosRef, docRef, escolherAoChegar, enviar, avisar, arestasSelecionadas }: Opcoes): AcoesSelecao {
+  const area = useRef<{ blocos: Bloco[]; conectores: Conector[]; soltas: ReadonlySet<string>; vez: number; texto: string } | null>(null)
 
   const selecionados = useCallback((): Bloco[] => {
     const ids = new Set(nosRef.current.filter((n) => n.selected && n.type === 'bloco').map((n) => n.id))
     return docRef.current.blocos.filter((b) => ids.has(b.id))
   }, [nosRef, docRef])
+  const livres = useCallback(() => selecionados().filter((b) => !b.travado), [selecionados])
 
   const setasEscolhidas = useCallback(() => new Set(arestasSelecionadas().map((a) => a.id)), [arestasSelecionadas])
 
@@ -71,35 +83,43 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
       const ops = opsCriar(copia)
       if (ops.length > LIMITES_BLOCOS.opsPorChamada) return avisar(MUITOS)
       if (ops.length === 0) return
-      aSelecionar.current = new Set(copia.blocos.map((b) => b.id))
+      escolherAoChegar(copia.blocos.map((b) => b.id))
       void enviar(ops)
     },
-    [docRef, enviar, avisar],
+    [docRef, enviar, avisar, escolherAoChegar],
   )
 
   const apagar = useCallback(() => {
-    const plano = planoApagar(nosRef.current.filter((n) => n.selected), arestasSelecionadas())
-    if (!plano) return
+    const presos = new Set(selecionados().filter((b) => b.travado).map((b) => b.id))
+    const plano = planoApagar(nosRef.current.filter((n) => n.selected && !presos.has(n.id)), arestasSelecionadas())
+    if (!plano) return presos.size > 0 ? avisar(TRAVADO) : undefined
     void enviar(opsApagar(plano)).then((r) => {
       if (r && r.inversas.length > 0) avisar(plano.aviso)
     })
-  }, [nosRef, enviar, avisar, arestasSelecionadas])
+  }, [nosRef, enviar, avisar, arestasSelecionadas, selecionados])
 
   const copiar = useCallback(() => {
-    const blocos = selecionados()
+    const blocos = comGuardados(docRef.current, selecionados())
     const soltas = setasEscolhidas()
-    if (blocos.length > 0 || soltas.size > 0) area.current = { blocos, conectores: docRef.current.conectores, soltas, vez: 0 }
+    if (blocos.length === 0 && soltas.size === 0) return
+    const copia = { blocos, conectores: docRef.current.conectores, soltas, vez: 0, texto: '' }
+    area.current = copia
+    void window.lousa.app.colar().then((t) => (copia.texto = t))
   }, [selecionados, docRef, setasEscolhidas])
 
   const colar = useCallback(() => {
-    const a = area.current
-    if (!a) return
-    a.vez += 1
-    criarCopias(a.blocos, a.conectores, a.vez, a.soltas)
+    void window.lousa.app.colar().then((texto) => {
+      const a = area.current
+      const que = oQueColar(texto, a?.texto ?? null)
+      if (que === 'lista') return janela.por({ qual: 'lista', texto })
+      if (que !== 'blocos' || !a) return
+      a.vez += 1
+      criarCopias(a.blocos, a.conectores, a.vez, a.soltas)
+    })
   }, [criarCopias])
 
   const duplicar = useCallback(() => {
-    const blocos = selecionados()
+    const blocos = comGuardados(docRef.current, selecionados())
     const soltas = setasEscolhidas()
     if (blocos.length > 0 || soltas.size > 0) criarCopias(blocos, docRef.current.conectores, 1, soltas)
   }, [selecionados, criarCopias, docRef, setasEscolhidas])
@@ -115,34 +135,34 @@ export function useSelecaoBlocos({ nos, nosRef, docRef, setNos, enviar, avisar, 
   const mudarCada = useCallback(
     (campos: (b: Bloco) => CamposConteudo) => {
       // o main ignora o campo que o tipo nao tem (ex.: forma num sticky)
-      const ops = selecionados().map((b): Op => ({ op: 'atualizar', id: b.id, revBase: b.rev, campos: campos(b) }))
+      const ops = livres().map((b): Op => ({ op: 'atualizar', id: b.id, revBase: b.rev, campos: campos(b) }))
       if (ops.length > 0) void enviar(ops.slice(0, LIMITES_BLOCOS.opsPorChamada))
     },
-    [selecionados, enviar],
+    [livres, enviar],
   )
   const porBloco = useMemo(
     () => ({
       mudar: (campos: CamposConteudo) => mudarCada(() => campos),
-      letra: (px: number) => mudarCada((b) => camposDaLetra(b, px)),
-      andarLetra: (sentido: 1 | -1) => mudarCada((b) => camposDaLetra(b, proximaLetra(letraDoBloco(b), sentido))),
+      letra: (px: number) => mudarCada((b) => comLetra(b, px)),
+      andarLetra: (sentido: 1 | -1) => mudarCada((b) => comLetra(b, proximaLetra(letraNaTela(b), sentido))),
       arrumar: (como: Arrumacao) => {
-        const caixas = arrumar(new Set(selecionados().map((b) => b.id)), docRef.current.blocos, como)
-        if (caixas.length > 0) void enviar([{ op: 'mover', caixas }, ...opsDasPontasNoFrame(docRef.current, caixas)])
+        const caixas = comRamos(docRef.current, arrumar(new Set(livres().map((b) => b.id)), docRef.current.blocos, como))
+        if (caixas.length > 0) void enviar([{ op: 'mover', caixas }, ...opsDasPontasNoFrame(docRef.current, caixas), ...opsSoltarSetas(docRef.current, caixas.map((c) => c.id))])
       },
     }),
-    [mudarCada, selecionados, docRef, enviar],
+    [mudarCada, livres, docRef, enviar],
   )
 
   const inserirTemplate = useCallback(
     async (t: Template, canto: Posicao): Promise<number> => {
       const zs = docRef.current.blocos.map((b) => b.z)
       const novo = instanciar(t, canto, { menor: Math.min(0, ...zs), maior: Math.max(-1, ...zs) })
-      aSelecionar.current = new Set(novo.blocos.map((b) => b.id))
+      escolherAoChegar(novo.blocos.map((b) => b.id))
       const r = await enviar(opsCriar(novo))
       // cada bloco criado volta como um `remover` na lista de desfazer
       return r ? r.inversas.filter((o) => o.op === 'remover').length : 0
     },
-    [docRef, enviar],
+    [docRef, enviar, escolherAoChegar],
   )
 
   return useMemo(

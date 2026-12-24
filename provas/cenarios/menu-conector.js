@@ -40,10 +40,10 @@
   const doc = async () => (await lousa.blocos.listar()).doc
   const linha = async () => (await doc()).conectores.find((c) => c.id === 'c_ab')
   const caminho = () => q('.react-flow__edge[data-id="c_ab"] path.react-flow__edge-path')
-  // meio da linha na tela (o caminho e SVG na escala da lousa)
+  // um ponto da linha fora do meio, onde mora o "+" da Fatia 53 (o caminho e SVG na escala da lousa)
   const meio = () => {
     const p = caminho()
-    const m = p.getPointAtLength(p.getTotalLength() / 2)
+    const m = p.getPointAtLength(p.getTotalLength() * 0.3)
     const t = m.matrixTransform(p.getScreenCTM())
     return { x: Math.round(t.x), y: Math.round(t.y) }
   }
@@ -87,7 +87,7 @@
 
   // 3. as cinco trocas, conferindo o documento depois de cada uma
   const estados = [resumo(await linha())]
-  const trocas = [['Estilo', 'Curva'], ['Seta', 'Dupla'], ['Traço', 'Tracejado'], ['Cor', 'Roxo']]
+  const trocas = [['Estilo', 'Curva'], ['Começo', 'Seta'], ['Traço', 'Tracejado'], ['Cor', 'Roxo']]
   r.trocas = []
   for (const [grupo, nome] of trocas) {
     const b = opcao(grupo, nome)

@@ -1,8 +1,10 @@
 // Conectores do documento viram arestas do React Flow (T39.3). Puro: so dados, sem React.
-import { MarkerType, type Edge, type EdgeMarker } from '@xyflow/react'
+import type { Edge } from '@xyflow/react'
 import type { Conector, Cor, DocumentoBlocos, TipoForma } from '../../../../shared/blocos'
 import type { NoLousa } from '../nos'
 import type { AcoesSeta } from './useConectores'
+import { ocultos } from '../../../../shared/blocos/ramos'
+import { idDaPonta } from './pontasDeSeta'
 import { noDaPonta } from './setaLivre'
 
 export interface Tamanho {
@@ -53,13 +55,10 @@ export function corDoConector(c: Conector, contexto: boolean): string {
   return contexto ? COR_CONTEXTO : COR_HEX[c.cor]
 }
 
-function marcadores(c: Conector, cor: string): Pick<ArestaConector, 'markerStart' | 'markerEnd'> {
-  // o marcador cresce com a espessura da linha (strokeWidth): na grossa, ele encolhe para nao virar um triangulo enorme
-  const lado = c.espessura === 'grossa' ? 13 : c.espessura === 'fina' ? 24 : 18
-  const seta: EdgeMarker = { type: MarkerType.ArrowClosed, color: cor, width: lado, height: lado }
+function marcadores(c: Conector): Pick<ArestaConector, 'markerStart' | 'markerEnd'> {
   return {
-    markerEnd: c.setas === 'fim' || c.setas === 'ambas' ? seta : undefined,
-    markerStart: c.setas === 'inicio' || c.setas === 'ambas' ? seta : undefined,
+    markerEnd: c.setas === 'fim' || c.setas === 'ambas' ? idDaPonta(c.pontaPara, c.espessura) : undefined,
+    markerStart: c.setas === 'inicio' || c.setas === 'ambas' ? idDaPonta(c.pontaDe, c.espessura) : undefined,
   }
 }
 
@@ -73,7 +72,10 @@ export function montarArestasConectores(
   acoes?: AcoesSeta,
 ): ArestaConector[] {
   const arestas: ArestaConector[] = []
+  const fora = ocultos(doc)
   for (const c of doc.conectores) {
+    // a ponta esta num ramo recolhido
+    if ((c.de.tipo === 'bloco' && fora.has(c.de.id)) || (c.para.tipo === 'bloco' && fora.has(c.para.id))) continue
     const de = c.de.tipo === 'livre' ? SOLTA : tamanhos.get(c.de.id)
     const para = c.para.tipo === 'livre' ? SOLTA : tamanhos.get(c.para.id)
     // quadro ainda nao montado (ou bloco que saiu): sem aresta, e a tela nao quebra
@@ -94,7 +96,7 @@ export function montarArestasConectores(
       zIndex: Z_CONECTOR,
       // a prova acha a linha de contexto pela classe (T39.7)
       className: contexto ? 'conector conector-contexto' : 'conector',
-      ...marcadores(c, corDoConector(c, contexto)),
+      ...marcadores(c),
       data: { conector: c, de: { ...de }, para: { ...para }, contexto, ...(acoes ? { acoes } : {}) },
     })
   }

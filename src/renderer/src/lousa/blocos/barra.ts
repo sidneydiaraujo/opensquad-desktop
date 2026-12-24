@@ -21,6 +21,8 @@ export interface ResumoBarra {
   letras: number[] | null
   /** Quem tem fonte pode ser negrito; frame nao. */
   negritos: boolean[] | null
+  /** Encolher a letra ate caber: sticky e forma (Fatia 53). */
+  cabem: boolean[] | null
   /** Formas sem fundo. */
   vazadas: boolean[] | null
   /** Onde o texto fica (todo bloco tem): um so = a selecao toda igual; o botao marca a celula so nesse caso. */
@@ -39,6 +41,7 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
   const fontes: Fonte[] = []
   const negritos: boolean[] = []
   const vazadas: boolean[] = []
+  const cabem: boolean[] = []
   for (const b of blocos) {
     if (b.tipo !== 'texto') cores.push(b.cor)
     if (b.tipo === 'forma') {
@@ -46,6 +49,7 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
       formas.push(b.forma)
       vazadas.push(b.vazada ?? false)
     }
+    if (b.tipo === 'sticky' || b.tipo === 'forma') cabem.push(b.caber ?? false)
     if (b.tipo !== 'frame') negritos.push(negritoDoBloco(b))
     const f = fonteDoBloco(b)
     if (f) fontes.push(f)
@@ -58,6 +62,7 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
     fontes: distintos(fontes),
     letras: distintos(blocos.map(letraDoBloco)),
     negritos: distintos(negritos),
+    cabem: distintos(cabem),
     vazadas: distintos(vazadas),
     alinhamentos: blocos.length > 0 ? alinhamentosDe(blocos) : null,
   }

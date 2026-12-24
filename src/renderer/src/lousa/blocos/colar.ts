@@ -16,13 +16,17 @@ export function copiarBlocos(
   novoId: () => string = novoIdBloco,
 ): { blocos: Bloco[]; conectores: Conector[] } {
   const d = DESLOCA * vez
+  // o grupo da copia e outro: mexer nela nao leva o original
+  const grupos = new Map<string, string>()
+  const grupoNovo = (g: string): string => grupos.get(g) ?? grupos.set(g, novoId()).get(g)!
   const ids = new Map<string, string>()
   // a ordem relativa entre as copias segue a dos originais
   const porZ = [...blocos].sort((a, b) => a.z - b.z)
   const copias = porZ.map((b, i): Bloco => {
     const id = novoId()
     ids.set(b.id, id)
-    return { ...b, id, caixa: { ...b.caixa, x: b.caixa.x + d, y: b.caixa.y + d }, z: zAcima + i, rev: 0, origem: { de: 'usuario' } }
+    const { travado: _t, ...livre } = b
+    return { ...livre, ...(b.grupo ? { grupo: grupoNovo(b.grupo) } : {}), id, caixa: { ...b.caixa, x: b.caixa.x + d, y: b.caixa.y + d }, z: zAcima + i, rev: 0, origem: { de: 'usuario' } }
   })
   const ponta = (p: Ponta): Ponta | null => {
     if (p.tipo === 'livre') return andar(p, d, d)

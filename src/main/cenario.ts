@@ -135,6 +135,12 @@ async function imagemNaArea(): Promise<void> {
   clipboard.writeImage(nativeImage.createFromDataURL(PRINT_DE_TESTE))
 }
 
+/** Baixar um arquivo na prova: vai para a pasta dela, sem a janela "Salvar como" do Windows (que travaria a rodada). */
+async function guardarDownloads(saida: string): Promise<void> {
+  const { session } = await import('electron')
+  session.defaultSession.on('will-download', (_evento, item) => item.setSavePath(join(saida, item.getFilename())))
+}
+
 /** Duas capturas: a primeira as vezes vem com o quadro anterior da janela escondida. */
 async function fotografar(janela: BrowserWindow, arquivo: string): Promise<void> {
   const wc = janela.webContents
@@ -178,6 +184,7 @@ export async function rodarCenario(janela: BrowserWindow, c: Cenario): Promise<b
   wc.setBackgroundThrottling(false)
   const dados = lerDados(c.saida)
   if (!comMovimento(dados)) await semMovimento(janela)
+  await guardarDownloads(c.saida)
   const estado: { fim: { ok: boolean; texto: string } | null } = { fim: null }
   wc.executeJavaScript(preludio(dados) + readFileSync(c.arquivo, 'utf8')).then(
     (r: unknown) => (estado.fim = { ok: true, texto: typeof r === 'string' ? r : JSON.stringify(r, null, 2) }),

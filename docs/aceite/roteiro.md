@@ -403,3 +403,12 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 212. **Arrumar:** arraste um bloco perto do alinhamento de outro (a linha aparece e ele gruda; com Alt, não). Escolha três ou mais e use "Alinhar e distribuir".
 - [ ] 213. **Codex:** com texto escrito na caixa, compacte pelo anel: a conversa compacta e o texto volta para a caixa, sem ser enviado.
 - [ ] 214. **Menu do modelo:** abra o menu de modelo de um quadro e arraste a lousa: ele fecha. Com o quadro perto do rodapé, ele abre para cima.
+- [ ] 215. **Organizar:** escolha um bloco ligado a outros e use "Organizar e alinhar": para a direita, para baixo e mapa mental. Um Ctrl+Z devolve tudo.
+- [ ] 216. **Teclado:** com um bloco escolhido, Tab cria o próximo já ligado e Enter outro no mesmo nível; escreva sem pegar o mouse. Ctrl+seta anda entre eles.
+- [ ] 217. **Lista:** copie uma lista com recuo de outro programa e dê Ctrl+V na lousa: escolha entre esquema, stickies ou um bloco.
+- [ ] 218. **Setas:** troque as pontas no "Começo" e no "Fim"; passe o mouse no meio da seta e use o "+"; puxe uma seta que já existe ao contrário e veja o aviso.
+- [ ] 219. **Grupo e trava:** Ctrl+G junta (dois cliques entram no grupo); Ctrl+Shift+L trava, e o bloco não move nem apaga.
+- [ ] 220. **Visual:** troque o tipo de um bloco pronto, use o pincel, as etiquetas e o botão que encolhe a letra até caber.
+- [ ] 221. **Recolher e procurar:** passe o mouse num bloco com outros depois dele e clique no "−"; Ctrl+F acha até o que está recolhido.
+- [ ] 222. **Frame:** copie como imagem e cole no WhatsApp ou no Word; baixe o PNG; apresente e ande com as setas do teclado.
+- [ ] 223. **Atalhos:** aperte "?" na lousa.

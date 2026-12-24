@@ -175,7 +175,7 @@
   // 5. clique na linha A->B: estilo reta e seta nas duas pelo menu; um Ctrl+Z volta a seta
   const meio = () => {
     const c = caminho('c_ab')
-    const m = c.getPointAtLength(c.getTotalLength() / 2).matrixTransform(c.getScreenCTM())
+    const m = c.getPointAtLength(c.getTotalLength() * 0.3).matrixTransform(c.getScreenCTM())
     return { x: Math.round(m.x), y: Math.round(m.y) }
   }
   const linha = async () => (await ligacoes()).find((c) => c.id === 'c_ab')
@@ -189,7 +189,7 @@
   await clicarEm(m.x, m.y)
   r.menuAbriu = await ate(() => !!q('.menu-conector'), 12)
   await prova.foto('4-menu')
-  const achou = [await escolher('Estilo', 'Reta'), await escolher('Seta', 'Dupla')]
+  const achou = [await escolher('Estilo', 'Reta'), await escolher('Começo', 'Seta')]
   const trocada = await linha()
   r.menu = { achou, estilo: trocada?.estilo, setas: trocada?.setas }
   await atalho('Escape')

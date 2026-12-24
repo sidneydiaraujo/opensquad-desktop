@@ -16,9 +16,12 @@ import { Icone } from '../../componentes/Icone'
 import '../../estilos/barra-selecao.css'
 import { resumoBarra } from './barra'
 import { Acao, Separador, useMenuAberto, type Grupo } from './BarraPecas'
-import { GrupoCores, GrupoForma, GrupoMais, GrupoTexto } from './BarraGrupos'
-import { GrupoArrumar, GrupoLetra } from './BarraLetra'
+import { AcoesDoFrame, BarraTravada, GrupoEtiquetas, GrupoMais, GrupoOrganizar, GrupoTipo } from '../esquema/BarraEsquema'
+import type { AcoesEsquema } from '../esquema/useEsquema'
+import { GrupoCores, GrupoTexto } from './BarraGrupos'
+import { GrupoLetra } from './BarraLetra'
 import { MandarNaBarra } from './MandarNaBarra'
+import { useBarraNaTela } from './useBarraNaTela'
 import type { AcoesSelecao } from './useSelecaoBlocos'
 
 /** Acima dos quadros, mesmo do selecionado (+1000 do React Flow). */
@@ -30,13 +33,15 @@ interface Props {
   /** Algum no selecionado esta sendo arrastado. */
   arrastando: boolean
   acoes: AcoesSelecao
+  esquema: AcoesEsquema
 }
 
 /** Barra sobre a caixa dos blocos selecionados: tamanho de tela (NodeToolbar nao escala com o zoom). */
-export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element | null {
+export function BarraSelecao({ blocos, arrastando, acoes, esquema }: Props): JSX.Element | null {
   const barra = useRef<HTMLDivElement>(null)
   const ids = blocos.map((b) => b.id)
   const [aberto, setAberto] = useMenuAberto(barra, ids.join(','))
+  useBarraNaTela(barra, `${ids.join(',')}|${arrastando}|${blocos.map((b) => `${b.tipo}${b.travado ?? ''}`).join()}`)
   if (blocos.length === 0) return null
   const fechar = (): void => {
     const nome = aberto
@@ -45,21 +50,27 @@ export function BarraSelecao({ blocos, arrastando, acoes }: Props): JSX.Element 
     requestAnimationFrame(() => barra.current?.querySelector<HTMLElement>(`[data-menu="${nome}"] .barra-controle`)?.focus())
   }
   const grupo: Grupo = { r: resumoBarra(blocos), aberto, abrir: setAberto, fechar, mudar: acoes.mudar }
+  const doEsquema = { blocos, esquema, aberto, abrir: setAberto, fechar }
+  const travados = blocos.every((b) => b.travado)
   return (
     // os blocos moram em z negativo (abaixo dos quadros); a barra herdaria isso e ficaria atras de um terminal
     <NodeToolbar nodeId={ids} isVisible={!arrastando} position={Position.Top} offset={12} align="center" style={{ zIndex: Z_BARRA }}>
       <div className="barra-selecao nodrag nopan" data-sobre-lousa role="toolbar" aria-label="Blocos selecionados" ref={barra}>
+        {travados ? <BarraTravada destravar={esquema.travar} /> : <>
         <GrupoCores {...grupo} />
-        <GrupoForma {...grupo} />
+        <GrupoTipo {...doEsquema} />
         <GrupoTexto {...grupo} />
-        <GrupoLetra {...grupo} letra={acoes.letra} andarLetra={acoes.andarLetra} />
-        <GrupoArrumar aberto={aberto} abrir={setAberto} fechar={fechar} quantos={blocos.length} arrumar={acoes.arrumar} />
+        <GrupoLetra {...grupo} letra={acoes.letra} andarLetra={acoes.andarLetra} caber={esquema.caber} />
+        <GrupoOrganizar {...doEsquema} arrumar={acoes.arrumar} />
+        <GrupoEtiquetas {...doEsquema} />
+        <AcoesDoFrame blocos={blocos} />
         <Separador />
         <MandarNaBarra ids={ids} abrirAgente={acoes.abrirAgente} />
         <Separador />
         <Acao titulo="Duplicar (Ctrl+D)" fazer={acoes.duplicar}><Icone nome="copia" /></Acao>
         <Acao titulo="Apagar (Delete)" classe="barra-apagar" fazer={acoes.apagar}><Icone nome="lixo" /></Acao>
-        <GrupoMais aberto={aberto} abrir={setAberto} fechar={fechar} frente={acoes.frente} tras={acoes.tras} />
+        <GrupoMais {...doEsquema} acoes={acoes} />
+        </>}
       </div>
     </NodeToolbar>
   )

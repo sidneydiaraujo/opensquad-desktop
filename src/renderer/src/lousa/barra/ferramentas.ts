@@ -4,11 +4,11 @@ import type { Gaveta } from '../../lateral/gaveta'
 import type { FerramentaDeDesenho } from '../foco'
 import type { ModoLousa } from '../modoLousa'
 
-export type IdFerramenta = 'novo-quadro' | 'selecionar' | 'mover' | FerramentaDeDesenho | 'templates' | 'desfazer' | 'refazer'
+export type IdFerramenta = 'novo-quadro' | 'selecionar' | 'mover' | FerramentaDeDesenho | 'templates' | 'lista' | 'desfazer' | 'refazer' | 'procurar' | 'atalhos'
 
 export interface Ferramenta {
   id: IdFerramenta
-  /** Dica a direita do botao. So cita atalho que ja existe: os de uma letra (N, T, S, F, B) ficam para a F7. */
+  /** Dica a direita do botao. So cita atalho que existe (teclasLousa.ts). */
   titulo: string
 }
 
@@ -28,16 +28,19 @@ export const GRUPOS: readonly (readonly Ferramenta[])[] = [
     { id: 'mover', titulo: 'Mão: arrastar no vazio move a vista (V)' },
   ],
   [
-    { id: 'sticky', titulo: 'Sticky: clique ou arraste na lousa' },
-    { id: 'texto', titulo: 'Texto: clique onde vai escrever' },
-    { id: 'forma', titulo: 'Forma: arraste na lousa para o tamanho' },
-    { id: 'seta', titulo: 'Seta: puxe de um lugar a outro; sobre um bloco, ela gruda' },
-    { id: 'frame', titulo: 'Frame: arraste na lousa para o tamanho' },
+    { id: 'sticky', titulo: 'Sticky (N): clique ou arraste na lousa' },
+    { id: 'texto', titulo: 'Texto (T): clique onde vai escrever' },
+    { id: 'forma', titulo: 'Forma (S): arraste na lousa para o tamanho' },
+    { id: 'seta', titulo: 'Seta (L): puxe de um lugar a outro; sobre um bloco, ela gruda' },
+    { id: 'frame', titulo: 'Frame (F): arraste na lousa para o tamanho' },
     { id: 'templates', titulo: 'Templates' },
+    { id: 'lista', titulo: 'Lista vira blocos: cole tópicos ou uma tabela' },
   ],
   [
     { id: 'desfazer', titulo: 'Desfazer (Ctrl+Z)' },
     { id: 'refazer', titulo: 'Refazer (Ctrl+Y)' },
+    { id: 'procurar', titulo: 'Procurar na lousa (Ctrl+F)' },
+    { id: 'atalhos', titulo: 'Atalhos (?)' },
   ],
 ]
 

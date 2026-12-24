@@ -26,7 +26,11 @@ export function alvoDoFoco(doc: Document): AlvoTecla {
   }
 }
 
-export type AcaoTecla = 'desfazer' | 'refazer' | 'apagar' | 'copiar' | 'colar' | 'duplicar' | 'alternarModo' | null
+export type AcaoTecla =
+  | 'desfazer' | 'refazer' | 'apagar' | 'copiar' | 'colar' | 'duplicar' | 'alternarModo'
+  // Fatia 53
+  | 'escolherTudo' | 'negrito' | 'procurar' | 'agrupar' | 'desagrupar' | 'travar' | 'copiarVisual' | 'colarVisual'
+  | 'armarSticky' | 'armarTexto' | 'armarForma' | 'armarSeta' | 'armarFrame' | 'ajuda' | null
 
 interface Tecla {
   key: string
@@ -36,17 +40,21 @@ interface Tecla {
   altKey: boolean
 }
 
-const COM_CTRL: Record<string, Exclude<AcaoTecla, null>> = { z: 'desfazer', y: 'refazer', c: 'copiar', v: 'colar', d: 'duplicar' }
+type Mapa = Record<string, Exclude<AcaoTecla, null>>
+const COM_CTRL: Mapa = { z: 'desfazer', y: 'refazer', c: 'copiar', v: 'colar', d: 'duplicar', a: 'escolherTudo', b: 'negrito', f: 'procurar', g: 'agrupar' }
+const COM_CTRL_SHIFT: Mapa = { z: 'refazer', g: 'desagrupar', l: 'travar' }
+const COM_CTRL_ALT: Mapa = { c: 'copiarVisual', v: 'colarVisual' }
+/** Uma letra so, com o foco na lousa (nunca num terminal nem num campo). */
+const SOZINHA: Mapa = { delete: 'apagar', backspace: 'apagar', v: 'alternarModo', n: 'armarSticky', t: 'armarTexto', s: 'armarForma', l: 'armarSeta', f: 'armarFrame' }
 
-/** Tecla + modificadores -> acao (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Delete, Backspace, Ctrl+C, Ctrl+V, Ctrl+D, V). */
+/** Tecla + modificadores -> acao. A lista inteira que o usuario ve esta em config/atalhos.ts. */
 export function acaoDaTecla(e: Tecla): AcaoTecla {
-  if (e.altKey) return null
   const k = e.key.toLowerCase()
-  if (e.ctrlKey || e.metaKey) {
-    if (k === 'z' && e.shiftKey) return 'refazer'
-    return e.shiftKey ? null : (COM_CTRL[k] ?? null)
-  }
-  if (k === 'delete' || k === 'backspace') return 'apagar'
-  if (k === 'v' && !e.shiftKey) return 'alternarModo'
-  return null
+  const ctrl = e.ctrlKey || e.metaKey
+  if (e.altKey) return ctrl && !e.shiftKey ? (COM_CTRL_ALT[k] ?? null) : null
+  if (ctrl) return (e.shiftKey ? COM_CTRL_SHIFT : COM_CTRL)[k] ?? null
+  if (k === '?') return 'ajuda'
+  // Shift+Delete e Shift+Backspace sempre apagaram; letra com Shift nao e atalho
+  if (e.shiftKey && k.length === 1) return null
+  return SOZINHA[k] ?? null
 }

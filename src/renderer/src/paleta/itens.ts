@@ -1,6 +1,7 @@
 // O que o Ctrl+K oferece (T12.1): ir a um quadro, abrir um quadro numa pasta, abrir um arquivo.
 import type { PerfilComConta, Quadro, Repo, VistaSalva } from '../../../shared/model'
 import { pontuar } from '../../../shared/pontuar'
+import type { Janela } from '../lousa/esquema/janelas'
 import type { TipoBlocoNovo } from '../lousa/foco'
 import type { PedidoVista } from '../lousa/vistas'
 
@@ -12,6 +13,7 @@ export type ItemPaleta =
   | { tipo: 'novoBloco'; chave: string; titulo: string; detalhe: string; bloco: TipoBlocoNovo }
   | { tipo: 'lateral'; chave: string; titulo: string; detalhe: string }
   | { tipo: 'templates'; chave: string; titulo: string; detalhe: string }
+  | { tipo: 'janela'; chave: string; titulo: string; detalhe: string; janela: Janela }
   | { tipo: 'vista'; chave: string; titulo: string; detalhe: string; pedido: PedidoVista }
 
 const MAXIMO_LOCAIS = 12
@@ -94,6 +96,10 @@ export function itensDeAcao(consulta: string): ItemPaleta[] {
     { tipo: 'novoBloco', chave: 'acao:bloco:texto', titulo: 'Novo texto', detalhe: 'Texto solto em markdown (planejamento)', bloco: 'texto' },
     { tipo: 'novoBloco', chave: 'acao:bloco:frame', titulo: 'Novo frame', detalhe: 'Moldura com título que leva os blocos de dentro (planejamento)', bloco: 'frame' },
     { tipo: 'templates', chave: 'acao:templates', titulo: 'Inserir template', detalhe: 'Kanban, fluxo, retro, roadmap e outros (planejamento)' },
+    { tipo: 'janela', chave: 'acao:procurar', titulo: 'Procurar na lousa', detalhe: 'Acha o texto em qualquer bloco e leva até ele (planejamento)', janela: { qual: 'buscar' } },
+    { tipo: 'janela', chave: 'acao:lista', titulo: 'Lista vira blocos', detalhe: 'Cole tópicos ou uma tabela (planejamento)', janela: { qual: 'lista' } },
+    { tipo: 'janela', chave: 'acao:apresentar', titulo: 'Apresentar os frames', detalhe: 'Cada frame vira uma página em tela cheia (planejamento)', janela: { qual: 'apresentar' } },
+    { tipo: 'janela', chave: 'acao:atalhos', titulo: 'Atalhos da lousa', detalhe: 'A lista de teclas do planejamento', janela: { qual: 'atalhos' } },
     // A32: mais espaco para a lousa
     { tipo: 'lateral', chave: 'acao:lateral', titulo: 'Recolher ou mostrar a lateral', detalhe: 'Pastas e histórico; mais espaço para a lousa' },
   ]

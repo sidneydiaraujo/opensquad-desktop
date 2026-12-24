@@ -1,4 +1,3 @@
-import { MarkerType } from '@xyflow/react'
 import { describe, expect, it } from 'vitest'
 import type { Conector, DocumentoBlocos } from '../../../../shared/blocos'
 import type { NoLousa } from '../nos'
@@ -6,6 +5,7 @@ import {
   COR_CONTEXTO,
   COR_HEX,
   chaveDosTamanhos,
+  corDoConector,
   montarArestasConectores,
   tamanhosDaChave,
   tamanhosDosNos,
@@ -49,22 +49,27 @@ describe('montarArestasConectores', () => {
     expect(a?.zIndex).toBeLessThan(0)
   })
 
-  it('cada setas da os marcadores certos, na cor do conector', () => {
-    const seta = { type: MarkerType.ArrowClosed, color: COR_HEX.verde }
+  it('cada setas da a ponta certa; o desenho e o tamanho vem do conector', () => {
     const casos = { fim: [false, true], inicio: [true, false], ambas: [true, true], nenhuma: [false, false] } as const
     for (const [setas, [inicio, fim]] of Object.entries(casos)) {
-      const [a] = montarArestasConectores(doc(conector({ setas: setas as Conector['setas'] })), tamanhos)
-      if (inicio) expect(a?.markerStart).toMatchObject(seta)
-      else expect(a?.markerStart).toBeUndefined()
-      if (fim) expect(a?.markerEnd).toMatchObject(seta)
-      else expect(a?.markerEnd).toBeUndefined()
+      const [a] = montarArestasConectores(doc(conector({ setas: setas as Conector['setas'], pontaDe: 'bola', espessura: 'grossa' })), tamanhos)
+      expect(a?.markerStart).toBe(inicio ? 'ponta-bola-grossa' : undefined)
+      expect(a?.markerEnd).toBe(fim ? 'ponta-seta-grossa' : undefined)
     }
+  })
+
+  it('seta que toca um ramo recolhido some com ele', () => {
+    const base = { rev: 1, caixa: { x: 0, y: 0, largura: 200, altura: 100 }, z: 1, cor: 'cinza' as const, origem: { de: 'usuario' as const }, tipo: 'sticky' as const, texto: '' }
+    const d = { ...doc(conector(), conector({ id: 'c2', de: { tipo: 'bloco', id: 'b2' }, para: { tipo: 'quadro', id: 't1' } })), blocos: [{ ...base, id: 'b1' }, { ...base, id: 'b2' }] }
+    expect(montarArestasConectores(d, tamanhos)).toHaveLength(2)
+    const recolhido = { ...d, blocos: [{ ...base, id: 'b1', recolhido: true }, { ...base, id: 'b2' }] }
+    expect(montarArestasConectores(recolhido, tamanhos)).toEqual([])
   })
 
   it('ponta num quadro e linha de contexto, na cor do brilho', () => {
     const [a] = montarArestasConectores(doc(conector({ para: { tipo: 'quadro', id: 't1' } })), tamanhos)
     expect(a?.data?.contexto).toBe(true)
-    expect(a?.markerEnd).toMatchObject({ color: COR_CONTEXTO })
+    expect(corDoConector(a!.data!.conector, true)).toBe(COR_CONTEXTO)
   })
 
   it('ponta que nao esta nos tamanhos nao vira aresta', () => {
@@ -85,7 +90,7 @@ describe('montarArestasConectores', () => {
     const antes = porId(montarArestasConectores(doc(c), tamanhos))
     const outroConector = montarArestasConectores(doc({ ...c, cor: 'azul' }), tamanhos, antes)
     expect(outroConector[0]).not.toBe(antes.get('c1'))
-    expect(outroConector[0]?.markerEnd).toMatchObject({ color: COR_HEX.azul })
+    expect(corDoConector(outroConector[0]!.data!.conector, false)).toBe(COR_HEX.azul)
     const maior = new Map(tamanhos).set('b2', { largura: 300, altura: 80 })
     const outroTamanho = montarArestasConectores(doc(c), maior, antes)
     expect(outroTamanho[0]).not.toBe(antes.get('c1'))

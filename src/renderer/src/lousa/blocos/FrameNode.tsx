@@ -53,7 +53,7 @@ export function FrameNode({ bloco, acoes, aoEditar }: Props): JSX.Element {
             onKeyDown={(e) => (e.key === 'Escape' || e.key === 'Enter') && parar()}
           />
         ) : (
-          <span title="Duplo clique para renomear" onDoubleClick={() => setEditando(true)}>
+          <span title="Duplo clique para renomear" onDoubleClick={() => !bloco.travado && setEditando(true)}>
             {texto || 'Frame'}
           </span>
         )}

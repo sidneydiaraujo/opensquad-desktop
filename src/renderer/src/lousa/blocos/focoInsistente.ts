@@ -11,13 +11,16 @@ export interface AlvoDeFoco {
 export function insistirNoFoco(
   alvo: () => AlvoDeFoco | null | undefined,
   focado: () => unknown,
-  { intervaloMs = 60, tentativas = 25 }: { intervaloMs?: number; tentativas?: number } = {},
+  { intervaloMs = 60, tentativas = 25, aoPegar }: { intervaloMs?: number; tentativas?: number; aoPegar?(): void } = {},
 ): () => void {
   let vezes = 0
   const t = globalThis.setInterval(() => {
     const el = alvo()
     el?.focus()
-    if (++vezes > tentativas || (el && focado() === el)) globalThis.clearInterval(t)
+    const pegou = !!el && focado() === el
+    if (++vezes > tentativas || pegou) globalThis.clearInterval(t)
+    // com a janela em segundo plano o navegador muda o foco sem avisar (nao ha evento `focus`)
+    if (pegou) aoPegar?.()
   }, intervaloMs)
   return () => globalThis.clearInterval(t)
 }

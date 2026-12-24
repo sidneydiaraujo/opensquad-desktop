@@ -3,8 +3,10 @@ import { CORES, LIMITES_BLOCOS, type Conector } from '../../../../shared/blocos'
 import type { CamposConector } from '../../../../shared/blocos/ops'
 import { Icone } from '../../componentes/Icone'
 import type { NomeIcone } from '../../componentes/icones'
+import { camposInvertidos } from '../esquema/ligar'
 import { NOME_COR } from './barra'
-import { ESPESSURAS_MENU, ESTILOS, LETRAS_ROTULO, SETAS, TRACOS } from './opcoesConector'
+import { DesenhoDaPonta } from './DefsPontas'
+import { ESPESSURAS_MENU, ESTILOS, LETRAS_ROTULO, PONTAS, TRACOS, camposDaPonta, pontaDaSeta } from './opcoesConector'
 import '../../estilos/barra-selecao.css'
 import '../../estilos/menu-conector.css'
 import '../../estilos/time.css'
@@ -24,6 +26,8 @@ interface Props {
   escrevendo: boolean
   aoMudar(campos: CamposConector): void
   aoApagar(): void
+  /** Encaixar um bloco no meio: so em seta entre dois blocos. */
+  aoInserir?(): void
   aoFechar(): void
 }
 
@@ -34,12 +38,10 @@ const TIPOS: ReadonlyArray<Escolha<Conector['estilo']>> = (['curvo', 'cotovelo',
   return e ? [{ valor, nome: e.nome, icone: ICONE_TIPO[valor] }] : []
 })
 
-/** Pontas como na foto (Nenhuma / Seta / Dupla); "Início" fica porque o documento tem a seta so no comeco. */
-const TEXTO_PONTA: Record<Conector['setas'], string> = { nenhuma: 'Nenhuma', fim: 'Seta', ambas: 'Dupla', inicio: 'Início' }
-const PONTAS: ReadonlyArray<Escolha<Conector['setas']>> = (['nenhuma', 'fim', 'ambas', 'inicio'] as const).flatMap((valor) => {
-  const e = SETAS.find((x) => x.valor === valor)
-  return e ? [{ valor, nome: e.nome, texto: TEXTO_PONTA[valor] }] : []
-})
+/** Cada lado da seta escolhe a ponta dele, pelo desenho (Fatia 53). */
+const pontas = (qual: 'de' | 'para') => PONTAS.map((p) => ({ ...p, desenho: <DesenhoDaPonta ponta={p.valor} qual={qual} /> }))
+const COMECO = pontas('de')
+const FIM = pontas('para')
 
 /** Fecha com Esc ou com um clique fora da caixa (como o MenuLinha do time). */
 function useFecharFora(aoFechar: () => void) {
@@ -87,6 +89,7 @@ interface Escolha<T extends string> {
   /** Texto na pilula; sem ele o botao mostra so o icone. */
   texto?: string
   icone?: NomeIcone
+  desenho?: JSX.Element
 }
 
 /** Linha do menu como na foto: rotulo cinza a esquerda e, a direita, as escolhas numa pilula cinza (a atual em branco). */
@@ -102,11 +105,12 @@ function Linha<T extends string>(p: { rotulo: string; grupo: string; escolhas: R
             role="menuitemradio"
             aria-checked={o.valor === p.atual}
             title={o.nome}
-            className={`menu-conector-opcao${o.valor === p.atual ? ' atual' : ''}${o.icone ? ' so-icone' : ''}`}
+            className={`menu-conector-opcao${o.valor === p.atual ? ' atual' : ''}${o.icone || o.desenho ? ' so-icone' : ''}`}
             onClick={() => p.escolher(o.valor)}
           >
             {o.icone && <Icone nome={o.icone} tamanho={16} />}
-            {o.icone ? <span className="menu-conector-so-leitor">{o.nome}</span> : o.texto ?? o.nome}
+            {o.desenho}
+            {o.icone || o.desenho ? <span className="menu-conector-so-leitor">{o.nome}</span> : o.texto ?? o.nome}
           </button>
         ))}
       </span>
@@ -140,18 +144,20 @@ function CampoRotulo(p: { inicial: string; guardar(texto: string): void; cancela
 }
 
 /** Menu da linha do conector (T39.5): estilo, seta, traco, cor, rotulo e apagar. Cada item manda uma op. */
-export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar, aoFechar }: Props): JSX.Element {
+export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar, aoInserir, aoFechar }: Props): JSX.Element {
   const caixa = useFecharFora(aoFechar)
   const [campo, setCampo] = useState(escrevendo)
   const lugar = useCaberNaJanela(caixa, x, y)
   // aberto pelo duplo clique: cancelar o campo fecha o menu; aberto pelo clique, volta aos itens
+  const invertida = camposInvertidos(c)
   const cancelar = escrevendo ? aoFechar : () => setCampo(false)
   return (
     <div ref={caixa} className="conta-menu menu-conector" role="menu" aria-label="Linha" style={lugar}>
       <Linha rotulo="Tipo" grupo="Estilo" escolhas={TIPOS} atual={c.estilo} escolher={(estilo) => aoMudar({ estilo })} />
       <Linha rotulo="Traço" grupo="Traço" escolhas={TRACOS} atual={c.traco} escolher={(traco) => aoMudar({ traco })} />
       <Linha rotulo="Espessura" grupo="Espessura" escolhas={ESPESSURAS_MENU} atual={c.espessura ?? 'media'} escolher={(espessura) => aoMudar({ espessura })} />
-      <Linha rotulo="Ponta" grupo="Seta" escolhas={PONTAS} atual={c.setas} escolher={(setas) => aoMudar({ setas })} />
+      <Linha rotulo="Começo" grupo="Começo" escolhas={COMECO} atual={pontaDaSeta(c, 'de')} escolher={(p) => aoMudar(camposDaPonta(c, 'de', p))} />
+      <Linha rotulo="Fim" grupo="Fim" escolhas={FIM} atual={pontaDaSeta(c, 'para')} escolher={(p) => aoMudar(camposDaPonta(c, 'para', p))} />
       <div className="menu-conector-grupo" role="group" aria-label="Cor">
         <span className="menu-conector-nome">Cor</span>
         <span className="menu-conector-cores">
@@ -183,19 +189,29 @@ export function MenuConector({ conector: c, x, y, escrevendo, aoMudar, aoApagar,
         />
       ) : (
         <button type="button" className="conta-menu-item" role="menuitem" onClick={() => setCampo(true)}>
-          ✎ Escrever rótulo
+          <Icone nome="lapis" tamanho={14} /> Escrever rótulo
         </button>
       )}
       {c.rotulo && !campo && (
         <Linha rotulo="Letra" grupo="Letra do rótulo" escolhas={LETRAS_ROTULO} atual={c.letra ?? 'p'} escolher={(letra) => aoMudar({ letra })} />
       )}
+      {invertida && (
+        <button type="button" className="conta-menu-item" role="menuitem" onClick={() => aoMudar(invertida)}>
+          <Icone nome="troca" tamanho={14} /> Inverter a seta
+        </button>
+      )}
+      {aoInserir && (
+        <button type="button" className="conta-menu-item" role="menuitem" onClick={aoInserir}>
+          <Icone nome="mais" tamanho={14} /> Bloco no meio
+        </button>
+      )}
       {c.dobra && (
         <button type="button" className="conta-menu-item" role="menuitem" onClick={() => aoMudar({ dobra: null })}>
-          ↔ Endireitar
+          <Icone nome="reta" tamanho={14} /> Endireitar
         </button>
       )}
       <button type="button" className="conta-menu-item menu-linha-remover" role="menuitem" onClick={aoApagar}>
-        × Apagar linha
+        <Icone nome="lixo" tamanho={14} /> Apagar linha
       </button>
     </div>
   )

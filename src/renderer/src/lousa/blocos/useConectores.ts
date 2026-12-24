@@ -14,6 +14,8 @@ export interface AcoesSeta {
   religar(id: string, novas: { de?: Ponta; para?: Ponta }): Promise<unknown>
   dobrar(id: string, dobra: Dobra | null): Promise<unknown>
   avisar(texto: string): void
+  /** O "+" no meio: um bloco entra entre os dois (Fatia 53). */
+  inserir(id: string): void
 }
 
 export interface Conectores {
@@ -34,7 +36,7 @@ export interface Conectores {
  * acompanha o arraste sozinha, porque o React Flow passa o centro novo dos nos para o ConectorEdge.
  * A selecao (T39.5) mora aqui: as arestas sao controladas, e sem guardar o `select` a linha nunca ficaria marcada.
  */
-export function useConectores({ doc, nos, enviar, avisar }: { doc: DocumentoBlocos; nos: NoLousa[]; enviar: Enviar; avisar(texto: string): void }): Conectores {
+export function useConectores({ doc, nos, enviar, avisar, inserir }: { doc: DocumentoBlocos; nos: NoLousa[]; enviar: Enviar } & Pick<AcoesSeta, 'avisar' | 'inserir'>): Conectores {
   const chave = chaveDosTamanhos(tamanhosDosNos(nos))
   const tamanhos = useMemo(() => tamanhosDaChave(chave), [chave])
   const anteriores = useRef(new Map<string, ArestaConector>())
@@ -51,8 +53,9 @@ export function useConectores({ doc, nos, enviar, avisar }: { doc: DocumentoBloc
       },
       dobrar: (id, dobra) => enviar([{ op: 'ajustarConector', id, campos: { dobra } }]),
       avisar,
+      inserir,
     }),
-    [enviar, avisar],
+    [enviar, avisar, inserir],
   )
   const ancoras = useMemo(() => ancorasDe(doc), [doc])
   const montadas = useMemo(() => {

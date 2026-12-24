@@ -10,6 +10,7 @@ import { useGaveta } from '../../lateral/useGaveta'
 import { pedirTemplates, type FerramentaDeDesenho } from '../foco'
 import type { ModoLousa } from '../modoLousa'
 import type { TipoForma } from '../../../../shared/blocos'
+import { janela } from '../esquema/janelas'
 import { EscolhaForma } from './EscolhaForma'
 import { escolherForma, useUltimaForma } from './formaArmada'
 import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS, type Ferramenta, type IdFerramenta } from './ferramentas'
@@ -99,7 +100,8 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQua
     } else if (criaBloco(id)) aoArmar(id)
     else if (id === 'templates') pedirTemplates()
     else if (id === 'desfazer') aoDesfazer()
-    else aoRefazer()
+    else if (id === 'refazer') aoRefazer()
+    else janela.por({ qual: id === 'procurar' ? 'buscar' : id })
   }
   return (
     <Panel position="top-left" className="barra-ferramentas" data-sobre-lousa role="toolbar" aria-orientation="vertical" aria-label="Ferramentas da lousa">

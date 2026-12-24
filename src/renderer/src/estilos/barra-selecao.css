@@ -173,16 +173,6 @@
   line-height: 1;
   color: var(--tinta-3);
 }
-.barra-menu-formas {
-  display: grid;
-  grid-template-columns: repeat(4, 40px);
-  gap: 4px;
-}
-.barra-menu-formas button {
-  width: 40px;
-  height: 32px;
-}
-.barra-menu-formas button.atual,
 .barra-menu-fontes button.atual {
   color: var(--tinta);
   box-shadow: inset 0 0 0 1px var(--marca);
@@ -325,9 +315,3 @@
 }
 .barra-menu-letras button { font-size: 13px; color: var(--tinta); }
 .barra-menu-letras button.atual { box-shadow: inset 0 0 0 1px var(--marca); }
-.barra-menu-arrumar {
-  display: grid;
-  grid-template-columns: repeat(5, 32px);
-  gap: 4px;
-}
-.barra-menu-arrumar button { width: 32px; height: 32px; }

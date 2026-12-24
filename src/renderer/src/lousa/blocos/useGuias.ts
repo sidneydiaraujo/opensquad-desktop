@@ -2,7 +2,8 @@ import type { NodeChange } from '@xyflow/react'
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type { Caixa, DocumentoBlocos } from '../../../../shared/blocos'
 import type { NoLousa } from '../nos'
-import { dentroDoFrame } from './frames'
+import { grupoAberto } from '../esquema/janelas'
+import { vaoJunto } from '../esquema/juntos'
 import { alinharComOutros, caixaDeTodas, mostrarGuias, PERTO } from './guias'
 
 /**
@@ -27,10 +28,7 @@ export function useGuias(docRef: RefObject<DocumentoBlocos>, zoom: () => number)
       const porId = new Map(blocos.map((b) => [b.id, b]))
       if (arrastando && outras.current === null) {
         const ids = new Set(movidas.map((m) => m.id))
-        for (const id of [...ids]) {
-          const b = porId.get(id)
-          if (b?.tipo === 'frame') dentroDoFrame(b, blocos).forEach((f) => ids.add(f))
-        }
+        for (const id of [...ids]) vaoJunto(docRef.current, id, grupoAberto.ler()).forEach((f) => ids.add(f))
         outras.current = blocos.filter((b) => !ids.has(b.id)).map((b) => b.caixa)
       }
       const referencia = outras.current

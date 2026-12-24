@@ -43,6 +43,19 @@ describe('acaoDaTecla', () => {
     expect(acaoDaTecla(tecla('v'))).toBe('alternarModo')
     expect(acaoDaTecla(tecla('v', { ctrl: true }))).not.toBe('alternarModo')
   })
+  it('uma letra por ferramenta, e ? abre a lista de atalhos', () => {
+    expect(['n', 't', 's', 'l', 'f'].map((k) => acaoDaTecla(tecla(k)))).toEqual(['armarSticky', 'armarTexto', 'armarForma', 'armarSeta', 'armarFrame'])
+    expect(acaoDaTecla(tecla('?', { shift: true }))).toBe('ajuda')
+    expect(acaoDaTecla(tecla('N', { shift: true }))).toBeNull()
+  })
+  it('agrupar, travar, visual, negrito, escolher tudo e procurar', () => {
+    expect(acaoDaTecla(tecla('g', { ctrl: true }))).toBe('agrupar')
+    expect(acaoDaTecla(tecla('G', { ctrl: true, shift: true }))).toBe('desagrupar')
+    expect(acaoDaTecla(tecla('L', { ctrl: true, shift: true }))).toBe('travar')
+    expect(acaoDaTecla(tecla('c', { ctrl: true, alt: true }))).toBe('copiarVisual')
+    expect(acaoDaTecla(tecla('v', { ctrl: true, alt: true }))).toBe('colarVisual')
+    expect(['a', 'b', 'f'].map((k) => acaoDaTecla(tecla(k, { ctrl: true })))).toEqual(['escolherTudo', 'negrito', 'procurar'])
+  })
   it('Alt, Shift fora do Ctrl+Shift+Z e tecla qualquer sao null', () => {
     expect(acaoDaTecla(tecla('z', { ctrl: true, alt: true }))).toBeNull()
     expect(acaoDaTecla(tecla('c', { ctrl: true, shift: true }))).toBeNull()

@@ -2,6 +2,8 @@
 import type { Node } from '@xyflow/react'
 import type { Bloco, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps, type Op } from '../../../../shared/blocos/ops'
+import { filhosDeCada, guardadosPor } from '../../../../shared/blocos/ramos'
+import type { Ramo } from '../esquema/EnfeitesBloco'
 import { ordemDosFrames } from './frames'
 import type { Lado } from './novoConector'
 
@@ -10,6 +12,17 @@ export interface AcoesBloco {
   salvarTexto(blocoId: string, texto: string): void
   /** Clique numa bolinha (0.4.20): um bloco igual nasce desse lado, vazio e ja ligado. */
   clonar(blocoId: string, lado: Lado): void
+  // Fatia 53: o que o campo e o bloco pedem ao esquema
+  /** Tab no campo: o proximo bloco, ja ligado. */
+  filho(blocoId: string): void
+  /** Enter num bloco nascido do teclado: um irmao. */
+  irmao(blocoId: string): void
+  /** Esc num bloco nascido do teclado e ainda vazio: ele sai e o pai volta a ser o escolhido. */
+  desistir(blocoId: string): void
+  negritar(blocoId: string): void
+  recolher(blocoId: string): void
+  /** Dois cliques num bloco agrupado. */
+  abrirGrupo(blocoId: string): void
 }
 
 export interface DadoBloco extends Record<string, unknown> {
@@ -17,6 +30,8 @@ export interface DadoBloco extends Record<string, unknown> {
   acoes: AcoesBloco
   /** Sobe quando o texto foi trocado por outra mao (rev-velha): o campo de texto recomeca do valor novo. */
   recarga: number
+  /** So quem tem algum bloco ligado depois dele. */
+  ramo?: Ramo
 }
 
 export type BlocoNo = Node<DadoBloco, 'bloco'>
@@ -36,12 +51,19 @@ export function montarNosDeBlocos(
   anteriores: ReadonlyMap<string, BlocoNo> = new Map(),
 ): BlocoNo[] {
   const zFrames = ordemDosFrames(doc.blocos)
+  const filhos = filhosDeCada(doc.conectores)
+  const guardados = guardadosPor(doc)
+  const fora = new Set([...guardados.values()].flat())
   const ordenados = doc.blocos.map((b, i) => ({ b, i })).sort((x, y) => x.b.z - y.b.z || x.i - y.i)
   return ordenados.map(({ b }, rank): BlocoNo => {
     const recarga = recargas.get(b.id) ?? 0
     const zIndex = zFrames.get(b.id) ?? Z_BASE + Math.min(rank, Z_MAXIMO)
+    const hidden = fora.has(b.id)
+    const quantos = b.tipo === 'frame' ? 0 : (filhos.get(b.id)?.length ?? 0)
+    const ramo: Ramo | undefined = quantos > 0 ? { filhos: quantos, guardados: guardados.get(b.id)?.length ?? 0 } : undefined
     const antigo = anteriores.get(b.id)
-    if (antigo && antigo.data.bloco === b && antigo.data.acoes === acoes && antigo.data.recarga === recarga && antigo.zIndex === zIndex) {
+    const mesmo = antigo && antigo.data.bloco === b && antigo.data.acoes === acoes && antigo.data.recarga === recarga && antigo.zIndex === zIndex
+    if (mesmo && !!antigo.hidden === hidden && antigo.data.ramo?.filhos === ramo?.filhos && antigo.data.ramo?.guardados === ramo?.guardados) {
       return antigo
     }
     return {
@@ -51,8 +73,11 @@ export function montarNosDeBlocos(
       style: { width: b.caixa.largura, height: b.caixa.altura },
       zIndex,
       // o CSS do frame deixa o miolo vazio sem clique (sem :has()); ver FrameNode
-      ...(b.tipo === 'frame' ? { className: 'bloco-no-frame' } : {}),
-      data: { bloco: b, acoes, recarga },
+      ...(b.tipo === 'frame' || b.travado ? { className: [b.tipo === 'frame' && 'bloco-no-frame', b.travado && 'bloco-travado'].filter(Boolean).join(' ') } : {}),
+      // travado: nem o mouse nem o laco pegam; o clique para destravar e do useGrupos
+      ...(b.travado ? { draggable: false, selectable: false } : {}),
+      ...(hidden ? { hidden } : {}),
+      data: { bloco: b, acoes, recarga, ...(ramo ? { ramo } : {}) },
     }
   })
 }
@@ -69,7 +94,8 @@ export function mesclarComTela(novo: BlocoNo, antigo: BlocoNo): BlocoNo {
   const mesmoTamanho = a.largura === b.largura && a.altura === b.altura
   return {
     ...novo,
-    selected: antigo.selected,
+    // guardado num ramo, deixa de estar escolhido: o Delete nao pode levar o que nao se ve
+    selected: antigo.selected && !novo.hidden,
     position: mesmaPosicao ? antigo.position : novo.position,
     ...(mesmoTamanho ? { width: antigo.width, height: antigo.height, style: antigo.style } : {}),
   }

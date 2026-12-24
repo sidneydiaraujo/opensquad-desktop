@@ -16,7 +16,7 @@ export interface CliquesConector {
  * O menu da linha do conector (T39.5). Clique na linha ou no rotulo abre no ponto do clique; duplo clique abre ja
  * no campo do rotulo. Cada item vira uma op pelo `enviar` do desfazer (um Ctrl+Z desfaz cada troca).
  */
-export function useMenuConector({ doc, enviar, avisar }: { doc: DocumentoBlocos; enviar: Enviar; avisar(texto: string): void }): CliquesConector & {
+export function useMenuConector({ doc, enviar, avisar, inserir }: { doc: DocumentoBlocos; enviar: Enviar; avisar(texto: string): void; inserir(id: string): void }): CliquesConector & {
   menu: JSX.Element | null
 } {
   const [pedido, setPedido] = useState<PedidoMenuConector | null>(null)
@@ -62,6 +62,7 @@ export function useMenuConector({ doc, enviar, avisar }: { doc: DocumentoBlocos;
         escrevendo={pedido.escrevendo}
         aoMudar={aoMudar}
         aoApagar={aoApagar}
+        aoInserir={conector.de.tipo === 'bloco' && conector.para.tipo === 'bloco' ? () => (fechar(), inserir(conector.id)) : undefined}
         aoFechar={fechar}
       />
     ) : null

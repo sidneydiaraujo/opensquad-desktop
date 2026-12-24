@@ -3,9 +3,8 @@
 import type { Bloco, Cor, DocumentoBlocos, Ponta } from '../../../../shared/blocos'
 import { conectorPadrao } from '../../../../shared/blocos/conector'
 import type { Op } from '../../../../shared/blocos/ops'
+import { semArrumacao } from '../esquema/juntos'
 import type { Posicao } from '../../../../shared/model'
-
-export const TEXTO_JA_LIGADOS = 'Essas duas já estão ligadas.'
 
 /** Tamanho do sticky que nasce quando a linha e solta no vazio. */
 export const STICKY_SOLTO = { largura: 200, altura: 200 }
@@ -82,7 +81,7 @@ export function opsCloneLigado(doc: DocumentoBlocos, deId: string, lado: Lado, i
   if (!origem || origem.tipo === 'frame') return []
   const zAcima = doc.blocos.reduce((m, b) => Math.max(m, b.z), -1) + 1
   const clone: Bloco = {
-    ...origem,
+    ...semArrumacao(origem),
     id: ids.bloco,
     texto: '',
     caixa: caixaDoClone(doc, origem, lado),
@@ -92,6 +91,8 @@ export function opsCloneLigado(doc: DocumentoBlocos, deId: string, lado: Lado, i
   }
   const de: Ponta = { tipo: 'bloco', id: deId }
   return [
+    // de um ramo recolhido, o clone nasceria escondido
+    ...(origem.recolhido ? [{ op: 'atualizar' as const, id: origem.id, revBase: origem.rev, campos: { recolhido: false } }] : []),
     { op: 'criar', bloco: clone },
     { op: 'ligar', conector: conectorPadrao(ids.conector, de, { tipo: 'bloco', id: ids.bloco }) },
   ]

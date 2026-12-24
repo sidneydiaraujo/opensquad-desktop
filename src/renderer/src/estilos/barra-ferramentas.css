@@ -169,3 +169,14 @@
     transition: none;
   }
 }
+
+/* janela baixa: a coluna encolhe para nao encostar no zoom; na menor, saem os tres que tambem estao no Ctrl+K */
+@media (max-height: 855px) {
+  .barra-ferramentas-botao, .barra-gaveta-botao { width: 32px; height: 32px; }
+}
+@media (max-height: 790px) {
+  .barra-ferramentas-botao, .barra-gaveta-botao { width: 28px; height: 28px; }
+}
+@media (max-height: 728px) {
+  .barra-ferramentas-botao:is([data-ferramenta='lista'], [data-ferramenta='procurar'], [data-ferramenta='atalhos']) { display: none; }
+}

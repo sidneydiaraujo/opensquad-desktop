@@ -1,5 +1,6 @@
 import type { NodeChange } from '@xyflow/react'
 import { describe, expect, it } from 'vitest'
+import { acoesDeTeste } from '../esquema/deTeste'
 import type { Bloco } from '../../../../shared/blocos'
 import type { NoLousa } from '../nos'
 import { comFilhosDoFrame, ordemDosFrames } from './frames'
@@ -11,7 +12,7 @@ const sticky = (id: string, x: number, y: number, [largura, altura] = [100, 80])
 const frame = (id: string, x: number, y: number, [largura, altura]: [number, number]): Bloco => ({
   ...base(id, { x, y, largura, altura }), tipo: 'frame', titulo: id, cor: 'cinza',
 })
-const no = (b: Bloco): NoLousa => ({ id: b.id, type: 'bloco', position: { x: b.caixa.x, y: b.caixa.y }, data: { bloco: b, acoes: { salvarTexto: () => undefined, clonar: () => undefined }, recarga: 0 } })
+const no = (b: Bloco): NoLousa => ({ id: b.id, type: 'bloco', position: { x: b.caixa.x, y: b.caixa.y }, data: { bloco: b, acoes: acoesDeTeste, recarga: 0 } })
 const mover = (id: string, x: number, y: number, dragging = true): NodeChange<NoLousa> => ({ type: 'position', id, position: { x, y }, dragging })
 const posDe = (m: NodeChange<NoLousa>[], id: string) => {
   const c = m.find((x) => x.type === 'position' && x.id === id)

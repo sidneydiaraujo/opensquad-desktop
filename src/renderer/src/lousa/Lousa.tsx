@@ -21,6 +21,7 @@ import { BlocoNode } from './blocos/BlocoNode'
 import { ConectorEdge } from './blocos/ConectorEdge'
 import { LinhasGuia } from './blocos/LinhasGuia'
 import { PontaCentro } from './blocos/PontaCentro'
+import { DefsPontas } from './blocos/DefsPontas'
 import { ehAncora } from './blocos/setaLivre'
 import { useBlocos } from './blocos/useBlocos'
 import type { LotesDoAgente } from './blocos/useLotesDoAgente'
@@ -293,6 +294,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             {...modo.flow} {...opcoes}
             edges={arestas}
             onNodesChange={aoMudarTudo}
+            {...blocos.escolha}
             // roda, arrastar no vazio, minimapa: mexida do usuario (com evento) desfaz o "ampliado" e o veu
             onMoveStart={(evento) => evento && ampliacao.esquecer()}
             onMoveEnd={(_, viewport) => (escreverZoom(area.current, viewport.zoom), aoMoverVista(viewport))}
@@ -319,6 +321,7 @@ export function Lousa({ versao, aoMudarPastas, aoAbrirArquivo }: Props): React.J
             <Minimapa />
             {blocos.barra}
             <LinhasGuia />
+            <DefsPontas />
             {ampliado && <VeuAmpliado aoVoltar={ampliacao.voltar} />}
           </ReactFlow>
         </QuadroAmpliado.Provider>

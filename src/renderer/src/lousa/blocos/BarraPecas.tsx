@@ -2,13 +2,13 @@
  * Pecas da barra da selecao (T38.5, F15b): bolinha de cor, icone da forma, popover com setas, botao que abre menu,
  * separador e botao de acao. A montagem esta em BarraSelecao.tsx e os grupos de controles em BarraGrupos.tsx.
  */
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { Fragment, useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { CORES, type Cor, type TipoForma } from '../../../../shared/blocos'
 import type { CamposConteudo } from '../../../../shared/blocos/ops'
 import { andarMenu, NOME_COR, numeroDaCor, type ResumoBarra } from './barra'
 import { caminhoForma } from './formas'
 
-export type Menu = 'cor' | 'borda' | 'forma' | 'fonte' | 'tamanho' | 'alinhar' | 'arrumar' | 'mais'
+export type Menu = 'cor' | 'borda' | 'forma' | 'fonte' | 'tamanho' | 'alinhar' | 'arrumar' | 'etiqueta' | 'mais'
 
 /** O que cada grupo de controles recebe. */
 export interface Grupo {
@@ -41,6 +41,9 @@ export interface Item {
   rotulo: string
   atual: boolean
   conteudo: ReactNode
+  classe?: string
+  /** O que vem antes dele no menu (o nome de um pedaco). */
+  antes?: ReactNode
   escolher(): void
 }
 
@@ -72,20 +75,22 @@ export function MenuBarra(p: { classe: string; itens: Item[]; fechar(): void; te
   return (
     <div className={`barra-menu ${p.classe}`} role="group" ref={caixa} onKeyDown={tecla}>
       {p.itens.map((i) => (
-        <button
-          key={i.chave}
-          type="button"
-          aria-pressed={i.atual}
-          className={i.atual ? 'atual' : undefined}
-          title={i.rotulo}
-          aria-label={i.rotulo}
-          onClick={() => {
-            i.escolher()
-            p.fechar()
-          }}
-        >
-          {i.conteudo}
-        </button>
+        <Fragment key={i.chave}>
+          {i.antes}
+          <button
+            type="button"
+            aria-pressed={i.atual}
+            className={[i.classe, i.atual && 'atual'].filter(Boolean).join(' ') || undefined}
+            title={i.rotulo}
+            aria-label={i.rotulo}
+            onClick={() => {
+              i.escolher()
+              p.fechar()
+            }}
+          >
+            {i.conteudo}
+          </button>
+        </Fragment>
       ))}
     </div>
   )

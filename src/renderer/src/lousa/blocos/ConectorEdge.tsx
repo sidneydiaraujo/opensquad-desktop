@@ -1,5 +1,5 @@
 import { BaseEdge, EdgeLabelRenderer, useStore, type EdgeProps } from '@xyflow/react'
-import { memo, type CSSProperties, type JSX } from 'react'
+import { memo, useRef, useState, type CSSProperties, type JSX } from 'react'
 import type { Conector, Ponta } from '../../../../shared/blocos'
 import '../../estilos/setas.css'
 import { corDoConector, type ArestaConector, type Tamanho } from './arestasConectores'
@@ -63,11 +63,31 @@ interface PropsSeta extends Pick<EdgeProps, 'id' | 'markerStart' | 'markerEnd'> 
   selected: boolean
 }
 
+const SOME_MS = 350
+
+/** O "+" aparece com o mouse na linha e espera um instante depois que ele sai, para dar tempo de chegar nele. */
+function useMouseNaSeta(): { perto: boolean; mouse: { onMouseEnter(): void; onMouseLeave(): void } } {
+  const [perto, setPerto] = useState(false)
+  const relogio = useRef<number | undefined>(undefined)
+  const [mouse] = useState(() => ({
+    onMouseEnter: () => {
+      window.clearTimeout(relogio.current)
+      setPerto(true)
+    },
+    onMouseLeave: () => {
+      relogio.current = window.setTimeout(() => setPerto(false), SOME_MS)
+    },
+  }))
+  return { perto, mouse }
+}
+
 function Seta({ id, conector, contexto, acoes, de, para, selected, markerStart, markerEnd }: PropsSeta): JSX.Element {
   const { arrasto, alca } = useArrastarSeta({ conector, de, para, acoes })
   const dobra = arrasto ? arrasto.dobra : conector.dobra
   const forma = { estilo: conector.estilo, ...(dobra ? { dobra } : {}) }
   const { d, s, t, meio } = tracar(forma, arrasto?.de ?? de, arrasto?.para ?? para)
+  const { perto, mouse } = useMouseNaSeta()
+  const comMais = perto && !selected && !!acoes && conector.de.tipo === 'bloco' && conector.para.tipo === 'bloco'
   const rotulo = conector.rotulo ?? (contexto ? 'contexto' : '')
   const grossura = GROSSURA[conector.espessura ?? 'media']
   // selecionada, a linha guarda a cor dela (a troca de cor no menu aparece na hora) e ganha um brilho em volta
@@ -80,10 +100,12 @@ function Seta({ id, conector, contexto, acoes, de, para, selected, markerStart, 
   }
   return (
     <>
-      <BaseEdge id={id} path={d} style={estilo} markerStart={markerStart} markerEnd={markerEnd} interactionWidth={16} />
+      <g {...mouse}>
+        <BaseEdge id={id} path={d} style={estilo} markerStart={markerStart} markerEnd={markerEnd} interactionWidth={16} />
+      </g>
       {/* solta nas duas pontas: a linha inteira se arrasta */}
       {de.livre && para.livre && <path className="seta-inteira nodrag nopan" d={d} data-alca-seta="tudo" {...alca('tudo')} />}
-      {(rotulo || selected) && (
+      {(rotulo || selected || comMais) && (
         <EdgeLabelRenderer>
           {rotulo && (
             <div
@@ -93,6 +115,23 @@ function Seta({ id, conector, contexto, acoes, de, para, selected, markerStart, 
             >
               {rotulo}
             </div>
+          )}
+          {comMais && (
+            <button
+              type="button"
+              className="mais-na-seta nodrag nopan"
+              title="Encaixar um bloco aqui"
+              aria-label="Encaixar um bloco aqui"
+              // com rotulo no meio, o "+" sobe para nao cobrir o texto
+              style={{ transform: `translate(${meio.x}px, ${meio.y}px) translate(-50%, -50%) scale(var(--contra-zoom, 1))${rotulo ? ' translateY(-26px)' : ''}` }}
+              {...mouse}
+              onClick={(e) => {
+                e.stopPropagation()
+                acoes?.inserir(id)
+              }}
+            >
+              +
+            </button>
           )}
           {selected && acoes && (
             <Alcas {...{ s, t, meio, alca }} comRotulo={!!rotulo} puxando={arrasto?.alca ?? null} />

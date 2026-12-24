@@ -5,6 +5,7 @@ import { CamadaDesenho } from './blocos/CamadaDesenho'
 import { CamadaSeta } from './blocos/CamadaSeta'
 import type { useBlocos } from './blocos/useBlocos'
 import { ControleZoom } from './ControleZoom'
+import { PorCimaDaLousa } from './esquema/PorCimaDaLousa'
 import type { ModoDaLousa } from './useModoLousa'
 
 /** Zoom no canto de baixo, a barra vertical na borda esquerda (0.4.19) e a camada de desenhar bloco (0.4.20). */
@@ -23,6 +24,7 @@ export function Ferramentas({ modo, blocos, aoNovoQuadro }: { modo: ModoDaLousa;
         aoDesfazer={blocos.desfazer}
         aoRefazer={blocos.refazer}
       />
+      <PorCimaDaLousa base={blocos.base} doc={blocos.doc} />
       {modo.armada === 'seta' && <CamadaSeta aoCriar={blocos.criarSeta} aoSair={desarmar} />}
       {modo.armada && modo.armada !== 'seta' && <CamadaDesenho tipo={modo.armada} aoCriar={blocos.criarNaCaixa} aoSair={desarmar} />}
     </>

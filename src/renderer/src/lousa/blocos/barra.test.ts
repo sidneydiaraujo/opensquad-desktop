@@ -14,6 +14,7 @@ describe('resumoBarra', () => {
   it('2 stickies da mesma cor: uma cor, fonte manuscrita, sem forma, borda nem tamanho', () => {
     expect(resumoBarra([sticky('a'), sticky('b')])).toEqual({
       cores: ['amarelo'], bordas: null, formas: null, fontes: ['manuscrita'], letras: [14], negritos: [false], vazadas: null,
+      cabem: [false],
       alinhamentos: [{ h: 'esquerda', v: 'cima' }],
     })
   })
@@ -44,7 +45,7 @@ describe('resumoBarra', () => {
   })
   it('frame tem cor e nao tem fonte; vazio nao mostra nada', () => {
     expect(resumoBarra([frame('a')])).toMatchObject({ cores: ['cinza'], fontes: null })
-    expect(resumoBarra([])).toEqual({ cores: null, bordas: null, formas: null, fontes: null, letras: null, negritos: null, vazadas: null, alinhamentos: null })
+    expect(resumoBarra([])).toEqual({ cabem: null, cores: null, bordas: null, formas: null, fontes: null, letras: null, negritos: null, vazadas: null, alinhamentos: null })
   })
 })
 

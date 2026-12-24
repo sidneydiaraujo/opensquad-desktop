@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GAVETAS } from '../../lateral/gaveta'
+import { acaoDaTecla } from '../teclasLousa'
 import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS } from './ferramentas'
 
 const todas = GRUPOS.flat()
@@ -9,8 +10,8 @@ describe('barra de ferramentas', () => {
     expect(GRUPOS.map((g) => g.map((f) => f.id))).toEqual([
       ['novo-quadro'],
       ['selecionar', 'mover'],
-      ['sticky', 'texto', 'forma', 'seta', 'frame', 'templates'],
-      ['desfazer', 'refazer'],
+      ['sticky', 'texto', 'forma', 'seta', 'frame', 'templates', 'lista'],
+      ['desfazer', 'refazer', 'procurar', 'atalhos'],
     ])
     expect(new Set(todas.map((f) => f.id)).size).toBe(todas.length)
   })
@@ -37,7 +38,12 @@ describe('barra de ferramentas', () => {
     expect(criaBloco('novo-quadro')).toBe(false)
   })
   it('nenhuma dica promete atalho de uma letra que ainda nao existe', () => {
-    for (const f of todas) expect(f.titulo).not.toMatch(/\((?!V\)|Ctrl)[A-Z]\)/)
+    const letra: Record<string, string> = { sticky: 'armarSticky', texto: 'armarTexto', forma: 'armarForma', seta: 'armarSeta', frame: 'armarFrame', selecionar: 'alternarModo', mover: 'alternarModo' }
+    for (const f of todas) {
+      const tecla = /\(([A-Z])\)/.exec(f.titulo)?.[1]
+      const acao = tecla ? acaoDaTecla({ key: tecla.toLowerCase(), ctrlKey: false, metaKey: false, shiftKey: false, altKey: false }) : undefined
+      expect(acao).toBe(letra[f.id])
+    }
   })
   it('os tres botoes do alto abrem as tres gavetas, na ordem do desenho, cada um com seu nome', () => {
     expect(BOTOES_GAVETA.map((b) => b.gaveta)).toEqual([...GAVETAS])

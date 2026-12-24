@@ -17,6 +17,9 @@ const NOME: Record<IdFerramenta, NomeIcone> = {
   seta: 'seta-solta',
   frame: 'frame',
   templates: 'tpl',
+  lista: 'lista',
+  procurar: 'busca',
+  atalhos: 'teclado',
   desfazer: 'desfaz',
   refazer: 'refaz',
 }
