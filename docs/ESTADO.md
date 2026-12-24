@@ -25,7 +25,7 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Fatia 54, "Meu espaço" (D110, 24/12): pronta, ainda sem versão.** Cada botão da tela liga e desliga em Ajustes › Meu espaço; o olho do mapa deixa a tela limpa para apresentar. Plano: `docs/plano/fatia-54-meu-espaco.md`. Aceite: 224 a 226.
+**Versão 0.5.11: "Meu espaço", cada um escolhe o que aparece na tela (Fatia 54, D110).** Cada botão da tela liga e desliga em Ajustes › Meu espaço; o olho do mapa deixa a tela limpa para apresentar. Plano: `docs/plano/fatia-54-meu-espaco.md`. Aceite: 224 a 226.
 
 **Versão 0.5.10: a lousa de planejamento desenha esquemas (Fatias 49 a 53, D104 a D109).** As 17 melhorias do protótipo entraram: organizar pelas setas, desenhar pelo teclado, lista que vira esquema, pontas, "+" na seta, grupo, trava, etiquetas, trocar tipo, pincel, letra que cabe, recolher, procurar, frame em PNG, apresentar, atalhos e o agente que organiza o que desenha (`docs/plano/fatia-53-esquemas.md`). Aceite: 215 a 223. Vai junto, ainda não instalado: Links do terminal que abrem no primeiro clique e sem travar a janela (Fatia 50), tela "Estamos preparando tudo" com a confiança da pasta aceita sozinha (Fatia 51), setas livres (Fatia 49), letra, 16 formas, alinhar e guias (Fatia 52), compactar o Codex com texto na caixa e menus presos ao botão (D108). Só chegam ao app instalado com uma versão nova. Aceite: itens 206 a 214. Fica aberto: a tela branca não foi reproduzida; se voltar, olhar o registro do dia (`docs/revisao/desempenho-2026-12-20.md`).
 
