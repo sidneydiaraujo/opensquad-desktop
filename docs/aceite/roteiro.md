@@ -418,3 +418,4 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 224. **Escolher:** em Ajustes › Meu espaço, deixe só 3 ferramentas de planejamento e tire a marca do Mãozinha. A tela muda na hora; feche e reabra o app: continua igual.
 - [ ] 225. **Apresentar:** clique no olho do mapa: sobra só a lousa e o mapa. Outro clique devolve exatamente o que você tinha escolhido.
 - [ ] 226. **Voltar:** esconda tudo, inclusive a engrenagem: ela aparece no mapa. Ctrl+vírgula e Ctrl+K também funcionam.
+- [ ] 227. **Painel de cima (D111):** abra o painel pela seta ao lado de "trabalhando" e clique em qualquer cartão: a lousa vai até aquele terminal e o painel fecha. Um agente dormindo continua dormindo.

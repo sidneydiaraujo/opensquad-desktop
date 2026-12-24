@@ -193,7 +193,8 @@ export function estadoDe(nome, pastas, opcoes = []) {
       repos: [repo('r1', 'app', pastas.app), repo('r2', 'api', pastas.api)],
       quadros: [
         agente('a1', 'r1', 'pessoal', 40, 40),
-        agente('a2', 'r1', 'pessoal', 640, 40),
+        // opcao dormindo (D111, cenario painel-ir): o a2 ja abre hibernado
+        { ...agente('a2', 'r1', 'pessoal', 640, 40), ...(opcoes.includes('dormindo') ? { dormindo: true } : {}) },
         agente('a3', 'r2', 'principal', 40, 440),
         { ...terminal('t1', 'r2', 'principal', 640, 460), caixa: { x: 640, y: 440 + desce, largura: 460, altura: 300 } },
       ],

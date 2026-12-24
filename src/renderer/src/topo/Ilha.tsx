@@ -56,27 +56,38 @@ function Mono({ perfil }: { perfil: PerfilComConta | undefined }): React.JSX.Ele
   )
 }
 
+/** O cartao inteiro leva ao quadro, em qualquer coluna (D111); "Responder" e "Ver" so dizem o que se espera la. */
 function Item({
   item,
   perfil,
-  botao,
+  chamada,
+  aoIr,
 }: {
   item: ItemIlha
   perfil: PerfilComConta | undefined
-  botao?: { texto: string; principal?: boolean; aoClicar(): void }
+  chamada?: { texto: string; principal?: boolean }
+  aoIr(item: ItemIlha): void
 }): React.JSX.Element {
   return (
-    <li className={`ilha-item${item.dormindo ? ' ilha-item-dorme' : ''}`} data-quadro-ilha={item.quadroId}>
-      <Mono perfil={perfil} />
-      <span className="ilha-item-texto">
-        <b>{item.nome}</b>
-        {item.frase && <small>{item.frase}</small>}
-      </span>
-      {botao && (
-        <button className={`ilha-bt${botao.principal ? ' ilha-bt-pri' : ''}`} onClick={botao.aoClicar}>
-          {botao.texto}
-        </button>
-      )}
+    <li>
+      <button
+        type="button"
+        className={`ilha-item${item.dormindo ? ' ilha-item-dorme' : ''}`}
+        data-quadro-ilha={item.quadroId}
+        title={`Ir para ${item.nome}`}
+        onClick={() => aoIr(item)}
+      >
+        <Mono perfil={perfil} />
+        <span className="ilha-item-texto">
+          <b>{item.nome}</b>
+          {item.frase && <small>{item.frase}</small>}
+        </span>
+        {chamada ? (
+          <span className={`ilha-bt${chamada.principal ? ' ilha-bt-pri' : ''}`}>{chamada.texto}</span>
+        ) : (
+          <Icone nome="desce" tamanho={15} className="ilha-item-ir" />
+        )}
+      </button>
     </li>
   )
 }
@@ -143,12 +154,12 @@ function Painel({
     <div className="ilha-painel" role="dialog" aria-label="O que cada quadro está fazendo">
       <Coluna titulo="Esperando você" icone="pergunta" classe="ilha-col-esp" vazio="Ninguém esperando" vazia={itens.esperando.length === 0}>
         {itens.esperando.map((i) => (
-          <Item key={i.quadroId} item={i} perfil={perfil(i.perfilId)} botao={{ texto: 'Responder', principal: true, aoClicar: () => aoIr(i) }} />
+          <Item key={i.quadroId} item={i} perfil={perfil(i.perfilId)} chamada={{ texto: 'Responder', principal: true }} aoIr={aoIr} />
         ))}
       </Coluna>
       <Coluna titulo="Trabalhando" icone="gira" classe="ilha-col-trab" vazio="Ninguém trabalhando" vazia={itens.trabalhando.length === 0}>
         {itens.trabalhando.map((i) => (
-          <Item key={i.quadroId} item={i} perfil={perfil(i.perfilId)} />
+          <Item key={i.quadroId} item={i} perfil={perfil(i.perfilId)} aoIr={aoIr} />
         ))}
       </Coluna>
       <Coluna titulo="Prontos" icone="ok" classe="ilha-col-ok" vazio="Nada pronto para ver" vazia={itens.prontos.length === 0}>
@@ -157,7 +168,8 @@ function Painel({
             key={i.quadroId}
             item={i}
             perfil={perfil(i.perfilId)}
-            botao={i.dormindo ? undefined : { texto: 'Ver', aoClicar: () => aoIr(i) }}
+            {...(i.dormindo ? {} : { chamada: { texto: 'Ver' } })}
+            aoIr={aoIr}
           />
         ))}
       </Coluna>

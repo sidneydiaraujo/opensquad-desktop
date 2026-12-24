@@ -250,6 +250,34 @@
   color: var(--dorme);
 }
 
+/* o cartao inteiro e um botao: leva ao quadro; a setinha aparece com o mouse ou o teclado */
+button.ilha-item {
+  cursor: pointer;
+  transition: background var(--t);
+}
+
+button.ilha-item:hover {
+  background: var(--papel-3);
+}
+
+button.ilha-item:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+.ilha-item-ir {
+  flex: none;
+  margin-left: auto;
+  color: var(--tinta-2);
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+
+button.ilha-item:hover .ilha-item-ir,
+button.ilha-item:focus-visible .ilha-item-ir {
+  opacity: 1;
+}
+
 .ilha-vazio {
   margin: 0;
   font-size: 12px;
