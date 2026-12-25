@@ -1,6 +1,7 @@
 import type { Perfil, PerfilComConta, Quadro, Repo } from '../../../shared/model'
 import { Icone } from '../componentes/Icone'
 import { BotaoAoLado } from './BotaoAoLado'
+import { BotaoDormir } from './BotaoDormir'
 import { BotaoFechar } from './BotaoFechar'
 import { BotaoPrint } from './BotaoPrint'
 import { CelularDoQuadro } from './CelularDoQuadro'
@@ -131,6 +132,7 @@ export function CabecalhoQuadro(p: PropsCabecalho): React.JSX.Element {
       <Nome {...p} />
       <div className="qh-acoes">
         {quadro.tipo === 'agente' && !p.encerrado && <ExtrasAgente quadro={quadro} perfil={perfil} acoes={acoes} kanban={p.kanban} />}
+        {!p.encerrado && <BotaoDormir quadro={quadro} rotulo={rotulo} />}
         {repo.copia && (
           <button
             className="botao-juntar botao-acao nodrag"

@@ -25,6 +25,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
+**Pronto, ainda sem versão (D112 e D113, 25/12):** a lua no cabeçalho põe o quadro para dormir na hora; a barra da esquerda pode se recolher numa setinha (Ajustes › Meu espaço). Aceite: 228 a 230.
+
 **Versão 0.5.12: os cartões do painel da ilha do centro levam ao quadro pelo clique em qualquer parte (D111).** Quem dorme continua dormindo. Aceite: 227.
 
 **Versão 0.5.11: "Meu espaço", cada um escolhe o que aparece na tela (Fatia 54, D110).** Cada botão da tela liga e desliga em Ajustes › Meu espaço; o olho do mapa deixa a tela limpa para apresentar. Plano: `docs/plano/fatia-54-meu-espaco.md`. Aceite: 224 a 226.

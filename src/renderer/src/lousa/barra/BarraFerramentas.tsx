@@ -2,7 +2,6 @@
 // botoes que abrem as gavetas da lateral (quadros, historico, arquivos); embaixo, modo, criar bloco, templates,
 // desfazer. Os botoes de criar armam a ferramenta (0.4.20): o bloco nasce onde e do tamanho que se desenhar.
 // O da forma (T43.2) abre antes uma caixa com as 7 formas; escolher uma arma a ferramenta com ela.
-import { Panel } from '@xyflow/react'
 import { Fragment, useCallback, useState, type JSX } from 'react'
 import { useNaTela } from '../../ambiente/ambiente'
 import '../../estilos/barra-ferramentas.css'
@@ -12,6 +11,7 @@ import { pedirTemplates, type FerramentaDeDesenho } from '../foco'
 import type { ModoLousa } from '../modoLousa'
 import type { TipoForma } from '../../../../shared/blocos'
 import { janela } from '../esquema/janelas'
+import { CascaDaBarra } from './CascaDaBarra'
 import { EscolhaForma } from './EscolhaForma'
 import { escolherForma, useUltimaForma } from './formaArmada'
 import { BOTOES_GAVETA, criaBloco, ferramentaAtiva, GRUPOS, type Ferramenta, type IdFerramenta } from './ferramentas'
@@ -88,6 +88,7 @@ function Botao({ f, ativa, aberto, forma, aoClicar }: PropsBotao): JSX.Element {
 
 export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQuadro, aoDesfazer, aoRefazer }: Props): JSX.Element | null {
   const naTela = useNaTela()
+  const gaveta = useGaveta()
   const grupos = GRUPOS.map((g) => g.filter((f) => naTela(f.id))).filter((g) => g.length > 0)
   const [escolhendo, setEscolhendo] = useState(false)
   const ultima = useUltimaForma()
@@ -112,7 +113,7 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQua
   }
   if (grupos.length === 0 && !BOTOES_GAVETA.some((b) => naTela(`gaveta-${b.gaveta}`))) return null
   return (
-    <Panel position="top-left" className="barra-ferramentas" data-sobre-lousa role="toolbar" aria-orientation="vertical" aria-label="Ferramentas da lousa">
+    <CascaDaBarra emUso={escolhendo || gaveta !== null}>
       <BotoesDeGaveta naTela={naTela} />
       {grupos.length > 0 && <div className="barra-ferramentas-bloco">
         {grupos.map((grupo, i) => (
@@ -131,6 +132,6 @@ export function BarraFerramentas({ modo, aoMudarModo, armada, aoArmar, aoNovoQua
           </Fragment>
         ))}
       </div>}
-    </Panel>
+    </CascaDaBarra>
   )
 }

@@ -90,6 +90,12 @@ export function comContaTrocada(e: EstadoTela, novo: Quadro): EstadoTela {
   return { ...depois, ligacoes: ligacoesValidas(dadosDaTela(depois)) }
 }
 
+/** O quadro dormiu ou acordou (D112); igual ao que ja esta: o mesmo estado, sem redesenhar. */
+export function comSono(e: EstadoTela, id: string, dormindo: boolean): EstadoTela {
+  if (!e.quadros.some((q) => q.id === id && !!q.dormindo !== dormindo)) return e
+  return { ...e, quadros: e.quadros.map((q) => (q.id === id ? { ...q, dormindo } : q)) }
+}
+
 /** Troca uma linha (ajustada) ou tira (null). */
 export function comLigacao(e: EstadoTela, id: string, nova: Ligacao | null): EstadoTela {
   const ligacoes = e.ligacoes ?? []

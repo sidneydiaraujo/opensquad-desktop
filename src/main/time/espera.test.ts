@@ -77,6 +77,19 @@ describe('EsperaDeColegas (A21)', () => {
     expect((await e.esperar('a1')).texto).toContain('Nenhum colega')
   })
 
+  it('colega posto para dormir no meio: o lider segue e fica sabendo; quem ja terminou continua terminado (D112)', async () => {
+    const { e } = montar()
+    e.registrar('a1', ['c1', 'c2'])
+    fazTarefa(e, 'c2', 'pronto')
+    const r = e.esperar('a1')
+    e.dormiu('c1')
+    e.dormiu('c2')
+    const { texto } = await r
+    expect(texto).toContain('Pesquisador: o usuário pôs o quadro para dormir antes de terminar')
+    expect(texto).toContain('Redator: terminou')
+    expect(e.ocupado('c1')).toBe(false)
+  })
+
   it('ocupado do registro ate terminar; terminou ou desconhecido fica livre para outro pedido', () => {
     const { e } = montar()
     expect(e.ocupado('c1')).toBe(false)

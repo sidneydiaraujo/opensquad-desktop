@@ -1,6 +1,7 @@
 // Secao "Meu espaco" (Fatia 54): cada botao da tela liga e desliga sozinho, e a lousa muda na hora atras da janela.
 import type { JSX } from 'react'
 import { mostrarElementos, useAmbiente } from '../ambiente/ambiente'
+import { escolherJeitoDaBarra, useJeitoDaBarra, type JeitoDaBarra } from '../ambiente/barra'
 import { GRUPOS_DO_AMBIENTE, TODOS_OS_ELEMENTOS, type Elemento, type GrupoDeElementos } from '../ambiente/elementos'
 import { Icone } from '../componentes/Icone'
 import './config-ambiente.css'
@@ -40,6 +41,31 @@ function Grupo({ g, escondidos }: { g: GrupoDeElementos; escondidos: ReadonlySet
   )
 }
 
+const JEITOS: readonly { jeito: JeitoDaBarra; nome: string }[] = [
+  { jeito: 'fixa', nome: 'Sempre à mostra' },
+  { jeito: 'recolhe', nome: 'Recolhe sozinha' },
+]
+
+/** D113: a barra da esquerda fixa, ou uma setinha que abre quando o mouse encosta. */
+function BarraDaEsquerda(): JSX.Element {
+  const atual = useJeitoDaBarra()
+  return (
+    <div className="config-linha ambiente-barra">
+      <div className="config-rotulo">
+        <strong>Barra de ferramentas</strong>
+        <small>{atual === 'recolhe' ? 'Fica só uma setinha na borda esquerda. Encoste o mouse nela para abrir.' : 'Fica sempre aberta na borda esquerda.'}</small>
+      </div>
+      <div className="config-segmentos" role="radiogroup" aria-label="Barra de ferramentas">
+        {JEITOS.map(({ jeito, nome }) => (
+          <button key={jeito} type="button" role="radio" aria-checked={atual === jeito} className="config-segmento" data-barra={jeito} onClick={() => escolherJeitoDaBarra(jeito)}>
+            {nome}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function SecaoAmbiente(): JSX.Element {
   const { escondidos } = useAmbiente()
   return (
@@ -52,6 +78,7 @@ export function SecaoAmbiente(): JSX.Element {
         <button type="button" className="config-botao" disabled={escondidos.size === 0} onClick={() => mostrarElementos(TODOS_OS_ELEMENTOS, true)}>Mostrar tudo</button>
         <button type="button" className="config-botao" disabled={escondidos.size === TODOS_OS_ELEMENTOS.length} onClick={() => mostrarElementos(TODOS_OS_ELEMENTOS, false)}>Esconder tudo</button>
       </div>
+      <BarraDaEsquerda />
       {GRUPOS_DO_AMBIENTE.map((g) => <Grupo key={g.titulo} g={g} escondidos={escondidos} />)}
       <p className="config-dica">Esconder tira só o botão: as teclas de atalho continuam valendo. Para voltar aqui de qualquer lugar: Ctrl+vírgula.</p>
     </div>

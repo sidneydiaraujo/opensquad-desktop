@@ -419,3 +419,6 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 225. **Apresentar:** clique no olho do mapa: sobra só a lousa e o mapa. Outro clique devolve exatamente o que você tinha escolhido.
 - [ ] 226. **Voltar:** esconda tudo, inclusive a engrenagem: ela aparece no mapa. Ctrl+vírgula e Ctrl+K também funcionam.
 - [ ] 227. **Painel de cima (D111):** abra o painel pela seta ao lado de "trabalhando" e clique em qualquer cartão: a lousa vai até aquele terminal e o painel fecha. Um agente dormindo continua dormindo.
+- [ ] 228. **Pôr para dormir (D112):** clique na lua de um agente parado: ele dorme na hora. Num agente trabalhando, o app pergunta antes. "Acordar" traz a mesma conversa, e a tarefa só segue se você pedir.
+- [ ] 229. **Terminal comum dormindo:** clique na lua de um terminal comum: ele avisa que o que estiver rodando para e que volta vazio.
+- [ ] 230. **Barra que recolhe (D113):** em Ajustes › Meu espaço, escolha "Recolhe sozinha". Fica só a setinha na borda esquerda; encoste o mouse e a barra abre; tire e ela recolhe. Feche e reabra o app: continua assim.

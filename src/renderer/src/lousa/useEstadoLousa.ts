@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import type { EstadoTela, Ligacao, QuandoAjusta, Quadro, Repo } from '../../../shared/model'
 import { mensagemDe } from '../componentes/erro'
+import { aoAcordarAlguem } from '../componentes/poseDaLuva'
 import { semQuadro, textoDoFim } from './copia'
 import { aoPedirExcluirColega } from './foco'
-import { comContaTrocada } from './linhas'
+import { comContaTrocada, comSono } from './linhas'
 import { comProjeto } from './projeto'
 import type { AcoesLousa } from './nos'
 import { comQuadroNovo } from './useNovoQuadro'
@@ -99,9 +100,19 @@ export function useEstadoLousa(versao: number, extras: ExtrasEstado) {
   )
   // o agente comecou a mexer noutro projeto (D65): o quadro e a pasta do projeto
   useEffect(() => window.lousa.quadros.aoProjeto(({ quadro, repo }) => setEstado((e) => e && comProjeto(e, quadro, repo))), [])
+  useSonoNoEstado(setEstado)
   // "excluir" na linha de um colega livre (09/11): fecha como o × do quadro
   useEffect(() => aoPedirExcluirColega((id) => acoes.removerQuadro(id)), [acoes])
   return { estado, setEstado, erro: erro ?? falha, limparErro: () => setFalha(null), aviso, setAviso, falhou, acoes, tirarPasta }
+}
+
+/** Dormiu ou acordou: o estado da tela acompanha, senao o painel do topo e a gaveta so saberiam ao reabrir (D112). */
+function useSonoNoEstado(setEstado: Dispatch<SetStateAction<EstadoTela | null>>): void {
+  useEffect(() => {
+    const marcar = (id: string, dormindo: boolean): void => setEstado((e) => e && comSono(e, id, dormindo))
+    const parar = [window.lousa.agentes.aoDormir((id) => marcar(id, true)), aoAcordarAlguem((id) => marcar(id, false))]
+    return () => parar.forEach((f) => f())
+  }, [setEstado])
 }
 
 /** Frase que some sozinha depois de alguns segundos (ex.: o que aconteceu com a copia, D18). */

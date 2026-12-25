@@ -24,8 +24,8 @@ export interface QuemGuardaPorQuadro {
   /** Fila de mensagens do time (T29.1). */
   mensagens: Esquecivel
   repasse: Esquecivel
-  /** Colegas que o quadro espera (A21). */
-  espera: Esquecivel
+  /** Colegas que o quadro espera (A21); `dormiu`: o colega parou no meio, o lider nao pode esperar para sempre (D112). */
+  espera: Esquecivel & { dormiu(quadroId: string): void }
 }
 
 export function inscreverNoCiclo(ciclo: CicloDosQuadros, s: QuemGuardaPorQuadro): void {
@@ -39,11 +39,13 @@ export function inscreverNoCiclo(ciclo: CicloDosQuadros, s: QuemGuardaPorQuadro)
   // a notificacao de um agente dormindo nao tem mais o que avisar; na troca de modelo, segue
   ciclo.inscrever('notificação', s.avisos, ['saiu', 'dormiu'])
   // o resto e do quadro, nao do terminal: a fila, a espera e a chave voltam a servir quando ele acorda
-  ciclo.inscrever('troca de modelo', s.ajustes)
+  // a troca pendente ja esta no quadro salvo: quem dorme acorda com ela, sem reabrir de novo depois (D112)
+  ciclo.inscrever('troca de modelo', s.ajustes, ['saiu', 'dormiu'])
   ciclo.inscrever('onde escreve', s.ondeEscreve)
   ciclo.inscrever('pedido de colegas', s.pedidos)
   ciclo.inscrever('chave dos agentes', s.mcp)
   ciclo.inscrever('fila do time', s.mensagens)
   ciclo.inscrever('repasse', s.repasse)
   ciclo.inscrever('espera de colegas', s.espera)
+  ciclo.inscrever('colega que dormiu', { esquecer: (id) => s.espera.dormiu(id) }, ['dormiu'])
 }

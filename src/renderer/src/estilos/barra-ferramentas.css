@@ -7,9 +7,63 @@
   top: 74px;
   left: 14px;
   margin: 0;
+}
+
+.barra-conteudo {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/*
+ * Recolhe sozinha (D113): os blocos deslizam para fora da borda e fica a setinha. O painel nao sai do lugar (os quadros
+ * de site medem ele). Aberta, a faixa invisivel ate a borda da janela conta como barra: o mouse que encostou na
+ * setinha continua dentro.
+ */
+.barra-recolhe .barra-conteudo {
+  transition: transform 180ms ease, opacity 140ms ease, visibility 0s;
+}
+.barra-recolhe::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 -14px;
+}
+.react-flow .react-flow__panel.barra-recolhida {
+  pointer-events: none;
+}
+.barra-recolhida .barra-conteudo {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-70px);
+  transition: transform 180ms ease, opacity 140ms ease, visibility 0s 180ms;
+}
+.barra-setinha {
+  position: absolute;
+  top: 50%;
+  left: -14px;
+  width: 20px;
+  height: 68px;
+  margin-top: -34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--tinta-2);
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  box-shadow: var(--sombra-2);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.barra-recolhida .barra-setinha {
+  opacity: 1;
+  pointer-events: auto;
+}
+.barra-setinha:focus-visible {
+  outline: 2px solid var(--marca);
 }
 
 .barra-ferramentas-bloco {
@@ -164,6 +218,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .barra-recolhe .barra-conteudo,
+  .barra-setinha,
   .barra-ferramentas-botao::after,
   .barra-gaveta-botao::after {
     transition: none;

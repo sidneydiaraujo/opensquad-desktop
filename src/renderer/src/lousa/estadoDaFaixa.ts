@@ -46,6 +46,9 @@ export function dadosDaFaixa(aviso: AvisoAgente | undefined): DadosFaixa | null 
   }
 }
 
+/** Terminal comum dormindo (D112): nao tem rodape para escrever, so o "Acordar". */
+export const FAIXA_TERMINAL_DORMINDO: DadosFaixa = { ...FAIXA_DORMINDO, detalhe: 'volta vazio, na mesma pasta' }
+
 interface EntradaFaixa {
   tipo: TipoQuadro
   provedor: Provedor | undefined
@@ -76,6 +79,7 @@ export function partesDaFaixa({ tipo, provedor, encerrado, dormindo, aviso }: En
   const agente = tipo === 'agente'
   const modelo = agente && provedor !== undefined
   if (dormindo && agente) return { dados: FAIXA_DORMINDO, modelo, anel: true }
+  if (dormindo) return { dados: FAIXA_TERMINAL_DORMINDO, modelo: false, anel: false }
   const dados = dadosDaFaixa(aviso)
   if (!dados && !modelo) return null
   return { dados, modelo, anel: agente }

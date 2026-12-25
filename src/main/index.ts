@@ -18,6 +18,7 @@ import { registrarHandlersApp } from './handlers/app'
 import { registrarHandlersArquivos } from './handlers/arquivos'
 import { registrarHandlersCompartilhado } from './handlers/compartilhado'
 import { registrarHandlersCopias } from './handlers/copias'
+import { registrarHandlerDormir } from './handlers/dormir'
 import { registrarHandlersKanban } from './handlers/kanban'
 import { registrarHandlersLousa } from './handlers/lousa'
 import { registrarHandlersMensagens } from './handlers/mensagens'
@@ -118,7 +119,8 @@ function registrarCanais(): void {
   // R3.13: agente parado ha 2 h hiberna (na prova `sono-rapido`, em 3 s)
   const sono = sonoRapidoNaRodada(process.argv, app.isPackaged)
   const ritmo = sono.rapido ? { quietoMs: 3000, varreduraMs: 1000, exigirClaude: !sono.semClaude } : RITMO_NORMAL
-  const { hibernacao, parar: pararHibernacao } = montarHibernacao(contexto, ritmo)
+  const { hibernacao, adormecer, parar: pararHibernacao } = montarHibernacao(contexto, ritmo)
+  registrarHandlerDormir(contexto, adormecer)
   // Fatia 47: o kanban ao vivo; o rastreador segue o KANBAN.md de cada agente que abre
   const rastreadorDoKanban = registrarHandlersKanban(contexto, join(app.getPath('userData'), 'kanban-vivo'))
   registrarHandlersTerminais(contexto, (id) => hibernacao.mexeu(id), rastreadorDoKanban.seguir)

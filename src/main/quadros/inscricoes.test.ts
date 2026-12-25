@@ -18,7 +18,7 @@ function montar() {
     mcp: anota('mcp'),
     mensagens: anota('mensagens'),
     repasse: anota('repasse'),
-    espera: anota('espera'),
+    espera: { ...anota('espera'), dormiu: (id) => void feito.push(`espera dormiu:${id}`) },
   }
   const ciclo = new CicloDosQuadros(() => {})
   inscreverNoCiclo(ciclo, s)
@@ -40,10 +40,10 @@ describe('inscreverNoCiclo (R4.18)', () => {
     expect(feito).toEqual(['terminal:q', 'preparo:q', 'painel:q', 'codex:q', 'compactar:q'])
   })
 
-  it('dormiu: terminal, painel, compactar e a notificacao; fila, espera e chave ficam', () => {
+  it('dormiu: terminal, painel, compactar, notificacao e troca pendente; fila e chave ficam; o lider e avisado', () => {
     const { ciclo, feito } = montar()
     ciclo.aconteceu('dormiu', 'q')
-    expect(feito).toEqual(['terminal:q', 'preparo:q', 'painel:q', 'codex:q', 'compactar:q', 'notificação:q'])
+    expect(feito).toEqual(['terminal:q', 'preparo:q', 'painel:q', 'codex:q', 'compactar:q', 'notificação:q', 'ajustes:q', 'espera dormiu:q'])
   })
 
   it('todo momento tem o terminal', () => {

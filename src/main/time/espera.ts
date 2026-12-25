@@ -11,7 +11,7 @@ export const ESPERA_COLEGAS_MS = 4 * 60 * 1000
 /** A ultima mensagem de cada colega, cortada: e um resumo, o trabalho esta nos arquivos. */
 const TAMANHO_MENSAGEM = 600
 
-type Situacao = 'aguardando' | 'trabalhando' | 'esperando' | 'terminou' | 'fechado'
+type Situacao = 'aguardando' | 'trabalhando' | 'esperando' | 'terminou' | 'fechado' | 'dormiu'
 
 interface Colega {
   lider: string
@@ -31,7 +31,10 @@ const TEXTO: Record<Exclude<Situacao, 'terminou'>, string> = {
   trabalhando: 'trabalhando',
   esperando: 'esperando o usuário responder no quadro dele',
   fechado: 'o quadro foi fechado antes de terminar',
+  dormiu: 'o usuário pôs o quadro para dormir antes de terminar',
 }
+
+const ACABOU: readonly Situacao[] = ['terminou', 'fechado', 'dormiu']
 
 export class EsperaDeColegas {
   private readonly colegas = new Map<string, Colega>()
@@ -59,7 +62,7 @@ export class EsperaDeColegas {
 
   aoEstado(quadroId: string, aviso: AvisoAgente): void {
     const c = this.colegas.get(quadroId)
-    if (!c?.recebeu || c.situacao === 'terminou' || c.situacao === 'fechado') return
+    if (!c?.recebeu || ACABOU.includes(c.situacao)) return
     if (aviso.estado === 'trabalhando') {
       c.trabalhou = true
       c.situacao = 'trabalhando'
@@ -81,6 +84,14 @@ export class EsperaDeColegas {
     }
     for (const [id, x] of this.colegas) if (x.lider === quadroId) this.colegas.delete(id)
     this.avisar(quadroId)
+  }
+
+  /** O usuario pos o colega para dormir (D112): o lider segue, sabendo que a tarefa ficou pela metade. */
+  dormiu(quadroId: string): void {
+    const c = this.colegas.get(quadroId)
+    if (!c || ACABOU.includes(c.situacao)) return
+    c.situacao = 'dormiu'
+    this.avisar(c.lider)
   }
 
   /** `esperar_colegas`: volta quando todos acabam ou no fim do prazo, com a situacao de cada um. */
@@ -118,7 +129,7 @@ export class EsperaDeColegas {
   }
 
   private todosAcabaram(lider: string): boolean {
-    return this.grupo(lider).every(([, c]) => c.situacao === 'terminou' || c.situacao === 'fechado')
+    return this.grupo(lider).every(([, c]) => ACABOU.includes(c.situacao))
   }
 
   private responder(lider: string): RespostaFerramenta {

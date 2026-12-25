@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EstadoTela, Ligacao, PerfilComConta, Quadro } from '../../../shared/model'
 import { semQuadro } from './copia'
-import { colegaLivre, comColega, comContaTrocada, comLigacao, montarArestas } from './linhas'
+import { colegaLivre, comColega, comContaTrocada, comLigacao, comSono, montarArestas } from './linhas'
 
 const conta = { logado: true, email: null, plano: null, erro: null }
 const perfil = (id: string): PerfilComConta => ({
@@ -55,6 +55,15 @@ describe('linhas quando o quadro muda', () => {
     const depois = comContaTrocada(e, agente('c', 'site', 'empresa'))
     expect(depois.ligacoes).toEqual([linha('a', 'b')])
     expect(comContaTrocada(e, agente('b', 'app', 'empresa')).ligacoes).toEqual([linha('a', 'b')])
+  })
+
+  it('comSono marca so o quadro que dormiu ou acordou; repetido ou desconhecido devolve o mesmo estado (D112)', () => {
+    const e = estado([agente('a', 'app'), agente('b', 'app')], [])
+    const dormiu = comSono(e, 'a', true)
+    expect(dormiu.quadros.map((q) => !!q.dormindo)).toEqual([true, false])
+    expect(comSono(dormiu, 'a', true)).toBe(dormiu)
+    expect(comSono(e, 'sumiu', true)).toBe(e)
+    expect(comSono(dormiu, 'a', false).quadros[0]?.dormindo).toBe(false)
   })
 
   it('comLigacao acrescenta, troca e tira', () => {

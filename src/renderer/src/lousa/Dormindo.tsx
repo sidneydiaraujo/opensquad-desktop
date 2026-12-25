@@ -1,4 +1,4 @@
-// R3.13 (D62), F5b: agente hibernado. O main fechou o claude.exe parado ha 2 h; no lugar do terminal fica
+// R3.13 (D62), F5b: quadro dormindo. O main fechou o terminal (parado ha 2 h, ou pela lua do cabecalho, D112); no lugar do terminal fica
 // este veu listrado com a mao e o "Acordar". Acordar remonta o terminal: o main abre de novo e o Claude retoma a
 // mesma conversa. A faixa de estado diz "Dormindo · acorda quando você escrever" (estadoDaFaixa.ts).
 import { useEffect, useState } from 'react'
@@ -41,7 +41,7 @@ const LINHAS = [62, 78, 54, 70]
 
 export function CapaDormindo({ aoAcordar }: { aoAcordar(): void }): React.JSX.Element {
   return (
-    <div className="quadro-dormindo nodrag" role="status" aria-label="Dormindo: parado há mais de 2 horas, o agente fechou para liberar memória. A conversa continua de onde parou.">
+    <div className="quadro-dormindo nodrag" role="status" aria-label="Dormindo: o terminal fechou para liberar memória e processador. Acordar abre de novo.">
       <div className="quadro-dormindo-borrado" aria-hidden="true">
         {LINHAS.map((largura, i) => (
           <span key={i} style={{ width: `${largura}%` }} />

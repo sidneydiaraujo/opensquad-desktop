@@ -66,6 +66,14 @@ describe('partesDaFaixa', () => {
     expect(partesDaFaixa({ ...claude, encerrado: true, tipo: 'agente', dormindo: true, aviso: undefined })).toBeNull()
   })
 
+  it('terminal comum dormindo (D112): diz que dorme, sem modelo nem anel', () => {
+    expect(partesDaFaixa({ tipo: 'terminal', provedor: 'claude', encerrado: false, dormindo: true, aviso: { estado: 'trabalhando' } })).toMatchObject({
+      dados: { palavra: 'Dormindo', detalhe: 'volta vazio, na mesma pasta' },
+      modelo: false,
+      anel: false,
+    })
+  })
+
   it('encerrado: sem faixa', () => {
     expect(partesDaFaixa({ tipo: 'agente', provedor: 'claude', encerrado: true, aviso: { estado: 'trabalhando' } })).toBeNull()
     expect(partesDaFaixa({ tipo: 'terminal', provedor: 'claude', encerrado: true, aviso: { estado: 'trabalhando' } })).toBeNull()

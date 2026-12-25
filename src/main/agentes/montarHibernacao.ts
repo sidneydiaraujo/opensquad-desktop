@@ -24,7 +24,20 @@ const CONFERIR_SILENCIO_MS = 10_000
 
 export const RITMO_NORMAL: Ritmo = { quietoMs: QUIETO_PARA_DORMIR_MS, varreduraMs: VARREDURA_MS, exigirClaude: true }
 
-export function montarHibernacao(s: Servicos, ritmo: Ritmo = RITMO_NORMAL): { hibernacao: Hibernacao; parar(): void } {
+export interface HibernacaoMontada {
+  hibernacao: Hibernacao
+  /** Poe um quadro para dormir ja: o relogio das 2 h e o botao do quadro (D112) passam por aqui. */
+  adormecer(quadroId: string, porque: string): void
+  parar(): void
+}
+
+export function montarHibernacao(s: Servicos, ritmo: Ritmo = RITMO_NORMAL): HibernacaoMontada {
+  const adormecer = (id: string, porque: string): void => {
+    s.quadros.dormir(id, true)
+    s.ciclo.aconteceu('dormiu', id)
+    enviarParaJanelas(IPC.agentesDormiu, { quadroId: id })
+    log('info', `quadro dormiu (${porque}): ${id}`)
+  }
   const hibernacao = new Hibernacao(
     {
       agentesAbertos: () => {
@@ -39,12 +52,7 @@ export function montarHibernacao(s: Servicos, ritmo: Ritmo = RITMO_NORMAL): { hi
       ocupado: (id) => s.ajustes.pendente(id) || s.compactarSozinho.segurando(id),
       temClaude: (id) => (ritmo.exigirClaude ? s.temClaude(id) : Promise.resolve(true)),
       agora: Date.now,
-      adormecer: (id) => {
-        s.quadros.dormir(id, true)
-        s.ciclo.aconteceu('dormiu', id)
-        enviarParaJanelas(IPC.agentesDormiu, { quadroId: id })
-        log('info', `agente dormiu (parado havia ${Math.round(ritmo.quietoMs / 60000)} min): ${id}`)
-      },
+      adormecer: (id) => adormecer(id, `parado havia ${Math.round(ritmo.quietoMs / 60000)} min`),
     },
     ritmo.quietoMs,
   )
@@ -59,6 +67,7 @@ export function montarHibernacao(s: Servicos, ritmo: Ritmo = RITMO_NORMAL): { hi
   silencio.unref()
   return {
     hibernacao,
+    adormecer,
     parar: () => {
       clearInterval(relogio)
       clearInterval(silencio)

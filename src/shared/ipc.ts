@@ -128,6 +128,7 @@ export const IPC = {
   agentesAjustar: 'agentes:ajustar',
   agentesEscrevendo: 'agentes:escrevendo', // evento main -> tela: a pasta do projeto onde o agente salvou (A16)
   agentesReabrir: 'agentes:reabrir', // evento main -> tela: o main fechou o agente; abra de novo (D49)
+  agentesDormir: 'agentes:dormir', // o usuario poe o quadro para dormir agora (D112)
   agentesDormiu: 'agentes:dormiu', // evento main -> tela: o agente hibernou; mostre a capa (R3.13)
   // repositorio compartilhado da conta (D68)
   compartilhadoListar: 'compartilhado:listar',
@@ -334,7 +335,8 @@ export interface LousaApi {
     aoEscrevendo(cb: (onde: OndeEscreve) => void): () => void
     /** O main fechou o agente para ele voltar com o modelo novo na mesma conversa (D49). */
     aoReabrir(cb: (quadroId: string) => void): () => void
-    /** O main hibernou o agente parado (R3.13): a tela troca o terminal pela capa "Dormindo". */
+    dormir(quadroId: string): Promise<void> // fecha o terminal agora, agente ou comum (D112)
+    /** O quadro dormiu (R3.13, D112): a tela troca o terminal pela capa "Dormindo". */
     aoDormir(cb: (quadroId: string) => void): () => void
   }
   compartilhado: ApiCompartilhado // repositorio compartilhado de cada conta (D68)
