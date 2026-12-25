@@ -422,3 +422,4 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 228. **Pôr para dormir (D112):** clique na lua de um agente parado: ele dorme na hora. Num agente trabalhando, o app pergunta antes. "Acordar" traz a mesma conversa, e a tarefa só segue se você pedir.
 - [ ] 229. **Terminal comum dormindo:** clique na lua de um terminal comum: ele avisa que o que estiver rodando para e que volta vazio.
 - [ ] 230. **Barra que recolhe (D113):** em Ajustes › Meu espaço, escolha "Recolhe sozinha". Fica só a setinha na borda esquerda; encoste o mouse e a barra abre; tire e ela recolhe. Feche e reabra o app: continua assim.
+- [ ] 231. **Uma caixa só (D114):** o quadro do agente não tem mais o campo "Escrever para ...". Clique numa mensagem pronta embaixo do terminal: ela aparece na caixa do agente, e o Enter envia.

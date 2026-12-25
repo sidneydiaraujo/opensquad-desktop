@@ -1,4 +1,4 @@
-// Rodape do agente (F5b): o que aparece a esquerda do campo "Escrever para ...". Funcao pura; o desenho e de
+// Rodape do agente (F5b, D114): os atalhos de um clique embaixo do terminal. Funcao pura; o desenho e de
 // RodapeQuadro.tsx e quadro-rodape.css.
 import type { AvisoAgente, Provedor, TipoQuadro } from '../../../shared/model'
 
@@ -17,14 +17,14 @@ export const RESPOSTAS_DA_PERMISSAO: RespostaRapida[] = [
   { rotulo: '3. Não', teclas: '3' },
 ]
 
-/** Quantas mensagens prontas cabem no rodape ao lado do campo (a foto tem duas). */
-export const PRONTAS_NO_RODAPE = 2
+/** Quantas mensagens prontas cabem no rodape; num quadro estreito elas encolhem com reticencias. */
+export const PRONTAS_NO_RODAPE = 3
 
 export interface EntradaRodape {
   tipo: TipoQuadro
   provedor: Provedor | undefined
-  encerrado: boolean
-  dormindo: boolean
+  /** Encerrado ou dormindo. */
+  semTerminal: boolean
   aviso: AvisoAgente | undefined
   /** As mensagens prontas guardadas, a mais recente primeiro (useMensagens). */
   mensagens: string[]
@@ -33,22 +33,23 @@ export interface EntradaRodape {
 export interface PartesDoRodape {
   /** Respostas a pergunta em aberto (substituem as prontas). */
   respostas: RespostaRapida[]
-  /** Mensagens prontas: o clique poe o texto no campo, como na barra de varios quadros. */
+  /** Mensagens prontas: o clique poe o texto na caixa do agente, sem enviar. */
   prontas: string[]
+  /** As prontas aparecem apagadas: agora o texto cairia no meio de um menu do agente. */
+  desligadas: boolean
 }
 
 /**
- * O que o rodape mostra; null = sem rodape. So agente com terminal aberto ou dormindo (terminal comum nao tem
- * rodape: hoje ele nao tem respostas rapidas). Dormindo: so o campo (escrever acorda; a pergunta pendente some
- * ate acordar). Pedido de permissao do Claude: "1. Sim" e "3. Não". Outra espera (pergunta com opcoes que o app
- * nao conhece, login): so o campo, para uma pronta nao cair no meio de um menu. No resto, as prontas.
+ * O que o rodape mostra; null = sem rodape. So agente com terminal aberto (o comum nao tem atalhos). Pedido de permissao
+ * do Claude: "1. Sim" e "3. Não". Outra espera (pergunta com opcoes que o app nao conhece, login): as prontas apagadas, e
+ * nao escondidas, porque o rodape sumir mudaria a altura do terminal e o agente redesenharia tudo.
  */
 export function partesDoRodape(e: EntradaRodape): PartesDoRodape | null {
-  if (e.tipo !== 'agente' || e.encerrado) return null
-  if (e.dormindo) return { respostas: [], prontas: [] }
-  if (e.aviso?.estado === 'esperando') {
-    const conhecida = e.aviso.motivo === 'permissao' && e.provedor === 'claude'
-    return { respostas: conhecida ? RESPOSTAS_DA_PERMISSAO : [], prontas: [] }
+  if (e.tipo !== 'agente' || e.semTerminal) return null
+  const esperando = e.aviso?.estado === 'esperando'
+  if (esperando && e.aviso?.motivo === 'permissao' && e.provedor === 'claude') {
+    return { respostas: RESPOSTAS_DA_PERMISSAO, prontas: [], desligadas: false }
   }
-  return { respostas: [], prontas: e.mensagens.slice(0, PRONTAS_NO_RODAPE) }
+  const prontas = e.mensagens.slice(0, PRONTAS_NO_RODAPE)
+  return prontas.length === 0 ? null : { respostas: [], prontas, desligadas: esperando }
 }

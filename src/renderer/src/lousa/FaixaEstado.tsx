@@ -11,7 +11,7 @@ interface Props {
   perfil: PerfilComConta | undefined
   /** Terminal encerrado: sem faixa. */
   encerrado: boolean
-  /** Agente hibernado: "Dormindo · acorda quando você escrever" no lugar do estado (F5b). */
+  /** Agente hibernado: "Dormindo · a conversa volta ao acordar" no lugar do estado (F5b). */
   dormindo: boolean
 }
 

@@ -1,6 +1,6 @@
 // R3.13 (D62), F5b: quadro dormindo. O main fechou o terminal (parado ha 2 h, ou pela lua do cabecalho, D112); no lugar do terminal fica
 // este veu listrado com a mao e o "Acordar". Acordar remonta o terminal: o main abre de novo e o Claude retoma a
-// mesma conversa. A faixa de estado diz "Dormindo · acorda quando você escrever" (estadoDaFaixa.ts).
+// mesma conversa. A faixa de estado diz "Dormindo · a conversa volta ao acordar" (estadoDaFaixa.ts).
 import { useEffect, useState } from 'react'
 import type { Quadro } from '../../../shared/model'
 import { Luvinha } from '../componentes/Luvinha'

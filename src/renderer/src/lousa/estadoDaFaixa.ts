@@ -21,7 +21,7 @@ export const FAIXA_DORMINDO: DadosFaixa = {
   palavra: 'Dormindo',
   icone: 'lua',
   classeSelo: 'selo-dormindo',
-  detalhe: 'acorda quando você escrever',
+  detalhe: 'a conversa volta ao acordar',
 }
 
 const MOTIVO_DA_ESPERA = { permissao: 'pedindo permissão', pergunta: 'pergunta para você', login: 'entrar de novo' }
@@ -46,7 +46,7 @@ export function dadosDaFaixa(aviso: AvisoAgente | undefined): DadosFaixa | null 
   }
 }
 
-/** Terminal comum dormindo (D112): nao tem rodape para escrever, so o "Acordar". */
+/** Terminal comum dormindo (D112): nao ha conversa para voltar. */
 export const FAIXA_TERMINAL_DORMINDO: DadosFaixa = { ...FAIXA_DORMINDO, detalhe: 'volta vazio, na mesma pasta' }
 
 interface EntradaFaixa {

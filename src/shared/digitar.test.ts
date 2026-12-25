@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PAUSA_ENTER_MS } from './contratoClaude'
-import { apertarEnter, digitarMensagem, montarEnvio } from './digitar'
+import { apertarEnter, digitarMensagem, montarEnvio, montarRascunho } from './digitar'
 
 function teclado() {
   const feito: string[] = []
@@ -61,5 +61,14 @@ describe('digitarMensagem e apertarEnter (R4.22)', () => {
     const t = teclado()
     await apertarEnter(t)
     expect(t.feito).toEqual([`<${PAUSA_ENTER_MS}>`, '\r'])
+  })
+})
+
+describe('montarRascunho (D114)', () => {
+  it('o texto sem Enter: uma linha direto, varias como colagem; vazio nada; controles saem', () => {
+    expect(montarRascunho('rode os testes\n')).toBe('rode os testes')
+    expect(montarRascunho('um\ndois')).toBe('\x1b[200~um\ndois\x1b[201~')
+    expect(montarRascunho(' \n')).toBeNull()
+    expect(montarRascunho('a\x03b\rc')).toBe('\x1b[200~ab\nc\x1b[201~')
   })
 })

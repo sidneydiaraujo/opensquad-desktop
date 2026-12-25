@@ -34,10 +34,15 @@ export function semControles(texto: string): string {
  * para cada linha nao ser enviada sozinha. null = nada para enviar.
  */
 export function montarEnvio(texto: string): [string, string] | null {
+  const corpo = montarRascunho(texto)
+  return corpo === null ? null : [corpo, '\r']
+}
+
+/** So o texto, sem o Enter (D114): ele fica na caixa do agente para a pessoa mudar ou enviar. null = nada a escrever. */
+export function montarRascunho(texto: string): string | null {
   const limpo = semControles(texto).replace(/\n+$/, '')
   if (limpo.trim() === '') return null
-  const corpo = limpo.includes('\n') ? `${COLAR_INICIO}${limpo}${COLAR_FIM}` : limpo
-  return [corpo, '\r']
+  return limpo.includes('\n') ? `${COLAR_INICIO}${limpo}${COLAR_FIM}` : limpo
 }
 
 /** A pausa do contrato e o Enter: o texto ja esta na caixa do agente. */

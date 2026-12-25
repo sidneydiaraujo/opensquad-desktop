@@ -4,44 +4,40 @@ import { partesDoRodape, PRONTAS_NO_RODAPE, RESPOSTAS_DA_PERMISSAO, type Entrada
 const base: EntradaRodape = {
   tipo: 'agente',
   provedor: 'claude',
-  encerrado: false,
-  dormindo: false,
+  semTerminal: false,
   aviso: undefined,
-  mensagens: ['Continue', 'Rode os testes', 'Faça o commit'],
+  mensagens: ['Continue', 'Rode os testes', 'Faça o commit', 'Resuma'],
 }
+const tres = ['Continue', 'Rode os testes', 'Faça o commit']
 
 describe('partesDoRodape', () => {
-  it('agente aberto: as prontas mais recentes, no maximo duas', () => {
-    expect(partesDoRodape(base)).toEqual({ respostas: [], prontas: ['Continue', 'Rode os testes'] })
-    expect(PRONTAS_NO_RODAPE).toBe(2)
-    expect(partesDoRodape({ ...base, mensagens: [] })).toEqual({ respostas: [], prontas: [] })
-    expect(partesDoRodape({ ...base, aviso: { estado: 'terminou' } })?.prontas).toHaveLength(2)
+  it('agente aberto, parado ou trabalhando: as tres prontas mais recentes', () => {
+    expect(PRONTAS_NO_RODAPE).toBe(3)
+    expect(partesDoRodape(base)).toEqual({ respostas: [], prontas: tres, desligadas: false })
+    for (const estado of ['terminou', 'trabalhando', 'parado'] as const) expect(partesDoRodape({ ...base, aviso: { estado } })?.desligadas).toBe(false)
   })
 
-  it('pedido de permissao do Claude: "1. Sim" manda 1 e "3. Não" manda 3, sem as prontas', () => {
-    const partes = partesDoRodape({ ...base, aviso: { estado: 'esperando', motivo: 'permissao' } })
-    expect(partes).toEqual({ respostas: RESPOSTAS_DA_PERMISSAO, prontas: [] })
+  it('pedido de permissao do Claude: "1. Sim" manda 1 e "3. Não" manda 3, sem as prontas, mesmo sem nenhuma guardada', () => {
+    const aviso = { estado: 'esperando' as const, motivo: 'permissao' as const }
+    for (const mensagens of [base.mensagens, []]) {
+      expect(partesDoRodape({ ...base, mensagens, aviso })).toEqual({ respostas: RESPOSTAS_DA_PERMISSAO, prontas: [], desligadas: false })
+    }
     expect(RESPOSTAS_DA_PERMISSAO).toEqual([
       { rotulo: '1. Sim', teclas: '1' },
       { rotulo: '3. Não', teclas: '3' },
     ])
   })
 
-  it('espera com opcoes que o app nao conhece (pergunta, login, Codex): so o campo', () => {
-    expect(partesDoRodape({ ...base, aviso: { estado: 'esperando', motivo: 'pergunta' } })).toEqual({ respostas: [], prontas: [] })
-    expect(partesDoRodape({ ...base, aviso: { estado: 'esperando', motivo: 'login' } })).toEqual({ respostas: [], prontas: [] })
-    expect(partesDoRodape({ ...base, provedor: 'codex', aviso: { estado: 'esperando', motivo: 'permissao' } })).toEqual({ respostas: [], prontas: [] })
+  it('espera com opcoes que o app nao conhece (pergunta, login, Codex): as prontas ficam no lugar, apagadas', () => {
+    const apagadas = { respostas: [], prontas: tres, desligadas: true }
+    expect(partesDoRodape({ ...base, aviso: { estado: 'esperando', motivo: 'pergunta' } })).toEqual(apagadas)
+    expect(partesDoRodape({ ...base, aviso: { estado: 'esperando', motivo: 'login' } })).toEqual(apagadas)
+    expect(partesDoRodape({ ...base, provedor: 'codex', aviso: { estado: 'esperando', motivo: 'permissao' } })).toEqual(apagadas)
   })
 
-  it('dormindo: so o campo; a pergunta pendente some e volta ao acordar', () => {
-    const esperando = { estado: 'esperando' as const, motivo: 'permissao' as const }
-    expect(partesDoRodape({ ...base, dormindo: true, aviso: esperando })).toEqual({ respostas: [], prontas: [] })
-    expect(partesDoRodape({ ...base, dormindo: false, aviso: esperando })?.respostas).toEqual(RESPOSTAS_DA_PERMISSAO)
-  })
-
-  it('sem rodape: terminal comum e terminal encerrado', () => {
+  it('sem rodape: terminal comum, encerrado ou dormindo, e agente sem mensagem guardada', () => {
     expect(partesDoRodape({ ...base, tipo: 'terminal' })).toBeNull()
-    expect(partesDoRodape({ ...base, encerrado: true })).toBeNull()
-    expect(partesDoRodape({ ...base, encerrado: true, dormindo: true })).toBeNull()
+    expect(partesDoRodape({ ...base, semTerminal: true, aviso: { estado: 'esperando', motivo: 'permissao' } })).toBeNull()
+    expect(partesDoRodape({ ...base, mensagens: [] })).toBeNull()
   })
 })

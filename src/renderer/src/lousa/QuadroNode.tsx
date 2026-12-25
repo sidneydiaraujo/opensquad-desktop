@@ -159,7 +159,7 @@ export function AlcaDoQuadro({ cor }: { cor?: string }): React.JSX.Element {
 
 /**
  * Quadro solto na lousa (D13, D14, F5a, F5b): o cartao (moldura, cabecalho, faixa de estado, terminal e, no
- * agente, o rodape de respostas e escrever) com a aba
+ * agente, o rodape de atalhos) com a aba
  * da conta saindo por cima, que diz quem paga. Trocar a conta remonta o terminal, que retoma a conversa.
  */
 export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsoluteY }: NodeProps<QuadroNo>): React.JSX.Element {
@@ -221,7 +221,7 @@ export function QuadroNode({ data, selected, positionAbsoluteX, positionAbsolute
             ampliado={ampliado}
             aoEncerrado={setEncerrado}
           />
-          <RodapeQuadro quadro={quadro} perfil={perfil} encerrado={encerrado} dormindo={sono.dormindo} aoAcordar={sono.acordar} />
+          <RodapeQuadro quadro={quadro} perfil={perfil} semTerminal={semTerminal} />
           {juntando && (
             <JanelaJuntar
               repo={repo}

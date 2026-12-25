@@ -58,7 +58,7 @@ describe('partesDaFaixa', () => {
   it('dormindo: "Dormindo" no lugar do estado (a pergunta some ate acordar), com modelo e anel', () => {
     const esperando = { estado: 'esperando' as const, motivo: 'permissao' as const }
     expect(partesDaFaixa({ ...claude, tipo: 'agente', dormindo: true, aviso: esperando })).toEqual({ dados: FAIXA_DORMINDO, modelo: true, anel: true })
-    expect(FAIXA_DORMINDO).toMatchObject({ tom: 'dorme', icone: 'lua', detalhe: 'acorda quando você escrever' })
+    expect(FAIXA_DORMINDO).toMatchObject({ tom: 'dorme', icone: 'lua', detalhe: 'a conversa volta ao acordar' })
     expect(partesDaFaixa({ tipo: 'agente', provedor: 'codex', encerrado: false, dormindo: true, aviso: undefined })).toMatchObject({ modelo: true, anel: true })
     // acordou: o aviso guardado volta a aparecer
     expect(partesDaFaixa({ ...claude, tipo: 'agente', dormindo: false, aviso: esperando })?.dados?.palavra).toBe('Esperando você')
