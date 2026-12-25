@@ -15,6 +15,7 @@
     "build": "electron-vite build",
     "start": "node scripts/sem-run-as-node.mjs electron-vite preview",
     "dist": "electron-vite build && electron-builder --win --publish never && node scripts/preparar-atualizacao.mjs && node scripts/limpeza.mjs release",
+    "dist:sem-entregar": "electron-vite build && electron-builder --win --publish never",
     "smoke": "electron-vite build && node scripts/sem-run-as-node.mjs electron . --smoke",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint .",

@@ -4,7 +4,7 @@
 import { app, powerMonitor } from 'electron'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { IPC } from '../../shared/ipc'
@@ -68,6 +68,10 @@ export function montarAtualizador(
     },
     apagar: (arquivo) => rmSync(arquivo, { force: true }),
     hash: hashDe,
+    carimbo: (arquivo) => {
+      const s = statSync(arquivo, { throwIfNoEntry: false })
+      return s ? `${s.size}-${s.mtimeMs}` : null
+    },
     semMexerMs: () => (prova ? Number.POSITIVE_INFINITY : powerMonitor.getSystemIdleTime() * 1000),
     estadosDosAgentes: () => abertos('agente').map((q) => c.terminais.aviso(q.id)?.estado ?? null),
     terminaisComPrograma: async () => {

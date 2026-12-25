@@ -14,6 +14,8 @@ export interface DepsAtualizador {
   apagar(arquivo: string): void
   /** SHA-256 em hexadecimal minusculo; null se o arquivo nao existe. */
   hash(arquivo: string): Promise<string | null>
+  /** Tamanho e data do arquivo, baratos de ler: mudou o carimbo, o hash e refeito. null se nao existe. */
+  carimbo(arquivo: string): string | null
   semMexerMs(): number
   estadosDosAgentes(): (EstadoAgente | null)[]
   terminaisComPrograma(): Promise<number>
@@ -36,6 +38,8 @@ function json(texto: string | null): unknown {
 
 export class Atualizador {
   private avisada: string | null = null
+  /** O ultimo hash calculado: ler o instalador inteiro (100 MB) a cada passada pesava com o PC em uso (D115). */
+  private conferido: { arquivo: string; carimbo: string; hash: string | null } | null = null
 
   constructor(private readonly deps: DepsAtualizador) {}
 
@@ -50,11 +54,24 @@ export class Atualizador {
     this.deps.avisar(versao ? { versao } : null)
   }
 
-  /** A pronta conferida (nome, versao e hash do instalador), ou null. */
-  private async prontaConferida(): Promise<Pronta | null> {
+  private async hashDe(arquivo: string, deNovo: boolean): Promise<string | null> {
+    const carimbo = this.deps.carimbo(arquivo)
+    if (carimbo === null) return null
+    const c = this.conferido
+    if (!deNovo && c?.arquivo === arquivo && c.carimbo === carimbo) return c.hash
+    const hash = await this.deps.hash(arquivo)
+    this.conferido = { arquivo, carimbo, hash }
+    return hash
+  }
+
+  /**
+   * A pronta conferida (nome, versao e hash do instalador), ou null. `deNovo` le o instalador inteiro outra vez:
+   * obrigatorio logo antes de instalar, para nunca rodar um arquivo trocado depois da primeira conferencia.
+   */
+  private async prontaConferida(deNovo = false): Promise<Pronta | null> {
     const pronta = lerPronta(json(this.deps.ler(this.caminho(PRONTA_JSON))))
     if (!pronta) return null
-    const hash = await this.deps.hash(this.caminho(pronta.arquivo))
+    const hash = await this.hashDe(this.caminho(pronta.arquivo), deNovo)
     if (hash !== pronta.sha256) {
       this.deps.log(`atualização ${pronta.versao} ignorada: instalador ausente ou com hash diferente`)
       return null
@@ -73,30 +90,35 @@ export class Atualizador {
     this.deps.instalar(this.caminho(pronta.arquivo))
   }
 
+  /** Conferir os terminais abre um PowerShell por terminal: so depois que o resto ja diz que esta parado (D115). */
+  private async parado(): Promise<boolean> {
+    const p = { semMexerMs: this.deps.semMexerMs(), estadosDosAgentes: this.deps.estadosDosAgentes() }
+    if (!estaParado({ ...p, terminaisComPrograma: 0 })) return false
+    return estaParado({ ...p, terminaisComPrograma: await this.deps.terminaisComPrograma() })
+  }
+
   /** Uma passada: ao abrir e a cada 2 min. */
   async varrer(): Promise<Acao> {
     const pronta = await this.prontaConferida()
     const tentativa = json(this.deps.ler(this.caminho(TENTATIVA_JSON))) as Tentativa | null
     const base = { pronta, versaoAtual: this.deps.versaoAtual, tentativa, agora: this.deps.agora() }
-    // conferir os terminais chama o PowerShell: so quando so falta estar parado
     let acao = oQueFazer({ ...base, parado: true })
-    if (acao === 'instalar') {
-      const parado = estaParado({
-        semMexerMs: this.deps.semMexerMs(),
-        estadosDosAgentes: this.deps.estadosDosAgentes(),
-        terminaisComPrograma: await this.deps.terminaisComPrograma(),
-      })
-      acao = oQueFazer({ ...base, parado })
-    }
+    if (acao === 'instalar') acao = oQueFazer({ ...base, parado: await this.parado() })
     if (acao === 'limpar' && pronta) this.limpar(pronta)
     this.mostrar(acao === 'avisar' || acao === 'instalar' ? pronta : null)
-    if (acao === 'instalar' && pronta) this.instalar(pronta)
+    if (acao !== 'instalar') return acao
+    const inteira = await this.prontaConferida(true)
+    if (!inteira) {
+      this.mostrar(null)
+      return 'nada'
+    }
+    this.instalar(inteira)
     return acao
   }
 
   /** O botao "Instalar agora" da barra: sem esperar parar; lanca se nao ha versao nova conferida. */
   async instalarAgora(): Promise<void> {
-    const pronta = await this.prontaConferida()
+    const pronta = await this.prontaConferida(true)
     const acao = oQueFazer({ pronta, versaoAtual: this.deps.versaoAtual, parado: true, tentativa: null, agora: this.deps.agora() })
     if (!pronta || acao !== 'instalar') throw new Error('Não há versão nova pronta')
     this.instalar(pronta)

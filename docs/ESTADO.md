@@ -25,7 +25,7 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Pronto, ainda sem versão (D112 a D114, 25/12):** a lua no cabeçalho põe o quadro para dormir na hora; a barra da esquerda pode se recolher numa setinha (Ajustes › Meu espaço); o quadro do agente tem uma caixa de escrita só. Aceite: 228 a 231.
+**Versão 0.5.13: dormir na hora, barra que recolhe, uma caixa de escrita e o app mais leve (D112 a D115).** Publicada sem entregar: o Sidney instala quando parar os trabalhos (`node scripts/preparar-atualizacao.mjs` ou o exe em `release/`). O atualizador não trabalha mais com o PC em uso e a borda que gira gasta um terço. A lua no cabeçalho põe o quadro para dormir na hora; a barra da esquerda pode se recolher numa setinha (Ajustes › Meu espaço); o quadro do agente tem uma caixa de escrita só. Aceite: 228 a 232.
 
 **Versão 0.5.12: os cartões do painel da ilha do centro levam ao quadro pelo clique em qualquer parte (D111).** Quem dorme continua dormindo. Aceite: 227.
 

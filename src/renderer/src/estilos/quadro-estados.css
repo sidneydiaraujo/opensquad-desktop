@@ -15,6 +15,7 @@
 /*
  * Agente trabalhando (T21.2, D36): um brilho corre pela borda do cartao. So o desenho da borda anima
  * (@property + conic-gradient, mascara so no anel); no maximo 4 quadros (brilhoDoQuadro) e nada com "reduzir movimento".
+ * Em passos (12 por segundo): seguido, a 60 por segundo, 4 quadros gastavam ~65% de um nucleo; assim, ~21% (D115).
  */
 @property --giro {
   syntax: '<angle>';
@@ -33,7 +34,7 @@
     linear-gradient(black 0 0) content-box exclude,
     linear-gradient(black 0 0);
   pointer-events: none;
-  animation: quadro-giro 3.5s linear infinite;
+  animation: quadro-giro 3.5s steps(42) infinite;
 }
 
 @keyframes quadro-giro {

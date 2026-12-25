@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { linhaHash, mudancasForaDeDocs, proximaVersao } from './soltar-versao.mjs'
+import { readFileSync } from 'node:fs'
+import { linhaHash, mudancasForaDeDocs, proximaVersao, scriptDoInstalador } from './soltar-versao.mjs'
 
 describe('proximaVersao', () => {
   it('sobe patch, minor e major', () => {
@@ -24,6 +25,15 @@ describe('mudancasForaDeDocs', () => {
     expect(mudancasForaDeDocs(porcelain)).toEqual(['src/main/index.ts', 'nome com espaco.txt'])
     expect(mudancasForaDeDocs(' M docs/ESTADO.md\n')).toEqual([])
     expect(mudancasForaDeDocs('')).toEqual([])
+  })
+})
+
+describe('scriptDoInstalador (D115)', () => {
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  it('sem entregar, o script do npm não chama o preparar-atualizacao', () => {
+    expect(scripts[scriptDoInstalador(true)]).toContain('preparar-atualizacao')
+    expect(scripts[scriptDoInstalador(false)]).toContain('electron-builder')
+    expect(scripts[scriptDoInstalador(false)]).not.toContain('preparar-atualizacao')
   })
 })
 

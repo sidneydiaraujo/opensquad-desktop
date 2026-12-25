@@ -14,13 +14,16 @@ function montar(o: { versaoAtual?: string; semMexerMs?: number; estados?: (Estad
   const avisos: ({ versao: string } | null)[] = []
   let agora = 10 * ESPERA_NOVA_TENTATIVA_MS
   let consultasDeTerminal = 0
+  let hashesFeitos = 0
+  let carimbo = 'a'
   const a = new Atualizador({
     pasta: PASTA,
     versaoAtual: o.versaoAtual ?? '0.4.16',
     ler: (c) => disco.get(c) ?? null,
     escrever: (c, t) => void disco.set(c, t),
     apagar: (c) => void (disco.delete(c), hashes.delete(c)),
-    hash: async (c) => hashes.get(c) ?? null,
+    hash: async (c) => (hashesFeitos++, hashes.get(c) ?? null),
+    carimbo: (c) => (hashes.has(c) ? carimbo : null),
     semMexerMs: () => o.semMexerMs ?? PARADO_MS,
     estadosDosAgentes: () => o.estados ?? ['parado'],
     terminaisComPrograma: async () => (consultasDeTerminal++, o.programas ?? 0),
@@ -33,7 +36,7 @@ function montar(o: { versaoAtual?: string; semMexerMs?: number; estados?: (Estad
     disco.set(`${PASTA}\\${PRONTA_JSON}`, JSON.stringify({ versao, arquivo: `Maozinha Setup ${versao}.exe`, sha256: HASH }))
     hashes.set(`${PASTA}\\Maozinha Setup ${versao}.exe`, hash)
   }
-  return { a, disco, instalados, avisos, pronta, passar: (ms: number) => (agora += ms), consultas: () => consultasDeTerminal }
+  return { a, disco, instalados, avisos, pronta, passar: (ms: number) => (agora += ms), consultas: () => consultasDeTerminal, hashesFeitos: () => hashesFeitos, tocar: () => (carimbo += 'a'), hashes }
 }
 
 describe('Atualizador (D69)', () => {
@@ -61,6 +64,39 @@ describe('Atualizador (D69)', () => {
       expect(m.instalados).toEqual([])
       expect(m.a.pronta()).toEqual({ versao: '0.4.17' })
     }
+  })
+
+  it('D115: com o PC em uso, le o instalador uma vez so e nao abre PowerShell', async () => {
+    for (const o of [{ semMexerMs: 1000 }, { estados: ['trabalhando' as const] }]) {
+      const m = montar(o)
+      m.pronta()
+      for (let i = 0; i < 5; i++) expect(await m.a.varrer()).toBe('avisar')
+      expect(m.hashesFeitos()).toBe(1)
+      expect(m.consultas()).toBe(0)
+    }
+  })
+
+  it('D115: instalador que mudou de tamanho ou data e conferido de novo', async () => {
+    const m = montar({ semMexerMs: 1000 })
+    m.pronta()
+    await m.a.varrer()
+    m.hashes.set(`${PASTA}\\${EXE}`, 'c'.repeat(64))
+    m.tocar()
+    expect(await m.a.varrer()).toBe('nada')
+    expect(m.a.pronta()).toBeNull()
+  })
+
+  it('D115: antes de instalar le o instalador inteiro de novo; trocado com o mesmo carimbo, recusa', async () => {
+    const o = { semMexerMs: 1000 }
+    const m = montar(o)
+    m.pronta()
+    expect(await m.a.varrer()).toBe('avisar')
+    m.hashes.set(`${PASTA}\\${EXE}`, 'c'.repeat(64))
+    o.semMexerMs = PARADO_MS
+    expect(await m.a.varrer()).toBe('nada')
+    await expect(m.a.instalarAgora()).rejects.toThrow('Não há versão nova pronta')
+    expect(m.instalados).toEqual([])
+    expect(m.a.pronta()).toBeNull()
   })
 
   it('hash diferente ou instalador ausente: ignora', async () => {

@@ -423,3 +423,4 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 229. **Terminal comum dormindo:** clique na lua de um terminal comum: ele avisa que o que estiver rodando para e que volta vazio.
 - [ ] 230. **Barra que recolhe (D113):** em Ajustes › Meu espaço, escolha "Recolhe sozinha". Fica só a setinha na borda esquerda; encoste o mouse e a barra abre; tire e ela recolhe. Feche e reabra o app: continua assim.
 - [ ] 231. **Uma caixa só (D114):** o quadro do agente não tem mais o campo "Escrever para ...". Clique numa mensagem pronta embaixo do terminal: ela aparece na caixa do agente, e o Enter envia.
+- [ ] 232. **Mais leve (D115):** com quatro agentes trabalhando, a borda continua girando (em passos curtos) e a lousa responde melhor. Com "versão pronta" na barra de cima, a janela não trava mais de 2 em 2 minutos.
