@@ -424,3 +424,6 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 230. **Barra que recolhe (D113):** em Ajustes › Meu espaço, escolha "Recolhe sozinha". Fica só a setinha na borda esquerda; encoste o mouse e a barra abre; tire e ela recolhe. Feche e reabra o app: continua assim.
 - [ ] 231. **Uma caixa só (D114):** o quadro do agente não tem mais o campo "Escrever para ...". Clique numa mensagem pronta embaixo do terminal: ela aparece na caixa do agente, e o Enter envia.
 - [ ] 232. **Mais leve (D115):** com quatro agentes trabalhando, a borda continua girando (em passos curtos) e a lousa responde melhor. Com "versão pronta" na barra de cima, a janela não trava mais de 2 em 2 minutos.
+- [ ] 233. **HTML no leitor (D116):** abra um protótipo `.html` pela gaveta de arquivos ou pelo link do terminal: ele aparece na tela toda, com cores, imagens e botões funcionando. Troque para "Celular", volte ao painel com o botão das setas e reabra: ele lembra.
+- [ ] 234. **JSON, CSV e imagem:** abra um de cada: árvore que abre e fecha, tabela e a imagem, sem sair do Mãozinha. "Ver código" mostra o texto com cores.
+- [ ] 235. **Página ao vivo:** com um protótipo aberto, peça ao agente uma mudança nele: a página recarrega sozinha.

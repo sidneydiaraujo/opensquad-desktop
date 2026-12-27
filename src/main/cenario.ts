@@ -16,7 +16,7 @@ export interface Cenario {
 
 interface Pedido {
   id: number
-  tipo: 'foto' | 'eventos' | 'ipc' | 'imagem' | 'parcial'
+  tipo: 'foto' | 'eventos' | 'ipc' | 'imagem' | 'parcial' | 'clique'
   nome?: string
   eventos?: unknown[]
   canal?: string
@@ -115,6 +115,8 @@ function preludio(dados: unknown): string {
     espera: (ms) => new Promise((r) => setTimeout(r, ms)),
     foto: (nome) => pedir({ tipo: 'foto', nome }),
     eventos: (eventos) => pedir({ tipo: 'eventos', eventos }),
+    // passa pelo caminho do mouse de verdade: chega tambem a pagina isolada do leitor (D116), o sendInputEvent nao
+    clique: (x, y) => pedir({ tipo: 'clique', dados: { x, y } }),
     ipc: (canal, dados) => pedir({ tipo: 'ipc', canal, dados }),
     imagemNaArea: () => pedir({ tipo: 'imagem' }),
     // Fatia 46: a fase 1 de uma prova em duas fases deixa o que viu em parcial.json (o rodar.mjs mata o app e abre de novo)
@@ -159,6 +161,11 @@ async function atender(janela: BrowserWindow, saida: string, p: Pedido): Promise
   if (p.tipo === 'ipc' && p.canal) return wc.send(p.canal, p.dados)
   if (p.tipo === 'imagem') return imagemNaArea()
   if (p.tipo === 'parcial') return writeFileSync(join(saida, 'parcial.json'), JSON.stringify(p.dados ?? null))
+  if (p.tipo === 'clique') {
+    const ponto = { ...(p.dados as { x: number; y: number }), button: 'left', clickCount: 1 }
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await wc.debugger.sendCommand('Input.dispatchMouseEvent', { type, ...ponto })
+    return
+  }
   for (const evento of p.eventos ?? []) {
     wc.sendInputEvent(evento as EventoDeEntrada)
     await esperar(40)

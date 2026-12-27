@@ -1,6 +1,7 @@
 import { BrowserWindow, screen } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { vigiarNavegacao } from './arquivos/registrarPrevia'
 import { fundoDaJanela, lerTemaDaJanela } from './janela/aparenciaJanela'
 import { cabeNaTela, estadoDe, lerEstadoJanela, type EstadoJanela } from './janela/estadoJanela'
 import { log } from './log'
@@ -68,14 +69,7 @@ export function criarJanelaPrincipal(opcoes: Opcoes): BrowserWindow {
 
   const pagina = paginaDoApp()
   const devUrl = pagina.dev
-  janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  // vale tambem para link ou arquivo solto na janela e para frames (R2.7)
-  janela.webContents.on('will-frame-navigate', (evento) => {
-    if (!isTrustedUrl(evento.url, pagina)) {
-      log('warn', `navegação recusada: ${evento.url.slice(0, 200)}`)
-      evento.preventDefault()
-    }
-  })
+  vigiarNavegacao(janela.webContents, (url) => isTrustedUrl(url, pagina), opcoes.mostrar)
   // Fatia 50: a tela branca deixa rastro no registro do dia
   janela.on('unresponsive', () => log('warn', 'a tela parou de responder'))
   janela.on('responsive', () => log('info', 'a tela voltou a responder'))

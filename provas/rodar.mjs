@@ -43,6 +43,13 @@ cpSync(join(AQUI, 'pasta-demo'), pastaDemo, { recursive: true })
 renameSync(join(pastaDemo, '_git'), join(pastaDemo, '.git'))
 renameSync(join(pastaDemo, '_node_modules'), join(pastaDemo, 'node_modules'))
 
+// arquivos-ver (D116): a pasta com o prototipo, o JSON, o CSV e um .env de mentira so entra nesta prova
+if (nome === 'arquivos-ver') {
+  const prototipo = join(pastaDemo, 'prototipo')
+  cpSync(join(AQUI, 'apoio', 'arquivos-ver'), prototipo, { recursive: true })
+  renameSync(join(prototipo, '_env'), join(prototipo, '.env'))
+}
+
 mkdirSync(dados, { recursive: true })
 const extras = prepararPastas(tipoDeEstado, saida)
 const opcoes = resto.filter((o) => o !== '--sem-build')

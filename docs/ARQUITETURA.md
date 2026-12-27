@@ -385,6 +385,9 @@ Pasta `<userData>\agentes`, a única que a ponte (`src/main/agentes/ponte.ts`) t
 - Arquivos (T7.1): a tela manda `repoId` + caminho relativo; o main monta o caminho a partir
   do repo salvo e recusa o que sai da pasta. Clicar num arquivo nunca roda nada: script e
   executável só têm "Mostrar na pasta". O md é formatado com `html: false`.
+- Prévia (D116): a página HTML do leitor roda num `iframe` com `sandbox` e origem própria (`previa://<repoId>/`), sem preload.
+  `arquivos/previa.ts` decide o que se entrega (lista de extensões, nada escondido, nada fora da pasta) e para onde ela navega;
+  link http(s) vai para o navegador.
 - Aviso do agente (T8.1): a resposta à pergunta OSC 7501 é sempre o mesmo texto; nada da saída
   de um programa volta como entrada do terminal.
 - Área de transferência só pelo main (`app:copiar` / `app:colar`, só texto, até 5 MB).

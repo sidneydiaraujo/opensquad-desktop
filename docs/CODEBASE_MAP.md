@@ -145,7 +145,7 @@ relativa ao repo, proteção contra `..` e junções), `kanban/` (`KANBAN.md` po
   `visual`, `listaColada`, `procurar`, `ligar`. A conta de organizar é dos dois lados: `src/shared/blocos/organizar.ts`, `arranjo.ts`, `ramos.ts`.
 - `ambiente/` (Fatia 54, D110): `elementos.ts` lista tudo o que pode sair da tela (botão novo na tela entra aqui); `ambiente.ts` guarda os
   escondidos, a tela limpa e dá `useNaTela()`. A seção dos Ajustes é `config/SecaoAmbiente.tsx`; os botões do mapa, `Minimapa.tsx`.
-- `lateral/`, `explorador/` (árvore lida só quando abre), `leitor/` (markdown-it com `html: false`), `paleta/`
+- `lateral/`, `explorador/` (árvore lida só quando abre), `leitor/` (`Corpo` escolhe pela `visaoDe` de `src/shared/previa.ts`: `Pagina`, `ArvoreJson`, `Tabela`, imagem, markdown-it com `html: false`, ou código por `colorir`; quem entrega página e imagem é `src/main/arquivos/previa.ts`), `paleta/`
   (Ctrl+K na captura), `topo/` (contas, uso, aparência, prontos, atualização), `estilos/` (CSS puro por área).
 
 ### scripts, eslint-rules, provas

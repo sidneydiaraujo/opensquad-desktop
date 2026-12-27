@@ -1,0 +1,248 @@
+/* O que o leitor mostra alem do texto (D116): tela toda, pagina HTML, imagem, arvore de JSON, tabela e cores do codigo. */
+
+/*
+ * Tela toda: por cima das ilhas do topo (ate 45) e abaixo das configuracoes (60). A paleta do Ctrl+K sobe junto. Com uma
+ * gaveta aberta ela continua a esquerda (leitor.css), para trocar de arquivo sem sair daqui.
+ */
+.app-corpo > .leitor.amplo,
+html[data-gaveta='nenhuma'] .app-corpo > .leitor.amplo {
+  position: fixed;
+  z-index: 50;
+  inset: 12px;
+  width: auto !important;
+  max-width: none;
+}
+
+.app:has(.leitor.amplo) .paleta-fundo {
+  z-index: 55;
+}
+
+.leitor-corpo:has(> .leitor-pagina) {
+  overflow: hidden;
+}
+
+.leitor-barra {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--tinta-2);
+  border-bottom: 1px solid var(--linha);
+}
+
+.leitor-barra .leitor-alterna:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.leitor-recado {
+  background: var(--papel-2);
+}
+
+.leitor-barra .leitor-acao {
+  margin-left: auto;
+}
+
+.leitor-segmentos {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--papel-2);
+  border-radius: var(--r-pilula);
+}
+
+.leitor-segmentos button {
+  padding: 4px 12px;
+  font: inherit;
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-pilula);
+  cursor: pointer;
+}
+
+.leitor-segmentos button[aria-checked='true'] {
+  color: var(--tinta);
+  background: var(--papel);
+  box-shadow: var(--sombra-1);
+}
+
+.leitor-segmentos button:focus-visible,
+.leitor-mais:focus-visible,
+.json-abre:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+/* Pagina HTML: fundo branco como o do navegador, seja qual for o tema do app. */
+.leitor-pagina {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.leitor-moldura {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--papel-3);
+}
+
+.leitor-folha {
+  overflow: hidden;
+  background: white;
+}
+
+.leitor-moldura.celular .leitor-folha {
+  border-radius: var(--r-objeto);
+  box-shadow: var(--sombra-2);
+}
+
+.leitor-folha iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+html[data-leitor-arrastando] .leitor-folha iframe {
+  pointer-events: none;
+}
+
+.leitor-imagem {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 18px;
+  background: repeating-conic-gradient(var(--papel-3) 0 25%, var(--papel-2) 0 50%) 0 0 / 20px 20px;
+}
+
+.leitor-imagem img {
+  max-width: 100%;
+}
+
+/* Arvore de JSON. */
+.leitor-json {
+  padding: 10px 16px 30px;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.json-linha {
+  display: block;
+  padding: 0 4px 0 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.json-abre {
+  position: relative;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--raio-p);
+  cursor: pointer;
+}
+
+.json-abre:hover {
+  background: var(--papel-2);
+}
+
+.json-abre::before {
+  position: absolute;
+  left: 3px;
+  color: var(--tinta-3);
+  content: '▸';
+}
+
+.json-abre[aria-expanded='true']::before {
+  content: '▾';
+}
+
+.json-filhos {
+  margin-left: 7px;
+  padding-left: 10px;
+  border-left: 1px solid var(--linha);
+}
+
+.json-conta {
+  color: var(--tinta-3);
+}
+
+.leitor-mais {
+  margin: 6px 16px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--tinta);
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-pilula);
+  cursor: pointer;
+}
+
+/* CSV em tabela. */
+.leitor-tabela {
+  min-width: max-content;
+  padding-bottom: 20px;
+  font-size: 12.5px;
+}
+
+.leitor-tabela table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.leitor-tabela th,
+.leitor-tabela td {
+  max-width: 420px;
+  padding: 5px 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+  border-right: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+
+.leitor-tabela th {
+  position: sticky;
+  top: 0;
+  font-weight: 600;
+  background: var(--papel-2);
+}
+
+.leitor-tabela .tabela-numero {
+  color: var(--tinta-3);
+  text-align: right;
+}
+
+/* Cores do codigo e do JSON: so tokens do tema. */
+.cod-comentario {
+  font-style: italic;
+  color: var(--tinta-3);
+}
+
+.cod-texto {
+  color: var(--ok);
+}
+
+.cod-numero {
+  color: var(--esp);
+}
+
+.cod-palavra {
+  color: var(--trab);
+}
+
+.cod-nome {
+  color: var(--marca);
+}

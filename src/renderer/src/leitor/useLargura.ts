@@ -28,7 +28,10 @@ export function useLargura() {
         atual = Math.max(MINIMO, Math.min(window.innerWidth * 0.6, inicio + ev.clientX - inicioX))
         setLargura(atual)
       }
+      // a pagina HTML do leitor engoliria o movimento do mouse (D116)
+      document.documentElement.dataset.leitorArrastando = 'sim'
       const soltar = (): void => {
+        delete document.documentElement.dataset.leitorArrastando
         window.removeEventListener('mousemove', mover)
         window.removeEventListener('mouseup', soltar)
         try {

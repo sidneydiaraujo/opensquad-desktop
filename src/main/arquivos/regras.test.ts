@@ -62,7 +62,8 @@ describe('comoAbrir e podeAbrirFora', () => {
       'leitor',
       'leitor',
     ])
-    expect(['plano.pdf', 'Relatorio.DOCX', 'foto.png'].map(comoAbrir)).toEqual(['fora', 'fora', 'fora'])
+    expect(['plano.pdf', 'Relatorio.DOCX', 'foto.heic'].map(comoAbrir)).toEqual(['fora', 'fora', 'fora'])
+    expect(['foto.png', 'Logo.SVG'].map(comoAbrir)).toEqual(['leitor', 'leitor']) // D116
     expect(['LICENSE', 'dados.bin'].map(comoAbrir)).toEqual(['descobrir', 'descobrir'])
   })
 

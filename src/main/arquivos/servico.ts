@@ -51,6 +51,11 @@ export class ServicoArquivos {
     return caminho
   }
 
+  /** Para a previa (D116): o caminho no disco, so se o arquivo fica dentro da pasta salva; senao lanca. */
+  caminhoConferido(repoId: string, relativo: string): string {
+    return this.absoluto(repoId, relativo)
+  }
+
   /** Filhos de uma pasta do repo, na ordem do VSCode e sem .git e afins. */
   listar(repoId: string, relativo: string): ItemArquivo[] {
     return ordenar(this.deps.listarPasta(this.absoluto(repoId, relativo)).filter((i) => visivel(i.nome)))

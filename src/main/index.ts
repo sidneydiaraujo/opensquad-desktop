@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { montarHibernacao, RITMO_NORMAL } from './agentes/montarHibernacao'
 import { atenderAjudantePty } from './ajudantePty'
+import { declararPrevia, registrarPrevia } from './arquivos/registrarPrevia'
 import { AvisosDoWindows } from './avisos/notificar'
 import { lerCenario, pastaDoSmoke, sonoRapidoNaRodada, usaPastaReal } from './cenario'
 import type { Caixa } from '../shared/model'
@@ -125,6 +126,7 @@ function registrarCanais(): void {
   const rastreadorDoKanban = registrarHandlersKanban(contexto, join(app.getPath('userData'), 'kanban-vivo'))
   registrarHandlersTerminais(contexto, (id) => hibernacao.mexeu(id), rastreadorDoKanban.seguir)
   registrarHandlersArquivos(contexto)
+  registrarPrevia(contexto.arquivos)
   registrarHandlersAgentes(contexto)
   iniciarPonte(contexto)
   // ferramenta de criar colegas (A19): sem o servidor, os agentes so abrem sem ela
@@ -191,6 +193,8 @@ function focarJanelaExistente(): void {
   if (janela.isMinimized()) janela.restore()
   janela.focus()
 }
+
+declararPrevia() // antes do app ficar pronto (D116)
 
 // O nome no Windows virou Salazar (D45) e depois Mãozinha (D50), mas os dados (estado, contas, logins do gh) continuam em
 // %APPDATA%/lousa-ia, fixado para nao depender do nome do pacote (nunca no smoke nem nas provas)

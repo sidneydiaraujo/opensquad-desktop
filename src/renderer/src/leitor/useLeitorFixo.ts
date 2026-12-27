@@ -15,7 +15,10 @@ export function useLeitorFixo(leitor: RefObject<HTMLElement | null>): { fixo: bo
     const el = leitor.current
     if (!fixo || !el) return
     const html = document.documentElement
-    const medir = (): void => html.style.setProperty('--leitor-largura', larguraParaCss(el.getBoundingClientRect().width))
+    // na tela toda (D116) vale a largura de antes: a lousa por baixo nao anda
+    const medir = (): void => {
+      if (!el.classList.contains('amplo')) html.style.setProperty('--leitor-largura', larguraParaCss(el.getBoundingClientRect().width))
+    }
     html.dataset.leitorFixo = 'sim'
     medir()
     const tamanho = new ResizeObserver(medir)

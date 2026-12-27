@@ -2,6 +2,7 @@
 // como reconhecer binario vem do VSCode 1.142 (docs/plano/fatia-7-barra-e-arquivos.md).
 import { isAbsolute, relative, resolve, sep } from 'node:path'
 import type { ComoAbrir, ItemArquivo } from '../../shared/model'
+import { visaoDe } from '../../shared/previa'
 
 /** `files.exclude` padrao do VSCode: nunca aparecem na arvore. */
 const ESCONDIDOS = new Set(['.git', '.svn', '.hg', '.jj', '.DS_Store', 'Thumbs.db'])
@@ -105,7 +106,7 @@ export function extensao(nome: string): string {
 /** 'leitor' = abre na Lousa; 'fora' = programa do Windows; 'descobrir' = olhar o conteudo. */
 export function comoAbrir(nome: string): ComoAbrir {
   const ext = extensao(nome)
-  if (TEXTO.has(ext)) return 'leitor'
+  if (TEXTO.has(ext) || visaoDe(nome) === 'imagem') return 'leitor' // imagem o leitor mostra (D116)
   if (DOCUMENTO.has(ext)) return 'fora'
   return 'descobrir'
 }

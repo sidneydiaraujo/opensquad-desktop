@@ -8,13 +8,14 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: previa:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
-  // R2.8: a tela nao tem frame, formulario que envia nem worker
-  "frame-src 'none'",
+  // R2.8: a tela nao tem formulario que envia nem worker; o unico frame e a pagina do leitor (D116).
+  // http(s) esta aqui so para o clique num link chegar ao main, que barra e abre no navegador (registrarPrevia.ts)
+  "frame-src previa: https: http:",
   "form-action 'none'",
   "worker-src 'none'",
 ].join('; ')

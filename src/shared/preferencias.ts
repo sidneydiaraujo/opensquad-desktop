@@ -15,6 +15,7 @@ export const CHAVES_PREFERENCIAS = [
   'lousa.lateralRecolhida', // preferencia antiga da lateral
   'lousa.leitorFixo', // alfinete do leitor
   'lousa.leitor.largura', // largura do leitor
+  'lousa.leitor.pagina', // pagina HTML abre na tela toda ('ampla') ou no painel (D116)
   'lousa.minimapaRecolhido', // minimapa minimizado
   'lousa.kanbanVivo', // etiqueta do kanban ao vivo: aberta e modo de cada quadro (JSON, Fatia 47)
   'lousa.esquema', // direcao do Organizar e "Manter organizado" (JSON, Fatia 53)
