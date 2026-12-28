@@ -48,7 +48,7 @@ export function CapaDormindo({ aoAcordar }: { aoAcordar(): void }): React.JSX.El
         ))}
       </div>
       <div className="quadro-dormindo-meio">
-        <Luvinha tamanho={34} forma="fechada" respira={false} className="quadro-dormindo-mao" />
+        <Luvinha tamanho={34} forma="fechada" className="quadro-dormindo-mao" />
         <button className="quadro-dormindo-acordar" onClick={aoAcordar}>
           Acordar
         </button>

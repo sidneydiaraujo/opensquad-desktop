@@ -19,26 +19,6 @@
   filter: drop-shadow(0 calc(var(--s) * 0.05) calc(var(--s) * 0.06) rgba(20, 22, 28, 0.28));
 }
 
-.luvinha-respira {
-  animation: luvinha-respira 4s ease-in-out infinite;
-}
-
-@keyframes luvinha-respira {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(0.94);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .luvinha-respira {
-    animation: none;
-  }
-}
-
 /* Abertura: por cima do app ate a lousa carregar (App.tsx). Nunca pega clique: as provas e o Sidney clicam na
    lousa logo que ela abre, e a abertura some sozinha em ate 4 s. */
 .abertura {

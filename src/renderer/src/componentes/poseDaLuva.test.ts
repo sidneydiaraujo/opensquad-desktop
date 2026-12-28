@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { fraseDaAbertura, poseDaLuva, quadrosComSono } from './poseDaLuva'
 
 describe('poseDaLuva', () => {
-  it('sem quadro: aberta e girando (o app esta acordado)', () => {
-    expect(poseDaLuva([])).toEqual({ forma: 'aberta', gira: true })
+  it('sem quadro: aberta (o app esta acordado)', () => {
+    expect(poseDaLuva([])).toEqual({ forma: 'aberta' })
   })
 
-  it('algum acordado: aberta e girando', () => {
-    expect(poseDaLuva([{ dormindo: false }])).toEqual({ forma: 'aberta', gira: true })
-    expect(poseDaLuva([{ dormindo: true }, { dormindo: false }])).toEqual({ forma: 'aberta', gira: true })
+  it('algum acordado: aberta', () => {
+    expect(poseDaLuva([{ dormindo: false }])).toEqual({ forma: 'aberta' })
+    expect(poseDaLuva([{ dormindo: true }, { dormindo: false }])).toEqual({ forma: 'aberta' })
   })
 
   it('todos dormindo: fechada e parada', () => {
-    expect(poseDaLuva([{ dormindo: true }])).toEqual({ forma: 'fechada', gira: false })
-    expect(poseDaLuva([{ dormindo: true }, { dormindo: true }, { dormindo: true }])).toEqual({ forma: 'fechada', gira: false })
+    expect(poseDaLuva([{ dormindo: true }])).toEqual({ forma: 'fechada' })
+    expect(poseDaLuva([{ dormindo: true }, { dormindo: true }, { dormindo: true }])).toEqual({ forma: 'fechada' })
   })
 })
 

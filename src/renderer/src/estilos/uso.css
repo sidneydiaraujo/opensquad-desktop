@@ -66,17 +66,6 @@
   color: var(--ok);
 }
 
-/* "trabalhando": o icone gira; para quem pediu menos movimento, fica parado */
-.ilha-gira {
-  animation: ilha-gira 1.1s linear infinite;
-}
-
-@keyframes ilha-gira {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* abre o painel; leva a cor do estado que a ilha destaca (esperando > trabalhando > pronto) */
 .ilha-abrir {
   display: grid;
@@ -281,10 +270,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ilha-gira {
-    animation: none;
-  }
-
   .tag-uso-dica {
     transition: none;
   }

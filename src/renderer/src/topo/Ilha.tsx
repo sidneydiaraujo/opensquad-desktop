@@ -222,7 +222,7 @@ function Contadores({ contas, quadros, repos, ligacoes }: Props): React.JSX.Elem
       >
         {contagens.trabalhando > 0 && (
           <button className="ilha-contador ilha-trab" title="Ver o que cada quadro está fazendo" onClick={alternar}>
-            <Icone nome="gira" tamanho={15} className="ilha-gira" />
+            <Icone nome="gira" tamanho={15} />
             {contagens.trabalhando} trabalhando
           </button>
         )}

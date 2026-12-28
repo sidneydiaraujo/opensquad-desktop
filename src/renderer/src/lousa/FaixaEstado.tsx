@@ -19,7 +19,7 @@ interface Props {
 function Estado({ dados, frase }: { dados: DadosFaixa; frase: string | undefined }): React.JSX.Element {
   return (
     <span className={`selo-agente ${dados.classeSelo}`} title={frase}>
-      <Icone nome={dados.icone} tamanho={16} className={dados.tom === 'trab' ? 'faixa-gira' : undefined} />
+      <Icone nome={dados.icone} tamanho={16} />
       {dados.palavra}
     </span>
   )

@@ -1,5 +1,5 @@
 // A luvinha (F17, foto marca.png). Aberta: o modelo 3D de luva3d.ts, redesenhado por requestAnimationFrame so
-// enquanto gira; parada, desenha uma vez. Fechada: o desenho em camadas do prototipo, que respira devagar em CSS.
+// enquanto gira; parada, desenha uma vez. Fechada: o desenho em camadas do prototipo, parada.
 // Nada de re-render do React por quadro: o SVG tem a estrutura fixa e cada quadro escreve nos atributos por ref.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Quadro } from '../../../shared/model'
@@ -18,8 +18,6 @@ interface Props {
   forma: 'aberta' | 'fechada'
   /** So a aberta gira (uma volta a cada 7 s). Em 16 px ou com movimento reduzido ela fica parada. */
   gira?: boolean
-  /** So a fechada: respira devagar. Padrao ligado; com movimento reduzido nunca respira. */
-  respira?: boolean
   className?: string
 }
 
@@ -266,11 +264,10 @@ function LuvaFechada(): React.JSX.Element {
   )
 }
 
-export function Luvinha({ tamanho, forma, gira = false, respira = true, className }: Props): React.JSX.Element {
+export function Luvinha({ tamanho, forma, gira = false, className }: Props): React.JSX.Element {
   const reduzido = useMovimentoReduzido()
   const anima = forma === 'aberta' && gira && !reduzido && tamanho > 16
   const classes = ['luvinha', forma === 'fechada' ? 'luvinha-fechada' : 'luvinha-aberta']
-  if (forma === 'fechada' && respira && !reduzido) classes.push('luvinha-respira')
   if (className) classes.push(className)
   return (
     <span className={classes.join(' ')} style={{ width: tamanho, height: tamanho, ['--s' as string]: `${tamanho}px` }} aria-hidden="true">
@@ -280,8 +277,8 @@ export function Luvinha({ tamanho, forma, gira = false, respira = true, classNam
 }
 
 /**
- * A luvinha do app (topo): fechada quando ha quadro e todos dormem; aberta e girando quando algum esta acordado;
- * aberta e girando tambem sem quadro. O salvo no quadro so muda quando a lousa recarrega: o "dormiu" do main e o
+ * A luvinha do app (topo): fechada quando ha quadro e todos dormem; aberta quando algum esta acordado ou
+ * sem quadro. Sempre parada (D117): so gira na abertura do app e no "Preparando". O salvo no quadro so muda quando a lousa recarrega: o "dormiu" do main e o
  * "Acordar" da tela chegam na hora e valem mais (poseDaLuva.ts).
  */
 export function LuvinhaDoApp({
@@ -304,5 +301,5 @@ export function LuvinhaDoApp({
     }
   }, [])
   const pose = poseDaLuva(quadrosComSono(quadros, vivo))
-  return <Luvinha tamanho={tamanho} forma={pose.forma} gira={pose.gira} {...(className ? { className } : {})} />
+  return <Luvinha tamanho={tamanho} forma={pose.forma} {...(className ? { className } : {})} />
 }

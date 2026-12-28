@@ -160,7 +160,7 @@ export function CabecalhoEtiqueta(p: Props): React.JSX.Element {
       </div>
       <Mini dados={dados} />
       <span className={`kv-chip ${chip.classe}`} role="status">
-        <Icone nome={chip.icone} tamanho={14} className={chip.icone === 'gira' ? 'kv-gira' : undefined} />
+        <Icone nome={chip.icone} tamanho={14} />
         {chip.texto}
       </span>
       {modo !== 'min' && p.ligado && <SeletorEscopo escopo={p.escopo} terminais={p.terminais} aoEscopo={p.aoEscopo} />}

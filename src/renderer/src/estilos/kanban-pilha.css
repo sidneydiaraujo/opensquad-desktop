@@ -198,12 +198,6 @@
   }
 }
 
-@keyframes kv-gira {
-  to {
-    rotate: 360deg;
-  }
-}
-
 /* o conector pontilhado ate o botao do kanban (ConectorKanban): em pixels do quadro, sai do cabecalho dele */
 .kv-conector {
   position: absolute;
@@ -225,7 +219,6 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 2 6;
-  animation: kv-fluxo 1.2s linear infinite;
 }
 
 .kv-conector.aviso path {
@@ -236,12 +229,6 @@
   fill: var(--marca);
   stroke: var(--papel);
   stroke-width: 2;
-}
-
-@keyframes kv-fluxo {
-  to {
-    stroke-dashoffset: -16;
-  }
 }
 
 /* o botao do kanban no cabecalho do quadro: aberto fica em destaque e o selo de alerta aparece, mesmo fechada */
@@ -272,7 +259,7 @@
   background: var(--esp);
   border-radius: 8px;
   box-shadow: 0 0 0 2px var(--papel);
-  animation: kv-pulso 1.6s ease-out infinite;
+  animation: kv-pulso 1.6s ease-out 3;
 }
 
 /* menos movimento: sem animacao nem transicao, o ticket troca na hora */

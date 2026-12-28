@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import type { AvisoAgente } from '../../../shared/model'
 import {
   aplicarAviso,
-  brilhoDoQuadro,
   chamaAtencao,
   esquecerAviso,
   marcarVisto,
   proximoAChamar,
   seloDoAviso,
   textoDaPilula,
+  trabalhando,
   type MapaAtencao,
 } from './atencao'
 
@@ -73,27 +72,10 @@ describe('seloDoAviso', () => {
   })
 })
 
-describe('brilhoDoQuadro', () => {
-  const com = (estados: Array<[string, AvisoAgente['estado']]>): MapaAtencao =>
-    estados.reduce<MapaAtencao>((m, [id, estado]) => aplicarAviso(m, id, { estado }), new Map())
-  it('so quem esta trabalhando brilha', () => {
-    const mapa = com([
-      ['a', 'trabalhando'],
-      ['b', 'esperando'],
-    ])
-    expect(brilhoDoQuadro(mapa, 'a')).toBe('anima')
-    expect(brilhoDoQuadro(mapa, 'b')).toBeNull()
-    expect(brilhoDoQuadro(mapa, 'c')).toBeNull()
-  })
-  it('do quinto em diante a borda fica parada', () => {
-    const mapa = com(['a', 'b', 'x', 'c', 'd', 'e'].map((id) => [id, id === 'x' ? 'parado' : 'trabalhando']))
-    expect(['a', 'b', 'c', 'd', 'e'].map((id) => brilhoDoQuadro(mapa, id))).toEqual([
-      'anima',
-      'anima',
-      'anima',
-      'anima',
-      'parado',
-    ])
+describe('trabalhando', () => {
+  it('so quem esta trabalhando ganha o contorno', () => {
+    const mapa = aplicarAviso(aplicarAviso(new Map(), 'a', { estado: 'trabalhando' }), 'b', { estado: 'esperando' })
+    expect(['a', 'b', 'c'].map((id) => trabalhando(mapa.get(id)))).toEqual([true, false, false])
   })
 })
 

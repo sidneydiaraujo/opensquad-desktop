@@ -112,7 +112,7 @@
 
 .kv-sino .icone {
   transform-origin: 50% 2px;
-  animation: kv-toca 1.6s ease-in-out infinite;
+  animation: kv-toca 1.6s ease-in-out 3;
 }
 
 .kv-tk.s-alerta .kv-can {
@@ -266,11 +266,9 @@
   content: '';
   position: absolute;
   inset: -3.5px;
-  border: 2px solid transparent;
-  border-top-color: var(--ec);
+  border: 2px solid var(--ec);
   border-radius: 50%;
   opacity: 0;
-  animation: kv-gira 1.1s linear infinite;
 }
 
 .kv-tk.trab .kv-av::after {

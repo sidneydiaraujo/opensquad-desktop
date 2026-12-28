@@ -92,17 +92,6 @@
 .bolinha-escrevendo {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--cor);
-  animation: piscar-devagar 2.4s ease-in-out infinite;
-}
-
-@keyframes piscar-devagar {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.2;
-  }
 }
 
 .arvore-aviso {

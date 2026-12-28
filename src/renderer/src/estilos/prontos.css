@@ -6,7 +6,7 @@
   position: relative;
 }
 
-/* A mãozinha: balança chamando e da um toque, depois descansa. */
+/* A mãozinha: balança chamando 3 vezes e para (D117). */
 .mao-chamando {
   flex: none;
   overflow: visible;
@@ -16,7 +16,7 @@
   fill: var(--ok);
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: mao-acena 2.4s ease-in-out infinite;
+  animation: mao-acena 2.4s ease-in-out 3;
 }
 
 .mao-brilho {
@@ -30,7 +30,7 @@
   transform-box: fill-box;
   transform-origin: center;
   opacity: 0;
-  animation: mao-toque 2.4s ease-out infinite;
+  animation: mao-toque 2.4s ease-out 3;
 }
 
 @keyframes mao-acena {

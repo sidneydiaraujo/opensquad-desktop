@@ -170,7 +170,7 @@ html[data-tema='escuro'] .kv-raiz {
 .kv-chip.esp {
   color: var(--esp);
   background: var(--esp-bg);
-  animation: kv-pulso 1.6s ease-out infinite;
+  animation: kv-pulso 1.6s ease-out 3;
 }
 
 .kv-chip.perigo {
@@ -294,6 +294,3 @@ html[data-tema='escuro'] .kv-raiz {
   background: var(--papel-2);
 }
 
-.kv-gira {
-  animation: kv-gira 1.1s linear infinite;
-}

@@ -78,7 +78,7 @@
 
 .kv-pt.alerta {
   background: var(--esp);
-  animation: kv-pulso 1.6s ease-out infinite;
+  animation: kv-pulso 1.6s ease-out 3;
 }
 
 .kv-etiqueta[data-modo='min'] .kv-id {
@@ -231,7 +231,7 @@
   border-color: var(--esp);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--esp) 30%, transparent);
   scale: 1.3;
-  animation: kv-pulso 1.6s ease-out infinite;
+  animation: kv-pulso 1.6s ease-out 3;
 }
 
 .kv-nm {

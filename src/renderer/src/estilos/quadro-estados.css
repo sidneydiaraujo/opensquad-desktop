@@ -13,34 +13,13 @@
 }
 
 /*
- * Agente trabalhando (T21.2, D36): um brilho corre pela borda do cartao. So o desenho da borda anima
- * (@property + conic-gradient, mascara so no anel); no maximo 4 quadros (brilhoDoQuadro) e nada com "reduzir movimento".
- * Em passos (12 por segundo): seguido, a 60 por segundo, 4 quadros gastavam ~65% de um nucleo; assim, ~21% (D115).
+ * Agente trabalhando (D36, D117): contorno parado na cor do estado. Nada que gira sem parar: uma animacao so ja faz a
+ * janela inteira se redesenhar 60 vezes por segundo (80 a 110% de um nucleo com 3 quadros; parado, 6%).
  */
-@property --giro {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-.quadro-brilho::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: var(--r-objeto);
-  background: conic-gradient(from var(--giro), transparent 0 70%, var(--trab) 85%, transparent 100%);
-  mask:
-    linear-gradient(black 0 0) content-box exclude,
-    linear-gradient(black 0 0);
-  pointer-events: none;
-  animation: quadro-giro 3.5s steps(42) infinite;
-}
-
-@keyframes quadro-giro {
-  to {
-    --giro: 360deg;
-  }
+.quadro-trabalhando .quadro-obj {
+  box-shadow:
+    0 0 0 2px var(--trab),
+    var(--sombra-2);
 }
 
 /*
@@ -124,23 +103,6 @@
   color: var(--dorme);
 }
 
-.faixa-gira {
-  animation: faixa-gira 1.1s linear infinite;
-}
-
-@keyframes faixa-gira {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .quadro-brilho::after,
-  .faixa-gira {
-    animation: none;
-  }
-}
-
 /* O estado na capa da lousa vista de cima (D46): letra grande, em pilula */
 .quadro-capa-estado.selo-trabalhando {
   color: var(--trab);
@@ -156,19 +118,6 @@
   vertical-align: middle;
   background: currentcolor;
   border-radius: 50%;
-  animation: selo-piscar 1s ease-in-out infinite;
-}
-
-@keyframes selo-piscar {
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .quadro-capa-estado.selo-trabalhando::before {
-    animation: none;
-  }
 }
 
 .quadro-capa-estado.selo-esperando {

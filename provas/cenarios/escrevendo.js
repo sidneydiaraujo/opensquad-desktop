@@ -1,10 +1,10 @@
 // estado: time
 // A16, rodar com a opcao sem-claude: o PowerShell do a1 faz o papel do gancho de escrita do Claude
 // (grava <dados>\agentes\a1.escrita.json, como o PostToolUse do settings do agente).
-// - salvar em docs/ do app (a raiz tem .git): a bolinha piscando fica na raiz "app";
+// - salvar em docs/ do app (a raiz tem .git): a bolinha (anel parado) fica na raiz "app";
 // - criar pacotes/web/package.json e salvar em pacotes/web/src: a bolinha vai para "pacotes"
 //   (fechada) e, ao abrir, para "web" (o projeto mais proximo); uma so por agente;
-// - a bolinha pisca (animacao) e o settings do a1 tem o gancho PostToolUse.
+// - a bolinha e um anel parado (D117) e o settings do a1 tem o gancho PostToolUse.
 // Fotos: 1-raiz, 2-fechada, 3-projeto.
 ;(async () => {
   const { espera } = prova
@@ -44,7 +44,7 @@
     r.naRaiz = await ate(() => bolinhasEm('app') === 1)
     const estilo = getComputedStyle(q('.bolinha-escrevendo') ?? document.body)
     r.animacao = `${estilo.animationName} ${estilo.animationDuration} reduzido=${matchMedia('(prefers-reduced-motion: reduce)').matches}`
-    r.pisca = estilo.animationName === 'piscar-devagar'
+    r.parada = estilo.animationName === 'none' // D117: anel parado, sem piscar
     await prova.foto('1-raiz')
 
     // 2. um projeto dentro do app: pacotes/web com package.json
@@ -74,7 +74,7 @@
     r.semClaude &&
     r.settingsComGancho &&
     r.naRaiz &&
-    r.pisca &&
+    r.parada &&
     r.naFechada &&
     r.umaSoNaFechada &&
     r.noProjeto &&

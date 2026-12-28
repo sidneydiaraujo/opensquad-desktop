@@ -32,16 +32,14 @@
     }
   }
   if (prova.dados.opcoes.includes('brilho')) {
-    // T21.2: 4 quadros com o brilho correndo na borda (a rodada liga as animacoes) e um quinto
-    // trabalhando com a borda parada (t3 a t5 vem do estado casa com a opcao); o estado chega
+    // D117: 5 quadros trabalhando, com as animacoes liberadas: nenhuma pode ficar rodando. O estado chega
     // como se viesse do main (OSC 7501)
     const ids = [...document.querySelectorAll('[data-quadro]')].map((n) => n.dataset.quadro)
     for (const terminalId of ids) await prova.ipc('terminais:estado', { terminalId, aviso: { estado: 'trabalhando' } })
     await espera(800)
-    const brilhos = [...document.querySelectorAll('.quadro-brilho')]
     r.brilho = {
       trabalhando: document.querySelectorAll('.quadro-trabalhando').length,
-      animando: brilhos.filter((n) => getComputedStyle(n, '::after').animationName === 'quadro-giro').length,
+      semFim: document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).length,
       pilula: document.querySelector('.topo-chamadas')?.innerText ?? null,
     }
     await prova.foto('brilho')

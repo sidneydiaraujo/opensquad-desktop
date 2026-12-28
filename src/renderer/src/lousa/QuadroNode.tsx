@@ -10,7 +10,7 @@ import '../estilos/quadro-estados.css'
 import '../estilos/quadro-janelas.css'
 import '../estilos/cabecalho.css'
 import '../estilos/alca.css'
-import { brilhoDoQuadro, chamaAtencao, seloDoAviso } from './atencao'
+import { chamaAtencao, seloDoAviso, trabalhando } from './atencao'
 import { BolinhasTime } from './BolinhasTime'
 import { CabecalhoQuadro } from './CabecalhoQuadro'
 import { ContaDoQuadro } from './ContaDoQuadro'
@@ -123,18 +123,16 @@ function CorpoQuadro({ quadro, codex, repo, projeto, acoes, sono, ampliado, aoEn
 }
 
 /**
- * Classe do quadro: contorno parado pedindo atencao (ambar esperando; verde quando terminou); brilho na
- * borda trabalhando (T21.2, D36).
+ * Classe do quadro: contorno parado pedindo atencao (ambar esperando; verde quando terminou) ou
+ * na cor de quem trabalha (D36, D117).
  */
 function useClasseQuadro(quadroId: string): { classe: string; chamando: boolean } {
   const mapa = useMapaAtencao()
   const chamando = chamaAtencao(mapa.get(quadroId))
-  const brilho = brilhoDoQuadro(mapa, quadroId)
   const classes = ['quadro-cartao']
   if (chamando) classes.push('quadro-chamando')
   if (chamando && mapa.get(quadroId)?.aviso.estado === 'terminou') classes.push('quadro-pronto')
-  if (brilho) classes.push('quadro-trabalhando')
-  if (brilho === 'anima') classes.push('quadro-brilho')
+  if (trabalhando(mapa.get(quadroId))) classes.push('quadro-trabalhando')
   return { classe: classes.join(' '), chamando }
 }
 
