@@ -25,6 +25,8 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
+**Versão 0.5.15: nada se mexe sem fim na tela (D117).** Leva junto a 0.5.14, que não chegou a ser instalada. Medido em cópia, com 3 terminais: parado, de 19% para 0% de um núcleo; trabalhando, de 76% para 5%; texto correndo, de 89 a 113% para 18 a 28%. Falta medir no app instalado, com agentes de verdade. Publicada sem entregar: o Sidney instala o exe de `release/` quando parar os trabalhos. Aceite: 236. Próximo item de peso: `lousa:salvarLayout` grava de forma síncrona e travou 1,3 s em 28/12.
+
 **Versão 0.5.14: o leitor roda protótipo HTML e mostra JSON, CSV, imagem e código com cor (D116).** Publicada sem entregar: o Sidney instala quando parar os trabalhos (`node scripts/preparar-atualizacao.mjs` ou o exe em `release/`). Peso medido em 27/12 com seis terminais: protótipo real aberto, 487 MB contra 315 MB sem arquivo; ao fechar sobram uns 90 a 100 MB, que quase não crescem em mais dez aberturas. Aceite: 233 a 235.
 
 **Versão 0.5.13: dormir na hora, barra que recolhe, uma caixa de escrita e o app mais leve (D112 a D115).** Já instalada (visto em 27/12). O atualizador não trabalha mais com o PC em uso e a borda que gira gasta um terço. A lua no cabeçalho põe o quadro para dormir na hora; a barra da esquerda pode se recolher numa setinha (Ajustes › Meu espaço); o quadro do agente tem uma caixa de escrita só. Aceite: 228 a 232.

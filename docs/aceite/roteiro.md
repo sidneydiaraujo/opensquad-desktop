@@ -427,3 +427,4 @@ Rode no app instalado da versão que trouxer o front novo. Compare com as fotos 
 - [ ] 233. **HTML no leitor (D116):** abra um protótipo `.html` pela gaveta de arquivos ou pelo link do terminal: ele aparece na tela toda, com cores, imagens e botões funcionando. Troque para "Celular", volte ao painel com o botão das setas e reabra: ele lembra.
 - [ ] 234. **JSON, CSV e imagem:** abra um de cada: árvore que abre e fecha, tabela e a imagem, sem sair do Mãozinha. "Ver código" mostra o texto com cores.
 - [ ] 235. **Página ao vivo:** com um protótipo aberto, peça ao agente uma mudança nele: a página recarrega sozinha.
+- [ ] 236. **Sem movimento sem fim (D117):** agente trabalhando mostra contorno e ícone azuis parados; a luva do topo fica parada; "pronto" e alerta do kanban piscam 3 vezes e param. O PC responde melhor com o Mãozinha à vista.
