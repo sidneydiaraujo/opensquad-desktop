@@ -119,6 +119,12 @@ export function GrupoMais({ blocos, esquema, acoes, aberto, abrir, fechar }: Pro
   const [primeiro] = blocos
   const junto = !!primeiro?.grupo && blocos.every((b) => b.grupo === primeiro.grupo)
   const recolhido = primeiro && primeiro.tipo !== 'frame' && primeiro.recolhido
+  const doRamo: Item[] = recolhido
+    ? [linha('mostrar-ramo', 'recolher', 'Mostrar o ramo inteiro', () => esquema.recolher(primeiro.id, 'abrir'))]
+    : [
+        linha('recolher', 'recolher', 'Esconder o que vem à frente', () => esquema.recolher()),
+        linha('recolher-tudo', 'recolher', 'Esconder tudo depois dele', () => esquema.recolher(undefined, 'tudo')),
+      ]
   const itens: Item[] = [
     linha('frente', 'frente', 'Trazer para a frente', acoes.frente),
     linha('tras', 'tras', 'Mandar para trás', acoes.tras),
@@ -127,7 +133,7 @@ export function GrupoMais({ blocos, esquema, acoes, aberto, abrir, fechar }: Pro
     linha('travar', 'cadeado', 'Travar', esquema.travar, { tecla: 'Ctrl+Shift+L' }),
     ...(blocos.length === 1 ? [linha('pincel', 'pincel', 'Pincel de visual', esquema.pegarPincel), linha('copiar-visual', 'copia', 'Copiar o visual', esquema.copiarVisual, { tecla: 'Ctrl+Alt+C' })] : []),
     linha('colar-visual', 'pincel', 'Colar o visual', esquema.colarVisual, { tecla: 'Ctrl+Alt+V' }),
-    ...(blocos.length === 1 && primeiro?.tipo !== 'frame' ? [linha('recolher', 'recolher', recolhido ? 'Mostrar o ramo' : 'Recolher o ramo', () => esquema.recolher())] : []),
+    ...(blocos.length === 1 && primeiro?.tipo !== 'frame' ? doRamo : []),
   ]
   return (
     <span data-menu="mais">

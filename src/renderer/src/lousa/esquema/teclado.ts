@@ -30,7 +30,7 @@ function parecido(base: Bloco, id: string, z: number): Bloco | null {
   if (base.tipo === 'frame') return null
   const comum = { id, z, rev: 0, origem: { de: 'usuario' as const }, texto: '', caixa: base.caixa }
   if (base.tipo === 'texto') return { ...comum, tipo: 'forma', forma: 'arredondado', cor: 'azul', borda: 'azul', caber: true, caixa: { ...base.caixa, largura: 180, altura: 80 } }
-  const { etiquetas: _e, grupo: _g, travado: _t, recolhido: _r, ...jeito } = base
+  const { etiquetas: _e, grupo: _g, travado: _t, recolhido: _r, soFrente: _f, soltos: _s, ...jeito } = base
   return { ...jeito, ...comum } as Bloco
 }
 

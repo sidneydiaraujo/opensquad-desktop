@@ -2,19 +2,18 @@
 // Quem decide o que acontece e o `fimDoConector` (puro); aqui so se le o ponteiro e se manda ao main.
 import type { OnConnectEnd, OnConnectStart, ReactFlowInstance } from '@xyflow/react'
 import { useCallback, useMemo, useRef, type RefObject } from 'react'
-import { novoIdBloco, type DocumentoBlocos, type Ponta } from '../../../../shared/blocos'
+import { novoIdBloco, type Ponta } from '../../../../shared/blocos'
 import type { Posicao } from '../../../../shared/model'
 import { fimDoConector } from '../despachoLinha'
 import type { NoLousa } from '../nos'
 import { acenderAlvo, motivoDoNao, noSobPonteiro } from './alvoDaSeta'
-import { marcarRecemCriado } from './recemCriados'
+import { conectorPadrao } from '../../../../shared/blocos/conector'
+import { pontaSolta } from '../esquema/janelas'
 import type { Ligar } from '../esquema/ligar'
-import { opsStickyLigado } from './novoConector'
 import type { Enviar } from './useDesfazer'
 
 interface Deps {
   instancia: RefObject<ReactFlowInstance<NoLousa> | null>
-  docRef: RefObject<DocumentoBlocos>
   enviar: Enviar
   avisar(texto: string): void
   /** Cria a seta, ou pergunta quando ja existe uma ali (Fatia 53). */
@@ -34,7 +33,7 @@ const pontoDo = (e: MouseEvent | TouchEvent): Posicao => {
 const pontaDoTipo = (tipo: string | undefined, id: string): Ponta | null =>
   tipo === 'bloco' || tipo === 'quadro' ? { tipo, id } : null
 
-export function useGestoConector({ instancia, docRef, enviar, avisar, ligar }: Deps): GestoConector {
+export function useGestoConector({ instancia, enviar, avisar, ligar }: Deps): GestoConector {
   const inicio = useRef<{ ponto: Posicao; de: Ponta } | null>(null)
   // o destino acende enquanto o mouse passa por cima (Fatia 49)
   const seguir = useCallback((e: PointerEvent) => {
@@ -67,15 +66,14 @@ export function useGestoConector({ instancia, docRef, enviar, avisar, ligar }: D
       const naLousa = instancia.current?.screenToFlowPosition(ponto) ?? ponto
       const fim = fimDoConector(comeco.de, sob, naLousa, arrasto)
       if (fim.faz === 'avisar') return avisar(fim.texto)
-      if (fim.faz === 'sticky') {
-        const bloco = novoIdBloco()
-        marcarRecemCriado(bloco)
-        void enviar(opsStickyLigado(docRef.current, comeco.de, fim.ponto, { bloco, conector: novoIdBloco() }))
+      if (fim.faz === 'soltar') {
+        const conector = conectorPadrao(novoIdBloco(), comeco.de, { tipo: 'livre', x: Math.round(fim.ponto.x), y: Math.round(fim.ponto.y) })
+        void enviar([{ op: 'ligar', conector }]).then((r) => r && r.inversas.length > 0 && pontaSolta.por({ conectorId: conector.id, ...ponto }))
         return
       }
       if (fim.faz === 'ligar') ligar(comeco.de, fim.para)
     },
-    [instancia, docRef, enviar, avisar, ligar, seguir],
+    [instancia, enviar, avisar, ligar, seguir],
   )
 
   return useMemo(() => ({ onConnectStart, onConnectEnd }), [onConnectStart, onConnectEnd])

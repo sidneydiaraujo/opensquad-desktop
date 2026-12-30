@@ -4,6 +4,7 @@ import type { Bloco, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps, type Op } from '../../../../shared/blocos/ops'
 import { filhosDeCada, guardadosPor } from '../../../../shared/blocos/ramos'
 import type { Ramo } from '../esquema/EnfeitesBloco'
+import type { ComoRecolher } from '../esquema/recolher'
 import { ordemDosFrames } from './frames'
 import type { Lado } from './novoConector'
 
@@ -20,7 +21,7 @@ export interface AcoesBloco {
   /** Esc num bloco nascido do teclado e ainda vazio: ele sai e o pai volta a ser o escolhido. */
   desistir(blocoId: string): void
   negritar(blocoId: string): void
-  recolher(blocoId: string): void
+  recolher(blocoId: string, como: ComoRecolher): void
   /** Dois cliques num bloco agrupado. */
   abrirGrupo(blocoId: string): void
 }
@@ -59,8 +60,8 @@ export function montarNosDeBlocos(
     const recarga = recargas.get(b.id) ?? 0
     const zIndex = zFrames.get(b.id) ?? Z_BASE + Math.min(rank, Z_MAXIMO)
     const hidden = fora.has(b.id)
-    const quantos = b.tipo === 'frame' ? 0 : (filhos.get(b.id)?.length ?? 0)
-    const ramo: Ramo | undefined = quantos > 0 ? { filhos: quantos, guardados: guardados.get(b.id)?.length ?? 0 } : undefined
+    const quantos = b.tipo === 'frame' ? 0 : (filhos.get(b.id)?.filter((f) => !fora.has(f)).length ?? 0)
+    const ramo: Ramo | undefined = quantos > 0 || guardados.has(b.id) ? { filhos: quantos, guardados: guardados.get(b.id)?.length ?? 0 } : undefined
     const antigo = anteriores.get(b.id)
     const mesmo = antigo && antigo.data.bloco === b && antigo.data.acoes === acoes && antigo.data.recarga === recarga && antigo.zIndex === zIndex
     if (mesmo && !!antigo.hidden === hidden && antigo.data.ramo?.filhos === ramo?.filhos && antigo.data.ramo?.guardados === ramo?.guardados) {

@@ -1,9 +1,10 @@
 import type { OnEdgesChange } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { DocumentoBlocos, Dobra, Ponta } from '../../../../shared/blocos'
+import type { Conector, DocumentoBlocos, Dobra, Ponta } from '../../../../shared/blocos'
+import type { CamposConector } from '../../../../shared/blocos/ops'
 import type { NoLousa } from '../nos'
 import { chaveDosTamanhos, montarArestasConectores, tamanhosDaChave, tamanhosDosNos, type ArestaConector } from './arestasConectores'
-import { selecaoDasArestas } from './opcoesConector'
+import { ajusteDoMenu, selecaoDasArestas } from './opcoesConector'
 import { ancorasDe, type AncoraNo } from './setaLivre'
 import type { Enviar } from './useDesfazer'
 
@@ -24,6 +25,8 @@ export interface Conectores {
   ancoras: AncoraNo[]
   /** A seta recem-desenhada ja nasce escolhida, com as alcas a vista. */
   escolher(id: string): void
+  /** Muda varias setas de uma vez (Fatia 55): um passo de desfazer. */
+  mudar(setas: readonly Conector[], campos: (c: Conector) => CamposConector): void
   /** Clique numa linha, no vazio ou num no: o React Flow diz quem fica selecionado (T39.5). */
   aoMudarArestas: OnEdgesChange
   /** As linhas de conector selecionadas agora (o Delete le na hora). */
@@ -85,5 +88,12 @@ export function useConectores({ doc, nos, enviar, avisar, inserir }: { doc: Docu
   })
   const selecionadas = useCallback(() => vivas.current.map((id) => ({ id, type: 'conector' as const })), [])
   const escolher = useCallback((id: string) => setMarcadas(new Set([id])), [])
-  return { arestas, ancoras, aoMudarArestas, selecionadas, escolher }
+  const mudar = useCallback<Conectores['mudar']>(
+    (setas, campos) => {
+      const ops = setas.flatMap((c) => ajusteDoMenu(c, campos(c)) ?? [])
+      if (ops.length > 0) void enviar(ops)
+    },
+    [enviar],
+  )
+  return { arestas, ancoras, aoMudarArestas, selecionadas, escolher, mudar }
 }

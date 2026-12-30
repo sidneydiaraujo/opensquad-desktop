@@ -3,7 +3,7 @@ import { novoIdBloco, type Bloco, type Etiqueta, type TipoForma } from '../../..
 import { alvoDoArranjo, arranjar, envolver, opsDoArranjo } from '../../../../shared/blocos/arranjo'
 import type { Op } from '../../../../shared/blocos/ops'
 import type { Direcao } from '../../../../shared/blocos/organizar'
-import { filhosDeCada, ocultos, paiDe } from '../../../../shared/blocos/ramos'
+import { ocultos, paiDe } from '../../../../shared/blocos/ramos'
 import { marcarRecemCriado } from '../blocos/recemCriados'
 import { deslizar, escolher, escolhidosDe, mostrar, quadrosDe, type Base } from './base'
 import { esperarCampo, marcarDoTeclado, pedirEscrita } from './escrita'
@@ -11,6 +11,7 @@ import { grupoAberto, pincel } from './janelas'
 import { jeitoAtual, mudarJeito } from './jeito'
 import { opsInserirNaSeta } from './naSeta'
 import { opsMostrar } from './procurar'
+import { opsRecolher, type ComoRecolher } from './recolher'
 import { opsFilho, opsIrmao, vizinho, type Ids, type Mesa, type Rumo } from './teclado'
 import { camposDoVisual, opsVirar, visualDe, type TipoTrocavel, type Visual } from './visual'
 
@@ -27,7 +28,8 @@ export interface AcoesEsquema {
   agrupar(): void
   desagrupar(): void
   travar(): void
-  recolher(id?: string): void
+  /** Esconder o ramo, mostrar o proximo ou abrir tudo (recolher.ts); sem `id`, o do escolhido. */
+  recolher(id?: string, como?: ComoRecolher): void
   copiarVisual(): void
   colarVisual(): void
   pegarPincel(): void
@@ -122,7 +124,7 @@ function deMudar(b: Base): Omit<AcoesEsquema, keyof ReturnType<typeof deDesenhar
   const livres = (): Bloco[] => escolhidosDe(b).filter((x) => !x.travado)
   const mudar = (blocos: Bloco[], campos: Mudar): void => {
     const ops = blocos.map((x): Op => ({ op: 'atualizar', id: x.id, revBase: x.rev, campos: campos(x) }))
-    if (ops.length > 0) void b.enviar(ops.slice(0, 200))
+    if (ops.length > 0) void b.enviar(ops)
   }
   const copiar = (): boolean => {
     const de = escolhidosDe(b)[0]
@@ -133,7 +135,7 @@ function deMudar(b: Base): Omit<AcoesEsquema, keyof ReturnType<typeof deDesenhar
   return {
     virar: (tipo, forma) => {
       const { ops, longos } = opsVirar(escolhidosDe(b), tipo, forma)
-      if (ops.length > 0) void b.enviar(ops.slice(0, 200))
+      if (ops.length > 0) void b.enviar(ops)
       if (longos > 0) b.avisar(`${longos === 1 ? 'Um bloco ficou como estava' : `${longos} blocos ficaram como estavam`}: o texto não cabe no tipo escolhido.`)
     },
     etiquetar: (e) => {
@@ -158,12 +160,10 @@ function deMudar(b: Base): Omit<AcoesEsquema, keyof ReturnType<typeof deDesenhar
       mudar(alvo, () => ({ travado }))
       b.avisar(travado ? 'Travado: não move, não apaga e fica fora da seleção com o mouse.' : 'Destravado.')
     },
-    recolher: (id) => {
-      const doc = b.docRef.current
-      const x = id ? doc.blocos.find((o) => o.id === id) : escolhidosDe(b)[0]
-      if (!x || x.tipo === 'frame') return
-      if (!x.recolhido && !filhosDeCada(doc.conectores).has(x.id)) return b.avisar('Este bloco não tem nenhum outro ligado depois dele.')
-      mudar([x], () => ({ recolhido: !x.recolhido }))
+    recolher: (id = escolhidosDe(b)[0]?.id, como = 'passo') => {
+      const ops = id ? opsRecolher(b.docRef.current, id, como) : []
+      if (typeof ops === 'string') b.avisar(ops)
+      else if (ops.length > 0) void b.enviar(ops)
     },
     copiarVisual: () => {
       if (copiar()) b.avisar('Visual copiado. Escolha outros blocos e use Ctrl+Alt+V.')

@@ -3,8 +3,8 @@
 // 1-3. dois stickies e dois conectores por `aplicar` (A->B curvo; B->t1 contexto, tracejado); as pontas ficam na
 //    borda certa, 2 px fora; arrastar o bloco A faz a linha acompanhar;
 // 4. gestos de mouse (soltar decide pelo ponto): bolinha da direita de G1 ate G2 liga bloco->bloco; de G2 ate o corpo
-//    do t1 liga bloco->quadro tracejado (classe de contexto); de G1 para o vazio nasce sticky ligado e um Ctrl+Z tira
-//    os dois; do handle "conector" do t1 ate o t2 so avisa e nao cria nada;
+//    do t1 liga bloco->quadro tracejado (classe de contexto); de G1 para o vazio a seta fica solta e o menu poe um
+//    bloco de notas na ponta (Fatia 55); um Ctrl+Z tira o bloco e o outro, a seta; do handle "conector" do t1 ate o t2 so avisa e nao cria nada;
 // 5. clique na linha A->B, estilo reta e seta nas duas pelo menu; o documento confere e um Ctrl+Z volta a seta;
 // 6. frame com t1 e 5+ blocos dentro: arrastar pelo titulo leva os de dentro por igual, nao leva o t1 nem o de fora;
 //    um Ctrl+Z volta tudo;
@@ -154,16 +154,22 @@
   r.gestos.classeContexto = !!novos[0] && (await ate(() => !!q(`.react-flow__edge[data-id="${novos[0].id}"]`), 12)) &&
     q(`.react-flow__edge[data-id="${novos[0].id}"]`).classList.contains('conector-contexto')
   await prova.foto('3-linhas')
-  // 4c. bloco -> vazio: sticky novo ligado (um Ctrl+Z tira os dois)
+  // 4c. bloco -> vazio: seta solta; o menu poe o bloco de notas na ponta
   idsAntes = await ids()
   const blocosAntes = await blocosN()
   const vazio = naTela(1000, 800)
   await puxar(centro(bolinha('g1', 'conector-baixo')), vazio)
+  await ate(() => q('.menu-ponta-solta'), 12)
+  r.gestos.nasceSolta = (await novosDe(idsAntes))[0]?.para.tipo === 'livre' && (await blocosN()) === blocosAntes
+  ;[...document.querySelectorAll('.menu-ponta-solta button')].find((b) => b.textContent.includes('notas'))?.click()
+  await espera(600)
   novos = await novosDe(idsAntes)
   r.gestos.stickyNasceu = novos.length === 1 && (await blocosN()) === blocosAntes + 1 && novos[0].de.id === 'g1' && novos[0].para.tipo === 'bloco'
   r.gestos.emEdicao = await ate(() => document.activeElement?.tagName === 'TEXTAREA', 12)
   await atalho('Escape')
   r.gestos.aindaExiste = (await blocosN()) === blocosAntes + 1
+  await atalho('Z', ['control'])
+  r.gestos.voltouSolta = (await novosDe(idsAntes))[0]?.para.tipo === 'livre'
   await atalho('Z', ['control'])
   r.gestos.umCtrlZTirouOsDois = (await blocosN()) === blocosAntes && (await ligacoes()).length === idsAntes.size
   // 4d. handle do terminal ate outro terminal: so avisa
@@ -273,7 +279,7 @@
     !!r.bt.saiDe && !!r.bt.chegaEm && r.classeContexto && r.tracejado.length > 0 && r.cheio === '' &&
     r.rotuloContexto === 'contexto' && r.setaNoFim &&
     depois.y > antes.y && r.acompanhou && !!r.arrastado.saiDe && !!r.arrastado.chegaEm &&
-    g.blocoBloco && g.blocoQuadro && g.classeContexto && g.stickyNasceu && g.emEdicao && g.aindaExiste && g.umCtrlZTirouOsDois && g.terminalTerminal &&
+    g.blocoBloco && g.blocoQuadro && g.classeContexto && g.nasceSolta && g.voltouSolta && g.stickyNasceu && g.emEdicao && g.aindaExiste && g.umCtrlZTirouOsDois && g.terminalTerminal &&
     r.menuAbriu && r.menu.achou.every(Boolean) && r.menu.estilo === 'reto' && r.menu.setas === 'ambas' && r.menu.ctrlZVoltouSeta &&
     r.recusadas6.length === 0 && Object.values(r.frame).every(Boolean) &&
     r.fechar.comT1Antes === 2 && r.fechar.sobrou === 0 && r.fechar.blocoBlocoFicou && r.semErro

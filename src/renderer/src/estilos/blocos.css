@@ -79,6 +79,10 @@
   border-radius: 6px;
   outline: 0;
 }
+/* sem titulo, nada a vista; o convite surge com o mouse na borda ou o frame escolhido (Fatia 55) */
+.bloco-frame-convite { font-weight: 400; color: var(--tinta-3); visibility: hidden; cursor: text; }
+.react-flow__node:hover > .bloco-frame-titulo > .bloco-frame-convite,
+.react-flow__node.selected > .bloco-frame-titulo > .bloco-frame-convite { visibility: visible; }
 /* o no do frame e o miolo nao pegam clique; titulo, borda e controles de redimensionar sim */
 .react-flow__node.bloco-no-frame { pointer-events: none !important; }
 .bloco-no-frame .react-flow__resize-control { pointer-events: auto; }

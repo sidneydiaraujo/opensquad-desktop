@@ -1,6 +1,7 @@
 // O frame num canvas (Fatia 53). Le da propria tela o que ela ja resolveu (cor, fonte, onde cada linha quebrou), entao a
 // imagem sai igual ao que se ve, no tema atual, sem repetir a conta de layout.
-import type { Bloco, Caixa, Conector } from '../../../../shared/blocos'
+import { tituloDoFrame, type Bloco, type Caixa, type Conector } from '../../../../shared/blocos'
+import { PX_CONTORNO, contornoDoBloco, riscos } from '../../../../shared/blocos/contorno'
 import { DESENHO, ALTURA_PONTA } from '../blocos/pontasDeSeta'
 import { pontaDaSeta } from '../blocos/opcoesConector'
 
@@ -89,6 +90,15 @@ function textosDe(el: Element): Text[] {
   return saida
 }
 
+/** Espessura e traco do contorno (Fatia 55). Quem chama ja guardou o estado do canvas. */
+function riscar(g: CanvasRenderingContext2D, b: Bloco): void {
+  const linha = contornoDoBloco(b)
+  if (!linha) return
+  g.lineWidth = PX_CONTORNO[linha.espessura]
+  g.lineCap = linha.traco === 'pontilhado' ? 'round' : 'butt'
+  g.setLineDash(riscos(linha))
+}
+
 function pintarBloco(g: CanvasRenderingContext2D, b: Bloco): void {
   const el = noDaTela(b.id)
   const corpo = el?.querySelector<HTMLElement>(':scope > .bloco')
@@ -106,7 +116,7 @@ function pintarBloco(g: CanvasRenderingContext2D, b: Bloco): void {
         g.fill(p)
       }
       g.strokeStyle = e.stroke
-      g.lineWidth = 2
+      riscar(g, b)
       g.lineJoin = 'round'
       g.stroke(p)
     }
@@ -120,14 +130,13 @@ function pintarBloco(g: CanvasRenderingContext2D, b: Bloco): void {
     }
     if (b.tipo === 'frame') {
       g.strokeStyle = e.borderTopColor
-      g.lineWidth = 1
-      g.setLineDash([4, 3])
+      riscar(g, b)
       g.stroke()
       g.setLineDash([])
     } else g.clip() // sticky e texto rolam por dentro: o que passa da caixa nao se ve
   }
   if (b.tipo === 'texto') pintarMarcas(g, corpo, r)
-  const titulo = b.tipo === 'frame' ? el.querySelector('.bloco-frame-titulo') : corpo
+  const titulo = b.tipo === 'frame' ? tituloDoFrame(b) && el.querySelector('.bloco-frame-titulo') : corpo
   if (titulo) for (const t of textosDe(titulo)) pintarTexto(g, t, r)
   g.restore()
   pintarEtiquetas(g, el, r)
@@ -191,7 +200,7 @@ function pintarRotulo(g: CanvasRenderingContext2D, c: Conector, r: Regua): void 
 export function pintarFrame(frame: Extract<Bloco, { tipo: 'frame' }>, dentro: Bloco[], conectores: readonly Conector[], fundo: boolean): HTMLCanvasElement {
   const f = frame.caixa
   const letra = 12 * (frame.escala ?? 1)
-  const topo = letra * 2.2
+  const topo = tituloDoFrame(frame) ? letra * 2.2 : 0
   const [largura, altura] = [f.largura + 2 * MARGEM, f.altura + 2 * MARGEM + topo]
   const escala = Math.min(2, LADO_MAXIMO / Math.max(largura, altura))
   const tela = document.createElement('canvas')
@@ -209,7 +218,7 @@ export function pintarFrame(frame: Extract<Bloco, { tipo: 'frame' }>, dentro: Bl
   const r = regua(no, f)
   g.fillStyle = doTema('--tinta')
   g.font = `600 ${letra * 1.25}px ${getComputedStyle(document.documentElement).getPropertyValue('--f-titulo') || 'sans-serif'}`
-  g.fillText(frame.titulo, f.x, f.y - letra * 0.7)
+  g.fillText(tituloDoFrame(frame), f.x, f.y - letra * 0.7)
   const aVista = dentro.filter((b) => noDaTela(b.id)).sort((a, b) => a.z - b.z)
   const ids = new Set(aVista.map((b) => b.id))
   const presa = (p: Conector['de']): boolean =>

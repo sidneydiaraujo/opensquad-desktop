@@ -30,6 +30,7 @@ import { usePincel } from '../esquema/usePincel'
 import { useGrupos, type EscolhaDeGrupos } from '../esquema/useGrupos'
 import { opsDasPontasNoFrame, type AncoraNo } from './setaLivre'
 import { useConectores } from './useConectores'
+import { setasDaSelecao } from './setasDaSelecao'
 import { useTemplates } from '../templates/useTemplates'
 import { useGestoConector } from './useGestoConector'
 import { opsCloneLigado } from './novoConector'
@@ -62,7 +63,7 @@ export function novoBlocoNaCaixa(tipo: TipoBlocoNovo, caixa: Caixa, zAcima: numb
     origem: { de: 'usuario' as const },
   }
   if (tipo === 'sticky') return { ...base, tipo, texto: '', cor: 'amarelo' }
-  if (tipo === 'frame') return { ...base, tipo, titulo: 'Frame', cor: 'cinza' }
+  if (tipo === 'frame') return { ...base, tipo, titulo: '', cor: 'cinza' }
   if (tipo === 'forma') return { ...base, tipo, forma, texto: '', cor: 'azul', borda: 'azul' }
   return { ...base, tipo, texto: '', tamanho: 'm' }
 }
@@ -289,9 +290,10 @@ export function useBlocos({ instancia, area, nos, setNos, avisar, abrirAgente }:
   useTeclasLousa({ desfazer, refazer, apagar: selecao.apagar, copiar: selecao.copiar, colar: selecao.colar, duplicar: selecao.duplicar })
 
   // barra da selecao (T38.5): entra dentro do <ReactFlow> pela Lousa
-  const barra = createElement(BarraSelecao, { ...propsDaBarra(nos, doc.blocos), acoes: comAbrir(selecao, docRef, abrirAgente), esquema })
+  const escolhidos = propsDaBarra(nos, doc.blocos)
+  const barra = createElement(BarraSelecao, { ...escolhidos, setas: setasDaSelecao(doc, escolhidos.blocos, conectores.arestas), mudarSetas: conectores.mudar, acoes: comAbrir(selecao, docRef, abrirAgente), esquema })
   const templates = useTemplates({ instancia, area, nos, inserir: selecao.inserirTemplate, avisar })
-  const { gesto, menu } = useGestoEMenu({ instancia, doc, docRef, enviar, avisar, ligar, inserir: esquema.inserirNaSeta, aoMudarArestas: conectores.aoMudarArestas })
+  const { gesto, menu } = useGestoEMenu({ instancia, doc, enviar, avisar, ligar, inserir: esquema.inserirNaSeta, aoMudarArestas: conectores.aoMudarArestas })
   return { aoMudarNos, expandirMudancas, selecao, barra, conectores: conectores.arestas, ancoras: conectores.ancoras, criarSeta, gesto, menu, templates, lotes, desfazer, refazer, criarNaCaixa, esquema, base, doc, escolha: grupos.fluxo }
 }
 

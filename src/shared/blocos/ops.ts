@@ -12,12 +12,15 @@ import {
   type DesenhoPonta,
   type Dobra,
   type DocumentoBlocos,
+  type Espessura,
   type Etiqueta,
   type Fonte,
   type Ponta,
   type TamanhoTexto,
   type TipoForma,
+  type Traco,
 } from '../blocos'
+import { contornoDoBloco } from './contorno'
 import { ligacaoProibida, religado } from './conector'
 import { negritoDoBloco } from './letra'
 import { ajeitarSetas, iguais, virarBloco, type SetaAjeitada } from './opsExtras'
@@ -40,6 +43,10 @@ export interface CamposConteudo {
   grupo?: string
   travado?: boolean
   recolhido?: boolean
+  soFrente?: boolean
+  soltos?: number
+  bordaTraco?: Traco
+  bordaEspessura?: Espessura
 }
 
 /** Campos da linha que o menu e as alcas mudam (T39.1). `rotulo: ''` apaga o rotulo; `dobra: null` endireita. */
@@ -74,16 +81,16 @@ export interface Recusa {
 type Chave = keyof CamposConteudo
 /** Que campos de conteudo cada tipo de bloco tem. */
 export const CAMPOS_DO_TIPO: Record<Bloco['tipo'], readonly Chave[]> = {
-  sticky: ['texto', 'cor', 'fonte', 'escala', 'negrito', 'alinhar', 'caber', 'etiquetas', 'grupo', 'travado', 'recolhido'],
-  forma: ['texto', 'cor', 'forma', 'borda', 'vazada', 'fonte', 'escala', 'negrito', 'alinhar', 'caber', 'etiquetas', 'grupo', 'travado', 'recolhido'],
-  texto: ['texto', 'tamanho', 'fonte', 'escala', 'negrito', 'alinhar', 'etiquetas', 'grupo', 'travado', 'recolhido'],
-  frame: ['titulo', 'cor', 'escala', 'alinhar', 'grupo', 'travado'],
+  sticky: ['texto', 'cor', 'fonte', 'escala', 'negrito', 'alinhar', 'caber', 'etiquetas', 'grupo', 'travado', 'recolhido', 'soFrente', 'soltos'],
+  forma: ['texto', 'cor', 'forma', 'borda', 'vazada', 'fonte', 'escala', 'negrito', 'alinhar', 'caber', 'etiquetas', 'grupo', 'travado', 'recolhido', 'soFrente', 'soltos', 'bordaTraco', 'bordaEspessura'],
+  texto: ['texto', 'tamanho', 'fonte', 'escala', 'negrito', 'alinhar', 'etiquetas', 'grupo', 'travado', 'recolhido', 'soFrente', 'soltos'],
+  frame: ['titulo', 'cor', 'escala', 'alinhar', 'grupo', 'travado', 'bordaTraco', 'bordaEspessura'],
 }
 
 /** Campos da Fatia 53 e o que vale sem eles: o valor padrao sai do documento em vez de ficar escrito. */
-const PADRAO: Partial<Record<Chave, unknown>> = { caber: false, etiquetas: [], grupo: '', travado: false, recolhido: false }
+const PADRAO: Partial<Record<Chave, unknown>> = { caber: false, etiquetas: [], grupo: '', travado: false, recolhido: false, soFrente: false, soltos: 0 }
 /** Arrumacao da lousa: mudar isto nao faz o agente perder a vez (o `rev` fica). */
-const SEM_REV: ReadonlySet<string> = new Set(['grupo', 'travado', 'recolhido'])
+const SEM_REV: ReadonlySet<string> = new Set(['grupo', 'travado', 'recolhido', 'soFrente', 'soltos'])
 
 interface Passo {
   doc: DocumentoBlocos
@@ -105,6 +112,8 @@ function valorDe(b: Bloco, chave: Chave): unknown {
   if (chave === 'fonte') return fonteDoBloco(b)
   if (chave === 'negrito') return negritoDoBloco(b)
   if (chave === 'alinhar') return b.alinhar ?? ALINHAR_PADRAO[b.tipo]
+  if (chave === 'bordaTraco') return contornoDoBloco(b)?.traco
+  if (chave === 'bordaEspessura') return contornoDoBloco(b)?.espessura
   const gravado = (b as unknown as Record<string, unknown>)[chave]
   if (chave === 'escala') return gravado ?? 1
   if (chave === 'vazada') return gravado ?? false

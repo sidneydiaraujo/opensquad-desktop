@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
-import type { DocumentoBlocos } from '../../../../shared/blocos'
+import { tituloDoFrame, type DocumentoBlocos } from '../../../../shared/blocos'
 import { contem } from '../../../../shared/blocos/geometria'
 import { Caixa, fecharJanela } from './CaixaJanela'
 import { pintarFrame } from './pintar'
@@ -34,7 +34,7 @@ export function JanelaImagem({ doc, frameId, avisar }: { doc: DocumentoBlocos; f
     const url = URL.createObjectURL(dados)
     const a = document.createElement('a')
     a.href = url
-    a.download = nomeDeArquivo(frame.titulo)
+    a.download = nomeDeArquivo(tituloDoFrame(frame))
     a.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }

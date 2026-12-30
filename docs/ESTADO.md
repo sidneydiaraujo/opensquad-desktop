@@ -25,7 +25,9 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Versão 0.5.15: nada se mexe sem fim na tela (D117).** Leva junto a 0.5.14, que não chegou a ser instalada. Medido em cópia, com 3 terminais: parado, de 19% para 0% de um núcleo; trabalhando, de 76% para 5%; texto correndo, de 89 a 113% para 18 a 28%. Falta medir no app instalado, com agentes de verdade. Publicada sem entregar: o Sidney instala o exe de `release/` quando parar os trabalhos. Aceite: 236. Próximo item de peso: `lousa:salvarLayout` grava de forma síncrona e travou 1,3 s em 28/12.
+**Fatia 55 pronta no main, sem versão ainda (D118, 30/12):** esconder os cards aos poucos, seta solta com menu, título e contorno do frame, setas e contornos em massa (`docs/plano/fatia-55-pedidos-planejamento.md`). Aceite: 237 a 240. Falta gerar a versão.
+
+**Versão 0.5.15: nada se mexe sem fim na tela (D117).** Leva junto a 0.5.14, que não chegou a ser instalada. Medido em cópia, com 3 terminais: parado, de 19% para 0% de um núcleo; trabalhando, de 76% para 5%; texto correndo, de 89 a 113% para 18 a 28%. Já instalada (visto em 30/12). Falta medir no app instalado, com agentes de verdade. Aceite: 236. Próximo item de peso: `lousa:salvarLayout` grava de forma síncrona e travou 1,3 s em 28/12.
 
 **Versão 0.5.14: o leitor roda protótipo HTML e mostra JSON, CSV, imagem e código com cor (D116).** Publicada sem entregar: o Sidney instala quando parar os trabalhos (`node scripts/preparar-atualizacao.mjs` ou o exe em `release/`). Peso medido em 27/12 com seis terminais: protótipo real aberto, 487 MB contra 315 MB sem arquivo; ao fechar sobram uns 90 a 100 MB, que quase não crescem em mais dez aberturas. Aceite: 233 a 235.
 
@@ -117,7 +119,7 @@ branch `lousa/claude-49`; F1 a F4 na 0.4.18, F5 na 0.4.19, F6 na 0.4.20. Plano e
 Furo da T38.7 fechado em parte pela F4: um bloco vai de novo a um **agente** (Claude ou Codex) pelo
 "Mandar ao agente"; para um terminal comum (PowerShell) não há caminho, como a nota tinha.
 
-**Esperando o Sidney (23/12):** escolher as próximas melhorias da lousa em `docs/plano/fatia-52-melhorias-planejamento.md` (parte 2).
+**Lousa, o que sobrou da Fatia 52 (parte 2):** as propostas saíram na Fatia 53; nada espera escolha.
 
 **Adiados ou guardados:**
 

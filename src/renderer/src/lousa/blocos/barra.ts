@@ -5,9 +5,12 @@ import {
   type Alinhamento,
   type Bloco,
   type Cor,
+  type Espessura,
   type Fonte,
   type TipoForma,
+  type Traco,
 } from '../../../../shared/blocos'
+import { contornoDoBloco } from '../../../../shared/blocos/contorno'
 import { letraDoBloco, negritoDoBloco } from '../../../../shared/blocos/letra'
 import { alinhamentosDe } from './alinhar'
 
@@ -25,6 +28,8 @@ export interface ResumoBarra {
   cabem: boolean[] | null
   /** Formas sem fundo. */
   vazadas: boolean[] | null
+  /** Traco e espessura do contorno: formas e frames (Fatia 55). */
+  contornos: { tracos: Traco[]; espessuras: Espessura[] } | null
   /** Onde o texto fica (todo bloco tem): um so = a selecao toda igual; o botao marca a celula so nesse caso. */
   alinhamentos: Alinhamento[] | null
 }
@@ -54,6 +59,7 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
     const f = fonteDoBloco(b)
     if (f) fontes.push(f)
   }
+  const linhas = blocos.flatMap((b) => contornoDoBloco(b) ?? [])
   const todos = (tipo: Bloco['tipo']): boolean => blocos.length > 0 && blocos.every((b) => b.tipo === tipo)
   return {
     cores: distintos(cores),
@@ -64,6 +70,7 @@ export function resumoBarra(blocos: Bloco[]): ResumoBarra {
     negritos: distintos(negritos),
     cabem: distintos(cabem),
     vazadas: distintos(vazadas),
+    contornos: linhas.length > 0 ? { tracos: [...new Set(linhas.map((l) => l.traco))], espessuras: [...new Set(linhas.map((l) => l.espessura))] } : null,
     alinhamentos: blocos.length > 0 ? alinhamentosDe(blocos) : null,
   }
 }

@@ -1,7 +1,7 @@
 import { useStore, ViewportPortal } from '@xyflow/react'
 import { useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { createPortal } from 'react-dom'
-import type { DocumentoBlocos } from '../../../../shared/blocos'
+import { tituloDoFrame, type DocumentoBlocos } from '../../../../shared/blocos'
 import { escolher, type Base } from './base'
 import { janela } from './janelas'
 import { paginas } from './procurar'
@@ -69,7 +69,7 @@ export function Apresentar({ base, doc, frameId }: { base: Base; doc: DocumentoB
         <>
           <div className="palco-vidro" />
           <div ref={palco} className="palco-lousa" role="dialog" aria-modal="true" aria-label="Apresentação" tabIndex={-1}>
-            <strong>{frame.titulo || 'Frame'}</strong>
+            <strong>{tituloDoFrame(frame) || 'Sem título'}</strong>
             <button type="button" aria-label="Página anterior" disabled={i === 0} onClick={() => setI(i - 1)}>‹</button>
             <span>{i + 1} de {total}</span>
             <button type="button" aria-label="Próxima página" disabled={i >= total - 1} onClick={() => setI(i + 1)}>›</button>

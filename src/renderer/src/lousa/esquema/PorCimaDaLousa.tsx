@@ -13,6 +13,7 @@ import { Caixa, fecharJanela } from './CaixaJanela'
 import { JanelaImagem } from './JanelaImagem'
 import { JanelaLista } from './JanelaLista'
 import { escolha, janela } from './janelas'
+import { MenuPontaSolta } from './MenuPontaSolta'
 
 function Atalhos(): JSX.Element {
   return (
@@ -65,6 +66,7 @@ export function PorCimaDaLousa({ base, doc }: { base: Base; doc: DocumentoBlocos
   return (
     <>
       <Escolha />
+      <MenuPontaSolta base={base} doc={doc} />
       {j?.qual === 'atalhos' && <Atalhos />}
       {j?.qual === 'buscar' && <Busca base={base} doc={doc} />}
       {j?.qual === 'lista' && <JanelaLista base={base} texto={j.texto ?? ''} />}

@@ -33,20 +33,24 @@ const Grupo = z.string().max(64).optional()
 const Etiquetas = z.array(z.enum(ETIQUETAS as readonly [Etiqueta, ...Etiqueta[]])).max(ETIQUETAS.length).optional()
 const base = { id: Id, caixa: SchemaCaixa, z: coord, rev: z.number().int().min(0).max(1_000_000_000), origem: Origem, grupo: Grupo, travado: Sim }
 
-const letra = { recolhido: Sim, etiquetas: Etiquetas, fonte: Fonte.optional(), escala: Escala.optional(), negrito: z.boolean().optional(), alinhar: Alinhar.optional() }
+const Soltos = z.number().int().min(0).max(LIMITES_BLOCOS.blocos).optional()
+const letra = { recolhido: Sim, soFrente: Sim, soltos: Soltos, etiquetas: Etiquetas, fonte: Fonte.optional(), escala: Escala.optional(), negrito: z.boolean().optional(), alinhar: Alinhar.optional() }
+
+// Fatia 55: o contorno da forma e do frame usa os mesmos nomes da linha da seta
+const Traco = z.enum(['cheio', 'tracejado', 'pontilhado'])
+const Espessura = z.enum(['fina', 'media', 'grossa'])
+const contorno = { bordaTraco: Traco.optional(), bordaEspessura: Espessura.optional() }
 
 export const SchemaBloco = z.discriminatedUnion('tipo', [
   z.object({ ...base, tipo: z.literal('sticky'), texto: texto(letras.sticky), cor: Cor, caber: Sim, ...letra }),
-  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, vazada: Sim, caber: Sim, ...letra }),
+  z.object({ ...base, tipo: z.literal('forma'), forma: Forma, texto: texto(letras.forma), cor: Cor, borda: Cor, vazada: Sim, caber: Sim, ...contorno, ...letra }),
   z.object({ ...base, tipo: z.literal('texto'), texto: texto(letras.texto), tamanho: Tamanho, ...letra }),
-  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor, escala: Escala.optional(), alinhar: Alinhar.optional() }),
+  z.object({ ...base, tipo: z.literal('frame'), titulo: texto(letras.frame), cor: Cor, escala: Escala.optional(), alinhar: Alinhar.optional(), ...contorno }),
 ])
 
 const Estilo = z.enum(['reto', 'curvo', 'cotovelo'])
-const Traco = z.enum(['cheio', 'tracejado', 'pontilhado'])
 const LetraRotulo = z.enum(['p', 'm', 'g'])
 const Setas = z.enum(['fim', 'inicio', 'ambas', 'nenhuma'])
-const Espessura = z.enum(['fina', 'media', 'grossa'])
 // Fatia 49: ponta presa (com o lugar onde o usuario a prendeu) ou solta na lousa
 const Ponta = z.union([
   z.object({ tipo: z.enum(['bloco', 'quadro']), id: Id, lado: Lado.optional(), em: z.number().min(0).max(1).optional() }),
@@ -89,6 +93,9 @@ const Campos = z.object({
   grupo: Grupo,
   travado: Sim,
   recolhido: Sim,
+  soFrente: Sim,
+  soltos: Soltos,
+  ...contorno,
 })
 
 /** T39.1: o que a barra muda numa linha; `rotulo: ''` apaga. Pelo menos um campo, nenhum de fora. */

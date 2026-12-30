@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, type RefObject } from 'react'
 import { opsSoltarSetas } from '../../../../shared/blocos/arranjo'
-import { comRamos, guardadosPor } from '../../../../shared/blocos/ramos'
+import { comRamos, ramosInteiros } from '../../../../shared/blocos/ramos'
 import { oQueColar } from '../esquema/colagem'
 import { janela } from '../esquema/janelas'
 import { LIMITES_BLOCOS, type Bloco, type Conector, type DocumentoBlocos } from '../../../../shared/blocos'
@@ -55,7 +55,7 @@ const comLetra = (b: Bloco, px: number): CamposConteudo => ({ ...camposDaLetra(b
 
 /** Copiar um bloco recolhido copia tambem o ramo que ele guarda. */
 function comGuardados(doc: DocumentoBlocos, blocos: Bloco[]): Bloco[] {
-  const guardados = guardadosPor(doc)
+  const guardados = ramosInteiros(doc)
   const ids = new Set(blocos.flatMap((b) => [b.id, ...(guardados.get(b.id) ?? [])]))
   return doc.blocos.filter((b) => ids.has(b.id))
 }
@@ -136,7 +136,7 @@ export function useSelecaoBlocos({ nosRef, docRef, escolherAoChegar, enviar, avi
     (campos: (b: Bloco) => CamposConteudo) => {
       // o main ignora o campo que o tipo nao tem (ex.: forma num sticky)
       const ops = livres().map((b): Op => ({ op: 'atualizar', id: b.id, revBase: b.rev, campos: campos(b) }))
-      if (ops.length > 0) void enviar(ops.slice(0, LIMITES_BLOCOS.opsPorChamada))
+      if (ops.length > 0) void enviar(ops)
     },
     [livres, enviar],
   )

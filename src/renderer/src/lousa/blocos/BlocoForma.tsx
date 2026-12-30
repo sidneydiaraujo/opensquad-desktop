@@ -1,9 +1,7 @@
 import { memo, useMemo, type CSSProperties, type JSX, type ReactNode } from 'react'
 import type { BlocoForma as Forma } from '../../../../shared/blocos'
+import { PX_CONTORNO, contornoDoBloco, riscos } from '../../../../shared/blocos/contorno'
 import { areaTexto, caminhoForma } from './formas'
-
-/** Traco da borda em px de tela da lousa (o caminho tem folga de metade dele). */
-const TRACO = 2
 
 interface Props {
   bloco: Forma
@@ -21,12 +19,15 @@ interface Props {
 function BlocoFormaBase({ bloco, largura, altura, classeFonte, estilo, children }: Props): JSX.Element {
   const l = Math.max(1, largura)
   const a = Math.max(1, altura)
-  const caminho = useMemo(() => caminhoForma(bloco.forma, l, a, TRACO / 2), [bloco.forma, l, a])
+  const linha = contornoDoBloco(bloco)!
+  const px = PX_CONTORNO[linha.espessura]
+  // o caminho tem folga de metade da linha
+  const caminho = useMemo(() => caminhoForma(bloco.forma, l, a, px / 2), [bloco.forma, l, a, px])
   const area = useMemo(() => areaTexto(bloco.forma, l, a), [bloco.forma, l, a])
   return (
     <div className={`bloco bloco-forma${bloco.vazada ? ' vazada' : ''}`}>
       <svg className="bloco-forma-svg" width={l} height={a} viewBox={`0 0 ${l} ${a}`} aria-hidden="true">
-        <path d={caminho} fill={bloco.vazada ? 'none' : `var(--bloco-${bloco.cor})`} stroke={`var(--bloco-contorno-${bloco.borda})`} strokeWidth={TRACO} strokeLinejoin="round" />
+        <path d={caminho} fill={bloco.vazada ? 'none' : `var(--bloco-${bloco.cor})`} stroke={`var(--bloco-contorno-${bloco.borda})`} strokeWidth={px} strokeDasharray={riscos(linha).join(' ') || undefined} strokeLinecap={linha.traco === 'pontilhado' ? 'round' : undefined} strokeLinejoin="round" />
       </svg>
       <div
         className={`bloco-forma-texto ${classeFonte}`}

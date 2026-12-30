@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Bloco, Conector, DocumentoBlocos } from '../../../../shared/blocos'
 import { aplicarOps } from '../../../../shared/blocos/ops'
 import { conectorPadrao } from '../../../../shared/blocos/conector'
-import { caixaDoClone, corDoStickyNovo, ladoDoHandle, opsCloneLigado, opsStickyLigado } from './novoConector'
+import { caixaDoClone, corDoStickyNovo, ladoDoHandle, opsCloneLigado, opsBlocoNaPonta } from './novoConector'
 
 const caixa = { x: 0, y: 0, largura: 100, altura: 100 }
 const sticky = (id: string, z: number): Bloco => ({ id, tipo: 'sticky', texto: 'x', cor: 'rosa', caixa, z, rev: 0, origem: { de: 'usuario' } })
@@ -19,27 +19,22 @@ describe('corDoStickyNovo', () => {
   })
 })
 
-describe('opsStickyLigado', () => {
+describe('opsBlocoNaPonta', () => {
+  const solta = { ...conectorPadrao('c9', A, { tipo: 'livre', x: 500, y: 300 })}
   const base = doc([sticky('a', 0), sticky('b', 4)])
-  const ops = opsStickyLigado(base, A, { x: 500, y: 300 }, { bloco: 'novo', conector: 'c9' })
-  it('cria o sticky 200x200 centrado no ponto, acima de todos, vazio (ja abre escrevendo)', () => {
-    const criar = ops[0]
-    expect(criar?.op).toBe('criar')
-    if (criar?.op !== 'criar') return
-    expect(criar.bloco).toMatchObject({ id: 'novo', tipo: 'sticky', texto: '', cor: 'rosa', z: 5 })
-    expect(criar.bloco.caixa).toEqual({ x: 400, y: 200, largura: 200, altura: 200 })
+  const antes = aplicarOps(base, [{ op: 'ligar', conector: solta }]).doc
+  it.each(['sticky', 'forma'] as const)('%s: nasce centrado na ponta, vazio e acima de todos, e a mesma seta o prende', (tipo) => {
+    const r = aplicarOps(antes, opsBlocoNaPonta(antes, solta, tipo, 'novo'))
+    const b = r.doc.blocos.find((x) => x.id === 'novo')!
+    expect(b).toMatchObject({ tipo, texto: '' })
+    expect([b.caixa.x + b.caixa.largura / 2, b.caixa.y + b.caixa.altura / 2]).toEqual([500, 300])
+    expect(b.z).toBeGreaterThan(Math.max(...base.blocos.map((x) => x.z)))
+    expect(r.doc.conectores.find((c) => c.id === 'c9')).toMatchObject({ de: A, para: { tipo: 'bloco', id: 'novo' }, estilo: 'curvo' })
+    // um Ctrl+Z devolve a seta solta
+    expect(aplicarOps(r.doc, r.inversas).doc).toEqual(antes)
   })
-  it('liga a origem ao sticky novo', () => {
-    expect(ops[1]).toEqual({ op: 'ligar', conector: conectorPadrao('c9', A, { tipo: 'bloco', id: 'novo' }) })
-  })
-  it('o main aceita os dois de uma vez e uma inversa so desfaz os dois', () => {
-    const r = aplicarOps(base, ops)
-    expect(r.recusadas).toEqual([])
-    expect(r.doc.blocos).toHaveLength(3)
-    expect(r.doc.conectores).toHaveLength(1)
-    const volta = aplicarOps(r.doc, r.inversas)
-    expect(volta.doc.blocos).toHaveLength(2)
-    expect(volta.doc.conectores).toHaveLength(0)
+  it('a seta que ja foi presa em algo fica como esta', () => {
+    expect(opsBlocoNaPonta(antes, { ...solta, para: { tipo: 'bloco', id: 'x' } }, 'forma', 'novo')).toEqual([])
   })
 })
 

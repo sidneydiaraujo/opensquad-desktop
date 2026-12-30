@@ -228,7 +228,7 @@ function BlocoNodeBase({ data, selected, dragging, width, height }: NodeProps<Bl
         largura={width ?? bloco.caixa.largura}
         altura={height ?? bloco.caixa.altura}
       />
-      <EnfeitesBloco bloco={bloco} ramo={ramo} aoRecolher={() => acoes.recolher(bloco.id)} />
+      <EnfeitesBloco bloco={bloco} ramo={ramo} aoRecolher={(como) => acoes.recolher(bloco.id, como)} />
     </>
   )
 }

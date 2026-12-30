@@ -20,7 +20,7 @@ export type FimConector =
   | { faz: 'nada' }
   | { faz: 'avisar'; texto: string } // quadro -> quadro
   | { faz: 'ligar'; para: Ponta }
-  | { faz: 'sticky'; ponto: Posicao } // soltou no vazio: sticky novo ligado, ja em edicao
+  | { faz: 'soltar'; ponto: Posicao } // soltou no vazio: a seta fica solta e a tela oferece um bloco na ponta (Fatia 55)
 
 export const TEXTO_QUADRO_QUADRO = 'Para ligar dois terminais, use a bolinha do time.'
 
@@ -32,7 +32,7 @@ export function fimDoConector(
   arrasto: number,
 ): FimConector {
   if (arrasto < CLIQUE_PX) return { faz: 'nada' }
-  if (!sobre) return { faz: 'sticky', ponto }
+  if (!sobre) return { faz: 'soltar', ponto }
   if (de.tipo !== 'livre' && sobre.id === de.id) return { faz: 'nada' }
   if (de.tipo === 'quadro' && sobre.tipo === 'quadro') return { faz: 'avisar', texto: TEXTO_QUADRO_QUADRO }
   return { faz: 'ligar', para: { tipo: sobre.tipo, id: sobre.id } }

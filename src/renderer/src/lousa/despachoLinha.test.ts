@@ -21,7 +21,7 @@ describe('donoDaLinha', () => {
 
 describe('fimDoConector', () => {
   it('do bloco no vazio vira sticky no ponto', () => {
-    expect(fimDoConector(bloco, null, ponto, 50)).toEqual({ faz: 'sticky', ponto })
+    expect(fimDoConector(bloco, null, ponto, 50)).toEqual({ faz: 'soltar', ponto })
   })
   it('arraste menor que 10 px nao faz nada', () => {
     expect(fimDoConector(bloco, null, ponto, 9)).toEqual({ faz: 'nada' })

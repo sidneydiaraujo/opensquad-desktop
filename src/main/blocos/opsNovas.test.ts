@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SchemaOp } from './esquema'
+import { SchemaBloco, SchemaOp } from './esquema'
 import type { Bloco, DocumentoBlocos } from '../../shared/blocos'
 import { conectorPadrao } from '../../shared/blocos/conector'
 import { aplicarOps, type Op } from '../../shared/blocos/ops'
@@ -55,5 +55,18 @@ describe('pontas da seta', () => {
     expect(presa.conectores[0]!.auto).toBe(true)
     expect(aplicarOps(presa, [{ op: 'ajustarConector', id: 'c', campos: { dobra: { ao: 0.5, fora: 9 } } }]).doc.conectores[0]!.auto).toBeUndefined()
     expect(aplicarOps(presa, [{ op: 'religar', id: 'c', para: { tipo: 'bloco', id: 't', lado: 'cima' } }]).doc.conectores[0]!.auto).toBeUndefined()
+  })
+})
+
+describe('campos da Fatia 55', () => {
+  it('esconder aos poucos e contorno passam no formato do disco e do canal; so o contorno sobe o rev', () => {
+    const r = aplicarOps(doc, [
+      muda({ recolhido: true, soFrente: true, soltos: 2 }),
+      passa({ op: 'atualizar', id: 'f', revBase: 0, campos: { bordaTraco: 'cheio', bordaEspessura: 'grossa' } }),
+    ])
+    expect(r.doc.blocos[0]).toEqual({ ...s, recolhido: true, soFrente: true, soltos: 2 })
+    expect(r.doc.blocos[2]).toEqual({ ...f, bordaTraco: 'cheio', bordaEspessura: 'grossa', rev: 1 })
+    expect(r.doc.blocos.map((b) => SchemaBloco.parse(b))).toEqual(r.doc.blocos)
+    expect(aplicarOps(r.doc, r.inversas).doc.blocos[0]).toEqual(s)
   })
 })

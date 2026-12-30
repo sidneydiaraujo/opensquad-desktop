@@ -1,6 +1,6 @@
 // estado: casa
 // Fatia 39, T39.6 (frames):
-// 1. Ctrl+K "Novo frame": nasce 800x500, titulo "Frame", cinza, ja com o titulo em edicao (campo com foco) e as
+// 1. Ctrl+K "Novo frame": nasce 800x500, sem titulo, cinza, ja com o titulo em edicao (campo com foco) e as
 //    bolinhas escondidas; escrever e Enter grava o titulo e as bolinhas voltam; o frame fica atras de tudo;
 // 2. um frame com o t1 e 5 stickies dentro e um sticky fora: clique no miolo vazio nao seleciona o frame; o laco
 //    (tecla V) feito dentro do frame pega so os stickies de dentro; clique no titulo seleciona o frame;
@@ -61,7 +61,7 @@
   await espera(800)
   const novo = (await doc()).blocos.find((b) => !antes.has(b.id))
   r.novo = novo && { tipo: novo.tipo, titulo: novo.titulo, cor: novo.cor, l: novo.caixa.largura, a: novo.caixa.altura }
-  r.novoBateComPlano = novo?.tipo === 'frame' && novo.titulo === 'Frame' && novo.cor === 'cinza' && novo.caixa.largura === 800 && novo.caixa.altura === 500
+  r.novoBateComPlano = novo?.tipo === 'frame' && novo.titulo === '' && novo.cor === 'cinza' && novo.caixa.largura === 800 && novo.caixa.altura === 500
   await ate(() => !!no(novo?.id), 20)
   r.tituloEmEdicao = await ate(() => document.activeElement === q('.bloco-frame-campo'), 12)
   r.bolinhasEscondidas = no(novo.id).querySelectorAll('.bolinha-bloco').length === 0

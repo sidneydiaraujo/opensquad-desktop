@@ -28,6 +28,8 @@ function guarda<T>(inicial: T): { ler(): T; por(v: T): void; useValor(): T } {
 }
 
 export const janela = guarda<Janela | null>(null)
+/** Uma seta acabou de ser solta no vazio (Fatia 55): onde, na tela, oferecer um bloco para a ponta dela. */
+export const pontaSolta = guarda<{ conectorId: string; x: number; y: number } | null>(null)
 export const escolha = guarda<Escolha | null>(null)
 /** O grupo em que se entrou com dois cliques. */
 export const grupoAberto = guarda<string | null>(null)

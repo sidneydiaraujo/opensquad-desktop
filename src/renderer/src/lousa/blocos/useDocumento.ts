@@ -3,6 +3,7 @@ import { documentoVazio, type DocumentoBlocos } from '../../../../shared/blocos'
 import type { Op } from '../../../../shared/blocos/ops'
 import type { RespostaAplicar } from '../../../../shared/ipcBlocos'
 import { mensagemDe } from '../../componentes/erro'
+import { aplicarEmLotes } from './emLotes'
 import { lotesDoAgente, type LoteAgente } from './lotes'
 import { mesclarOps } from './nosDeBlocos'
 
@@ -30,7 +31,7 @@ export function useDocumento(avisar: (texto: string) => void, aoLotes?: (l: Lote
     async (ops: Op[]): Promise<RespostaAplicar | null> => {
       if (soLeitura.current) return null
       try {
-        const r = await window.lousa.blocos.aplicar(ops)
+        const r = await aplicarEmLotes(ops, (parte) => window.lousa.blocos.aplicar(parte))
         if (r.aviso) avisar(r.aviso)
         // rev-velha: outra mao mexeu primeiro; fica o texto que esta valendo
         const velhos = r.recusadas.filter((x) => x.motivo === 'rev-velha' && x.atual)

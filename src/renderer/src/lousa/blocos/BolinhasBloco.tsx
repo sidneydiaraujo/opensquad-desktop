@@ -15,7 +15,7 @@ const LADOS = [
 
 /**
  * As quatro bolinhas do bloco (T39.4): puxe de uma ate outro bloco ou ate um terminal para ligar; solte no
- * vazio e nasce um sticky ja ligado. Clique (sem arrastar) e nasce um bloco igual daquele lado, ja ligado
+ * vazio e a seta fica solta, com a escolha de por uma forma ou um bloco de notas na ponta (Fatia 55). Clique (sem arrastar) e nasce um bloco igual daquele lado, ja ligado
  * (0.4.20). Aparecem com o mouse sobre o bloco ou com ele selecionado (CSS). O lado de onde saiu nao fica
  * gravado: a ponta e flutuante (T39.3). `escondidas`: frame com o titulo em edicao (T39.6).
  *
@@ -61,7 +61,7 @@ export function BolinhasBloco({ escondidas = false, aoClicar }: { escondidas?: b
           id={`conector-${lado}`}
           position={posicao}
           className="bolinha-bloco"
-          title={aoClicar && !ehFrame ? 'Puxe até outro bloco ou terminal para ligar' : 'Puxe até outro bloco ou até um terminal para ligar; solte no vazio para um sticky novo'}
+          title={aoClicar && !ehFrame ? 'Puxe até outro bloco ou terminal para ligar' : 'Puxe até outro bloco ou até um terminal para ligar; solte no vazio para deixar a seta solta ou criar um bloco'}
           onPointerEnter={() => mostrar(lado)}
           onPointerLeave={() => setFantasma(null)}
           onPointerDown={(e) => {

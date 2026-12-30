@@ -56,6 +56,11 @@ interface BlocoBase {
 interface DoEsquema {
   /** O que vem depois deste bloco pelas setas esta guardado (blocos/ramos.ts). O agente le tudo do mesmo jeito. */
   recolhido?: boolean
+  // Fatia 55, so valem com `recolhido`:
+  /** Guarda so o que esta a frente; ausente = tudo que as setas alcancam, ate o que volta para tras. */
+  soFrente?: boolean
+  /** Quantos passos do ramo ja foram soltos de novo, um por clique. */
+  soltos?: number
   etiquetas?: Etiqueta[]
 }
 
@@ -64,11 +69,16 @@ interface DoEsquema {
 // `escala` ausente = 1: multiplica a letra padrao do tipo (blocos/letra.ts); na caixa de texto o canto tambem a muda
 // `negrito` ausente = so o texto "titulo"; `vazada` = forma sem fundo, so o contorno; `caber` = a letra encolhe ate o texto caber
 type Letra = DoEsquema & { fonte?: Fonte; escala?: number; negrito?: boolean; alinhar?: Alinhamento }
+/** Fatia 55: a linha em volta da forma e do frame; ausente = CONTORNO_PADRAO (blocos/contorno.ts). */
+interface Contorno {
+  bordaTraco?: Traco
+  bordaEspessura?: Espessura
+}
 export type BlocoSticky = BlocoBase & Letra & { tipo: 'sticky'; texto: string; cor: Cor; caber?: boolean }
-export type BlocoForma = BlocoBase & Letra & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; vazada?: boolean; caber?: boolean }
+export type BlocoForma = BlocoBase & Letra & Contorno & { tipo: 'forma'; forma: TipoForma; texto: string; cor: Cor; borda: Cor; vazada?: boolean; caber?: boolean }
 export type BlocoTexto = BlocoBase & Letra & { tipo: 'texto'; texto: string; tamanho: TamanhoTexto }
 /** No frame, `alinhar` posiciona o titulo: h ao longo da borda de cima; v: cima = fora, acima da borda; meio = em cima da borda; baixo = fora, abaixo da caixa. */
-export type BlocoFrame = BlocoBase & { tipo: 'frame'; titulo: string; cor: Cor; escala?: number; alinhar?: Alinhamento }
+export type BlocoFrame = BlocoBase & Contorno & { tipo: 'frame'; titulo: string; cor: Cor; escala?: number; alinhar?: Alinhamento }
 export type Bloco = BlocoSticky | BlocoForma | BlocoTexto | BlocoFrame
 export type TipoBloco = Bloco['tipo']
 
@@ -82,6 +92,9 @@ export const TAMANHO_NOVO: Record<TipoBloco, { largura: number; altura: number }
 
 /** Fonte de quem nao tem `fonte` gravada. Frame nao tem fonte. */
 export const FONTE_PADRAO: Record<'sticky' | 'forma' | 'texto', Fonte> = { sticky: 'manuscrita', forma: 'leitura', texto: 'leitura' }
+
+/** O titulo que o usuario escreveu. "Frame" era o nome que todo frame ganhava sozinho ate a Fatia 55: vale como sem titulo. */
+export const tituloDoFrame = (b: Pick<BlocoFrame, 'titulo'>): string => (b.titulo.trim() === 'Frame' ? '' : b.titulo.trim() && b.titulo)
 
 /** Onde o texto fica em quem nao tem `alinhar` gravado: o que cada tipo fazia antes do campo existir. */
 export const ALINHAR_PADRAO: Record<TipoBloco, Alinhamento> = {
@@ -115,6 +128,7 @@ export interface Dobra {
 }
 
 export type Espessura = 'fina' | 'media' | 'grossa'
+export type Traco = 'cheio' | 'tracejado' | 'pontilhado'
 export type LetraRotulo = 'p' | 'm' | 'g'
 export const ESPESSURAS: readonly Espessura[] = ['fina', 'media', 'grossa']
 
@@ -129,7 +143,7 @@ export interface Conector {
   rotulo?: string // ate 200
   cor: Cor
   estilo: 'reto' | 'curvo' | 'cotovelo'
-  traco: 'cheio' | 'tracejado' | 'pontilhado'
+  traco: Traco
   setas: 'fim' | 'inicio' | 'ambas' | 'nenhuma'
   dobra?: Dobra
   /** Ausente = media (a linha de antes da Fatia 49). */

@@ -1,5 +1,6 @@
 // Trocar o tipo de um bloco sem perder nada e copiar so o visual de um para outro (Fatia 53). Puro.
-import { LIMITES_BLOCOS, type Alinhamento, type Bloco, type Cor, type Fonte, type TipoForma } from '../../../../shared/blocos'
+import { LIMITES_BLOCOS, type Alinhamento, type Bloco, type Cor, type Espessura, type Fonte, type TipoForma, type Traco } from '../../../../shared/blocos'
+import { contornoDoBloco } from '../../../../shared/blocos/contorno'
 import { camposDaLetra, letraDoBloco, negritoDoBloco } from '../../../../shared/blocos/letra'
 import type { CamposConteudo, Op } from '../../../../shared/blocos/ops'
 
@@ -12,8 +13,8 @@ const MINIMO: Record<TipoTrocavel, { largura: number; altura: number }> = {
 /** O mesmo bloco com outro tipo. O tamanho da letra em px, o negrito, o texto e as etiquetas ficam. */
 export function viradoPara(b: Bloco, tipo: TipoTrocavel, forma: TipoForma = 'arredondado'): Bloco | null {
   if (b.tipo === 'frame' || b.texto.length > LIMITES_BLOCOS.letras[tipo]) return null
-  const { id, caixa, z, rev, origem, texto, grupo, travado, recolhido, etiquetas, fonte, alinhar } = b
-  const extras = Object.fromEntries(Object.entries({ grupo, travado, recolhido, etiquetas, fonte, alinhar }).filter(([, v]) => v !== undefined))
+  const { id, caixa, z, rev, origem, texto, grupo, travado, recolhido, soFrente, soltos, etiquetas, fonte, alinhar } = b
+  const extras = Object.fromEntries(Object.entries({ grupo, travado, recolhido, soFrente, soltos, etiquetas, fonte, alinhar }).filter(([, v]) => v !== undefined))
   const base = { id, caixa, z, rev, origem, texto, ...extras }
   const cor: Cor = b.tipo === 'texto' ? (tipo === 'sticky' ? 'amarelo' : 'azul') : b.cor
   const caber = b.tipo === 'texto' || b.caber ? { caber: true } : {}
@@ -58,6 +59,8 @@ export interface Visual {
   caber?: boolean
   fonte?: Fonte
   alinhar?: Alinhamento
+  bordaTraco?: Traco
+  bordaEspessura?: Espessura
 }
 
 export function visualDe(b: Bloco): Visual {
@@ -67,6 +70,8 @@ export function visualDe(b: Bloco): Visual {
   if (b.tipo === 'sticky' || b.tipo === 'forma') v.caber = b.caber ?? false
   if (b.tipo !== 'frame' && b.fonte) v.fonte = b.fonte
   if (b.alinhar) v.alinhar = b.alinhar
+  const linha = contornoDoBloco(b)
+  if (linha) Object.assign(v, { bordaTraco: linha.traco, bordaEspessura: linha.espessura })
   return v
 }
 
