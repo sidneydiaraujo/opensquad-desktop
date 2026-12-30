@@ -25,7 +25,7 @@ sozinha; ele usa, passa o aceite, e só então sai a seguinte.** As 6 fatias (F1
   moldura que arrasta, alças maiores, clone pela bolinha, cards ligados como um assunto só e o anel só com o contexto
   atual. Aceite: 156 a 161.
 
-**Fatia 55 pronta no main, sem versão ainda (D118, 30/12):** esconder os cards aos poucos, seta solta com menu, título e contorno do frame, setas e contornos em massa (`docs/plano/fatia-55-pedidos-planejamento.md`). Aceite: 237 a 240. Falta gerar a versão.
+**Versão 0.5.16: esconder aos poucos, seta solta, frame e edição em massa (Fatia 55, D118, 30/12).** Entregue ao app instalado, sem push. Traz: esconder os cards aos poucos, seta solta com menu, título e contorno do frame, setas e contornos em massa (`docs/plano/fatia-55-pedidos-planejamento.md`). Aceite: 237 a 240.
 
 **Versão 0.5.15: nada se mexe sem fim na tela (D117).** Leva junto a 0.5.14, que não chegou a ser instalada. Medido em cópia, com 3 terminais: parado, de 19% para 0% de um núcleo; trabalhando, de 76% para 5%; texto correndo, de 89 a 113% para 18 a 28%. Já instalada (visto em 30/12). Falta medir no app instalado, com agentes de verdade. Aceite: 236. Próximo item de peso: `lousa:salvarLayout` grava de forma síncrona e travou 1,3 s em 28/12.
 
